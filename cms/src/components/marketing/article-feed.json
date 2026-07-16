@@ -1,0 +1,77 @@
+{
+  "collectionName": "components_marketing_article_feeds",
+  "info": {
+    "displayName": "Article feed",
+    "icon": "grid"
+  },
+  "options": {},
+  "attributes": {
+    "anchorId": {
+      "type": "string"
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": ["manual", "latest", "category"],
+      "default": "manual",
+      "required": true
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["grid", "list", "carousel", "featured-stack"],
+      "default": "grid",
+      "required": true
+    },
+    "articles": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::article.article"
+    },
+    "featuredArticle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::article.article"
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 24,
+      "default": 6
+    },
+    "showAuthor": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCategory": {
+      "type": "boolean",
+      "default": true
+    },
+    "showReadTime": {
+      "type": "boolean",
+      "default": true
+    },
+    "showSignalScore": {
+      "type": "boolean",
+      "default": false
+    },
+    "seeAllLink": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

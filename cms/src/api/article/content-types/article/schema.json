@@ -17,7 +17,7 @@
     },
     "description": {
       "type": "text",
-      "maxLength": 80
+      "maxLength": 280
     },
     "slug": {
       "type": "uid",
@@ -40,6 +40,43 @@
       "relation": "manyToOne",
       "target": "api::category.category",
       "inversedBy": "articles"
+    },
+    "contentType": {
+      "type": "enumeration",
+      "enum": [
+        "story",
+        "brief",
+        "feature",
+        "analysis",
+        "report",
+        "deep-dive",
+        "field-note",
+        "interview",
+        "map",
+        "toolkit",
+        "dispatch"
+      ],
+      "default": "story"
+    },
+    "readTime": {
+      "type": "integer",
+      "min": 1
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "signalScore": {
+      "type": "integer",
+      "min": 0,
+      "max": 100
+    },
+    "site": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::site.site",
+      "inversedBy": "articles",
+      "required": true
     },
     "blocks": {
       "type": "dynamiczone",

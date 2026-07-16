@@ -1,0 +1,49 @@
+{
+  "collectionName": "components_marketing_people_feeds",
+  "info": {
+    "displayName": "People feed",
+    "icon": "user"
+  },
+  "options": {},
+  "attributes": {
+    "anchorId": {
+      "type": "string"
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["circles", "cards", "list", "meter"],
+      "default": "cards",
+      "required": true
+    },
+    "people": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::author.author"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 24,
+      "default": 6
+    },
+    "showCoverage": {
+      "type": "boolean",
+      "default": false
+    },
+    "seeAllLink": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

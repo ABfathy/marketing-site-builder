@@ -1,0 +1,45 @@
+{
+  "collectionName": "components_marketing_event_feeds",
+  "info": {
+    "displayName": "Event feed",
+    "icon": "calendar"
+  },
+  "options": {},
+  "attributes": {
+    "anchorId": {
+      "type": "string"
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["list", "tiles"],
+      "default": "tiles",
+      "required": true
+    },
+    "events": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::event.event"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 24,
+      "default": 4
+    },
+    "seeAllLink": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "collectionName": "components_shared_brand_themes",
+  "info": {
+    "displayName": "Brand theme",
+    "icon": "paint-brush"
+  },
+  "options": {},
+  "attributes": {
+    "preset": {
+      "type": "enumeration",
+      "enum": ["atelier", "meridian", "signal"],
+      "required": true,
+      "default": "signal"
+    },
+    "backgroundColor": {
+      "type": "string"
+    },
+    "surfaceColor": {
+      "type": "string"
+    },
+    "surfaceAltColor": {
+      "type": "string"
+    },
+    "textColor": {
+      "type": "string"
+    },
+    "mutedTextColor": {
+      "type": "string"
+    },
+    "borderColor": {
+      "type": "string"
+    },
+    "primaryColor": {
+      "type": "string"
+    },
+    "accentColor": {
+      "type": "string"
+    },
+    "secondaryColor": {
+      "type": "string"
+    },
+    "headingFont": {
+      "type": "enumeration",
+      "enum": [
+        "playfair-display",
+        "dm-sans",
+        "outfit",
+        "inter",
+        "syne",
+        "manrope",
+        "system"
+      ]
+    },
+    "bodyFont": {
+      "type": "enumeration",
+      "enum": [
+        "playfair-display",
+        "dm-sans",
+        "outfit",
+        "inter",
+        "syne",
+        "manrope",
+        "system"
+      ]
+    },
+    "radiusStyle": {
+      "type": "enumeration",
+      "enum": ["sharp", "soft", "pill"],
+      "default": "soft"
+    }
+  }
+}

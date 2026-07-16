@@ -11,6 +11,12 @@
     },
     "body": {
       "type": "text"
+    },
+    "attribution": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
     }
   }
 }
