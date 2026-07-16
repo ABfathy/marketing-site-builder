@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@0.4.0"]
+    },
+    "strapi": {
+      "command": "npx",
+      "args": ["-y", "strapi-mcp@0.2.3"],
+      "env": {
+        "STRAPI_URL": "http://localhost:1337",
+        "STRAPI_ADMIN_EMAIL": "${STRAPI_ADMIN_EMAIL}",
+        "STRAPI_ADMIN_PASSWORD": "${STRAPI_ADMIN_PASSWORD}"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "marketing-site-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marketing site: Strapi CMS (cms/) + Next.js frontend (host/)",
+  "scripts": {
+    "dev": "concurrently -n cms,host -c blue,green \"npm --prefix cms run develop\" \"npm --prefix host run dev\"",
+    "dev:cms": "npm --prefix cms run develop",
+    "dev:host": "npm --prefix host run dev",
+    "build": "npm --prefix cms run build && npm --prefix host run build",
+    "build:cms": "npm --prefix cms run build",
+    "build:host": "npm --prefix host run build",
+    "start": "concurrently -n cms,host -c blue,green \"npm --prefix cms run start\" \"npm --prefix host run start\"",
+    "lint": "npm --prefix host run lint",
+    "seed": "npm --prefix cms run seed:example",
+    "setup": "npm --prefix cms install && npm --prefix host install"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.3"
+  },
+  "engines": {
+    "node": ">=20.0.0 <=26.x.x"
+  }
+}
