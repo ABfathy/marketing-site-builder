@@ -1,0 +1,327 @@
+{
+  "atelier": {
+    "siteSlug": "atelier-demo",
+    "folderName": "Atelier Demo",
+    "assets": {
+      "hero-architecture": {
+        "filename": "hero-architecture.jpg",
+        "url": "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&h=900&fit=crop&auto=format",
+        "altText": "Modern architecture in a dense city"
+      },
+      "hero-materials": {
+        "filename": "hero-materials.jpg",
+        "url": "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=1600&h=900&fit=crop&auto=format",
+        "altText": "Warm interior made from natural materials"
+      },
+      "hero-coastal": {
+        "filename": "hero-coastal.jpg",
+        "url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&h=900&fit=crop&auto=format",
+        "altText": "Coastal town and blue water"
+      },
+      "article-considered-objects": {
+        "filename": "article-considered-objects.jpg",
+        "url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop&auto=format",
+        "altText": "Considered objects arranged in a home"
+      },
+      "article-fermentation": {
+        "filename": "article-fermentation.jpg",
+        "url": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop&auto=format",
+        "altText": "Ingredients prepared for fermentation"
+      },
+      "article-ceramicist": {
+        "filename": "article-ceramicist.jpg",
+        "url": "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&h=400&fit=crop&auto=format",
+        "altText": "Handmade ceramic vessels"
+      },
+      "article-slow-joinery": {
+        "filename": "article-slow-joinery.jpg",
+        "url": "https://images.unsplash.com/photo-1604999333679-b86d54738315?w=900&h=700&fit=crop&auto=format",
+        "altText": "Traditional woodworking and joinery"
+      },
+      "extra-algorithms-spaces": {
+        "filename": "extra-algorithms-spaces.jpg",
+        "url": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=120&h=120&fit=crop&auto=format",
+        "altText": "Technology and built environment"
+      },
+      "extra-rewilding-fringe": {
+        "filename": "extra-rewilding-fringe.jpg",
+        "url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=120&h=120&fit=crop&auto=format",
+        "altText": "Green forest and rewilding"
+      },
+      "extra-pattern": {
+        "filename": "extra-pattern.jpg",
+        "url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=120&h=120&fit=crop&auto=format",
+        "altText": "Pattern and considered design"
+      },
+      "extra-trading-routes": {
+        "filename": "extra-trading-routes.jpg",
+        "url": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=120&h=120&fit=crop&auto=format",
+        "altText": "Travel and cultural heritage"
+      },
+      "author-elena": {
+        "filename": "author-elena-marchetti.jpg",
+        "url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&h=240&fit=crop&auto=format&face",
+        "altText": "Portrait of Elena Marchetti"
+      },
+      "author-tomas": {
+        "filename": "author-tomas-rivera.jpg",
+        "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Tomás Rivera"
+      },
+      "author-nadia": {
+        "filename": "author-nadia-okonkwo.jpg",
+        "url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Nadia Okonkwo"
+      },
+      "extra-author-kenji": {
+        "filename": "extra-author-kenji-watanabe.jpg",
+        "url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Kenji Watanabe"
+      },
+      "extra-author-amara": {
+        "filename": "extra-author-amara-diallo.jpg",
+        "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Amara Diallo"
+      },
+      "extra-author-lars": {
+        "filename": "extra-author-lars-eriksson.jpg",
+        "url": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Lars Eriksson"
+      },
+      "banner-editorial": {
+        "filename": "banner-editorial.jpg",
+        "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1600&h=700&fit=crop&auto=format",
+        "altText": "Editorial studio and worktable"
+      }
+    },
+    "content": {
+      "banner": "banner-editorial",
+      "heroSlides": ["hero-architecture", "hero-materials", "hero-coastal"],
+      "articles": {
+        "architecture-for-the-living-city": "hero-architecture",
+        "considered-objects": "article-considered-objects",
+        "fermentation-as-philosophy": "article-fermentation",
+        "slow-manufacturing": "article-slow-joinery"
+      },
+      "authors": {
+        "elena-marchetti": "author-elena",
+        "tomas-rivera": "author-tomas",
+        "nadia-okonkwo": "author-nadia"
+      }
+    }
+  },
+  "meridian": {
+    "siteSlug": "meridian-demo",
+    "folderName": "Meridian Demo",
+    "assets": {
+      "hero-infrastructure": {
+        "filename": "hero-infrastructure.jpg",
+        "url": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&h=700&fit=crop&auto=format",
+        "altText": "Global network and digital infrastructure"
+      },
+      "hero-capital": {
+        "filename": "hero-capital.jpg",
+        "url": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&h=700&fit=crop&auto=format",
+        "altText": "Financial market data and capital flows"
+      },
+      "hero-climate": {
+        "filename": "hero-climate.jpg",
+        "url": "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=900&h=700&fit=crop&auto=format",
+        "altText": "Renewable energy infrastructure"
+      },
+      "article-sovereign-assets": {
+        "filename": "article-sovereign-assets.jpg",
+        "url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&h=360&fit=crop&auto=format",
+        "altText": "Modern office towers and hard assets"
+      },
+      "article-deep-sea": {
+        "filename": "article-deep-sea.jpg",
+        "url": "https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&h=360&fit=crop&auto=format",
+        "altText": "Deep ocean and mineral resources"
+      },
+      "article-ai-cycle": {
+        "filename": "article-ai-cycle.jpg",
+        "url": "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=600&h=360&fit=crop&auto=format",
+        "altText": "Artificial intelligence interface"
+      },
+      "extra-port": {
+        "filename": "extra-port.jpg",
+        "url": "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?w=200&h=130&fit=crop&auto=format",
+        "altText": "Cargo port and maritime infrastructure"
+      },
+      "extra-carbon": {
+        "filename": "extra-carbon.jpg",
+        "url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=130&fit=crop&auto=format",
+        "altText": "Forest and carbon landscape"
+      },
+      "extra-water": {
+        "filename": "extra-water.jpg",
+        "url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=200&h=130&fit=crop&auto=format",
+        "altText": "Water and hydrology"
+      },
+      "article-semiconductor": {
+        "filename": "article-semiconductor.jpg",
+        "url": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=200&h=130&fit=crop&auto=format",
+        "altText": "Semiconductor and computing hardware"
+      },
+      "author-marcus": {
+        "filename": "author-marcus-osei.jpg",
+        "url": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Marcus Osei"
+      },
+      "author-yuki": {
+        "filename": "author-yuki-tanaka.jpg",
+        "url": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Yuki Tanaka"
+      },
+      "author-priya": {
+        "filename": "author-priya-chandran.jpg",
+        "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Priya Chandran"
+      },
+      "extra-author-rafael": {
+        "filename": "extra-author-rafael-moreno.jpg",
+        "url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Rafael Moreno"
+      },
+      "extra-author-hanne": {
+        "filename": "extra-author-hanne-bergstrom.jpg",
+        "url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Hanne Bergström"
+      },
+      "extra-author-daniel": {
+        "filename": "extra-author-daniel-achebe.jpg",
+        "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&auto=format",
+        "altText": "Portrait of Daniel Achebe"
+      },
+      "banner-report": {
+        "filename": "banner-report.jpg",
+        "url": "https://images.unsplash.com/photo-1529400971008-f566de0e6dfc?w=1600&h=700&fit=crop&auto=format",
+        "altText": "Researcher working with a global systems map"
+      }
+    },
+    "content": {
+      "banner": "banner-report",
+      "heroSlides": ["hero-infrastructure", "hero-capital", "hero-climate"],
+      "articles": {
+        "decentralised-infrastructure": "hero-infrastructure",
+        "sovereign-wealth-funds": "article-sovereign-assets",
+        "deep-sea-minerals": "article-deep-sea",
+        "semiconductor-map": "article-semiconductor"
+      },
+      "authors": {
+        "marcus-osei": "author-marcus",
+        "yuki-tanaka": "author-yuki",
+        "priya-chandran": "author-priya"
+      }
+    }
+  },
+  "signal": {
+    "siteSlug": "signal-demo",
+    "folderName": "Signal Demo",
+    "assets": {
+      "hero-cities": {
+        "filename": "hero-cities.jpg",
+        "url": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1400&h=1100&fit=crop&auto=format",
+        "altText": "City skyline at dusk"
+      },
+      "hero-local-grid": {
+        "filename": "hero-local-grid.jpg",
+        "url": "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1400&h=1100&fit=crop&auto=format",
+        "altText": "Local energy infrastructure"
+      },
+      "hero-making": {
+        "filename": "hero-making.jpg",
+        "url": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1400&h=1100&fit=crop&auto=format",
+        "altText": "Hands making and repairing an object"
+      },
+      "article-soft-infrastructure": {
+        "filename": "article-soft-infrastructure.jpg",
+        "url": "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=700&h=470&fit=crop&auto=format",
+        "altText": "Shared neighborhood space"
+      },
+      "article-growers": {
+        "filename": "article-growers.jpg",
+        "url": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=700&h=470&fit=crop&auto=format",
+        "altText": "Growers and fresh produce"
+      },
+      "article-open-source": {
+        "filename": "article-open-source.jpg",
+        "url": "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=700&h=470&fit=crop&auto=format",
+        "altText": "Open technology and public tools"
+      },
+      "article-commons": {
+        "filename": "article-commons.jpg",
+        "url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1100&h=900&fit=crop&auto=format",
+        "altText": "People sharing a public space"
+      },
+      "article-repair-cafes": {
+        "filename": "article-repair-cafes.jpg",
+        "url": "https://images.unsplash.com/photo-1473445361085-b9a07f55608b?w=180&h=180&fit=crop&auto=format",
+        "altText": "Green public space and shade"
+      },
+      "extra-commons-interview": {
+        "filename": "extra-commons-interview.jpg",
+        "url": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=180&h=180&fit=crop&auto=format",
+        "altText": "People in a research conversation"
+      },
+      "extra-shared-space-toolkit": {
+        "filename": "extra-shared-space-toolkit.jpg",
+        "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=180&h=180&fit=crop&auto=format",
+        "altText": "Collaborative workspace"
+      },
+      "author-mina": {
+        "filename": "author-mina-park.jpg",
+        "url": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Mina Park"
+      },
+      "author-jon": {
+        "filename": "author-jon-bell.jpg",
+        "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Jon Bell"
+      },
+      "author-aya": {
+        "filename": "author-aya-mensah.jpg",
+        "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Aya Mensah"
+      },
+      "author-luca": {
+        "filename": "author-luca-costa.jpg",
+        "url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Luca Costa"
+      },
+      "extra-author-samira": {
+        "filename": "extra-author-samira-el-hadi.jpg",
+        "url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Samira El-Hadi"
+      },
+      "extra-author-theo": {
+        "filename": "extra-author-theo-reed.jpg",
+        "url": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&auto=format",
+        "altText": "Portrait of Theo Reed"
+      },
+      "banner-field-guide": {
+        "filename": "banner-field-guide.jpg",
+        "url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1400&h=700&fit=crop&auto=format",
+        "altText": "People gathered around a shared table"
+      }
+    },
+    "content": {
+      "banner": "banner-field-guide",
+      "heroSlides": ["hero-cities", "hero-local-grid", "hero-making"],
+      "articles": {
+        "cities-learning-to-breathe": "hero-cities",
+        "soft-infrastructure": "article-soft-infrastructure",
+        "growers-bringing-flavor": "article-growers",
+        "new-commons": "article-commons",
+        "repair-cafes": "article-repair-cafes"
+      },
+      "authors": {
+        "mina-park": "author-mina",
+        "jon-bell": "author-jon",
+        "aya-mensah": "author-aya",
+        "luca-costa": "author-luca"
+      }
+    }
+  }
+}

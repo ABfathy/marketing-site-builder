@@ -19,6 +19,12 @@
     "description": {
       "type": "text"
     },
+    "variant": {
+      "type": "enumeration",
+      "enum": ["editorial", "report", "field-guide"],
+      "default": "editorial",
+      "required": true
+    },
     "image": {
       "type": "media",
       "multiple": false,

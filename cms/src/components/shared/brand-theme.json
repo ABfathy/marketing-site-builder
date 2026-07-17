@@ -63,6 +63,20 @@
         "system"
       ]
     },
+    "labelFont": {
+      "type": "enumeration",
+      "enum": [
+        "dm-mono",
+        "playfair-display",
+        "dm-sans",
+        "outfit",
+        "inter",
+        "syne",
+        "manrope",
+        "system"
+      ],
+      "default": "system"
+    },
     "radiusStyle": {
       "type": "enumeration",
       "enum": ["sharp", "soft", "pill"],

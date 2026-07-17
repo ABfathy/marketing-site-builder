@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Strapi local upload-provider output; source fixtures live under cms/data/uploads
+cms/public/uploads/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

@@ -34,6 +34,7 @@ export interface MarketingArticleFeed extends Struct.ComponentSchema {
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showAuthor: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCategory: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    showCover: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     showReadTime: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showSignalScore: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
@@ -150,6 +151,11 @@ export interface MarketingImageBanner extends Struct.ComponentSchema {
     link: Schema.Attribute.Component<'shared.link', false>;
     overlay: Schema.Attribute.Enumeration<['dark', 'light']> &
       Schema.Attribute.DefaultTo<'dark'>;
+    variant: Schema.Attribute.Enumeration<
+      ['editorial', 'report', 'field-guide']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'editorial'>;
   };
 }
 
@@ -166,7 +172,11 @@ export interface MarketingNewsletterCta extends Struct.ComponentSchema {
     description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
+    layout: Schema.Attribute.Enumeration<['split', 'centered', 'full-width']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'full-width'>;
     privacyText: Schema.Attribute.String;
+    quote: Schema.Attribute.Component<'shared.quote', false>;
     successMessage: Schema.Attribute.String;
   };
 }
@@ -234,6 +244,19 @@ export interface SharedBrandTheme extends Struct.ComponentSchema {
         'system',
       ]
     >;
+    labelFont: Schema.Attribute.Enumeration<
+      [
+        'dm-mono',
+        'playfair-display',
+        'dm-sans',
+        'outfit',
+        'inter',
+        'syne',
+        'manrope',
+        'system',
+      ]
+    > &
+      Schema.Attribute.DefaultTo<'system'>;
     mutedTextColor: Schema.Attribute.String;
     preset: Schema.Attribute.Enumeration<['atelier', 'meridian', 'signal']> &
       Schema.Attribute.Required &
@@ -308,6 +331,10 @@ export interface SharedNavigation extends Struct.ComponentSchema {
   attributes: {
     links: Schema.Attribute.Component<'shared.link', true>;
     primaryAction: Schema.Attribute.Component<'shared.link', false>;
+    secondaryAction: Schema.Attribute.Component<'shared.link', false>;
+    variant: Schema.Attribute.Enumeration<['standard', 'pill']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
   };
 }
 

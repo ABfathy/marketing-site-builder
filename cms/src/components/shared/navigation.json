@@ -6,9 +6,20 @@
   },
   "options": {},
   "attributes": {
+    "variant": {
+      "type": "enumeration",
+      "enum": ["standard", "pill"],
+      "default": "standard",
+      "required": true
+    },
     "links": {
       "type": "component",
       "repeatable": true,
+      "component": "shared.link"
+    },
+    "secondaryAction": {
+      "type": "component",
+      "repeatable": false,
       "component": "shared.link"
     },
     "primaryAction": {

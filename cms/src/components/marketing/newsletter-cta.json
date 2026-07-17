@@ -6,6 +6,12 @@
   },
   "options": {},
   "attributes": {
+    "layout": {
+      "type": "enumeration",
+      "enum": ["split", "centered", "full-width"],
+      "default": "full-width",
+      "required": true
+    },
     "anchorId": {
       "type": "string"
     },
@@ -28,6 +34,11 @@
     },
     "successMessage": {
       "type": "string"
+    },
+    "quote": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.quote"
     }
   }
 }
