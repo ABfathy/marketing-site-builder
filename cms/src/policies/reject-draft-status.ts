@@ -8,7 +8,6 @@ export default async (policyContext: Core.PolicyContext) => {
     (Array.isArray(requestedStatus) && requestedStatus.includes('draft'));
 
   if (!ctx.state.user && requestsDraft) {
-    ctx.notFound();
     ctx.throw(404);
   }
 
