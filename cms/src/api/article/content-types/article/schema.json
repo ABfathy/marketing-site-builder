@@ -19,6 +19,12 @@
       "type": "text",
       "maxLength": 280
     },
+    "body": {
+      "type": "richtext"
+    },
+    "displayDate": {
+      "type": "date"
+    },
     "slug": {
       "type": "uid",
       "targetField": "title"
@@ -27,7 +33,7 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images", "files", "videos"]
+      "allowedTypes": ["images"]
     },
     "author": {
       "type": "relation",
@@ -80,7 +86,7 @@
     },
     "blocks": {
       "type": "dynamiczone",
-      "components": ["shared.media", "shared.quote", "shared.rich-text", "shared.slider"]
+      "components": ["shared.quote", "shared.slider"]
     }
   }
 }

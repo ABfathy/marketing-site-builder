@@ -1,6 +1,6 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
-export interface MarketingArticleFeed extends Struct.ComponentSchema {
+export interface BlocksArticleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_article_feeds';
   info: {
     displayName: 'Article feed';
@@ -35,6 +35,10 @@ export interface MarketingArticleFeed extends Struct.ComponentSchema {
     showAuthor: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCategory: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCover: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    showFeaturedAuthor: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    showFeaturedReadTime: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     showReadTime: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showSignalScore: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
@@ -44,7 +48,7 @@ export interface MarketingArticleFeed extends Struct.ComponentSchema {
   };
 }
 
-export interface MarketingEventFeed extends Struct.ComponentSchema {
+export interface BlocksEventFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_event_feeds';
   info: {
     displayName: 'Event feed';
@@ -72,7 +76,7 @@ export interface MarketingEventFeed extends Struct.ComponentSchema {
   };
 }
 
-export interface MarketingFaqItem extends Struct.ComponentSchema {
+export interface BlocksFaqItem extends Struct.ComponentSchema {
   collectionName: 'components_marketing_faq_items';
   info: {
     displayName: 'FAQ item';
@@ -84,7 +88,7 @@ export interface MarketingFaqItem extends Struct.ComponentSchema {
   };
 }
 
-export interface MarketingFaqSection extends Struct.ComponentSchema {
+export interface BlocksFaqSection extends Struct.ComponentSchema {
   collectionName: 'components_marketing_faq_sections';
   info: {
     displayName: 'FAQ section';
@@ -95,11 +99,11 @@ export interface MarketingFaqSection extends Struct.ComponentSchema {
     description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
-    items: Schema.Attribute.Component<'marketing.faq-item', true>;
+    items: Schema.Attribute.Component<'blocks.faq-item', true>;
   };
 }
 
-export interface MarketingHero extends Struct.ComponentSchema {
+export interface BlocksHero extends Struct.ComponentSchema {
   collectionName: 'components_marketing_heroes';
   info: {
     displayName: 'Hero';
@@ -109,17 +113,17 @@ export interface MarketingHero extends Struct.ComponentSchema {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
-    heading: Schema.Attribute.String & Schema.Attribute.Required;
+    heading: Schema.Attribute.String;
     primaryCta: Schema.Attribute.Component<'shared.link', false>;
     secondaryCta: Schema.Attribute.Component<'shared.link', false>;
-    slides: Schema.Attribute.Component<'marketing.hero-slide', true>;
+    slides: Schema.Attribute.Component<'blocks.hero-slide', true>;
     variant: Schema.Attribute.Enumeration<['full-bleed', 'split', 'orbit']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'split'>;
   };
 }
 
-export interface MarketingHeroSlide extends Struct.ComponentSchema {
+export interface BlocksHeroSlide extends Struct.ComponentSchema {
   collectionName: 'components_marketing_hero_slides';
   info: {
     displayName: 'Hero slide';
@@ -127,16 +131,17 @@ export interface MarketingHeroSlide extends Struct.ComponentSchema {
   };
   attributes: {
     article: Schema.Attribute.Relation<'manyToOne', 'api::article.article'>;
-    descriptionOverride: Schema.Attribute.Text;
-    imageOverride: Schema.Attribute.Media<'images'>;
+    cta: Schema.Attribute.Component<'shared.link', false>;
+    description: Schema.Attribute.Text & Schema.Attribute.Required;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
     metric: Schema.Attribute.String;
     metricLabel: Schema.Attribute.String;
-    tagOverride: Schema.Attribute.String;
-    titleOverride: Schema.Attribute.String;
+    tag: Schema.Attribute.String & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
 
-export interface MarketingImageBanner extends Struct.ComponentSchema {
+export interface BlocksImageBanner extends Struct.ComponentSchema {
   collectionName: 'components_marketing_image_banners';
   info: {
     displayName: 'Image banner';
@@ -144,6 +149,7 @@ export interface MarketingImageBanner extends Struct.ComponentSchema {
   };
   attributes: {
     anchorId: Schema.Attribute.String;
+    badgeLabel: Schema.Attribute.String;
     description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
@@ -159,7 +165,7 @@ export interface MarketingImageBanner extends Struct.ComponentSchema {
   };
 }
 
-export interface MarketingNewsletterCta extends Struct.ComponentSchema {
+export interface BlocksNewsletterCta extends Struct.ComponentSchema {
   collectionName: 'components_marketing_newsletter_ctas';
   info: {
     displayName: 'Newsletter CTA';
@@ -170,6 +176,8 @@ export interface MarketingNewsletterCta extends Struct.ComponentSchema {
     buttonLabel: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'Subscribe'>;
     description: Schema.Attribute.Text;
+    emailPlaceholder: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'your@email.com'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     layout: Schema.Attribute.Enumeration<['split', 'centered', 'full-width']> &
@@ -181,7 +189,7 @@ export interface MarketingNewsletterCta extends Struct.ComponentSchema {
   };
 }
 
-export interface MarketingPeopleFeed extends Struct.ComponentSchema {
+export interface BlocksPeopleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_people_feeds';
   info: {
     displayName: 'People feed';
@@ -209,6 +217,50 @@ export interface MarketingPeopleFeed extends Struct.ComponentSchema {
     people: Schema.Attribute.Relation<'manyToMany', 'api::author.author'>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showCoverage: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+  };
+}
+
+export interface LayoutFooter extends Struct.ComponentSchema {
+  collectionName: 'components_shared_footers';
+  info: {
+    displayName: 'Footer';
+    icon: 'layout';
+  };
+  attributes: {
+    columns: Schema.Attribute.Component<'layout.footer-column', true>;
+    copyright: Schema.Attribute.String;
+    description: Schema.Attribute.Text;
+    legalLinks: Schema.Attribute.Component<'shared.link', true>;
+    note: Schema.Attribute.String;
+  };
+}
+
+export interface LayoutFooterColumn extends Struct.ComponentSchema {
+  collectionName: 'components_shared_footer_columns';
+  info: {
+    displayName: 'Footer column';
+    icon: 'list';
+  };
+  attributes: {
+    heading: Schema.Attribute.String & Schema.Attribute.Required;
+    links: Schema.Attribute.Component<'shared.link', true>;
+  };
+}
+
+export interface LayoutHeader extends Struct.ComponentSchema {
+  collectionName: 'components_shared_navigations';
+  info: {
+    description: 'Header navigation and actions';
+    displayName: 'Header';
+    icon: 'menu';
+  };
+  attributes: {
+    links: Schema.Attribute.Component<'shared.link', true>;
+    primaryAction: Schema.Attribute.Component<'shared.link', false>;
+    secondaryAction: Schema.Attribute.Component<'shared.link', false>;
+    variant: Schema.Attribute.Enumeration<['standard', 'pill']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
   };
 }
 
@@ -271,31 +323,6 @@ export interface SharedBrandTheme extends Struct.ComponentSchema {
   };
 }
 
-export interface SharedFooter extends Struct.ComponentSchema {
-  collectionName: 'components_shared_footers';
-  info: {
-    displayName: 'Footer';
-    icon: 'layout';
-  };
-  attributes: {
-    columns: Schema.Attribute.Component<'shared.footer-column', true>;
-    copyright: Schema.Attribute.String;
-    description: Schema.Attribute.Text;
-  };
-}
-
-export interface SharedFooterColumn extends Struct.ComponentSchema {
-  collectionName: 'components_shared_footer_columns';
-  info: {
-    displayName: 'Footer column';
-    icon: 'list';
-  };
-  attributes: {
-    heading: Schema.Attribute.String & Schema.Attribute.Required;
-    links: Schema.Attribute.Component<'shared.link', true>;
-  };
-}
-
 export interface SharedLink extends Struct.ComponentSchema {
   collectionName: 'components_shared_links';
   info: {
@@ -311,33 +338,6 @@ export interface SharedLink extends Struct.ComponentSchema {
   };
 }
 
-export interface SharedMedia extends Struct.ComponentSchema {
-  collectionName: 'components_shared_media';
-  info: {
-    displayName: 'Media';
-    icon: 'file-video';
-  };
-  attributes: {
-    file: Schema.Attribute.Media<'images' | 'files' | 'videos'>;
-  };
-}
-
-export interface SharedNavigation extends Struct.ComponentSchema {
-  collectionName: 'components_shared_navigations';
-  info: {
-    displayName: 'Navigation';
-    icon: 'menu';
-  };
-  attributes: {
-    links: Schema.Attribute.Component<'shared.link', true>;
-    primaryAction: Schema.Attribute.Component<'shared.link', false>;
-    secondaryAction: Schema.Attribute.Component<'shared.link', false>;
-    variant: Schema.Attribute.Enumeration<['standard', 'pill']> &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'standard'>;
-  };
-}
-
 export interface SharedQuote extends Struct.ComponentSchema {
   collectionName: 'components_shared_quotes';
   info: {
@@ -349,18 +349,6 @@ export interface SharedQuote extends Struct.ComponentSchema {
     body: Schema.Attribute.Text;
     role: Schema.Attribute.String;
     title: Schema.Attribute.String;
-  };
-}
-
-export interface SharedRichText extends Struct.ComponentSchema {
-  collectionName: 'components_shared_rich_texts';
-  info: {
-    description: '';
-    displayName: 'Rich text';
-    icon: 'align-justify';
-  };
-  attributes: {
-    body: Schema.Attribute.RichText;
   };
 }
 
@@ -394,23 +382,21 @@ export interface SharedSlider extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
-      'marketing.article-feed': MarketingArticleFeed;
-      'marketing.event-feed': MarketingEventFeed;
-      'marketing.faq-item': MarketingFaqItem;
-      'marketing.faq-section': MarketingFaqSection;
-      'marketing.hero': MarketingHero;
-      'marketing.hero-slide': MarketingHeroSlide;
-      'marketing.image-banner': MarketingImageBanner;
-      'marketing.newsletter-cta': MarketingNewsletterCta;
-      'marketing.people-feed': MarketingPeopleFeed;
+      'blocks.article-feed': BlocksArticleFeed;
+      'blocks.event-feed': BlocksEventFeed;
+      'blocks.faq-item': BlocksFaqItem;
+      'blocks.faq-section': BlocksFaqSection;
+      'blocks.hero': BlocksHero;
+      'blocks.hero-slide': BlocksHeroSlide;
+      'blocks.image-banner': BlocksImageBanner;
+      'blocks.newsletter-cta': BlocksNewsletterCta;
+      'blocks.people-feed': BlocksPeopleFeed;
+      'layout.footer': LayoutFooter;
+      'layout.footer-column': LayoutFooterColumn;
+      'layout.header': LayoutHeader;
       'shared.brand-theme': SharedBrandTheme;
-      'shared.footer': SharedFooter;
-      'shared.footer-column': SharedFooterColumn;
       'shared.link': SharedLink;
-      'shared.media': SharedMedia;
-      'shared.navigation': SharedNavigation;
       'shared.quote': SharedQuote;
-      'shared.rich-text': SharedRichText;
       'shared.seo': SharedSeo;
       'shared.slider': SharedSlider;
     }

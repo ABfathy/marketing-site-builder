@@ -25,6 +25,10 @@
     "description": {
       "type": "text"
     },
+    "emailPlaceholder": {
+      "type": "string",
+      "default": "your@email.com"
+    },
     "buttonLabel": {
       "type": "string",
       "default": "Subscribe"

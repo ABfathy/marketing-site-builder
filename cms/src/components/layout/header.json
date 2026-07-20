@@ -1,8 +1,9 @@
 {
   "collectionName": "components_shared_navigations",
   "info": {
-    "displayName": "Navigation",
-    "icon": "menu"
+    "displayName": "Header",
+    "icon": "menu",
+    "description": "Header navigation and actions"
   },
   "options": {},
   "attributes": {

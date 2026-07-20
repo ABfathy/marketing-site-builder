@@ -41,17 +41,13 @@
     "sections": {
       "type": "dynamiczone",
       "components": [
-        "marketing.hero",
-        "marketing.article-feed",
-        "marketing.event-feed",
-        "marketing.people-feed",
-        "marketing.image-banner",
-        "marketing.faq-section",
-        "marketing.newsletter-cta",
-        "shared.media",
-        "shared.quote",
-        "shared.rich-text",
-        "shared.slider"
+        "blocks.hero",
+        "blocks.article-feed",
+        "blocks.event-feed",
+        "blocks.people-feed",
+        "blocks.image-banner",
+        "blocks.faq-section",
+        "blocks.newsletter-cta"
       ]
     }
   }

@@ -454,9 +454,8 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
   };
   attributes: {
     author: Schema.Attribute.Relation<'manyToOne', 'api::author.author'>;
-    blocks: Schema.Attribute.DynamicZone<
-      ['shared.media', 'shared.quote', 'shared.rich-text', 'shared.slider']
-    >;
+    blocks: Schema.Attribute.DynamicZone<['shared.quote', 'shared.slider']>;
+    body: Schema.Attribute.RichText;
     category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
     contentType: Schema.Attribute.Enumeration<
       [
@@ -474,7 +473,7 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
       ]
     > &
       Schema.Attribute.DefaultTo<'story'>;
-    cover: Schema.Attribute.Media<'images' | 'files' | 'videos'>;
+    cover: Schema.Attribute.Media<'images'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -482,6 +481,7 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 280;
       }>;
+    displayDate: Schema.Attribute.Date;
     featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -703,17 +703,13 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     sections: Schema.Attribute.DynamicZone<
       [
-        'marketing.hero',
-        'marketing.article-feed',
-        'marketing.event-feed',
-        'marketing.people-feed',
-        'marketing.image-banner',
-        'marketing.faq-section',
-        'marketing.newsletter-cta',
-        'shared.media',
-        'shared.quote',
-        'shared.rich-text',
-        'shared.slider',
+        'blocks.hero',
+        'blocks.article-feed',
+        'blocks.event-feed',
+        'blocks.people-feed',
+        'blocks.image-banner',
+        'blocks.faq-section',
+        'blocks.newsletter-cta',
       ]
     >;
     seo: Schema.Attribute.Component<'shared.seo', false>;
@@ -752,13 +748,13 @@ export interface ApiSiteSite extends Struct.CollectionTypeSchema {
     domain: Schema.Attribute.String & Schema.Attribute.Unique;
     events: Schema.Attribute.Relation<'oneToMany', 'api::event.event'>;
     favicon: Schema.Attribute.Media<'images'>;
-    footer: Schema.Attribute.Component<'shared.footer', false>;
+    footer: Schema.Attribute.Component<'layout.footer', false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::site.site'> &
       Schema.Attribute.Private;
     logo: Schema.Attribute.Media<'images'>;
     name: Schema.Attribute.String & Schema.Attribute.Required;
-    navigation: Schema.Attribute.Component<'shared.navigation', false>;
+    navigation: Schema.Attribute.Component<'layout.header', false>;
     organization: Schema.Attribute.Relation<
       'manyToOne',
       'api::organization.organization'

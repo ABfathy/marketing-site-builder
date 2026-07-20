@@ -9,13 +9,21 @@
     "description": {
       "type": "text"
     },
+    "note": {
+      "type": "string"
+    },
     "columns": {
       "type": "component",
       "repeatable": true,
-      "component": "shared.footer-column"
+      "component": "layout.footer-column"
     },
     "copyright": {
       "type": "string"
+    },
+    "legalLinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.link"
     }
   }
 }

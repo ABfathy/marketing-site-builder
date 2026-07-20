@@ -1,5 +1,6 @@
 {
   "atelier": {
+    "siteName": "Atelier Demo",
     "siteSlug": "atelier-demo",
     "folderName": "Atelier Demo",
     "assets": {
@@ -93,24 +94,10 @@
         "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1600&h=700&fit=crop&auto=format",
         "altText": "Editorial studio and worktable"
       }
-    },
-    "content": {
-      "banner": "banner-editorial",
-      "heroSlides": ["hero-architecture", "hero-materials", "hero-coastal"],
-      "articles": {
-        "architecture-for-the-living-city": "hero-architecture",
-        "considered-objects": "article-considered-objects",
-        "fermentation-as-philosophy": "article-fermentation",
-        "slow-manufacturing": "article-slow-joinery"
-      },
-      "authors": {
-        "elena-marchetti": "author-elena",
-        "tomas-rivera": "author-tomas",
-        "nadia-okonkwo": "author-nadia"
-      }
     }
   },
   "meridian": {
+    "siteName": "Meridian Demo",
     "siteSlug": "meridian-demo",
     "folderName": "Meridian Demo",
     "assets": {
@@ -199,24 +186,10 @@
         "url": "https://images.unsplash.com/photo-1529400971008-f566de0e6dfc?w=1600&h=700&fit=crop&auto=format",
         "altText": "Researcher working with a global systems map"
       }
-    },
-    "content": {
-      "banner": "banner-report",
-      "heroSlides": ["hero-infrastructure", "hero-capital", "hero-climate"],
-      "articles": {
-        "decentralised-infrastructure": "hero-infrastructure",
-        "sovereign-wealth-funds": "article-sovereign-assets",
-        "deep-sea-minerals": "article-deep-sea",
-        "semiconductor-map": "article-semiconductor"
-      },
-      "authors": {
-        "marcus-osei": "author-marcus",
-        "yuki-tanaka": "author-yuki",
-        "priya-chandran": "author-priya"
-      }
     }
   },
   "signal": {
+    "siteName": "Signal Demo",
     "siteSlug": "signal-demo",
     "folderName": "Signal Demo",
     "assets": {
@@ -302,25 +275,8 @@
       },
       "banner-field-guide": {
         "filename": "banner-field-guide.jpg",
-        "url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1400&h=700&fit=crop&auto=format",
-        "altText": "People gathered around a shared table"
-      }
-    },
-    "content": {
-      "banner": "banner-field-guide",
-      "heroSlides": ["hero-cities", "hero-local-grid", "hero-making"],
-      "articles": {
-        "cities-learning-to-breathe": "hero-cities",
-        "soft-infrastructure": "article-soft-infrastructure",
-        "growers-bringing-flavor": "article-growers",
-        "new-commons": "article-commons",
-        "repair-cafes": "article-repair-cafes"
-      },
-      "authors": {
-        "mina-park": "author-mina",
-        "jon-bell": "author-jon",
-        "aya-mensah": "author-aya",
-        "luca-costa": "author-luca"
+        "url": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1800&h=700&fit=crop&auto=format",
+        "altText": "Collaborative workspace and shared table"
       }
     }
   }

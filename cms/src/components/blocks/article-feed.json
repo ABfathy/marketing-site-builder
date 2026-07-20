@@ -56,6 +56,10 @@
       "type": "boolean",
       "default": true
     },
+    "showFeaturedAuthor": {
+      "type": "boolean",
+      "default": false
+    },
     "showCategory": {
       "type": "boolean",
       "default": true
@@ -63,6 +67,10 @@
     "showReadTime": {
       "type": "boolean",
       "default": true
+    },
+    "showFeaturedReadTime": {
+      "type": "boolean",
+      "default": false
     },
     "showSignalScore": {
       "type": "boolean",

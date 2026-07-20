@@ -51,12 +51,12 @@
     "navigation": {
       "type": "component",
       "repeatable": false,
-      "component": "shared.navigation"
+      "component": "layout.header"
     },
     "footer": {
       "type": "component",
       "repeatable": false,
-      "component": "shared.footer"
+      "component": "layout.footer"
     },
     "organization": {
       "type": "relation",
