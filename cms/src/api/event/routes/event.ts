@@ -1,3 +1,12 @@
 import { factories } from '@strapi/strapi';
 
-export default factories.createCoreRouter('api::event.event');
+export default factories.createCoreRouter('api::event.event', {
+  config: {
+    find: {
+      policies: ['global::reject-draft-status'],
+    },
+    findOne: {
+      policies: ['global::reject-draft-status'],
+    },
+  },
+});

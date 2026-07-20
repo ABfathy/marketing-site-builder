@@ -1,5 +1,5 @@
 import type { Core } from '@strapi/strapi';
-import { validatePageLifecycle } from './api/page/validation';
+import { validatePageDocument } from './api/page/validation';
 
 export default {
   /**
@@ -8,20 +8,19 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    strapi.documents.use(async (context, next) => {
+      if (
+        context.uid !== 'api::page.page' ||
+        (context.action !== 'create' &&
+          context.action !== 'update' &&
+          context.action !== 'publish')
+      ) {
+        return next();
+      }
 
-  /**
-   * An asynchronous bootstrap function that runs before
-   * your application gets started.
-   *
-   * This gives you an opportunity to set up your data model,
-   * run jobs, or perform some special logic.
-   */
-  bootstrap({ strapi }: { strapi: Core.Strapi }) {
-    strapi.db.lifecycles.subscribe({
-      models: ['api::page.page'],
-      beforeCreate: (event) => validatePageLifecycle(event, strapi),
-      beforeUpdate: (event) => validatePageLifecycle(event, strapi),
+      await validatePageDocument(context, strapi);
+      return next();
     });
   },
 };

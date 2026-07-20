@@ -3,6 +3,15 @@ import type { Core } from '@strapi/strapi';
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
 
+type PageDocumentContext = {
+  action: string;
+  params: {
+    data?: Record<string, any>;
+    documentId?: string;
+    [key: string]: any;
+  };
+};
+
 function firstRelationValue(value: any): any {
   if (value == null) return null;
   if (Array.isArray(value)) return firstRelationValue(value[0]);
@@ -39,16 +48,56 @@ async function resolveSiteId(strapi: Core.Strapi, value: any): Promise<number | 
   return site?.id ?? null;
 }
 
-export async function validatePageLifecycle(event: any, strapi: Core.Strapi): Promise<void> {
-  const data = event.params.data || {};
-  const existing = event.params.where
-    ? await strapi.db.query(PAGE_UID).findOne({
-        where: event.params.where,
-        populate: ['site'],
-      })
-    : null;
-  const siteId = await resolveSiteId(strapi, data.site ?? existing?.site?.id);
-  const path = normalizePath(data.path ?? existing?.path);
+async function findDraftPage(strapi: Core.Strapi, documentId?: string): Promise<any | null> {
+  if (!documentId) return null;
+
+  return strapi.documents(PAGE_UID).findOne({
+    documentId,
+    status: 'draft',
+    populate: ['site'],
+  });
+}
+
+async function currentPageIds(
+  strapi: Core.Strapi,
+  documentId: string | undefined,
+  existing: any
+): Promise<Set<number>> {
+  const currentIds = new Set<number>();
+  if (existing?.id) currentIds.add(existing.id);
+
+  if (!documentId) return currentIds;
+
+  const currentVersions = await strapi.db.query(PAGE_UID).findMany({
+    where: { documentId },
+    select: ['id'],
+  });
+  currentVersions.forEach((version: { id: number }) => currentIds.add(version.id));
+
+  return currentIds;
+}
+
+export async function validatePageDocument(
+  context: PageDocumentContext,
+  strapi: Core.Strapi
+): Promise<void> {
+  const params = context.params ?? {};
+  const data = params.data ?? {};
+  const documentId = params.documentId;
+  const existing = await findDraftPage(strapi, documentId);
+
+  if (context.action === 'publish' && !existing) {
+    throw new Error('A page draft is required before publishing.');
+  }
+
+  const siteValue = Object.prototype.hasOwnProperty.call(data, 'site')
+    ? data.site
+    : existing?.site;
+  const pathValue = Object.prototype.hasOwnProperty.call(data, 'path')
+    ? data.path
+    : existing?.path;
+  const siteId = await resolveSiteId(strapi, siteValue);
+  const path = normalizePath(pathValue);
   const pageType = data.pageType ?? existing?.pageType ?? 'landing';
 
   if (!siteId) {
@@ -63,17 +112,7 @@ export async function validatePageLifecycle(event: any, strapi: Core.Strapi): Pr
     throw new Error('Only a homepage can use the root path /.');
   }
 
-  const currentIds = new Set<number>();
-  if (existing?.id) currentIds.add(existing.id);
-  if (event.params.where?.id) currentIds.add(event.params.where.id);
-  if (event.params.where?.documentId) {
-    const currentVersions = await strapi.db.query(PAGE_UID).findMany({
-      where: { documentId: event.params.where.documentId },
-      select: ['id'],
-    });
-    currentVersions.forEach((version: { id: number }) => currentIds.add(version.id));
-  }
-
+  const currentIds = await currentPageIds(strapi, documentId, existing);
   const duplicateCandidates = await strapi.db.query(PAGE_UID).findMany({
     where: {
       site: { id: siteId },
@@ -89,5 +128,7 @@ export async function validatePageLifecycle(event: any, strapi: Core.Strapi): Pr
     throw new Error(`A page already exists at ${path} for this Site.`);
   }
 
-  data.path = path;
+  if (context.action !== 'publish') {
+    data.path = path;
+  }
 }
