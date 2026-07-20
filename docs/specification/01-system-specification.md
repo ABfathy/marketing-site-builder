@@ -597,7 +597,7 @@ The delivery service must not:
 host/
 ├── app/
 │   ├── (platform)/             reserved platform pages
-│   ├── _sites/[tenant]/        internal tenant route
+│   ├── (sites)/[tenant]/       route group for the internal tenant route
 │   │   └── [[...path]]/page.tsx
 │   └── api/
 │       ├── preview/route.ts

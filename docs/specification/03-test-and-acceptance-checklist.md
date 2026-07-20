@@ -20,6 +20,15 @@ Use the smallest test layer that proves the behavior, then add an end-to-end tes
 
 The exact libraries can be finalized in `M0-12`. The behavior and acceptance criteria below are tool-independent.
 
+### Current verification status
+
+The first host slice now has executable Vitest and Playwright coverage:
+
+- Vitest: tenant subdomain/path classification, reserved local paths, delivery URL construction, cache tags, and server-side token forwarding.
+- Playwright: Atelier subdomain delivery, Atelier localhost path fallback, and Meridian subdomain delivery.
+- Remaining M1 test work: CMS-backed draft/public integration, hostile cross-Site fixtures, request correlation/error mapping, and explicit permission tightening.
+- The Atelier visual pass now follows the root `design/figma-design` reference for header translucency, content width, full-bleed banner, hero controls, section composition, newsletter CTA, and footer. Automated screenshot baselines remain a follow-up gate.
+
 ## 2. Required test fixtures
 
 Create deterministic test data with at least:
@@ -60,14 +69,14 @@ The fixture set must also include:
 
 ## 3. Static and build checklist
 
-- [ ] `host` TypeScript passes with strict settings.
-- [ ] `host` ESLint passes.
-- [ ] `host` production build passes.
-- [ ] `cms` build passes after any CMS boundary changes.
+- [x] `host` TypeScript passes with strict settings.
+- [x] `host` ESLint passes.
+- [x] `host` production build passes.
+- [x] `cms` production build passes after the CMS boundary change.
 - [ ] Root setup/build/lint commands remain usable.
 - [ ] No test or build output includes tokens, cookies, or draft payloads.
-- [ ] No client module imports a server-only delivery credential.
-- [ ] Every supported CMS block has a corresponding host mapping or an explicit tracked exception.
+- [x] No client module imports a server-only delivery credential.
+- [x] Every supported CMS block has a corresponding host mapping or an explicit tracked exception.
 - [ ] Environment validation fails early and names the missing variable without printing its value.
 
 ## 4. Hostname and path unit tests
@@ -113,6 +122,9 @@ The fixture set must also include:
 | CMS-16 | Unsupported block in CMS payload | Host fallback/diagnostic behavior is stable. |
 | CMS-17 | Missing optional media | Renderer receives a safe absent value and does not crash. |
 | CMS-18 | Seed re-run | Existing fixture behavior remains deterministic and does not create duplicate Site-scoped Pages. |
+| CMS-19 | Update an existing Page draft without changing its Site | Draft update succeeds and retains the existing draft Site relation. |
+| CMS-20 | Publish an existing valid Page | Publish succeeds and public delivery remains published-only. |
+| CMS-21 | Submit invalid Page ownership/path data | Strapi returns a validation response with the actionable rule message rather than HTTP 500. |
 
 ## 6. Delivery and cache tests
 
@@ -132,6 +144,14 @@ The fixture set must also include:
 | CACHE-12 | Domain mapping change | Invalidates domain resolution cache once domain support exists. |
 
 ## 7. Renderer and component tests
+
+### 7.0 Atelier reference fidelity
+
+- [ ] Compare the rendered Atelier Demo against `design/figma-design/src/App.tsx` at desktop and mobile reference viewports.
+- [x] Fixed translucent header and 73px page offset match the reference structure.
+- [x] Hero overlay, CTA shape, and navigation controls match the reference structure.
+- [x] Content width, full-bleed image banner, featured story, contributors, FAQ, newsletter, and footer match the reference structure.
+- [ ] Add committed screenshot baselines once the reference viewport dimensions are frozen.
 
 For every block, test the happy path, missing optional fields, empty relation, invalid relation, responsive behavior, keyboard behavior where interactive, and unsupported enum fallback.
 

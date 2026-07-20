@@ -77,6 +77,8 @@ web_modules/
 # Next.js build output
 .next
 out
+**/test-results/
+**/playwright-report/
 
 # Strapi local upload-provider output; source fixtures live under cms/data/uploads
 cms/public/uploads/

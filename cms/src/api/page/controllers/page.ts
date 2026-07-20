@@ -1,3 +1,361 @@
 import { factories } from '@strapi/strapi';
 
-export default factories.createCoreController('api::page.page');
+const PAGE_UID = 'api::page.page';
+const SITE_UID = 'api::site.site';
+
+const ARTICLE_CARD_POPULATE = {
+  cover: true,
+  site: true,
+  author: { populate: { avatar: true, site: true } },
+  category: { populate: { site: true } },
+};
+
+const SITE_POPULATE = {
+  logo: true,
+  favicon: true,
+  defaultSeo: { populate: { shareImage: true } },
+  brandTheme: true,
+  navigation: { populate: { links: true, primaryAction: true, secondaryAction: true } },
+  footer: {
+    populate: {
+      columns: { populate: { links: true } },
+      legalLinks: true,
+    },
+  },
+};
+
+const PAGE_POPULATE = {
+  seo: { populate: { shareImage: true } },
+  sections: {
+    on: {
+      'blocks.hero': {
+        populate: {
+          slides: {
+            populate: {
+              image: true,
+              article: { populate: ARTICLE_CARD_POPULATE },
+              cta: true,
+            },
+          },
+          primaryCta: true,
+          secondaryCta: true,
+        },
+      },
+      'blocks.article-feed': {
+        populate: {
+          articles: { populate: ARTICLE_CARD_POPULATE },
+          featuredArticle: { populate: ARTICLE_CARD_POPULATE },
+          category: true,
+          seeAllLink: true,
+        },
+      },
+      'blocks.event-feed': {
+        populate: {
+          events: { populate: { cover: true, site: true } },
+          seeAllLink: true,
+        },
+      },
+      'blocks.people-feed': {
+        populate: {
+          people: { populate: { avatar: true, site: true } },
+          seeAllLink: true,
+        },
+      },
+      'blocks.image-banner': {
+        populate: { image: true, link: true },
+      },
+      'blocks.faq-section': {
+        populate: { items: true },
+      },
+      'blocks.newsletter-cta': {
+        populate: { quote: true },
+      },
+    },
+  },
+};
+
+type AnyRecord = Record<string, any>;
+
+function unwrap(value: any): any {
+  if (Array.isArray(value)) return value.map(unwrap);
+  if (!value || typeof value !== 'object') return value;
+  if (Object.prototype.hasOwnProperty.call(value, 'data')) return unwrap(value.data);
+  if (value.attributes && typeof value.attributes === 'object') {
+    return { id: value.id, documentId: value.documentId, ...value.attributes };
+  }
+  return value;
+}
+
+function media(value: any): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item) return null;
+
+  return {
+    id: item.id,
+    documentId: item.documentId,
+    name: item.name,
+    alternativeText: item.alternativeText,
+    caption: item.caption,
+    width: item.width,
+    height: item.height,
+    url: item.url,
+    formats: item.formats,
+  };
+}
+
+function link(value: any): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item) return null;
+  return {
+    label: item.label,
+    href: item.href,
+    variant: item.variant,
+    openInNewTab: item.openInNewTab,
+  };
+}
+
+function category(value: any): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item) return null;
+  return { name: item.name, slug: item.slug, description: item.description };
+}
+
+function belongsToSite(value: any, siteDocumentId?: string): boolean {
+  if (!siteDocumentId) return true;
+  const item = unwrap(value);
+  const relationSite = unwrap(item?.site);
+  return Boolean(relationSite?.documentId && relationSite.documentId === siteDocumentId);
+}
+
+function author(value: any, siteDocumentId?: string): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item || !belongsToSite(item, siteDocumentId)) return null;
+  return {
+    name: item.name,
+    role: item.role,
+    bio: item.bio,
+    focus: item.focus,
+    coverage: item.coverage,
+    isFeatured: item.isFeatured,
+    avatar: media(item.avatar),
+  };
+}
+
+function article(value: any, siteDocumentId?: string): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item || !belongsToSite(item, siteDocumentId)) return null;
+  return {
+    id: item.id,
+    documentId: item.documentId,
+    title: item.title,
+    description: item.description,
+    displayDate: item.displayDate,
+    slug: item.slug,
+    cover: media(item.cover),
+    author: belongsToSite(item.author, siteDocumentId) ? author(item.author, siteDocumentId) : null,
+    category: belongsToSite(item.category, siteDocumentId) ? category(item.category) : null,
+    contentType: item.contentType,
+    readTime: item.readTime,
+    featured: item.featured,
+    signalScore: item.signalScore,
+  };
+}
+
+function event(value: any, siteDocumentId?: string): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item || !belongsToSite(item, siteDocumentId)) return null;
+  return {
+    id: item.id,
+    documentId: item.documentId,
+    title: item.title,
+    slug: item.slug,
+    description: item.description,
+    cover: media(item.cover),
+    eventType: item.eventType,
+    startAt: item.startAt,
+    endAt: item.endAt,
+    timeLabel: item.timeLabel,
+    location: item.location,
+    registrationUrl: item.registrationUrl,
+    registrationStatus: item.registrationStatus,
+    seatsRemaining: item.seatsRemaining,
+  };
+}
+
+function section(value: any, siteDocumentId?: string): AnyRecord | null {
+  const item = unwrap(value);
+  if (!item) return null;
+
+  const result: AnyRecord = { ...item };
+  delete result.id;
+  delete result.documentId;
+  delete result.createdAt;
+  delete result.updatedAt;
+  delete result.publishedAt;
+
+  switch (item.__component) {
+    case 'blocks.hero':
+      result.slides = (item.slides ?? []).map((slide: any) => ({
+        tag: slide.tag,
+        title: slide.title,
+        description: slide.description,
+        image: media(slide.image),
+        article: article(slide.article, siteDocumentId),
+        cta: link(slide.cta),
+        metric: slide.metric,
+        metricLabel: slide.metricLabel,
+      }));
+      result.primaryCta = link(item.primaryCta);
+      result.secondaryCta = link(item.secondaryCta);
+      break;
+    case 'blocks.article-feed':
+      result.articles = (item.articles ?? []).map((item: any) => article(item, siteDocumentId)).filter(Boolean);
+      result.featuredArticle = article(item.featuredArticle, siteDocumentId);
+      result.category = category(item.category);
+      result.seeAllLink = link(item.seeAllLink);
+      break;
+    case 'blocks.event-feed':
+      result.events = (item.events ?? []).map((item: any) => event(item, siteDocumentId)).filter(Boolean);
+      result.seeAllLink = link(item.seeAllLink);
+      break;
+    case 'blocks.people-feed':
+      result.people = (item.people ?? []).map((item: any) => author(item, siteDocumentId)).filter(Boolean);
+      result.seeAllLink = link(item.seeAllLink);
+      break;
+    case 'blocks.image-banner':
+      result.image = media(item.image);
+      result.link = link(item.link);
+      break;
+    case 'blocks.faq-section':
+      result.items = (item.items ?? []).map((faq: any) => ({
+        question: faq.question,
+        answer: faq.answer,
+      }));
+      break;
+    case 'blocks.newsletter-cta':
+      result.quote = item.quote
+        ? {
+            title: item.quote.title,
+            body: item.quote.body,
+            attribution: item.quote.attribution,
+            role: item.quote.role,
+          }
+        : null;
+      break;
+    default:
+      return null;
+  }
+
+  return result;
+}
+
+function siteResponse(value: any): AnyRecord {
+  const item = unwrap(value) ?? {};
+  return {
+    documentId: item.documentId,
+    name: item.name,
+    slug: item.slug,
+    domain: item.domain,
+    siteDescription: item.siteDescription,
+    logo: media(item.logo),
+    favicon: media(item.favicon),
+    defaultSeo: item.defaultSeo
+      ? {
+          metaTitle: item.defaultSeo.metaTitle,
+          metaDescription: item.defaultSeo.metaDescription,
+          shareImage: media(item.defaultSeo.shareImage),
+        }
+      : null,
+    brandTheme: item.brandTheme ?? null,
+    navigation: item.navigation
+      ? {
+          variant: item.navigation.variant,
+          links: (item.navigation.links ?? []).map(link).filter(Boolean),
+          secondaryAction: link(item.navigation.secondaryAction),
+          primaryAction: link(item.navigation.primaryAction),
+        }
+      : null,
+    footer: item.footer
+      ? {
+          description: item.footer.description,
+          note: item.footer.note,
+          columns: (item.footer.columns ?? []).map((column: any) => ({
+            heading: column.heading,
+            links: (column.links ?? []).map(link).filter(Boolean),
+          })),
+          copyright: item.footer.copyright,
+          legalLinks: (item.footer.legalLinks ?? []).map(link).filter(Boolean),
+        }
+      : null,
+  };
+}
+
+function pageResponse(value: any, siteDocumentId?: string): AnyRecord {
+  const item = unwrap(value) ?? {};
+  return {
+    documentId: item.documentId,
+    title: item.title,
+    path: item.path,
+    pageType: item.pageType,
+    seo: item.seo
+      ? {
+          metaTitle: item.seo.metaTitle,
+          metaDescription: item.seo.metaDescription,
+          shareImage: media(item.seo.shareImage),
+        }
+      : null,
+    sections: (item.sections ?? []).map((sectionItem: any) => section(sectionItem, siteDocumentId)).filter(Boolean),
+  };
+}
+
+function normalizePath(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') return '/';
+  let path = value.trim();
+  if (!path.startsWith('/')) path = `/${path}`;
+  if (path.length > 1) path = path.replace(/\/+$/, '');
+  return path;
+}
+
+export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
+  async delivery(ctx) {
+    const configuredToken = process.env.DELIVERY_TOKEN;
+    const authorization = ctx.request.headers.authorization;
+
+    if (configuredToken && authorization !== `Bearer ${configuredToken}`) {
+      return ctx.unauthorized('Invalid delivery credentials.');
+    }
+
+    const siteSlug = String(ctx.params.siteSlug ?? '').trim();
+    const path = normalizePath(Array.isArray(ctx.query.path) ? ctx.query.path[0] : ctx.query.path);
+
+    if (!siteSlug) return ctx.notFound('Site not found.');
+
+    const site = await strapi.documents(SITE_UID).findFirst({
+      status: 'published',
+      filters: { slug: siteSlug },
+      populate: SITE_POPULATE,
+    });
+
+    if (!site) return ctx.notFound('Site not found.');
+
+    const page = await strapi.documents(PAGE_UID).findFirst({
+      status: 'published',
+      filters: { path, site: { documentId: site.documentId } },
+      populate: PAGE_POPULATE,
+    });
+
+    if (!page) return ctx.notFound('Published page not found.');
+
+    ctx.body = {
+      data: {
+        site: siteResponse(site),
+        page: pageResponse(page, site.documentId),
+      },
+      meta: {
+        delivery: 'published',
+        siteSlug,
+        path,
+      },
+    };
+  },
+}));

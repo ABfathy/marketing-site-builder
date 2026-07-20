@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marketing Site Builder host
 
-## Getting Started
+The host is the public Next.js renderer. Strapi Admin remains the editing surface for the first milestone; the browser never calls the Strapi delivery API directly for page content.
 
-First, run the development server:
+## Local development
+
+From the monorepo root, start both services with one command:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This starts Strapi on `1337` and Next.js on `3000`. If you need to start them independently, use `npm run dev:cms` and `npm run dev:host` from the root. Do not run both approaches at the same time, or one of the services may report that its port is already in use.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The seeded tenants can be opened with the production-shaped local URL:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+http://atelier-demo.localhost:3000
+http://meridian-demo.localhost:3000
+```
 
-## Learn More
+The fallback path shape is also supported:
 
-To learn more about Next.js, take a look at the following resources:
+```text
+http://localhost:3000/atelier-demo
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Copy `host/.env.example` to `host/.env.local` for the selected deployment environment. The host currently uses these server-side variables:
 
-## Deploy on Vercel
+| Variable | Local default | Purpose |
+| --- | --- | --- |
+| `STRAPI_URL` | `http://localhost:1337` | CMS base URL |
+| `STRAPI_DELIVERY_TOKEN` | unset | Optional server-to-server delivery token |
+| `ROOT_DOMAIN` | unset | Production platform root domain; subdomain routing is enabled when set |
+| `DELIVERY_CACHE_STAGE` | `development` | `development`, `staging`, or `production` cache policy |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. The first newsletter form is intentionally a dummy interaction and does not send email.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+When editing an existing Page in Strapi, save the draft first and then publish it from the same document. The Page validation middleware preserves the draft Site relation during both operations; invalid ownership or path data is reported as a validation error.
+
+## Fonts and images
+
+Typography uses `next/font/google` in `app/layout.tsx`. The CMS theme selects from the loaded font variables, so Atelier defaults to Playfair Display for headings and DM Sans for body and labels while other supported theme fonts remain available without browser requests to Google Fonts.
+
+During development, Strapi media uses `next/image` with `unoptimized` so the browser can load `http://localhost:1337/uploads/...` directly. This avoids Next.js rejecting loopback addresses in its image optimizer. Production leaves optimization enabled; the production CMS/media host must therefore be reachable by the Next.js server and match `next.config.ts` `remotePatterns`.
+
+## Checks
+
+```bash
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+The Playwright suite expects the local Strapi fixture to be running and covers both local URL shapes plus two seeded tenants. Install the browser once with `npx playwright install chromium chromium-headless-shell` if Playwright reports a missing runtime.

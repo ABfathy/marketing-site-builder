@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { errors } from '@strapi/utils';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
@@ -51,10 +52,9 @@ async function resolveSiteId(strapi: Core.Strapi, value: any): Promise<number | 
 async function findDraftPage(strapi: Core.Strapi, documentId?: string): Promise<any | null> {
   if (!documentId) return null;
 
-  return strapi.documents(PAGE_UID).findOne({
-    documentId,
-    status: 'draft',
-    populate: ['site'],
+  return strapi.db.query(PAGE_UID).findOne({
+    where: { documentId, publishedAt: null },
+    populate: { site: true },
   });
 }
 
@@ -87,7 +87,7 @@ export async function validatePageDocument(
   const existing = await findDraftPage(strapi, documentId);
 
   if (context.action === 'publish' && !existing) {
-    throw new Error('A page draft is required before publishing.');
+    throw new errors.ValidationError('A page draft is required before publishing.');
   }
 
   const siteValue = Object.prototype.hasOwnProperty.call(data, 'site')
@@ -101,15 +101,15 @@ export async function validatePageDocument(
   const pageType = data.pageType ?? existing?.pageType ?? 'landing';
 
   if (!siteId) {
-    throw new Error('Every page must belong to a Site.');
+    throw new errors.ValidationError('Every page must belong to a Site.');
   }
 
   if (pageType === 'home' && path !== '/') {
-    throw new Error('A homepage must use the root path /.');
+    throw new errors.ValidationError('A homepage must use the root path /.');
   }
 
   if (pageType !== 'home' && path === '/') {
-    throw new Error('Only a homepage can use the root path /.');
+    throw new errors.ValidationError('Only a homepage can use the root path /.');
   }
 
   const currentIds = await currentPageIds(strapi, documentId, existing);
@@ -125,7 +125,7 @@ export async function validatePageDocument(
   );
 
   if (duplicate) {
-    throw new Error(`A page already exists at ${path} for this Site.`);
+    throw new errors.ValidationError(`A page already exists at ${path} for this Site.`);
   }
 
   if (context.action !== 'publish') {

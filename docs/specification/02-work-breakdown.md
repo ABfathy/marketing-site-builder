@@ -72,11 +72,11 @@ flowchart LR
 
 **Tasks:** `M0-08` to `M0-12`
 
-- [ ] `M0-08` Define the normalized hostname and Page path rules with examples.
-- [ ] `M0-09` Define the published delivery response shape and error semantics.
+- [x] `M0-08` Define the normalized hostname and Page path rules with examples, preferring `{siteSlug}.localhost` locally and `{siteSlug}.{ROOT_DOMAIN}` in production.
+- [x] `M0-09` Define the published delivery response shape, error semantics, and complete Site/Page population allowlist.
 - [ ] `M0-10` Define the preview entry inputs, authorization rule for the first release, and redirect policy.
 - [ ] `M0-11` Define the publish event payload and tag invalidation mapping.
-- [ ] `M0-12` Choose the test stack. Recommended: Vitest for unit/integration tests and Playwright for browser E2E.
+- [x] `M0-12` Choose Vitest for unit/integration/component tests and Playwright for browser E2E.
 
 **Acceptance:** A developer can implement the host without inventing route, status, or cache semantics.
 
@@ -86,13 +86,13 @@ flowchart LR
 
 **Tasks:** `M1-01` to `M1-07`
 
-- [ ] `M1-01` Replace the default host page with the first application shell while preserving the existing Next.js 16 conventions.
+- [x] `M1-01` Replace the default host page with the first application shell while preserving the existing Next.js 16 conventions.
 - [ ] `M1-02` Add environment validation for the CMS URL, root domain, and public delivery credential.
-- [ ] `M1-03` Add the application-level TypeScript types for Site, Page, render data, media, SEO, theme, and Page sections.
-- [ ] `M1-04` Add a server-only CMS client. Keep all Strapi credentials out of client modules.
+- [x] `M1-03` Add the application-level TypeScript types for Site, Page, render data, media, SEO, theme, and Page sections.
+- [x] `M1-04` Add a server-only CMS client. Keep all Strapi credentials out of client modules.
 - [ ] `M1-05` Add request correlation and delivery error helpers.
-- [ ] `M1-06` Add the first test runner, test scripts, and CI-friendly commands.
-- [ ] `M1-07` Document local setup and fixture assumptions in the host README.
+- [x] `M1-06` Add the first test runner, test scripts, and CI-friendly commands.
+- [x] `M1-07` Document local setup and fixture assumptions in the host README.
 
 **Tests:** environment validation, server-only import boundary, CMS non-2xx handling, typed render-data fixture parsing.
 
@@ -100,13 +100,13 @@ flowchart LR
 
 **Tasks:** `M1-08` to `M1-15`
 
-- [ ] `M1-08` Add or define the published Page delivery route/service in the CMS.
-- [ ] `M1-09` Force published status inside the public delivery path; ignore caller-controlled draft status.
-- [ ] `M1-10` Resolve the Site by platform tenant key and scope the Page by Site plus normalized path.
-- [ ] `M1-11` Populate only the Site shell, Page SEO, Page sections, and required Site-scoped relations.
-- [ ] `M1-12` Return a stable render-data shape or add a host adapter that normalizes Strapi's response.
-- [ ] `M1-13` Return safe 404 for unknown Site/Page and stable 5xx behavior for CMS failure.
-- [ ] `M1-14` Add relation checks so cross-Site Article, Author, Category, and Event records are not delivered.
+- [x] `M1-08` Add or define the published Page delivery route/service in the CMS.
+- [x] `M1-09` Force published status inside the public delivery path; ignore caller-controlled draft status.
+- [x] `M1-10` Resolve the Site by platform tenant key and scope the Page by Site plus normalized path.
+- [x] `M1-11` Populate only the Site shell, Page SEO, Page sections, and required Site-scoped relations.
+- [x] `M1-12` Return a stable render-data shape or add a host adapter that normalizes Strapi's response.
+- [x] `M1-13` Return safe 404 for unknown Site/Page and stable 5xx behavior for CMS failure.
+- [x] `M1-14` Add relation checks so cross-Site Article, Author, Category, and Event records are not delivered.
 - [ ] `M1-15` Restrict or retire broad public CRUD delivery permissions once the dedicated boundary is ready.
 
 **Tests:** public cannot retrieve draft, same path resolves differently per Site, cross-Site relation is rejected, missing Page is 404, exact response shape is stable.
@@ -115,13 +115,13 @@ flowchart LR
 
 **Tasks:** `M1-16` to `M1-22`
 
-- [ ] `M1-16` Implement a pure hostname normalizer and parser.
-- [ ] `M1-17` Implement platform root, platform subdomain, unknown host, and local path-mode classification.
-- [ ] `M1-18` Implement the tenant route or Proxy rewrite without making Proxy the Site data authority.
-- [ ] `M1-19` Implement Page path normalization shared with the delivery lookup.
-- [ ] `M1-20` Reserve platform/API/Next internal paths.
-- [ ] `M1-21` Render `/` as the Site homepage and support one nested Page path.
-- [ ] `M1-22` Add safe 404 and canonical redirect behavior.
+- [x] `M1-16` Implement a pure hostname normalizer and parser.
+- [x] `M1-17` Implement platform root, platform subdomain, unknown host, and local path-mode classification.
+- [x] `M1-18` Implement the tenant route or Proxy rewrite without making Proxy the Site data authority.
+- [x] `M1-19` Implement Page path normalization shared with the delivery lookup.
+- [x] `M1-20` Reserve platform/API/Next internal paths.
+- [x] `M1-21` Render `/` as the Site homepage and support one nested Page path.
+- [x] `M1-22` Add safe 404 and canonical redirect behavior.
 
 **Tests:** host parsing table tests, local path routing, subdomain routing, unknown host, nested path, trailing slash, traversal and reserved-path rejection.
 
@@ -129,10 +129,12 @@ flowchart LR
 
 **Tasks:** `M1-23` to `M1-26`
 
-- [ ] `M1-23` Build the Site shell with a temporary but structured header/footer.
-- [ ] `M1-24` Build the first Hero block from the seeded fixture.
-- [ ] `M1-25` Apply the first theme tokens and site metadata.
-- [ ] `M1-26` Add an end-to-end smoke test for two seeded Sites.
+- [x] `M1-23` Build the Site shell with a temporary but structured header/footer.
+- [x] `M1-24` Build the first Hero block from the seeded fixture.
+- [x] `M1-25` Apply the first theme tokens and site metadata.
+- [x] `M1-26` Add an end-to-end smoke test for two seeded Sites.
+
+**Implementation note:** The first slice now renders every currently seeded homepage block, but the full M1 gate remains open until environment validation, request correlation/error helpers, CRUD permission tightening, and CMS-backed draft/cross-Site integration tests are added.
 
 **Milestone M1 exit criteria:**
 

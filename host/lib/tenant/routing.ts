@@ -1,0 +1,37 @@
+function withoutPort(host: string): string {
+  return host.trim().toLowerCase().split(":")[0];
+}
+
+function isLocalHost(host: string): boolean {
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
+  const host = withoutPort(hostHeader);
+  const root = withoutPort(rootDomain ?? "");
+  const cleanPath = pathname === "" ? "/" : pathname;
+
+  if (isLocalHost(host)) {
+    const parts = cleanPath.split("/").filter(Boolean);
+    if (!parts.length) return null;
+    if (["api", "_next", "dashboard", "admin"].includes(parts[0])) return null;
+
+    return {
+      tenant: parts[0],
+      path: parts.length === 1 ? "/" : `/${parts.slice(1).join("/")}`,
+      source: "path" as const,
+    };
+  }
+
+  if (host.endsWith(".localhost")) {
+    const tenant = host.slice(0, -".localhost".length).split(".")[0];
+    return tenant ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
+  }
+
+  if (root && host.endsWith(`.${root}`)) {
+    const tenant = host.slice(0, -(root.length + 1)).split(".")[0];
+    return tenant ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
+  }
+
+  return null;
+}
