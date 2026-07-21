@@ -12,6 +12,8 @@
     "media:sync": "node ./scripts/sync-marketing-media.js",
     "validate:marketing": "node ./scripts/validate-marketing-fixture.js",
     "seed:marketing": "node ./scripts/seed-marketing.js",
+    "permissions:restrict": "node ./scripts/restrict-public-permissions.js",
+    "verify:m1": "node ./scripts/verify-m1-delivery.js",
     "start": "strapi start",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",

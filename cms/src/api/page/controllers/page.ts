@@ -316,8 +316,23 @@ function normalizePath(value: unknown): string {
   return path;
 }
 
+function createDeliveryRequestId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function deliveryRequestId(ctx: any): string {
+  const candidate = ctx.request.headers['x-request-id'];
+  if (typeof candidate === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(candidate)) return candidate;
+  return createDeliveryRequestId();
+}
+
 export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
   async delivery(ctx) {
+    const requestId = deliveryRequestId(ctx);
+    ctx.set('X-Request-ID', requestId);
+    strapi.log.debug(`[delivery:${requestId}] ${ctx.request.method} ${ctx.request.url}`);
+
     const configuredToken = process.env.DELIVERY_TOKEN;
     const authorization = ctx.request.headers.authorization;
 

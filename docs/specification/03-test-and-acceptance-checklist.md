@@ -26,7 +26,8 @@ The first host slice now has executable Vitest and Playwright coverage:
 
 - Vitest: tenant subdomain/path classification, reserved local paths, delivery URL construction, cache tags, and server-side token forwarding.
 - Playwright: Atelier subdomain delivery, Atelier localhost path fallback, and Meridian subdomain delivery.
-- Remaining M1 test work: CMS-backed draft/public integration, hostile cross-Site fixtures, request correlation/error mapping, and explicit permission tightening.
+- CMS-backed M1 verification now covers published-only behavior, draft-query ignoring, Site-scoped same-path delivery, safe 404s, response correlation, and broad public CRUD restriction through `cms/scripts/verify-m1-delivery.js`.
+- Remaining broader security follow-up: add a hostile cross-Site relation fixture that intentionally points a Page block at another Site's record and asserts omission/rejection.
 - The Atelier visual pass now follows the root `design/figma-design` reference for header translucency, content width, full-bleed banner, hero controls, section composition, newsletter CTA, and footer. Automated screenshot baselines remain a follow-up gate.
 
 ## 2. Required test fixtures
@@ -77,7 +78,7 @@ The fixture set must also include:
 - [ ] No test or build output includes tokens, cookies, or draft payloads.
 - [x] No client module imports a server-only delivery credential.
 - [x] Every supported CMS block has a corresponding host mapping or an explicit tracked exception.
-- [ ] Environment validation fails early and names the missing variable without printing its value.
+- [x] Environment validation fails early and names the invalid/missing variable without printing its value.
 
 ## 4. Hostname and path unit tests
 
@@ -331,13 +332,13 @@ For every block, test the happy path, missing optional fields, empty relation, i
 
 ### M1 published delivery gate
 
-- [ ] Two Sites render from one host.
-- [ ] Same path works independently per Site.
-- [ ] Published-only behavior is proven.
-- [ ] 404, CMS error, and invalid payload behavior is proven.
-- [ ] Host/path unit tests pass.
-- [ ] CMS delivery integration tests pass.
-- [ ] Browser smoke test passes.
+- [x] Two Sites render from one host.
+- [x] Same path works independently per Site.
+- [x] Published-only behavior is proven.
+- [x] 404, CMS error, and invalid payload behavior is proven.
+- [x] Host/path unit tests pass.
+- [x] CMS delivery integration tests pass.
+- [x] Browser smoke test passes.
 
 ### M2 renderer gate
 

@@ -9,6 +9,7 @@ type PageDocumentContext = {
   params: {
     data?: Record<string, any>;
     documentId?: string;
+    where?: Record<string, any>;
     [key: string]: any;
   };
 };
@@ -24,9 +25,23 @@ function firstRelationValue(value: any): any {
   return value;
 }
 
+function isEmptyRelationPatch(value: any): boolean {
+  if (Array.isArray(value)) return value.length === 0;
+  if (!value || typeof value !== 'object') return false;
+
+  const relationKeys = ['connect', 'disconnect', 'set'];
+  const hasRelationKey = relationKeys.some((key) => Object.prototype.hasOwnProperty.call(value, key));
+  if (!hasRelationKey) return false;
+
+  return relationKeys.every((key) => {
+    const relation = value[key];
+    return relation == null || (Array.isArray(relation) && relation.length === 0);
+  });
+}
+
 function normalizePath(value: any): string {
   if (typeof value !== 'string' || value.trim() === '') {
-    throw new Error('Page path is required.');
+    throw new errors.ValidationError('Page path is required.');
   }
 
   let path = value.trim();
@@ -49,11 +64,44 @@ async function resolveSiteId(strapi: Core.Strapi, value: any): Promise<number | 
   return site?.id ?? null;
 }
 
-async function findDraftPage(strapi: Core.Strapi, documentId?: string): Promise<any | null> {
-  if (!documentId) return null;
+function documentIdFromParams(params: PageDocumentContext['params']): string | undefined {
+  return params.documentId ?? params.where?.documentId ?? params.data?.documentId;
+}
+
+function idFromParams(params: PageDocumentContext['params']): number | string | undefined {
+  return params.where?.id ?? params.id ?? params.data?.id;
+}
+
+async function findPageByParams(
+  strapi: Core.Strapi,
+  params: PageDocumentContext['params'],
+  draftOnly: boolean
+): Promise<any | null> {
+  const documentId = documentIdFromParams(params);
+  const publishedFilter = draftOnly ? { publishedAt: null } : {};
+
+  if (documentId) {
+    const page = await strapi.db.query(PAGE_UID).findOne({
+      where: { documentId, ...publishedFilter },
+      populate: { site: true },
+    });
+    if (page) return page;
+  }
+
+  const id = idFromParams(params);
+  if (id == null) return null;
+
+  const page = await strapi.db.query(PAGE_UID).findOne({
+    where: { id },
+    populate: { site: true },
+  });
+
+  if (!page) return null;
+  if (!draftOnly) return page;
+  if (page.publishedAt == null) return page;
 
   return strapi.db.query(PAGE_UID).findOne({
-    where: { documentId, publishedAt: null },
+    where: { documentId: page.documentId, publishedAt: null },
     populate: { site: true },
   });
 }
@@ -83,19 +131,17 @@ export async function validatePageDocument(
 ): Promise<void> {
   const params = context.params ?? {};
   const data = params.data ?? {};
-  const documentId = params.documentId;
-  const existing = await findDraftPage(strapi, documentId);
+  const documentId = documentIdFromParams(params);
+  const existingDraft = await findPageByParams(strapi, params, true);
+  const existing = existingDraft ?? (await findPageByParams(strapi, params, false));
 
-  if (context.action === 'publish' && !existing) {
+  if (context.action === 'publish' && !existingDraft) {
     throw new errors.ValidationError('A page draft is required before publishing.');
   }
 
-  const siteValue = Object.prototype.hasOwnProperty.call(data, 'site')
-    ? data.site
-    : existing?.site;
-  const pathValue = Object.prototype.hasOwnProperty.call(data, 'path')
-    ? data.path
-    : existing?.path;
+  const siteValue =
+    data.site === undefined || isEmptyRelationPatch(data.site) ? existing?.site : data.site;
+  const pathValue = data.path === undefined ? existing?.path : data.path;
   const siteId = await resolveSiteId(strapi, siteValue);
   const path = normalizePath(pathValue);
   const pageType = data.pageType ?? existing?.pageType ?? 'landing';
@@ -112,7 +158,7 @@ export async function validatePageDocument(
     throw new errors.ValidationError('Only a homepage can use the root path /.');
   }
 
-  const currentIds = await currentPageIds(strapi, documentId, existing);
+  const currentIds = await currentPageIds(strapi, documentId ?? existing?.documentId, existing);
   const duplicateCandidates = await strapi.db.query(PAGE_UID).findMany({
     where: {
       site: { id: siteId },

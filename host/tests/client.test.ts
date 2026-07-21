@@ -27,7 +27,8 @@ describe("CMS delivery client", () => {
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2F");
     expect(requestOptions.cache).toBe("no-store");
-    expect(requestOptions.headers).toEqual({ Accept: "application/json" });
+    expect(requestOptions.headers).toMatchObject({ Accept: "application/json" });
+    expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
   });
 
   it("sends the server-only delivery token when configured", async () => {
@@ -44,7 +45,45 @@ describe("CMS delivery client", () => {
     await getDeliveryPage("test", "/about");
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2Fabout");
-    expect(requestOptions.headers).toEqual({ Accept: "application/json", Authorization: "Bearer secret" });
+    expect(requestOptions.headers).toMatchObject({
+      Accept: "application/json",
+      Authorization: "Bearer secret",
+    });
+    expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
     expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:test", "site-page:test:/about"] });
+  });
+
+  it("maps upstream failures to a safe correlated delivery error", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const fetchMock = vi.fn().mockResolvedValue({ status: 503, ok: false });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(getDeliveryPage("upstream-error", "/")).rejects.toMatchObject({
+      name: "CmsDeliveryError",
+      code: "CMS_UPSTREAM_ERROR",
+      status: 502,
+      upstreamStatus: 503,
+    });
+    expect(fetchMock.mock.calls[0][1].headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
+  });
+
+  it("maps transport failures and malformed payloads without exposing upstream details", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("connection refused"))
+      .mockResolvedValueOnce({ status: 200, ok: true, json: async () => ({ data: {} }) });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(getDeliveryPage("transport-error", "/")).rejects.toMatchObject({
+      code: "CMS_UNAVAILABLE",
+      status: 503,
+    });
+    await expect(getDeliveryPage("invalid-payload", "/")).rejects.toMatchObject({
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+    });
   });
 });

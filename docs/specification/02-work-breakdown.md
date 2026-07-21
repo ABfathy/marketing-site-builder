@@ -87,10 +87,10 @@ flowchart LR
 **Tasks:** `M1-01` to `M1-07`
 
 - [x] `M1-01` Replace the default host page with the first application shell while preserving the existing Next.js 16 conventions.
-- [ ] `M1-02` Add environment validation for the CMS URL, root domain, and public delivery credential.
+- [x] `M1-02` Add environment validation for the CMS URL, root domain, and public delivery credential.
 - [x] `M1-03` Add the application-level TypeScript types for Site, Page, render data, media, SEO, theme, and Page sections.
 - [x] `M1-04` Add a server-only CMS client. Keep all Strapi credentials out of client modules.
-- [ ] `M1-05` Add request correlation and delivery error helpers.
+- [x] `M1-05` Add request correlation and delivery error helpers.
 - [x] `M1-06` Add the first test runner, test scripts, and CI-friendly commands.
 - [x] `M1-07` Document local setup and fixture assumptions in the host README.
 
@@ -107,7 +107,7 @@ flowchart LR
 - [x] `M1-12` Return a stable render-data shape or add a host adapter that normalizes Strapi's response.
 - [x] `M1-13` Return safe 404 for unknown Site/Page and stable 5xx behavior for CMS failure.
 - [x] `M1-14` Add relation checks so cross-Site Article, Author, Category, and Event records are not delivered.
-- [ ] `M1-15` Restrict or retire broad public CRUD delivery permissions once the dedicated boundary is ready.
+- [x] `M1-15` Restrict or retire broad public CRUD delivery permissions once the dedicated boundary is ready.
 
 **Tests:** public cannot retrieve draft, same path resolves differently per Site, cross-Site relation is rejected, missing Page is 404, exact response shape is stable.
 
@@ -134,15 +134,15 @@ flowchart LR
 - [x] `M1-25` Apply the first theme tokens and site metadata.
 - [x] `M1-26` Add an end-to-end smoke test for two seeded Sites.
 
-**Implementation note:** The first slice now renders every currently seeded homepage block, but the full M1 gate remains open until environment validation, request correlation/error helpers, CRUD permission tightening, and CMS-backed draft/cross-Site integration tests are added.
+**Implementation note:** The first slice now renders every currently seeded homepage block. Environment validation, request correlation/error mapping, CRUD permission tightening, and the CMS-backed published/draft/Site-scope integration check are now implemented; hostile cross-Site fixture coverage remains a broader security follow-up.
 
 **Milestone M1 exit criteria:**
 
-- [ ] Two Sites render from one Next.js process.
-- [ ] `/` is scoped correctly per Site.
-- [ ] Public mode receives published data only.
-- [ ] A missing Page is a safe 404.
-- [ ] Unit and integration tests pass.
+- [x] Two Sites render from one Next.js process.
+- [x] `/` is scoped correctly per Site.
+- [x] Public mode receives published data only.
+- [x] A missing Page is a safe 404.
+- [x] Unit and integration tests pass.
 
 ## 6. M2 - Complete marketing renderer
 

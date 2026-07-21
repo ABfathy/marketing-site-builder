@@ -35,6 +35,7 @@ Copy `host/.env.example` to `host/.env.local` for the selected deployment enviro
 | `STRAPI_DELIVERY_TOKEN` | unset | Optional server-to-server delivery token |
 | `ROOT_DOMAIN` | unset | Production platform root domain; subdomain routing is enabled when set |
 | `DELIVERY_CACHE_STAGE` | `development` | `development`, `staging`, or `production` cache policy |
+| `DELIVERY_TOKEN_REQUIRED` | `false` | Fail host startup/request validation when no delivery token is configured |
 
 Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. The first newsletter form is intentionally a dummy interaction and does not send email.
 
@@ -53,6 +54,12 @@ npm run lint
 npm test
 npm run build
 npm run test:e2e
+```
+
+With Strapi running, the CMS-backed M1 contract check is:
+
+```bash
+npm --prefix cms run verify:m1
 ```
 
 The Playwright suite expects the local Strapi fixture to be running and covers both local URL shapes plus two seeded tenants. Install the browser once with `npx playwright install chromium chromium-headless-shell` if Playwright reports a missing runtime.

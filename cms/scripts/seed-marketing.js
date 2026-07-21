@@ -6,6 +6,7 @@ const mime = require('mime-types');
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
 const { themes } = require('../data/marketing-content');
 const marketingMedia = require('../data/marketing-media.json');
+const { PUBLIC_DELIVERY_MODELS, restrictPublicPermissions } = require('./public-permissions');
 
 const UIDS = {
   organization: 'api::organization.organization',
@@ -92,23 +93,6 @@ async function saveDocument(uid, existing, data, publish = true) {
 
 async function upsert(uid, where, data, publish = true) {
   return saveDocument(uid, await findOne(uid, where), data, publish);
-}
-
-async function setPublicPermissions(models) {
-  const publicRole = await strapi.query('plugin::users-permissions.role').findOne({ where: { type: 'public' } });
-  for (const model of models) {
-    for (const action of ['find', 'findOne']) {
-      const permissionAction = `api::${model}.${model}.${action}`;
-      const existing = await strapi.db.connection('up_permissions as permission')
-        .join('up_permissions_role_lnk as role_link', 'role_link.permission_id', 'permission.id')
-        .where({ 'permission.action': permissionAction, 'role_link.role_id': publicRole.id })
-        .first('permission.id');
-      if (!existing) {
-        const permission = await strapi.query('plugin::users-permissions.permission').create({ data: { action: permissionAction } });
-        await strapi.db.connection('up_permissions_role_lnk').insert({ permission_id: permission.id, role_id: publicRole.id });
-      }
-    }
-  }
 }
 
 async function cleanupRemovedArticleBodyBlocks(site, definition) {
@@ -453,7 +437,7 @@ async function reconcileSiteRecords(site, definition, records) {
 }
 
 async function run() {
-  await setPublicPermissions(['site', 'page', 'article', 'author', 'category', 'event']);
+  await restrictPublicPermissions(strapi, PUBLIC_DELIVERY_MODELS);
   const organization = await upsert(UIDS.organization, { slug: 'marketing-concepts' }, {
     name: 'Marketing Concepts',
     slug: 'marketing-concepts',

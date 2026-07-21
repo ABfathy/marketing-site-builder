@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { getHostEnvironment } from "./lib/env";
+
+const cmsUrl = new URL(getHostEnvironment().cmsUrl);
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -7,9 +10,9 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: new URL(process.env.STRAPI_URL ?? "http://localhost:1337").protocol.replace(":", "") as "http" | "https",
-        hostname: new URL(process.env.STRAPI_URL ?? "http://localhost:1337").hostname,
-        port: new URL(process.env.STRAPI_URL ?? "http://localhost:1337").port,
+        protocol: cmsUrl.protocol.replace(":", "") as "http" | "https",
+        hostname: cmsUrl.hostname,
+        port: cmsUrl.port,
         pathname: "/**",
       },
     ],
