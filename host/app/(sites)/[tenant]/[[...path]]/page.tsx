@@ -1,31 +1,22 @@
-import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getDeliveryPage } from "@/lib/cms/client";
+import { buildMetadataForRequest, routePath } from "@/lib/site/metadata";
 import { SitePage } from "@/components/site/site-page";
 
 type SiteRouteProps = {
   params: Promise<{ tenant: string; path?: string[] }>;
 };
 
-function routePath(path?: string[]) {
-  return path?.length ? `/${path.join("/")}` : "/";
-}
-
-export async function generateMetadata({ params }: SiteRouteProps): Promise<Metadata> {
+export async function generateMetadata({ params }: SiteRouteProps) {
   const { tenant, path } = await params;
-  const data = await getDeliveryPage(tenant, routePath(path));
+  const normalizedPath = routePath(path);
+  const data = await getDeliveryPage(tenant, normalizedPath);
   if (!data) return {};
 
-  const seo = data.page.seo ?? data.site.defaultSeo;
-  return {
-    title: seo?.metaTitle ?? data.page.title,
-    description: seo?.metaDescription ?? data.site.siteDescription ?? undefined,
-    openGraph: {
-      title: seo?.metaTitle ?? data.page.title,
-      description: seo?.metaDescription ?? data.site.siteDescription ?? undefined,
-      images: seo?.shareImage?.url ? [{ url: seo.shareImage.url }] : undefined,
-    },
-  };
+  const requestHeaders = await headers();
+  const requestHost = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  return buildMetadataForRequest(data, requestHost);
 }
 
 export default async function TenantPage({ params }: SiteRouteProps) {

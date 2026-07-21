@@ -55,6 +55,7 @@ const atelierArticles = [
 
 const atelier = {
   key: 'atelier',
+  sectionOrder: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
   siteName: 'Atelier Demo',
   siteSlug: 'atelier-demo',
   description: 'An independent publication exploring design, craft, culture, and considered living since 2014.',
@@ -127,6 +128,7 @@ const meridianArticles = [
 
 const meridian = {
   key: 'meridian',
+  sectionOrder: ['hero', 'feed:stories', 'people-feed', 'image-banner', 'feed:field-notes', 'event-feed', 'feed:signals', 'faq', 'newsletter'],
   siteName: 'Meridian Demo',
   siteSlug: 'meridian-demo',
   description: 'Global intelligence and strategic analysis for professionals navigating an uncertain world.',
@@ -194,6 +196,7 @@ const signalArticles = [
 
 const signal = {
   key: 'signal',
+  sectionOrder: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
   siteName: 'Signal Demo',
   siteSlug: 'signal-demo',
   description: 'An independent publication for people making sense of what comes next.',

@@ -1,0 +1,39 @@
+import type { CmsEvent, EventFeedSection } from "@/lib/cms/types";
+import { EmptyState, SectionHeading } from "../shared";
+import type { BlockRenderProps } from "../types";
+
+function eventDate(event: CmsEvent) {
+  if (!event.startAt) return { day: "—", month: "" };
+  const date = new Date(event.startAt);
+  return { day: date.toLocaleDateString("en", { day: "2-digit" }), month: date.toLocaleDateString("en", { month: "short" }) };
+}
+
+export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {
+  const designContext = { design: context.designKey, theme: context.theme };
+  const events = section.events.slice(0, section.limit ?? section.events.length);
+  return (
+    <section id={section.anchorId ?? undefined} className={`block-event-feed content-section event-section event-section-${section.layout ?? "list"} event-section-${context.designKey} page-width`}>
+      <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
+      {!events.length ? <EmptyState label="No upcoming events are available yet." /> : null}
+      <div className={`event-list event-list-${section.layout ?? "list"}`}>
+        {events.map((event) => {
+          const date = eventDate(event);
+          return (
+            <article className="event-row" key={event.documentId ?? event.slug ?? event.title}>
+              <div className="event-date"><strong>{date.day}</strong><span>{date.month}</span></div>
+              <div className="event-divider" aria-hidden="true" />
+              <div className="event-details"><p className="event-type">{event.eventType ?? "Event"}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
+              <div className="event-time">{event.timeLabel ?? "Details soon"}</div>
+              <span className={`event-register event-status-${event.registrationStatus ?? "open"}`}>{event.registrationStatus === "sold-out" ? "Sold out" : event.registrationStatus === "closed" ? "Closed" : "Register →"}</span>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function EventFeedBlock(props: BlockRenderProps) {
+  if (props.section.__component !== "blocks.event-feed") return null;
+  return <EventFeedRenderer section={props.section} context={props.context} />;
+}

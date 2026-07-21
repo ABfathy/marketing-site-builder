@@ -14,6 +14,7 @@
     "seed:marketing": "node ./scripts/seed-marketing.js",
     "permissions:restrict": "node ./scripts/restrict-public-permissions.js",
     "verify:m1": "node ./scripts/verify-m1-delivery.js",
+    "verify:m2": "node ./scripts/verify-m2-renderer.js",
     "start": "strapi start",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",

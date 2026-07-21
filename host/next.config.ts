@@ -4,6 +4,8 @@ import { getHostEnvironment } from "./lib/env";
 const cmsUrl = new URL(getHostEnvironment().cmsUrl);
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
+  devIndicators: false,
   turbopack: {
     root: process.cwd(),
   },

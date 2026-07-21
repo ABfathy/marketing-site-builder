@@ -182,7 +182,7 @@ export type PageSection =
   | NewsletterSection;
 
 export type BrandTheme = {
-  preset?: "atelier" | "meridian" | "signal";
+  preset?: string | null;
   backgroundColor?: string | null;
   surfaceColor?: string | null;
   surfaceAltColor?: string | null;

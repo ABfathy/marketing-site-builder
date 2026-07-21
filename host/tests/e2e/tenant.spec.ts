@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+function tenantUrl(tenant: string) {
+  const base = new URL(test.info().project.use.baseURL ?? "http://localhost:3000");
+  return `${base.protocol}//${tenant}.localhost${base.port ? `:${base.port}` : ""}/`;
+}
+
 test("renders the published Atelier tenant through the local subdomain shape", async ({ page }) => {
-  await page.goto("http://atelier-demo.localhost:3000/");
+  await page.goto(tenantUrl("atelier-demo"));
   await expect(page).toHaveTitle("Atelier Demo");
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest Stories" })).toBeVisible();
@@ -13,7 +18,45 @@ test("renders the same tenant through the localhost path fallback", async ({ pag
 });
 
 test("renders a second tenant from the same host process", async ({ page }) => {
-  await page.goto("http://meridian-demo.localhost:3000/");
+  await page.goto(tenantUrl("meridian-demo"));
   await expect(page).toHaveTitle("Meridian Demo");
   await expect(page.getByRole("heading", { name: "The Coming Decade of Decentralised Infrastructure" })).toBeVisible();
+});
+
+test("renders Signal and preserves the CMS section order", async ({ page }) => {
+  await page.goto("/signal-demo");
+  await expect(page.locator('[data-design="signal"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
+  await expect(page.locator("main > section")).toHaveCount(9);
+  expect(await page.locator("main > section").evaluateAll((sections) => sections.map((section) => section.className.split(" ")[0]))).toEqual([
+    "block-hero",
+    "block-article-feed",
+    "block-article-feed",
+    "block-article-feed",
+    "block-image-banner",
+    "block-event-feed",
+    "block-people-feed",
+    "block-faq-section",
+    "block-newsletter-cta",
+  ]);
+});
+
+test("CMS hero variant changes select a different structural renderer class", async ({ page }) => {
+  for (const [tenant, variant] of [["atelier-demo", "full-bleed"], ["meridian-demo", "split"], ["signal-demo", "orbit"]] as const) {
+    await page.goto(`/${tenant}`);
+    await expect(page.locator(`.block-hero.hero-variant-${variant}`)).toBeVisible();
+  }
+});
+
+test("FAQ and newsletter blocks keep their CMS-driven interactions", async ({ page }) => {
+  await page.goto("/signal-demo");
+  const faqQuestion = page.locator(".faq-question").first();
+  await faqQuestion.click();
+  await expect(faqQuestion).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".faq-answer").first()).toBeVisible();
+
+  const newsletter = page.locator(".newsletter-section");
+  await newsletter.locator("input[type=email]").fill("reader@example.com");
+  await newsletter.locator("button[type=submit]").click();
+  await expect(newsletter.locator("button[type=submit]")).toHaveText("You’re on the list. See you Thursday.");
 });

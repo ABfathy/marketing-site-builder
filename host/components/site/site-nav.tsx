@@ -3,14 +3,15 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { CmsSite } from "@/lib/cms/types";
+import type { RegisteredDesignKey } from "@/lib/theme/resolve";
 import { SiteLink } from "./site-link";
 
-export function SiteNav({ site }: { site: CmsSite }) {
+export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDesignKey }) {
   const [open, setOpen] = useState(false);
   const navigation = site.navigation;
 
   return (
-    <header className="site-nav">
+    <header className={`site-nav site-nav-${design} site-nav-variant-${navigation?.variant ?? "standard"}`}>
       <div className="site-nav-inner">
         <a className="site-brand" href="#top" aria-label={`${site.name} home`}>
           {site.logo?.url ? (

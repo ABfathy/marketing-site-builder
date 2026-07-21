@@ -317,7 +317,33 @@ function buildPageSections(definition, records, media) {
     quote: definition.newsletter.quote || null,
   });
 
-  return sections;
+  const sectionByKey = new Map();
+  sections.forEach((section) => {
+    const key = section.__component === 'blocks.hero'
+      ? 'hero'
+      : section.__component === 'blocks.article-feed'
+        ? `feed:${section.anchorId}`
+        : section.__component === 'blocks.image-banner'
+          ? 'image-banner'
+          : section.__component === 'blocks.event-feed'
+            ? 'event-feed'
+            : section.__component === 'blocks.people-feed'
+              ? 'people-feed'
+              : section.__component === 'blocks.faq-section'
+                ? 'faq'
+                : 'newsletter';
+    sectionByKey.set(key, section);
+  });
+
+  const defaultOrder = ['hero', ...definition.feeds.map((feed) => `feed:${feed.anchorId}`), 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'];
+  const sectionOrder = definition.sectionOrder || defaultOrder;
+  const unknownKeys = sectionOrder.filter((key) => !sectionByKey.has(key));
+  const missingKeys = [...sectionByKey.keys()].filter((key) => !sectionOrder.includes(key));
+  if (unknownKeys.length || missingKeys.length || new Set(sectionOrder).size !== sectionOrder.length) {
+    throw new Error(`Invalid section order for ${definition.key}. Unknown: ${unknownKeys.join(', ') || 'none'}; missing: ${missingKeys.join(', ') || 'none'}.`);
+  }
+
+  return sectionOrder.map((key) => sectionByKey.get(key));
 }
 
 async function findHomepage(site) {
