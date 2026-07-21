@@ -1,5 +1,5 @@
 import type { ArticleFeedSection } from "@/lib/cms/types";
-import { ArticleCard, EmptyState, SectionHeading } from "../shared";
+import { ArticleCard, EmptyState, Media, SectionHeading } from "../shared";
 import type { BlockRenderProps } from "../types";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {
@@ -17,9 +17,15 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
           {articles.map((article, index) => (
             <a className="article-list-row" href={article.slug ? `/articles/${article.slug}` : "#"} key={article.documentId ?? article.slug ?? article.title}>
               <span className="article-list-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="article-list-title">{article.title}</span>
-              <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span>
+              <span className="article-list-title-wrap">
+                {context.designKey === "meridian" ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
+                <span className="article-list-title">{article.title}</span>
+                {context.designKey === "meridian" && article.description ? <span className="article-list-excerpt">{article.description}</span> : null}
+                {context.designKey === "signal" && section.showSignalScore && article.signalScore != null ? <span className="article-list-meter"><span style={{ width: `${article.signalScore}%` }} /></span> : null}
+              </span>
+              {context.designKey !== "meridian" ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
               <span className="article-list-date">{article.displayDate ? new Date(article.displayDate).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }) : null}</span>
+              {context.designKey === "meridian" && section.showCover !== false ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" /></span> : null}
             </a>
           ))}
         </div>

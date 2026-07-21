@@ -8,6 +8,15 @@ function eventDate(event: CmsEvent) {
   return { day: date.toLocaleDateString("en", { day: "2-digit" }), month: date.toLocaleDateString("en", { month: "short" }) };
 }
 
+function eventAction(event: CmsEvent, design: BlockRenderProps["context"]["designKey"]) {
+  if (design !== "signal") {
+    return event.registrationStatus === "sold-out" ? "Sold out" : event.registrationStatus === "closed" ? "Closed" : "Register →";
+  }
+  if (event.seatsRemaining != null) return `${event.seatsRemaining} seats left`;
+  if (event.eventType === "Gathering") return "Join the table";
+  return "Tickets open";
+}
+
 export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {
   const designContext = { design: context.designKey, theme: context.theme };
   const events = section.events.slice(0, section.limit ?? section.events.length);
@@ -24,7 +33,7 @@ export function EventFeedRenderer({ section, context }: { section: EventFeedSect
               <div className="event-divider" aria-hidden="true" />
               <div className="event-details"><p className="event-type">{event.eventType ?? "Event"}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
               <div className="event-time">{event.timeLabel ?? "Details soon"}</div>
-              <span className={`event-register event-status-${event.registrationStatus ?? "open"}`}>{event.registrationStatus === "sold-out" ? "Sold out" : event.registrationStatus === "closed" ? "Closed" : "Register →"}</span>
+              <span className={`event-register event-status-${event.registrationStatus ?? "open"}`}>{eventAction(event, context.designKey)}</span>
             </article>
           );
         })}

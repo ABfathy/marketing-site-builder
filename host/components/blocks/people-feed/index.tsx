@@ -20,7 +20,7 @@ export function PeopleFeedRenderer({ section, context }: { section: PeopleFeedSe
               <h3>{person.name}</h3>
               <span className="person-role">{person.role ?? person.focus}</span>
               {person.bio ? <p className="person-bio">{person.bio}</p> : null}
-              {section.showCoverage && person.coverage != null ? <div className="coverage"><span>Coverage</span><strong>{person.coverage}%</strong></div> : null}
+              {section.showCoverage && person.coverage != null ? <div className="coverage"><span>{person.focus ?? "Coverage"}</span><span className="coverage-meter"><span style={{ width: `${person.coverage}%` }} /></span><strong>{person.coverage}%</strong></div> : null}
             </article>
           ))}
         </div>
