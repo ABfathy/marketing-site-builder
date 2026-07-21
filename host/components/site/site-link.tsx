@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import type { CmsLink } from "@/lib/cms/types";
 
 function usableHref(href: string) {
@@ -8,7 +9,7 @@ function usableHref(href: string) {
   return "#";
 }
 
-export function SiteLink({ link, className = "" }: { link?: CmsLink | null; className?: string }) {
+export function SiteLink({ link, className = "", onClick }: { link?: CmsLink | null; className?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   if (!link) return null;
 
   return (
@@ -17,6 +18,7 @@ export function SiteLink({ link, className = "" }: { link?: CmsLink | null; clas
       href={usableHref(link.href)}
       target={link.openInNewTab ? "_blank" : undefined}
       rel={link.openInNewTab ? "noopener noreferrer" : undefined}
+      onClick={onClick}
     >
       {link.label}
     </a>

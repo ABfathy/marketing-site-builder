@@ -1,0 +1,235 @@
+.root {
+  padding: 56px 0 24px;
+  border-top: 0;
+  background: var(--site-text);
+  color: var(--site-bg);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  padding-bottom: 40px;
+}
+
+.intro {
+  grid-column: span 2;
+}
+
+.brand {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--site-bg);
+  font-family: var(--site-heading-font, var(--font-playfair)), Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+}
+
+.brandAccent {
+  color: var(--site-accent);
+}
+
+.introDescription {
+  max-width: 320px;
+  margin: 0;
+  color: color-mix(in srgb, var(--site-bg) 48%, transparent);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.note {
+  display: block;
+  margin-top: 12px;
+  color: var(--site-primary);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.columns {
+  display: contents;
+}
+
+.columnHeading {
+  margin: 0 0 20px;
+  color: color-mix(in srgb, var(--site-bg) 32%, transparent);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.link {
+  display: flex;
+  margin: 0 0 10px;
+  color: color-mix(in srgb, var(--site-bg) 52%, transparent);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+.link:hover {
+  color: var(--site-bg);
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--site-bg) 10%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 32%, transparent);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.bottomLinks {
+  display: flex;
+  gap: 24px;
+}
+
+.legalLink {
+  font-size: 12px;
+}
+
+.meridian {
+  border-top: 1px solid var(--site-border);
+  background: var(--site-surface);
+  color: var(--site-text);
+}
+
+.meridian .brand {
+  color: var(--site-text);
+  font-family: var(--site-heading-font, var(--font-playfair)), Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.meridian .introDescription {
+  color: var(--site-muted);
+}
+
+.meridian .columnHeading,
+.meridian .link,
+.meridian .bottom {
+  color: var(--site-muted);
+}
+
+.meridian .link:hover {
+  color: var(--site-text);
+}
+
+.signal {
+  padding: 54px 0 25px;
+  background: var(--site-text);
+  color: color-mix(in srgb, var(--site-bg) 62%, transparent);
+}
+
+.signal .main {
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  padding-bottom: 46px;
+}
+
+.signal .intro {
+  grid-column: auto;
+}
+
+.signal .brand {
+  color: var(--site-bg);
+  font-family: var(--site-heading-font, sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.07em;
+  line-height: 1;
+}
+
+.signal .brandAccent {
+  color: var(--site-accent);
+}
+
+.signal .introDescription {
+  max-width: 260px;
+  margin-top: 17px;
+  color: color-mix(in srgb, var(--site-bg) 62%, transparent);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.signal .columnHeading {
+  margin-bottom: 5px;
+  color: var(--site-secondary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.signal .link {
+  margin: 0;
+  color: color-mix(in srgb, var(--site-bg) 62%, transparent);
+  font-size: 12px;
+}
+
+.signal .link:hover {
+  color: var(--site-bg);
+}
+
+.signal .bottom {
+  padding-top: 21px;
+  border-top-color: color-mix(in srgb, var(--site-bg) 12%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 62%, transparent);
+  font-size: 10px;
+}
+
+.signal .note {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .main {
+    display: block;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .bottom {
+    display: block;
+  }
+
+  .bottomLinks {
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .signal .main {
+    display: block;
+  }
+
+  .signal .columns {
+    gap: 32px 20px;
+  }
+
+  .signal .bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition-duration: .01ms;
+  }
+}

@@ -1,0 +1,677 @@
+.root {
+  position: relative;
+  display: flex;
+  min-height: 580px;
+  height: 100svh;
+  align-items: end;
+  overflow: hidden;
+  background: var(--site-surface-alt);
+  color: var(--site-bg);
+}
+
+.fullBleed {
+  display: flex;
+}
+
+.atelier {
+  --hero-preset: atelier;
+}
+
+.image,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.imageElement {
+  object-fit: cover;
+}
+
+.shade {
+  background: linear-gradient(to top, color-mix(in srgb, var(--site-text) 88%, transparent) 0%, color-mix(in srgb, var(--site-text) 15%, transparent) 55%, transparent 100%), linear-gradient(to right, color-mix(in srgb, var(--site-text) 40%, transparent) 0%, transparent 65%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 40px 96px;
+}
+
+.copy {
+  max-width: 760px;
+}
+
+.copy h1 {
+  max-width: 720px;
+  margin: 0 0 20px;
+  color: var(--site-bg);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.copy h1 em {
+  font-style: normal;
+}
+
+.description {
+  max-width: 520px;
+  margin: 0 0 32px;
+  color: color-mix(in srgb, var(--site-bg) 65%, transparent);
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta {
+  padding: 12px 24px;
+  border: 1px solid color-mix(in srgb, var(--site-bg) 35%, transparent);
+  border-radius: 999px;
+  color: var(--site-bg);
+}
+
+.cta:hover {
+  border-color: var(--site-bg);
+  color: var(--site-bg);
+}
+
+.secondaryCta {
+  min-height: 40px;
+  padding: 12px 18px;
+  color: var(--site-bg);
+}
+
+.controls {
+  position: absolute;
+  z-index: 1;
+  right: 40px;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.arrow {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--site-bg) 35%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--site-bg);
+  font-size: 16px;
+}
+
+.arrow:hover {
+  border-color: var(--site-bg);
+  background: color-mix(in srgb, var(--site-bg) 10%, transparent);
+}
+
+.arrow:first-of-type:hover {
+  transform: translateX(-2px);
+}
+
+.arrow:last-of-type:hover {
+  transform: translateX(2px);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  position: relative;
+  width: 10px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-bg) 30%, transparent);
+}
+
+.dot::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.dot:hover {
+  transform: scaleY(2);
+}
+
+.dotActive {
+  width: 28px;
+  background: var(--site-bg);
+}
+
+.splitCopy {
+  position: relative;
+}
+
+.splitIndex {
+  position: absolute;
+  top: 50%;
+  left: 40px;
+  color: color-mix(in srgb, var(--site-primary) 7%, transparent);
+  font-family: var(--site-heading-font), sans-serif;
+  font-size: clamp(10rem, 18vw, 18rem);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-55%);
+  user-select: none;
+}
+
+.splitCopy > .copy,
+.splitCopy > .controls {
+  position: relative;
+  z-index: 1;
+}
+
+.splitTag {
+  position: absolute;
+  z-index: 2;
+  right: 24px;
+  bottom: 24px;
+  padding: 5px 10px;
+  background: var(--site-primary);
+  color: var(--site-bg);
+  font-family: var(--site-label-font), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.split .controls {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  margin-top: 48px;
+}
+
+.orbit .controls {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  margin-top: 22px;
+}
+
+.controlsCount {
+  color: var(--site-muted);
+  font-family: var(--site-label-font), monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.orbit {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(430px, 1.12fr);
+  min-height: 770px;
+  height: auto;
+  align-items: center;
+  gap: clamp(44px, 7vw, 110px);
+  padding: 148px 0 54px;
+  overflow: visible;
+  background: var(--site-bg);
+  color: var(--site-text);
+}
+
+.signal.orbit .copy {
+  max-width: 620px;
+}
+
+.signal.orbit .copy h1 {
+  max-width: 620px;
+  color: var(--site-text);
+  font-size: clamp(3.75rem, 7.2vw, 7.8rem);
+  line-height: .88;
+}
+
+.signal.orbit .description {
+  max-width: 470px;
+  margin: 31px 0 32px;
+  color: var(--site-muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.signal.orbit .cta {
+  padding: 15px 23px;
+  border: 0;
+  background: var(--site-text);
+  color: var(--site-surface);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.signal.orbit .secondaryCta {
+  padding: 14px 20px;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  color: var(--site-text);
+  font-family: var(--site-label-font), monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.signal.orbit .controls {
+  justify-content: space-between;
+  color: var(--site-text);
+  transform: rotate(-2.2deg);
+}
+
+.signal.orbit .arrow {
+  width: 35px;
+  height: 35px;
+  border-color: var(--site-border);
+  color: var(--site-text);
+}
+
+.signal.orbit .progress {
+  flex: 1;
+  justify-content: center;
+  order: 2;
+  gap: 6px;
+}
+
+.signal.orbit .arrow:first-of-type {
+  order: 3;
+}
+
+.signal.orbit .arrow:last-of-type {
+  order: 4;
+}
+
+.signal.orbit .dot {
+  width: 30px;
+  height: 5px;
+  background: var(--site-border);
+}
+
+.signal.orbit .dotActive {
+  background: var(--site-accent);
+}
+
+.signalCopy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding-left: max(24px, calc((100vw - 1180px) / 2));
+}
+
+.signalCopy :global(.eyebrow) {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 27px;
+  color: var(--site-primary);
+  letter-spacing: .05em;
+}
+
+.signalCopy :global(.eyebrow)::before {
+  width: 23px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--site-accent);
+  content: "";
+}
+
+.signalCopy .copy h1 em {
+  color: var(--site-primary);
+}
+
+.signalAside {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding-right: max(24px, calc((100vw - 1180px) / 2));
+}
+
+.orbitCard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: .91;
+  padding: 15px;
+  border-radius: 42% 42% 34px 34px;
+  background: var(--site-primary);
+  box-shadow: 18px 25px 0 color-mix(in srgb, var(--site-text) 8%, transparent);
+  transform: rotate(2.2deg);
+}
+
+.orbitMedia {
+  position: absolute;
+  inset: 15px;
+  overflow: hidden;
+  border-radius: 36% 36% 24px 24px;
+}
+
+.orbitImage {
+  object-fit: cover;
+  transform: rotate(-2.2deg) scale(1.01);
+}
+
+.orbitLabel {
+  position: absolute;
+  top: 33px;
+  left: -30px;
+  padding: 13px 17px;
+  border: 3px solid var(--site-bg);
+  border-radius: 999px;
+  background: var(--site-secondary);
+  color: var(--site-text);
+  font-size: 11px;
+  font-weight: 800;
+  transform: rotate(-7deg);
+}
+
+.orbitMetric {
+  position: absolute;
+  right: -27px;
+  bottom: 26px;
+  display: flex;
+  width: 145px;
+  height: 145px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px;
+  border-radius: 50%;
+  background: var(--site-accent);
+  box-shadow: 0 0 0 8px var(--site-bg);
+  color: var(--site-text);
+  text-align: center;
+  transform: rotate(6deg);
+}
+
+.orbitMetric strong {
+  font-family: var(--site-heading-font), sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.orbitMetric span {
+  margin-top: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.orbitCaption {
+  position: absolute;
+  bottom: 31px;
+  left: 35px;
+  max-width: 190px;
+  margin: 0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  transform: rotate(-2.2deg);
+}
+
+.orbitRing {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--site-primary) 25%, transparent);
+  border-radius: 50%;
+}
+
+.orbitRingOne {
+  top: 26%;
+  right: 11%;
+  width: 410px;
+  height: 410px;
+}
+
+.orbitRingTwo {
+  top: 13%;
+  right: 2%;
+  width: 620px;
+  height: 620px;
+  border-color: color-mix(in srgb, var(--site-accent) 25%, transparent);
+}
+
+.meridian.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100svh;
+  min-height: 580px;
+  align-items: stretch;
+  background: var(--site-surface);
+}
+
+.meridian.split .splitCopy {
+  display: flex;
+  align-self: stretch;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 64px;
+  overflow: hidden;
+}
+
+.meridian.split .copy {
+  max-width: 480px;
+}
+
+.meridian.split .copy h1 {
+  max-width: 480px;
+  color: var(--site-text);
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+
+.meridian.split .description {
+  max-width: 400px;
+  margin-bottom: 32px;
+  color: var(--site-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.meridian.split .cta {
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--site-primary);
+  border-radius: 0;
+  color: var(--site-primary);
+}
+
+.meridian.split .secondaryCta {
+  color: var(--site-muted);
+}
+
+.meridian.split .image {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  min-height: 100%;
+  background: var(--site-surface-alt);
+}
+
+.meridian.split .splitTag {
+  bottom: 24px;
+}
+
+.meridian.split .arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  border-color: var(--site-border);
+  color: var(--site-muted);
+}
+
+.meridian.split .dot {
+  border-radius: 2px;
+  background: var(--site-border);
+}
+
+.meridian.split .dotActive {
+  background: var(--site-primary);
+}
+
+.meridian.split .controls {
+  right: auto;
+  bottom: auto;
+}
+
+@media (max-width: 900px) {
+  .content {
+    padding-inline: 32px;
+  }
+
+  .controls {
+    right: 32px;
+  }
+
+  .orbit {
+    grid-template-columns: 1fr;
+    gap: 57px;
+    padding: 130px 0 76px;
+  }
+
+  .signalCopy {
+    padding: 0 max(16px, calc((100% - 700px) / 2));
+  }
+
+  .signalAside {
+    width: min(100% - 32px, 560px);
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .orbitCard {
+    width: 100%;
+  }
+
+  .orbitRingOne {
+    top: 48%;
+    right: 5%;
+  }
+
+  .orbitRingTwo {
+    top: 40%;
+    right: -12%;
+  }
+
+  .meridian.split .splitCopy {
+    padding: 80px 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .root {
+    min-height: 580px;
+    height: calc(100svh - 68px);
+  }
+
+  .content {
+    padding: 0 18px 96px;
+  }
+
+  .copy h1 {
+    font-size: clamp(40px, 12vw, 64px);
+  }
+
+  .description {
+    font-size: 15px;
+  }
+
+  .controls {
+    right: 18px;
+    bottom: 28px;
+    gap: 10px;
+  }
+
+  .arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .signal.orbit {
+    height: auto;
+    min-height: 0;
+    padding: 120px 18px 70px;
+    overflow: clip;
+  }
+
+  .signalCopy {
+    padding: 0;
+  }
+
+  .signal.orbit .copy h1 {
+    font-size: clamp(3.5rem, 15vw, 6.5rem);
+  }
+
+  .signalAside {
+    width: 100%;
+  }
+
+  .orbitCard {
+    width: 100%;
+  }
+
+  .orbitMetric {
+    right: -12px;
+    width: 116px;
+    height: 116px;
+  }
+
+  .orbitLabel {
+    left: -10px;
+  }
+
+  .signal.orbit .controls {
+    right: auto;
+    bottom: auto;
+    gap: 9px;
+  }
+
+  .meridian.split {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .meridian.split .image {
+    width: 100%;
+    height: 52svh;
+    min-height: 360px;
+  }
+
+  .meridian.split .splitCopy {
+    min-height: 510px;
+    padding: 56px 24px 104px;
+  }
+
+  .meridian.split .controls {
+    right: 18px;
+    bottom: 24px;
+    margin-top: 40px;
+  }
+}

@@ -4,27 +4,35 @@ import { useState } from "react";
 import type { FaqSection } from "@/lib/cms/types";
 import { EmptyState } from "../shared";
 import type { BlockRenderProps } from "../types";
+import styles from "./faq-section.module.css";
+
+const designClasses: Record<BlockRenderProps["context"]["designKey"], string> = {
+  atelier: styles.atelier,
+  meridian: styles.meridian,
+  signal: styles.signal,
+};
 
 export function FaqRenderer({ section, context }: { section: FaqSection; context: BlockRenderProps["context"] }) {
   const [active, setActive] = useState<number | null>(null);
   return (
-    <section id={section.anchorId ?? undefined} className={`block-faq-section content-section faq-section faq-section-${context.designKey} page-width`}>
-      <div className="faq-layout">
-        <div className="faq-intro">
+    <section id={section.anchorId ?? undefined} className={`block-faq-section content-section faq-section faq-section-${context.designKey} page-width ${styles.root} ${designClasses[context.designKey]}`}>
+      <div className={`${styles.layout} faq-layout`}>
+        <div className={`${styles.intro} faq-intro`}>
           {section.eyebrow ? <p className="eyebrow">{section.eyebrow}</p> : null}
           <h2>{section.heading}</h2>
-          {section.description ? <p className="section-description">{section.description}</p> : null}
+          {section.description ? <p className={`${styles.description} section-description`}>{section.description}</p> : null}
         </div>
         {!section.items.length ? <EmptyState label="No questions are available yet." /> : (
-          <div className="faq-list">
+          <div className={`${styles.list} faq-list`}>
             {section.items.map((item, index) => {
               const isOpen = active === index;
+              const answerId = `faq-answer-${context.blockIndex}-${index}`;
               return (
-                <div className={`faq-item ${isOpen ? "is-open" : ""}`} key={item.question}>
-                  <button className="faq-question" type="button" aria-expanded={isOpen} onClick={() => setActive(isOpen ? null : index)}>
-                    <span>{item.question}</span><span className="faq-plus" aria-hidden="true">+</span>
+                <div className={`${styles.item} ${isOpen ? styles.isOpen : ""} faq-item ${isOpen ? "is-open" : ""}`} key={item.question}>
+                  <button className={`${styles.question} faq-question`} type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setActive(isOpen ? null : index)}>
+                    <span>{item.question}</span><span className={`${styles.plus} faq-plus`} aria-hidden="true">+</span>
                   </button>
-                  {isOpen ? <p className="faq-answer">{item.answer}</p> : null}
+                  <div id={answerId} className={`${styles.answer} faq-answer`} aria-hidden={!isOpen}><p>{item.answer}</p></div>
                 </div>
               );
             })}
