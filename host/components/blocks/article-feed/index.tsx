@@ -1,45 +1,54 @@
 import type { ArticleFeedSection } from "@/lib/cms/types";
-import { ArticleCard, EmptyState, Media, SectionHeading, sharedStyles } from "../shared";
+import { ArticleCard, Media, SectionHeading, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./article-feed.module.css";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {
   const designContext = { design: context.designKey, theme: context.theme };
-  const articles = section.articles.slice(0, section.limit ?? section.articles.length);
+  const sourceArticles = (section.articles ?? []).filter((article) => Boolean(article?.title));
+  const articles = sourceArticles.slice(0, section.limit ?? sourceArticles.length);
   const featured = section.featuredArticle;
-  const layout = section.layout ?? "grid";
+  const layout = section.layout === "list" || section.layout === "carousel" || section.layout === "featured-stack" ? section.layout : "grid";
+  const themeClass = styles[context.designKey] ?? "";
+  const showAuthor = section.showAuthor !== false;
+  const showCategory = section.showCategory !== false;
+  const showReadTime = section.showReadTime !== false;
+  const showCover = section.showCover === true;
+  const showSignalScore = section.showSignalScore === true;
+  const categoryInline = layout === "list" && showCategory && Boolean(section.showDescription || showCover);
+
+  if (!section.heading || (!articles.length && !featured)) return null;
 
   return (
-    <section id={section.anchorId ?? undefined} className={`block-article-feed article-feed article-feed-${layout} article-feed-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${styles[context.designKey]}`}>
+    <section id={section.anchorId ?? undefined} className={`block-article-feed article-feed article-feed-${layout} article-feed-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${themeClass}`}>
       <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
-      {!articles.length && !featured ? <EmptyState label="No stories are available yet." /> : null}
       {layout === "list" ? (
-        <div className="article-list">
+        <div className={`article-list ${showCover ? "article-list-has-cover" : ""} ${categoryInline ? "article-list-category-inline" : ""}`}>
           {articles.map((article, index) => (
             <a className="article-list-row" href={article.slug ? `/articles/${article.slug}` : "#"} key={article.documentId ?? article.slug ?? article.title}>
               <span className="article-list-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="article-list-title-wrap">
-                {context.designKey === "meridian" ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
+                {categoryInline ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
                 <span className="article-list-title">{article.title}</span>
-                {context.designKey === "meridian" && article.description ? <span className="article-list-excerpt">{article.description}</span> : null}
-                {context.designKey === "signal" && section.showSignalScore && article.signalScore != null ? <span className="article-list-meter"><span style={{ width: `${article.signalScore}%` }} /></span> : null}
+                {section.showDescription && article.description ? <span className="article-list-excerpt">{article.description}</span> : null}
+                {showSignalScore && article.signalScore != null ? <span className="article-list-meter"><span style={{ width: `${article.signalScore}%` }} /></span> : null}
               </span>
-              {context.designKey !== "meridian" ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
+              {!categoryInline && showCategory ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
               <span className="article-list-date">{article.displayDate ? new Date(article.displayDate).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }) : null}</span>
-              {context.designKey === "meridian" && section.showCover !== false ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" /></span> : null}
+              {showCover ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" /></span> : null}
             </a>
           ))}
         </div>
       ) : layout === "featured-stack" ? (
         <div className="featured-stack">
-          {featured ? <ArticleCard article={featured} context={designContext} featured showAuthor={section.showFeaturedAuthor} showReadTime={section.showFeaturedReadTime} /> : null}
+          {featured ? <ArticleCard article={featured} context={designContext} featured showAuthor={section.showFeaturedAuthor === true} showReadTime={section.showFeaturedReadTime === true} /> : null}
           <div className="stack-list">
-            {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} compact showAuthor={section.showAuthor} showCategory={section.showCategory} showReadTime={section.showReadTime} showSignalScore={section.showSignalScore} />)}
+            {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} compact showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} />)}
           </div>
         </div>
       ) : (
         <div className={`article-grid article-grid-${layout}`}>
-          {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} showCover={section.showCover !== false} showAuthor={section.showAuthor} showCategory={section.showCategory} showReadTime={section.showReadTime} showSignalScore={section.showSignalScore} />)}
+          {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} showCover={showCover} showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} />)}
         </div>
       )}
     </section>

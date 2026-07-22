@@ -12,6 +12,7 @@ const designClasses: Record<BlockDesignContext["design"], string> = {
   atelier: styles.atelier,
   meridian: styles.meridian,
   signal: styles.signal,
+  custom: styles.custom ?? "",
 };
 
 const variantClasses: Record<NonNullable<HeroSection["variant"]> | "full-bleed", string> = {
@@ -54,11 +55,11 @@ function HeroCopy({ section, slide, context, variant }: { section: HeroSection; 
   );
 }
 
-function HeroControls({ section, active, setActive, design }: { section: HeroSection; active: number; setActive: (value: number) => void; design: BlockDesignContext["design"] }) {
+function HeroControls({ section, active, setActive, variant }: { section: HeroSection; active: number; setActive: (value: number) => void; variant: HeroSection["variant"] }) {
   if (section.slides.length < 2) return null;
   return (
-    <div className={`${styles.controls} hero-controls hero-controls-${design}`} aria-label="Featured story navigation">
-      {design === "signal" ? <span className={`${styles.controlsCount} hero-controls-count`}>0{active + 1} / 0{section.slides.length}</span> : null}
+    <div className={`${styles.controls} hero-controls hero-controls-${variant ?? "full-bleed"}`} aria-label="Featured story navigation">
+      {variant === "orbit" ? <span className={`${styles.controlsCount} hero-controls-count`}>0{active + 1} / 0{section.slides.length}</span> : null}
       <button type="button" className={`${styles.arrow} hero-arrow`} onClick={() => setActive((active - 1 + section.slides.length) % section.slides.length)} aria-label="Previous slide">←</button>
       <div className={`${styles.progress} hero-progress`}>
         {section.slides.map((item, index) => (
@@ -79,26 +80,28 @@ function HeroControls({ section, active, setActive, design }: { section: HeroSec
 
 export function HeroRenderer({ section, context, design }: { section: HeroSection; context: BlockRenderProps["context"]; design: BlockDesignContext["design"] }) {
   const [active, setActive] = useState(0);
-  const variant = section.variant ?? "full-bleed";
+  const slides = section.slides ?? [];
+  const variant = section.variant === "split" || section.variant === "orbit" || section.variant === "full-bleed" ? section.variant : "full-bleed";
+  const safeSection = { ...section, slides };
   const classes = joinClasses("block-hero", "hero", `hero-${design}`, `hero-variant-${variant}`, styles.root, designClasses[design], variantClasses[variant]);
-  const slide = section.slides[active];
+  const slide = slides[active];
 
-  if (!slide) return null;
+  if (!slide?.title) return null;
 
   const designContext = { design, theme: context.theme };
 
   if (variant === "orbit") {
     return (
       <section id={section.anchorId ?? "top"} className={classes} aria-label={section.heading ?? "Featured stories"}>
-        <div className={`${styles.signalCopy} hero-signal-copy`}><HeroCopy section={section} slide={slide} context={designContext} variant={variant} /></div>
-        <div className={`${styles.signalAside} hero-signal-aside`}>
+        <div className={`${styles.orbitCopy} hero-orbit-copy`}><HeroCopy section={safeSection} slide={slide} context={designContext} variant={variant} /></div>
+        <div className={`${styles.orbitAside} hero-orbit-aside`}>
           <div className={`${styles.orbitCard} hero-orbit`}>
             <div className={`${styles.orbitMedia} hero-orbit-media`}><HeroImage image={slide.image} alt={slide.title} className={`${styles.orbitImage} hero-orbit-image`} sizes="(max-width: 900px) 86vw, 48vw" /></div>
             <span className={`${styles.orbitLabel} hero-orbit-label`}>Now reading / {slide.tag}</span>
             {slide.metric ? <div className={`${styles.orbitMetric} hero-orbit-metric`}><strong>{slide.metric}</strong><span>{slide.metricLabel}</span></div> : null}
             <p className={`${styles.orbitCaption} hero-orbit-caption`}>{slide.title}</p>
           </div>
-          <HeroControls section={section} active={active} setActive={setActive} design={design} />
+          <HeroControls section={safeSection} active={active} setActive={setActive} variant={variant} />
         </div>
         <div className={`${styles.orbitRing} ${styles.orbitRingOne} hero-orbit-ring hero-orbit-ring-one`} aria-hidden="true" />
         <div className={`${styles.orbitRing} ${styles.orbitRingTwo} hero-orbit-ring hero-orbit-ring-two`} aria-hidden="true" />
@@ -109,7 +112,7 @@ export function HeroRenderer({ section, context, design }: { section: HeroSectio
   if (variant === "split") {
     return (
       <section id={section.anchorId ?? "top"} className={classes} aria-label={section.heading ?? "Featured stories"}>
-        <div className={`${styles.splitCopy} hero-split-copy`}><span className={`${styles.splitIndex} hero-split-index`} aria-hidden="true">{String(active + 1).padStart(2, "0")}</span><HeroCopy section={section} slide={slide} context={designContext} variant={variant} /><HeroControls section={section} active={active} setActive={setActive} design={design} /></div>
+        <div className={`${styles.splitCopy} hero-split-copy`}><span className={`${styles.splitIndex} hero-split-index`} aria-hidden="true">{String(active + 1).padStart(2, "0")}</span><HeroCopy section={safeSection} slide={slide} context={designContext} variant={variant} /><HeroControls section={safeSection} active={active} setActive={setActive} variant={variant} /></div>
         <div className={`${styles.image} hero-image`}><HeroImage image={slide.image} alt={slide.title} className="hero-image-element" sizes="(max-width: 640px) 100vw, 50vw" /></div>
         <div className={`${styles.splitTag} hero-split-tag`}>{slide.tag}</div>
       </section>
@@ -120,8 +123,8 @@ export function HeroRenderer({ section, context, design }: { section: HeroSectio
     <section id={section.anchorId ?? "top"} className={classes} aria-label={section.heading ?? "Featured stories"}>
       <div className={`${styles.image} hero-image`}><HeroImage image={slide.image} alt={slide.title} className="hero-image-element" sizes="(max-width: 760px) 100vw, 100vw" /></div>
       <div className={`${styles.shade} hero-shade`} />
-      <div className={`${styles.content} hero-content`}><HeroCopy section={section} slide={slide} context={designContext} variant={variant} /></div>
-      <HeroControls section={section} active={active} setActive={setActive} design={design} />
+      <div className={`${styles.content} hero-content`}><HeroCopy section={safeSection} slide={slide} context={designContext} variant={variant} /></div>
+      <HeroControls section={safeSection} active={active} setActive={setActive} variant={variant} />
     </section>
   );
 }

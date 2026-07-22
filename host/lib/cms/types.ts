@@ -103,6 +103,7 @@ export type ArticleFeedSection = {
   showReadTime?: boolean;
   showSignalScore?: boolean;
   showCover?: boolean;
+  showDescription?: boolean;
   showFeaturedAuthor?: boolean;
   showFeaturedReadTime?: boolean;
   articles: CmsArticle[];
@@ -182,7 +183,7 @@ export type PageSection =
   | NewsletterSection;
 
 export type BrandTheme = {
-  preset?: string | null;
+  preset?: "atelier" | "meridian" | "signal" | "custom" | string | null;
   backgroundColor?: string | null;
   surfaceColor?: string | null;
   surfaceAltColor?: string | null;

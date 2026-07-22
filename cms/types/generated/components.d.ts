@@ -3,6 +3,7 @@ import type { Schema, Struct } from '@strapi/strapi';
 export interface BlocksArticleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_article_feeds';
   info: {
+    description: 'CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Empty article results remove the block.';
     displayName: 'Article feed';
     icon: 'grid';
   };
@@ -35,6 +36,8 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
     showAuthor: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCategory: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCover: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    showDescription: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     showFeaturedAuthor: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
     showFeaturedReadTime: Schema.Attribute.Boolean &
@@ -51,6 +54,7 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
 export interface BlocksEventFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_event_feeds';
   info: {
+    description: 'Upcoming events block. Choose list or tiles; events without a title are ignored and an empty result removes the block.';
     displayName: 'Event feed';
     icon: 'calendar';
   };
@@ -91,6 +95,7 @@ export interface BlocksFaqItem extends Struct.ComponentSchema {
 export interface BlocksFaqSection extends Struct.ComponentSchema {
   collectionName: 'components_marketing_faq_sections';
   info: {
+    description: 'FAQ accordion. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed.';
     displayName: 'FAQ section';
     icon: 'question';
   };
@@ -106,6 +111,7 @@ export interface BlocksFaqSection extends Struct.ComponentSchema {
 export interface BlocksHero extends Struct.ComponentSchema {
   collectionName: 'components_marketing_heroes';
   info: {
+    description: 'Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Missing slides or slide titles remove the block on the frontend.';
     displayName: 'Hero';
     icon: 'star';
   };
@@ -144,6 +150,7 @@ export interface BlocksHeroSlide extends Struct.ComponentSchema {
 export interface BlocksImageBanner extends Struct.ComponentSchema {
   collectionName: 'components_marketing_image_banners';
   info: {
+    description: 'Responsive image banner. Choose editorial, report, or field-guide; overlay controls readability and missing headings remove the block.';
     displayName: 'Image banner';
     icon: 'image';
   };
@@ -168,6 +175,7 @@ export interface BlocksImageBanner extends Struct.ComponentSchema {
 export interface BlocksNewsletterCta extends Struct.ComponentSchema {
   collectionName: 'components_marketing_newsletter_ctas';
   info: {
+    description: 'Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. A missing heading removes the block.';
     displayName: 'Newsletter CTA';
     icon: 'mail';
   };
@@ -192,6 +200,7 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
 export interface BlocksPeopleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_people_feeds';
   info: {
+    description: 'People block. Choose circles, cards, list, or meter; showCoverage is optional. People without a name are ignored and an empty result removes the block.';
     displayName: 'People feed';
     icon: 'user';
   };
@@ -250,7 +259,7 @@ export interface LayoutFooterColumn extends Struct.ComponentSchema {
 export interface LayoutHeader extends Struct.ComponentSchema {
   collectionName: 'components_shared_navigations';
   info: {
-    description: 'Header navigation and actions';
+    description: 'Header navigation and actions. Choose standard for an inline header or pill for a floating rounded header; this is independent of the brand theme preset.';
     displayName: 'Header';
     icon: 'menu';
   };
@@ -270,6 +279,7 @@ export interface LayoutHeader extends Struct.ComponentSchema {
 export interface SharedBrandTheme extends Struct.ComponentSchema {
   collectionName: 'components_shared_brand_themes';
   info: {
+    description: 'Semantic site tokens. Use a reference preset or custom, then tune colors, fonts, and radiusStyle without changing block content or order.';
     displayName: 'Brand theme';
     icon: 'paint-brush';
   };
@@ -313,7 +323,9 @@ export interface SharedBrandTheme extends Struct.ComponentSchema {
     > &
       Schema.Attribute.DefaultTo<'system'>;
     mutedTextColor: Schema.Attribute.String;
-    preset: Schema.Attribute.Enumeration<['atelier', 'meridian', 'signal']> &
+    preset: Schema.Attribute.Enumeration<
+      ['atelier', 'meridian', 'signal', 'custom']
+    > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'signal'>;
     primaryColor: Schema.Attribute.String;

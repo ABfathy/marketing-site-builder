@@ -2,7 +2,8 @@
   "collectionName": "components_marketing_people_feeds",
   "info": {
     "displayName": "People feed",
-    "icon": "user"
+    "icon": "user",
+    "description": "People block. Choose circles, cards, list, or meter; showCoverage is optional. People without a name are ignored and an empty result removes the block."
   },
   "options": {},
   "attributes": {

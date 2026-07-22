@@ -2,13 +2,14 @@
   "collectionName": "components_shared_brand_themes",
   "info": {
     "displayName": "Brand theme",
-    "icon": "paint-brush"
+    "icon": "paint-brush",
+    "description": "Semantic site tokens. Use a reference preset or custom, then tune colors, fonts, and radiusStyle without changing block content or order."
   },
   "options": {},
   "attributes": {
     "preset": {
       "type": "enumeration",
-      "enum": ["atelier", "meridian", "signal"],
+      "enum": ["atelier", "meridian", "signal", "custom"],
       "required": true,
       "default": "signal"
     },

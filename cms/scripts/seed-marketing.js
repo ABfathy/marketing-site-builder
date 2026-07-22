@@ -20,6 +20,16 @@ const UIDS = {
 
 const REMOVED_ARTICLE_BODY_COMPONENTS = ['shared.media', 'shared.rich-text'];
 const NAVIGATION_ALIGNMENTS = new Set(['left', 'center', 'right']);
+const ENUMS = {
+  navigationVariant: new Set(['standard', 'pill']),
+  heroVariant: new Set(['full-bleed', 'split', 'orbit']),
+  articleLayout: new Set(['grid', 'list', 'carousel', 'featured-stack']),
+  eventLayout: new Set(['list', 'tiles']),
+  peopleLayout: new Set(['circles', 'cards', 'list', 'meter']),
+  imageBannerVariant: new Set(['editorial', 'report', 'field-guide']),
+  imageBannerOverlay: new Set(['dark', 'light']),
+  newsletterLayout: new Set(['split', 'centered', 'full-width']),
+};
 
 function relation(document) {
   return document?.documentId || document?.id;
@@ -39,6 +49,19 @@ function slugify(value) {
 
 function assertFixture(definition, mediaDefinition) {
   const referencedAssets = new Set();
+  const assertEnum = (value, allowed, context) => {
+    if (!allowed.has(value)) throw new Error(`Invalid ${context} for ${definition.key}: ${value}.`);
+  };
+
+  assertEnum(definition.navigationVariant || 'standard', ENUMS.navigationVariant, 'navigation variant');
+  assertEnum(definition.hero.variant, ENUMS.heroVariant, 'hero variant');
+  definition.feeds.forEach((feed) => assertEnum(feed.layout, ENUMS.articleLayout, `feed ${feed.anchorId} layout`));
+  assertEnum(definition.imageBanner.variant, ENUMS.imageBannerVariant, 'image banner variant');
+  assertEnum(definition.imageBanner.overlay, ENUMS.imageBannerOverlay, 'image banner overlay');
+  assertEnum(definition.eventFeed.layout, ENUMS.eventLayout, 'event layout');
+  assertEnum(definition.peopleFeed.layout, ENUMS.peopleLayout, 'people layout');
+  assertEnum(definition.newsletter.layout, ENUMS.newsletterLayout, 'newsletter layout');
+
   const rememberAsset = (mediaKey, context) => {
     if (!mediaKey) return;
     if (!mediaDefinition.assets[mediaKey]) {
@@ -207,7 +230,7 @@ async function seedSiteMedia(definition) {
 
 function siteHeader(definition) {
   return {
-    variant: definition.key === 'signal' ? 'pill' : 'standard',
+    variant: definition.navigationVariant || 'standard',
     linksAlignment: definition.linksAlignment,
     links: definition.navigation,
     primaryAction: definition.primaryAction || null,
@@ -273,6 +296,7 @@ function buildPageSections(definition, records, media) {
       showFeaturedReadTime: feed.showFeaturedReadTime || false,
       showSignalScore: feed.showSignalScore || false,
       showCover: feed.showCover,
+      showDescription: feed.showDescription || false,
       seeAllLink: feed.seeAllLink || null,
     });
   }

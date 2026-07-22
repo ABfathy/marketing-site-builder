@@ -2,7 +2,8 @@
   "collectionName": "components_marketing_heroes",
   "info": {
     "displayName": "Hero",
-    "icon": "star"
+    "icon": "star",
+    "description": "Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Missing slides or slide titles remove the block on the frontend."
   },
   "options": {},
   "attributes": {

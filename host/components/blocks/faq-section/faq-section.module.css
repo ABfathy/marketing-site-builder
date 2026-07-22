@@ -7,6 +7,10 @@
   --faq-preset: atelier;
 }
 
+.custom {
+  --faq-preset: custom;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 1fr 2fr;

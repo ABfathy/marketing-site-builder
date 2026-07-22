@@ -6,6 +6,13 @@
   border-top: 1px solid var(--site-border);
 }
 
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  border-top: 0;
+}
+
 .row {
   display: grid;
   grid-template-columns: 56px 1px minmax(0, 1fr) auto auto;
@@ -19,6 +26,43 @@
 .row:hover {
   background: var(--site-surface-alt);
   transform: translateX(2px);
+}
+
+.tiles .row {
+  position: relative;
+  display: flex;
+  min-height: 215px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-card-radius, var(--site-radius));
+  background: var(--site-surface);
+}
+
+.tiles .row:hover {
+  background: var(--site-surface);
+  transform: translateY(-2px);
+}
+
+.tiles .divider {
+  display: none;
+}
+
+.tiles .details {
+  margin-top: 18px;
+}
+
+.tiles .time {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.tiles .register {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
 }
 
 .date {
@@ -96,14 +140,14 @@
   color: var(--site-muted);
 }
 
-.signal .list {
+.signal .event-list-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   border-top: 0;
 }
 
-.signal .row {
+.signal .event-list-tiles .row {
   position: relative;
   display: flex;
   min-height: 215px;
@@ -116,25 +160,25 @@
   background: var(--site-surface);
 }
 
-.signal .row:hover {
+.signal .event-list-tiles .row:hover {
   background: var(--site-surface);
   transform: translateY(-2px);
 }
 
-.signal .divider {
+.signal .event-list-tiles .divider {
   display: none;
 }
 
-.signal .details {
+.signal .event-list-tiles .details {
   margin-top: 18px;
 }
 
-.signal .time {
+.signal .event-list-tiles .time {
   margin-top: auto;
   padding-top: 22px;
 }
 
-.signal .register {
+.signal .event-list-tiles .register {
   position: absolute;
   right: 24px;
   bottom: 22px;
@@ -160,13 +204,22 @@
     font-size: 17px;
   }
 
-  .signal .list {
+  .signal .event-list-tiles {
     display: grid;
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .signal .row {
+  .signal .event-list-tiles .row {
+    min-height: 190px;
+  }
+
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .tiles .row {
     min-height: 190px;
   }
 }

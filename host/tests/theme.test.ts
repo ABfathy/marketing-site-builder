@@ -48,7 +48,33 @@ describe("CMS theme token resolver", () => {
   it("uses the safe registered fallback for an unknown preset", () => {
     const result = resolveTheme({ preset: "future-design" });
     expect(result.requestedDesignKey).toBe("future-design");
-    expect(result.designKey).toBe("atelier");
+    expect(result.designKey).toBe("custom");
     expect(result.diagnostics).toContain("Unsupported theme preset; using the registered fallback design.");
+  });
+
+  it("keeps a custom CMS theme extensible through semantic tokens", () => {
+    const result = resolveTheme({
+      preset: "custom",
+      backgroundColor: "#101820",
+      surfaceColor: "#ffffff",
+      surfaceAltColor: "#eeeeee",
+      textColor: "#111111",
+      mutedTextColor: "#666666",
+      borderColor: "#dddddd",
+      primaryColor: "#2456f5",
+      accentColor: "#ff725c",
+      secondaryColor: "#d8f36a",
+      headingFont: "outfit",
+      bodyFont: "inter",
+      labelFont: "dm-mono",
+      radiusStyle: "pill",
+    });
+
+    expect(result.designKey).toBe("custom");
+    expect(result.cssVars["--site-bg"]).toBe("#101820");
+    expect(result.cssVars["--site-card-radius"]).toBe("28px");
+    expect(result.cssVars["--site-nav-radius"]).toBe("999px");
+    expect(result.headingFont).toBe("var(--font-outfit)");
+    expect(result.diagnostics).toEqual([]);
   });
 });

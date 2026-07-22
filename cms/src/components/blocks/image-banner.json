@@ -2,7 +2,8 @@
   "collectionName": "components_marketing_image_banners",
   "info": {
     "displayName": "Image banner",
-    "icon": "image"
+    "icon": "image",
+    "description": "Responsive image banner. Choose editorial, report, or field-guide; overlay controls readability and missing headings remove the block."
   },
   "options": {},
   "attributes": {

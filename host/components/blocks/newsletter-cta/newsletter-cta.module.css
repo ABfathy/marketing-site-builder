@@ -33,7 +33,8 @@
 }
 
 .fullWidth .grid {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  display: block;
+  min-height: 0;
 }
 
 .grid {
@@ -276,6 +277,49 @@
   color: color-mix(in srgb, var(--site-text) 52%, transparent);
 }
 
+/* Layout modifiers are authoritative. Theme classes may change color and type, but cannot
+   turn a CMS-selected split/centered/full-width layout into another structure. */
+.split .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.split .copy {
+  display: block;
+  align-items: initial;
+  text-align: left;
+}
+
+.centered .grid,
+.fullWidth .grid {
+  display: block;
+  min-height: 0;
+}
+
+.centered .copy,
+.fullWidth .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.centered .description,
+.fullWidth .description {
+  max-width: 520px;
+}
+
+.centered .form,
+.fullWidth .form {
+  margin-inline: auto;
+}
+
+.centered .quote,
+.fullWidth .quote {
+  padding: 48px 24px;
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .grid {
     display: block;
@@ -302,6 +346,17 @@
 
   .signal .form input {
     min-height: 42px;
+  }
+
+  .split .grid {
+    display: block;
+  }
+
+  .split .copy,
+  .centered .copy,
+  .fullWidth .copy {
+    align-items: center;
+    text-align: center;
   }
 }
 

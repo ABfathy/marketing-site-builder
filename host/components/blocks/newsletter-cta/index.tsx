@@ -8,8 +8,12 @@ import styles from "./newsletter-cta.module.css";
 
 export function NewsletterRenderer({ section, context }: { section: NewsletterSection; context: BlockRenderProps["context"] }) {
   const [submitted, setSubmitted] = useState(false);
+  if (!section.heading?.trim()) return null;
+  const layout = section.layout === "split" || section.layout === "centered" ? section.layout : "full-width";
+  const themeClass = styles[context.designKey] ?? "";
+  const layoutClass = layout === "full-width" ? styles.fullWidth : styles[layout] ?? "";
   return (
-    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${section.layout ?? "full-width"} newsletter-section-${context.designKey} ${styles.root} ${styles[section.layout ?? "full-width"]} ${styles[context.designKey]}`}>
+    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${layout} newsletter-section-${context.designKey} ${styles.root} ${layoutClass} ${themeClass}`}>
       <div className={`${styles.grid} newsletter-grid`}>
         <div className={`${styles.copy} newsletter-copy`}>
           {section.eyebrow ? <p className={`${sharedStyles.eyebrow} eyebrow`}>{section.eyebrow}</p> : null}

@@ -12,9 +12,20 @@ import styles from "./site-page.module.css";
 function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeTokens["designKey"] }) {
   const footer = site.footer;
   if (!footer) return null;
+  const columns = footer.columns ?? [];
+  const legalLinks = footer.legalLinks ?? [];
+
+  const hasFooterContent = Boolean(
+    footer.description ||
+      footer.note ||
+      columns.length ||
+      footer.copyright ||
+      legalLinks.length,
+  );
+  if (!hasFooterContent) return null;
 
   return (
-    <footer className={`${footerStyles.root} ${footerStyles[design]} site-footer site-footer-${design}`}>
+    <footer className={`${footerStyles.root} ${footerStyles[design] ?? ""} site-footer site-footer-${design}`}>
       <div className={`${footerStyles.main} footer-main`}>
         <div className={`${footerStyles.intro} footer-intro`}>
           <span className={`${footerStyles.brand} footer-brand`}>
@@ -25,7 +36,7 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
           {footer.note && design !== "signal" ? <p className={`${footerStyles.note} footer-note`}>{footer.note}</p> : null}
         </div>
         <div className={`${footerStyles.columns} footer-columns`}>
-          {footer.columns.map((column) => (
+          {columns.map((column) => (
             <div key={column.heading} className={footerStyles.column}>
               <p className={`${footerStyles.columnHeading} footer-column-heading`}>{column.heading}</p>
               {column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} />)}
@@ -36,7 +47,7 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
       <div className={`${footerStyles.bottom} footer-bottom`}>
         <span>{footer.copyright ?? `© ${new Date().getFullYear()} ${site.name}`}</span>
         {design === "signal" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
-        {footer.legalLinks.length ? <div className={footerStyles.bottomLinks}>{footer.legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} />)}</div> : null}
+        {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} />)}</div> : null}
       </div>
     </footer>
   );
@@ -44,13 +55,19 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
 
 export function SitePage({ data }: { data: DeliveryData }) {
   const theme = resolveTheme(data.site.brandTheme);
-  const style = theme.cssVars as CSSProperties;
+  const navigationVariant = data.site.navigation?.variant ?? "standard";
+  const style = {
+    ...theme.cssVars,
+    "--site-nav-offset": navigationVariant === "pill" ? "92px" : "73px",
+    "--site-nav-offset-mobile": navigationVariant === "pill" ? "82px" : "68px",
+  } as CSSProperties;
 
   return (
     <div
       className={`${styles.root} site site-design-${theme.designKey}`}
       data-design={theme.designKey}
       data-requested-design={theme.requestedDesignKey}
+      data-navigation-variant={navigationVariant}
       style={style}
     >
       <SiteNav site={data.site} design={theme.designKey} />

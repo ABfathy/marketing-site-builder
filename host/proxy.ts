@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
     getHostEnvironment().rootDomain,
   );
 
-  if (!resolved) return NextResponse.next();
+  if (!resolved || resolved.source === "path") return NextResponse.next();
 
   const destination = request.nextUrl.clone();
   destination.pathname = `/${resolved.tenant}${resolved.path === "/" ? "" : resolved.path}`;

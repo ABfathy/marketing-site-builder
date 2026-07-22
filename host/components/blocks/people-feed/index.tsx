@@ -1,18 +1,21 @@
 import Image from "next/image";
 import type { PeopleFeedSection } from "@/lib/cms/types";
-import { EmptyState, SectionHeading, initials, sharedStyles } from "../shared";
+import { SectionHeading, initials, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./people-feed.module.css";
 
 export function PeopleFeedRenderer({ section, context }: { section: PeopleFeedSection; context: BlockRenderProps["context"] }) {
   const designContext = { design: context.designKey, theme: context.theme };
-  const people = section.people.slice(0, section.limit ?? section.people.length);
+  const sourcePeople = (section.people ?? []).filter((person) => Boolean(person?.name));
+  const people = sourcePeople.slice(0, section.limit ?? sourcePeople.length);
+  const layout = section.layout === "circles" || section.layout === "list" || section.layout === "meter" ? section.layout : "cards";
+  const themeClass = styles[context.designKey] ?? "";
+  if (!section.heading || !people.length) return null;
   return (
-    <section id={section.anchorId ?? undefined} className={`block-people-feed people-section people-section-${context.designKey} ${sharedStyles.contentSection} ${styles.root} ${styles[context.designKey]}`}>
+    <section id={section.anchorId ?? undefined} className={`block-people-feed people-section people-section-${context.designKey} ${sharedStyles.contentSection} ${styles.root} ${themeClass}`}>
       <div className={`${sharedStyles.pageWidth} ${styles.inner}`}>
         <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
-        {!people.length ? <EmptyState label="No contributors are available yet." /> : null}
-        <div className={`${styles.grid} ${styles[section.layout ?? "cards"]} people-grid people-grid-${section.layout ?? "cards"}`}>
+        <div className={`${styles.grid} ${styles[layout]} people-grid people-grid-${layout}`}>
           {people.map((person) => (
             <article className={`${styles.card} person-card`} key={person.name}>
               <div className={`${styles.avatarWrap} person-avatar-wrap`}>

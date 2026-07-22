@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Header",
     "icon": "menu",
-    "description": "Header navigation and actions"
+    "description": "Header navigation and actions. Choose standard for an inline header or pill for a floating rounded header; this is independent of the brand theme preset."
   },
   "options": {},
   "attributes": {

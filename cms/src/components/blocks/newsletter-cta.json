@@ -2,7 +2,8 @@
   "collectionName": "components_marketing_newsletter_ctas",
   "info": {
     "displayName": "Newsletter CTA",
-    "icon": "mail"
+    "icon": "mail",
+    "description": "Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. A missing heading removes the block."
   },
   "options": {},
   "attributes": {

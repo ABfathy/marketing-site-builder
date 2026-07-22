@@ -1,6 +1,6 @@
 import type { BrandTheme } from "@/lib/cms/types";
 
-export const REGISTERED_DESIGNS = ["atelier", "meridian", "signal"] as const;
+export const REGISTERED_DESIGNS = ["atelier", "meridian", "signal", "custom"] as const;
 export type RegisteredDesignKey = (typeof REGISTERED_DESIGNS)[number];
 
 type ThemeBaseline = {
@@ -64,6 +64,21 @@ const THEME_BASELINES: Record<RegisteredDesignKey, ThemeBaseline> = {
     bodyFont: "manrope",
     labelFont: "dm-mono",
     radiusStyle: "pill",
+  },
+  custom: {
+    backgroundColor: "#F7F8F5",
+    surfaceColor: "#FFFFFF",
+    surfaceAltColor: "#EEF1EC",
+    textColor: "#1B2421",
+    mutedTextColor: "#6A756F",
+    borderColor: "#D6DED8",
+    primaryColor: "#2456F5",
+    accentColor: "#FF725C",
+    secondaryColor: "#E3EEE7",
+    headingFont: "dm-sans",
+    bodyFont: "dm-sans",
+    labelFont: "dm-sans",
+    radiusStyle: "soft",
   },
 };
 
@@ -131,11 +146,11 @@ function resolveRadius(theme: BrandTheme | null | undefined, fallback: ThemeBase
 }
 
 export function resolveDesignKey(value?: string | null): RegisteredDesignKey {
-  return REGISTERED_DESIGNS.includes(value as RegisteredDesignKey) ? (value as RegisteredDesignKey) : "atelier";
+  return REGISTERED_DESIGNS.includes(value as RegisteredDesignKey) ? (value as RegisteredDesignKey) : "custom";
 }
 
 export function resolveTheme(theme?: BrandTheme | null): ResolvedThemeTokens {
-  const requestedDesignKey = typeof theme?.preset === "string" && theme.preset.trim() ? theme.preset.trim() : "atelier";
+  const requestedDesignKey = typeof theme?.preset === "string" && theme.preset.trim() ? theme.preset.trim() : "custom";
   const designKey = resolveDesignKey(requestedDesignKey);
   const baseline = THEME_BASELINES[designKey];
   const diagnostics: string[] = [];
@@ -156,6 +171,9 @@ export function resolveTheme(theme?: BrandTheme | null): ResolvedThemeTokens {
   const labelFontName = resolveFont(theme, "labelFont", baseline.labelFont, diagnostics);
   const radiusStyle = resolveRadius(theme, baseline.radiusStyle, diagnostics);
   const radius = radiusStyle === "sharp" ? "0px" : radiusStyle === "pill" ? "999px" : "8px";
+  const radiusSm = radiusStyle === "sharp" ? "0px" : radiusStyle === "pill" ? "999px" : "5px";
+  const radiusCard = radiusStyle === "sharp" ? "0px" : radiusStyle === "pill" ? "28px" : "14px";
+  const radiusNav = radiusStyle === "sharp" ? "0px" : radiusStyle === "pill" ? "999px" : "18px";
   const headingFont = FONT_VARIABLES[headingFontName];
   const bodyFont = FONT_VARIABLES[bodyFontName];
   const labelFont = FONT_VARIABLES[labelFontName];
@@ -192,6 +210,10 @@ export function resolveTheme(theme?: BrandTheme | null): ResolvedThemeTokens {
       "--site-accent": accentColor,
       "--site-secondary": secondaryColor,
       "--site-radius": radius,
+      "--site-radius-sm": radiusSm,
+      "--site-card-radius": radiusCard,
+      "--site-button-radius": radius,
+      "--site-nav-radius": radiusNav,
       "--site-heading-font": headingFont,
       "--site-body-font": bodyFont,
       "--site-label-font": labelFont,

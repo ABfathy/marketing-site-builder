@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { FaqSection } from "@/lib/cms/types";
-import { EmptyState, sharedStyles } from "../shared";
+import { sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./faq-section.module.css";
 
@@ -10,10 +10,13 @@ const designClasses: Record<BlockRenderProps["context"]["designKey"], string> = 
   atelier: styles.atelier,
   meridian: styles.meridian,
   signal: styles.signal,
+  custom: styles.custom ?? "",
 };
 
 export function FaqRenderer({ section, context }: { section: FaqSection; context: BlockRenderProps["context"] }) {
   const [active, setActive] = useState<number | null>(null);
+  const items = (section.items ?? []).filter((item) => Boolean(item?.question && item?.answer));
+  if (!section.heading || !items.length) return null;
   return (
     <section id={section.anchorId ?? undefined} className={`block-faq-section faq-section faq-section-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${designClasses[context.designKey]}`}>
       <div className={`${styles.layout} faq-layout`}>
@@ -22,9 +25,8 @@ export function FaqRenderer({ section, context }: { section: FaqSection; context
           <h2>{section.heading}</h2>
           {section.description ? <p className={`${styles.description} section-description`}>{section.description}</p> : null}
         </div>
-        {!section.items.length ? <EmptyState label="No questions are available yet." /> : (
-          <div className={`${styles.list} faq-list`}>
-            {section.items.map((item, index) => {
+        <div className={`${styles.list} faq-list`}>
+            {items.map((item, index) => {
               const isOpen = active === index;
               const answerId = `faq-answer-${context.blockIndex}-${index}`;
               return (
@@ -36,8 +38,7 @@ export function FaqRenderer({ section, context }: { section: FaqSection; context
                 </div>
               );
             })}
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

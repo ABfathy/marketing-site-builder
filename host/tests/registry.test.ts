@@ -15,7 +15,7 @@ const blockKeys = [
 
 describe("CMS block registry", () => {
   it("covers every registered CMS component for every design", () => {
-    for (const design of ["atelier", "meridian", "signal"] as const) {
+    for (const design of ["atelier", "meridian", "signal", "custom"] as const) {
       expect(Object.keys(blockRegistry[design]).sort()).toEqual([...blockKeys].sort());
     }
   });

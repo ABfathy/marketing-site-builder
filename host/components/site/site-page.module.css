@@ -1,6 +1,6 @@
 .root {
   min-height: 100vh;
-  padding-top: 73px;
+  padding-top: var(--site-nav-offset, 73px);
   overflow: hidden;
   background: var(--site-bg);
   color: var(--site-text);
@@ -65,7 +65,7 @@
 
 @media (max-width: 640px) {
   .root {
-    padding-top: 68px;
+    padding-top: var(--site-nav-offset-mobile, 68px);
   }
 }
 

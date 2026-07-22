@@ -3,6 +3,17 @@
 const { themes } = require('../data/marketing-content');
 const media = require('../data/marketing-media.json');
 
+const ENUMS = {
+  navigationVariant: ['standard', 'pill'],
+  heroVariant: ['full-bleed', 'split', 'orbit'],
+  articleLayout: ['grid', 'list', 'carousel', 'featured-stack'],
+  eventLayout: ['list', 'tiles'],
+  peopleLayout: ['circles', 'cards', 'list', 'meter'],
+  imageBannerVariant: ['editorial', 'report', 'field-guide'],
+  imageBannerOverlay: ['dark', 'light'],
+  newsletterLayout: ['split', 'centered', 'full-width'],
+};
+
 const expected = {
   atelier: { articles: 16, authors: 6, events: 4, feeds: ['stories', 'signals', 'field-notes'], heroTitles: ['Architecture for the Living City', 'The Enduring Pull of Natural Materials', 'Coastal Towns Reimagined'], heroCta: 'Read the feature →' },
   meridian: { articles: 13, authors: 6, events: 4, feeds: ['stories', 'field-notes', 'signals'], heroTitles: ['The Coming Decade of Decentralised Infrastructure', 'Capital Flows in a Multipolar World', 'The Transition Economy and Its Hidden Costs'], heroCta: 'Read the full report →' },
@@ -23,12 +34,24 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+function assertEnum(value, allowed, context) {
+  assert(allowed.includes(value), `${context}: invalid value ${value}`);
+}
+
 function validateTheme(definition) {
   const expectation = expected[definition.key];
   assert(expectation, `Unexpected theme: ${definition.key}`);
   assert(definition.articles.length === expectation.articles, `${definition.key}: expected ${expectation.articles} articles`);
   assert(definition.authors.length === expectation.authors, `${definition.key}: expected ${expectation.authors} authors`);
   assert(definition.events.length === expectation.events, `${definition.key}: expected ${expectation.events} events`);
+  assertEnum(definition.navigationVariant, ENUMS.navigationVariant, `${definition.key}: navigation variant`);
+  assertEnum(definition.hero.variant, ENUMS.heroVariant, `${definition.key}: hero variant`);
+  definition.feeds.forEach((feed) => assertEnum(feed.layout, ENUMS.articleLayout, `${definition.key}: feed ${feed.anchorId} layout`));
+  assertEnum(definition.imageBanner.variant, ENUMS.imageBannerVariant, `${definition.key}: image banner variant`);
+  assertEnum(definition.imageBanner.overlay, ENUMS.imageBannerOverlay, `${definition.key}: image banner overlay`);
+  assertEnum(definition.eventFeed.layout, ENUMS.eventLayout, `${definition.key}: event layout`);
+  assertEnum(definition.peopleFeed.layout, ENUMS.peopleLayout, `${definition.key}: people layout`);
+  assertEnum(definition.newsletter.layout, ENUMS.newsletterLayout, `${definition.key}: newsletter layout`);
   assert(definition.feeds.map((feed) => feed.anchorId).join('|') === expectation.feeds.join('|'), `${definition.key}: feed ordering changed`);
   assert(definition.hero.slides.map((slide) => slide.title).join('|') === expectation.heroTitles.join('|'), `${definition.key}: hero copy changed`);
   if (expectation.heroCta) assert(definition.hero.slides.every((slide) => slide.cta?.label === expectation.heroCta), `${definition.key}: hero slide CTAs are incomplete`);
@@ -73,6 +96,7 @@ function validateTheme(definition) {
   for (const slug of definition.eventFeed.events) assert(eventSlugs.has(slug), `${definition.key}: unknown event feed event ${slug}`);
 
   assert(['left', 'center', 'right'].includes(definition.linksAlignment), `${definition.key}: invalid navigation alignment`);
+  assert(['standard', 'pill'].includes(definition.navigationVariant), `${definition.key}: invalid navigation variant`);
   const sectionAnchors = new Set(['top', ...definition.feeds.map((feed) => feed.anchorId), 'banner', 'events', 'people', 'faq', 'subscribe']);
   for (const item of definition.navigation) {
     if (item.href.startsWith('#')) assert(sectionAnchors.has(item.href.slice(1)), `${definition.key}: unknown navigation anchor ${item.href}`);

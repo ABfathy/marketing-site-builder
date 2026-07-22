@@ -36,6 +36,7 @@ export const blockRegistry: BlockRegistry = {
   atelier: createDesignRegistry("atelier"),
   meridian: createDesignRegistry("meridian"),
   signal: createDesignRegistry("signal"),
+  custom: createDesignRegistry("custom"),
 };
 
 function unsupportedBlock(section: PageSection, context: BlockRenderContext) {

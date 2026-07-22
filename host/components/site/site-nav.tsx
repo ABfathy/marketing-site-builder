@@ -11,6 +11,12 @@ const designClasses: Record<RegisteredDesignKey, string> = {
   atelier: styles.atelier,
   meridian: styles.meridian,
   signal: styles.signal,
+  custom: styles.custom ?? "",
+};
+
+const variantClasses: Record<"standard" | "pill", string> = {
+  standard: styles.variantStandard,
+  pill: styles.variantPill,
 };
 
 const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
@@ -23,6 +29,7 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigation = site.navigation;
+  const navigationLinks = navigation?.links ?? [];
 
   useEffect(() => {
     if (!open) return;
@@ -42,9 +49,10 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
   }
 
   const linksAlignment = navigation?.linksAlignment ?? "center";
+  const variant = navigation?.variant === "pill" ? "pill" : "standard";
 
   return (
-    <header className={`${styles.root} ${designClasses[design]} site-nav site-nav-${design} site-nav-variant-${navigation?.variant ?? "standard"}`}>
+    <header className={`${styles.root} ${designClasses[design]} ${variantClasses[variant]} site-nav site-nav-${design} site-nav-variant-${variant}`}>
       <div className={`${styles.inner} site-nav-inner`}>
         <a className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} home`} onClick={closeMenu}>
           {site.logo?.url ? (
@@ -71,7 +79,7 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
 
         <nav id="site-menu" className={`${styles.menu} ${open ? styles.isOpen : ""} site-menu ${open ? "is-open" : ""}`} aria-label="Primary navigation">
           <div className={`${styles.menuLinks} ${linksAlignmentClasses[linksAlignment]} site-menu-links site-menu-links-${linksAlignment}`}>
-            {navigation?.links.map((link) => (
+            {navigationLinks.map((link) => (
               <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} />
             ))}
           </div>

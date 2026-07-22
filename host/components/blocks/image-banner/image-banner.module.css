@@ -256,6 +256,90 @@
   white-space: pre-line;
 }
 
+/* CMS variant geometry is authoritative; theme classes only add visual direction. */
+.editorial {
+  height: 520px;
+  min-height: 520px;
+}
+
+.report {
+  height: 400px;
+  min-height: 400px;
+  background: var(--site-bg);
+}
+
+.report .image {
+  opacity: .1;
+}
+
+.report .overlay,
+.report .pattern {
+  display: none;
+}
+
+.report .content {
+  width: min(100%, 860px);
+  padding: 0 80px;
+}
+
+.report .link {
+  padding: 0 0 2px;
+  border-bottom: 1px solid var(--site-primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--site-primary);
+}
+
+.fieldGuide {
+  height: 470px;
+  min-height: 470px;
+  background: var(--site-primary);
+}
+
+.fieldGuide .image {
+  opacity: .22;
+  mix-blend-mode: multiply;
+}
+
+.fieldGuide .overlay {
+  display: none;
+}
+
+.fieldGuide .pattern {
+  opacity: .23;
+  background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, #000, transparent 75%);
+}
+
+.fieldGuide .content {
+  width: min(1180px, calc(100% - 48px));
+  min-height: 470px;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.fieldGuide .content h2 {
+  max-width: 760px;
+  margin: 22px 0 18px;
+  font-size: clamp(2.45rem, 5vw, 5.7rem);
+  font-weight: 700;
+  letter-spacing: -.075em;
+  line-height: .88;
+}
+
+.fieldGuide .floatingBadge {
+  top: 18%;
+  right: 8%;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 50%;
+  color: #fff;
+  transform: rotate(12deg);
+  white-space: pre-line;
+}
+
 @media (max-width: 900px) {
   .meridian .content {
     padding-inline: 56px;
@@ -292,6 +376,37 @@
   }
 
   .signal .floatingBadge {
+    top: 8%;
+    right: -35px;
+    opacity: .6;
+  }
+
+  .editorial {
+    height: 520px;
+    min-height: 520px;
+  }
+
+  .report {
+    height: 400px;
+    min-height: 400px;
+  }
+
+  .report .content {
+    width: calc(100% - 36px);
+    padding: 36px 18px;
+  }
+
+  .fieldGuide {
+    height: 470px;
+    min-height: 470px;
+  }
+
+  .fieldGuide .content {
+    width: calc(100% - 32px);
+    min-height: 470px;
+  }
+
+  .fieldGuide .floatingBadge {
     top: 8%;
     right: -35px;
     opacity: .6;
