@@ -21,12 +21,14 @@ const UIDS = {
 const REMOVED_ARTICLE_BODY_COMPONENTS = ['shared.media', 'shared.rich-text'];
 const NAVIGATION_ALIGNMENTS = new Set(['left', 'center', 'right']);
 const ENUMS = {
+  sectionDesignTreatment: new Set(['generic', 'atelier', 'meridian', 'signal']),
   navigationVariant: new Set(['standard', 'pill']),
   heroVariant: new Set(['full-bleed', 'split', 'orbit']),
   articleLayout: new Set(['grid', 'list', 'carousel', 'featured-stack']),
   eventLayout: new Set(['list', 'tiles']),
   peopleLayout: new Set(['circles', 'cards', 'list', 'meter']),
   imageBannerVariant: new Set(['editorial', 'report', 'field-guide']),
+  imageBannerWidth: new Set(['full-width', 'inset']),
   imageBannerOverlay: new Set(['dark', 'light']),
   newsletterLayout: new Set(['split', 'centered', 'full-width']),
 };
@@ -53,10 +55,12 @@ function assertFixture(definition, mediaDefinition) {
     if (!allowed.has(value)) throw new Error(`Invalid ${context} for ${definition.key}: ${value}.`);
   };
 
+  assertEnum(definition.sectionDesignTreatment || 'generic', ENUMS.sectionDesignTreatment, 'section design treatment');
   assertEnum(definition.navigationVariant || 'standard', ENUMS.navigationVariant, 'navigation variant');
   assertEnum(definition.hero.variant, ENUMS.heroVariant, 'hero variant');
   definition.feeds.forEach((feed) => assertEnum(feed.layout, ENUMS.articleLayout, `feed ${feed.anchorId} layout`));
   assertEnum(definition.imageBanner.variant, ENUMS.imageBannerVariant, 'image banner variant');
+  assertEnum(definition.imageBanner.width || 'full-width', ENUMS.imageBannerWidth, 'image banner width');
   assertEnum(definition.imageBanner.overlay, ENUMS.imageBannerOverlay, 'image banner overlay');
   assertEnum(definition.eventFeed.layout, ENUMS.eventLayout, 'event layout');
   assertEnum(definition.peopleFeed.layout, ENUMS.peopleLayout, 'people layout');
@@ -253,11 +257,13 @@ function buildPageSections(definition, records, media) {
   const authorBySlug = records.authorBySlug;
   const eventBySlug = records.eventBySlug;
   const articleRelations = (slugs) => connectMany(slugs.map((slug) => articleBySlug[slug]));
+  const treatmentFor = (section) => section.designTreatment || definition.sectionDesignTreatment || 'generic';
 
   const sections = [
     {
       __component: 'blocks.hero',
       anchorId: 'top',
+      designTreatment: treatmentFor(definition.hero),
       variant: definition.hero.variant,
       eyebrow: definition.hero.eyebrow || null,
       heading: definition.hero.heading || null,
@@ -281,6 +287,7 @@ function buildPageSections(definition, records, media) {
     sections.push({
       __component: 'blocks.article-feed',
       anchorId: feed.anchorId,
+      designTreatment: treatmentFor(feed),
       eyebrow: feed.eyebrow || null,
       heading: feed.heading,
       description: feed.description || null,
@@ -304,11 +311,13 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.image-banner',
     anchorId: 'banner',
+    designTreatment: treatmentFor(definition.imageBanner),
     eyebrow: definition.imageBanner.eyebrow || null,
     heading: definition.imageBanner.heading,
     description: definition.imageBanner.description || null,
     badgeLabel: definition.imageBanner.badgeLabel || null,
     variant: definition.imageBanner.variant,
+    width: definition.imageBanner.width || 'full-width',
     image: media.files[definition.imageBanner.mediaKey],
     overlay: definition.imageBanner.overlay,
     link: definition.imageBanner.link || null,
@@ -317,6 +326,7 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.event-feed',
     anchorId: 'events',
+    designTreatment: treatmentFor(definition.eventFeed),
     eyebrow: definition.eventFeed.eyebrow || null,
     heading: definition.eventFeed.heading,
     description: definition.eventFeed.description || null,
@@ -329,6 +339,7 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.people-feed',
     anchorId: 'people',
+    designTreatment: treatmentFor(definition.peopleFeed),
     eyebrow: definition.peopleFeed.eyebrow || null,
     heading: definition.peopleFeed.heading,
     description: definition.peopleFeed.description || null,
@@ -342,6 +353,7 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.faq-section',
     anchorId: 'faq',
+    designTreatment: treatmentFor(definition.faq),
     eyebrow: definition.faq.eyebrow || null,
     heading: definition.faq.heading,
     description: definition.faq.description || null,
@@ -351,6 +363,7 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.newsletter-cta',
     anchorId: 'subscribe',
+    designTreatment: treatmentFor(definition.newsletter),
     layout: definition.newsletter.layout,
     eyebrow: definition.newsletter.eyebrow || null,
     heading: definition.newsletter.heading,

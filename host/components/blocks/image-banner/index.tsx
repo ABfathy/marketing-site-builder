@@ -10,13 +10,19 @@ const variantClasses: Record<NonNullable<ImageBannerSection["variant"]>, string>
   "field-guide": styles.fieldGuide,
 };
 
+const widthClasses: Record<NonNullable<ImageBannerSection["width"]>, string> = {
+  "full-width": styles.fullWidth,
+  inset: styles.inset,
+};
+
 export function ImageBannerRenderer({ section, context }: { section: ImageBannerSection; context: BlockRenderProps["context"] }) {
   if (!section.heading) return null;
   const variant = section.variant === "report" || section.variant === "field-guide" ? section.variant : "editorial";
+  const width = section.width === "inset" ? "inset" : "full-width";
   const overlay = section.overlay === "light" ? "light" : "dark";
   const themeClass = styles[context.designKey] ?? "";
   return (
-    <section id={section.anchorId ?? undefined} className={`block-image-banner image-banner image-banner-${variant} image-banner-${overlay} image-banner-${context.designKey} ${styles.root} ${variantClasses[variant]} ${styles[overlay]} ${themeClass}`}>
+    <section id={section.anchorId ?? undefined} className={`block-image-banner image-banner image-banner-${variant} image-banner-${width} image-banner-${overlay} image-banner-${context.designKey} ${styles.root} ${variantClasses[variant]} ${widthClasses[width]} ${styles[overlay]} ${themeClass}`}>
       <div className={`${styles.media} image-banner-media`}><Media image={section.image} alt={section.heading} className={`${styles.image} image-banner-image`} /></div>
       <div className={`${styles.overlay} image-banner-overlay`} />
       <div className={`${styles.pattern} image-banner-pattern`} aria-hidden="true" />

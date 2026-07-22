@@ -80,6 +80,7 @@ export type HeroSlide = {
 export type HeroSection = {
   __component: "blocks.hero";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   variant?: "full-bleed" | "split" | "orbit";
   eyebrow?: string | null;
   heading?: string | null;
@@ -92,6 +93,7 @@ export type HeroSection = {
 export type ArticleFeedSection = {
   __component: "blocks.article-feed";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -115,6 +117,7 @@ export type ArticleFeedSection = {
 export type EventFeedSection = {
   __component: "blocks.event-feed";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -127,6 +130,7 @@ export type EventFeedSection = {
 export type PeopleFeedSection = {
   __component: "blocks.people-feed";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -140,12 +144,14 @@ export type PeopleFeedSection = {
 export type ImageBannerSection = {
   __component: "blocks.image-banner";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
   badgeLabel?: string | null;
   variant?: "editorial" | "report" | "field-guide";
   overlay?: "dark" | "light";
+  width?: "full-width" | "inset";
   image?: CmsImage | null;
   link?: CmsLink | null;
 };
@@ -153,6 +159,7 @@ export type ImageBannerSection = {
 export type FaqSection = {
   __component: "blocks.faq-section";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -162,6 +169,7 @@ export type FaqSection = {
 export type NewsletterSection = {
   __component: "blocks.newsletter-cta";
   anchorId?: string | null;
+  designTreatment?: SectionDesignTreatment;
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -172,6 +180,8 @@ export type NewsletterSection = {
   layout?: "split" | "centered" | "full-width";
   quote?: { title?: string | null; body?: string | null; attribution?: string | null; role?: string | null } | null;
 };
+
+export type SectionDesignTreatment = "generic" | "atelier" | "meridian" | "signal";
 
 export type PageSection =
   | HeroSection

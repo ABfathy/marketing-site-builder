@@ -3,12 +3,19 @@
   "info": {
     "displayName": "Event feed",
     "icon": "calendar",
-    "description": "Upcoming events block. Choose list or tiles; events without a title are ignored and an empty result removes the block."
+    "description": "Upcoming events block. Choose list or tiles; use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Events without a title are ignored and an empty result removes the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"

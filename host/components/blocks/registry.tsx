@@ -14,30 +14,36 @@ import styles from "./registry.module.css";
 type BlockRenderer = ComponentType<BlockRenderProps>;
 type BlockRegistry = Record<RegisteredDesignKey, Record<PageSection["__component"], BlockRenderer>>;
 
-function designBlock(Renderer: BlockRenderer, designKey: RegisteredDesignKey): BlockRenderer {
+function designBlock(Renderer: BlockRenderer): BlockRenderer {
   return function DesignBlock(props) {
-    return <Renderer {...props} context={{ ...props.context, designKey }} />;
+    return <Renderer {...props} />;
   };
 }
 
-function createDesignRegistry(designKey: RegisteredDesignKey): Record<PageSection["__component"], BlockRenderer> {
+function createDesignRegistry(): Record<PageSection["__component"], BlockRenderer> {
   return {
-    "blocks.hero": designBlock(HeroBlock, designKey),
-    "blocks.article-feed": designBlock(ArticleFeedBlock, designKey),
-    "blocks.event-feed": designBlock(EventFeedBlock, designKey),
-    "blocks.people-feed": designBlock(PeopleFeedBlock, designKey),
-    "blocks.image-banner": designBlock(ImageBannerBlock, designKey),
-    "blocks.faq-section": designBlock(FaqBlock, designKey),
-    "blocks.newsletter-cta": designBlock(NewsletterBlock, designKey),
+    "blocks.hero": designBlock(HeroBlock),
+    "blocks.article-feed": designBlock(ArticleFeedBlock),
+    "blocks.event-feed": designBlock(EventFeedBlock),
+    "blocks.people-feed": designBlock(PeopleFeedBlock),
+    "blocks.image-banner": designBlock(ImageBannerBlock),
+    "blocks.faq-section": designBlock(FaqBlock),
+    "blocks.newsletter-cta": designBlock(NewsletterBlock),
   };
 }
 
 export const blockRegistry: BlockRegistry = {
-  atelier: createDesignRegistry("atelier"),
-  meridian: createDesignRegistry("meridian"),
-  signal: createDesignRegistry("signal"),
-  custom: createDesignRegistry("custom"),
+  atelier: createDesignRegistry(),
+  meridian: createDesignRegistry(),
+  signal: createDesignRegistry(),
+  custom: createDesignRegistry(),
 };
+
+function sectionDesignKey(section: PageSection): RegisteredDesignKey {
+  return section.designTreatment === "atelier" || section.designTreatment === "meridian" || section.designTreatment === "signal"
+    ? section.designTreatment
+    : "custom";
+}
 
 function unsupportedBlock(section: PageSection, context: BlockRenderContext) {
   if (process.env.NODE_ENV === "development") {
@@ -55,5 +61,5 @@ export function renderPageSection(section: PageSection, context: BlockRenderCont
   const renderer = blockRegistry[designKey][section.__component];
   if (!renderer) return unsupportedBlock(section, context);
   const Renderer = renderer;
-  return <Renderer section={section} context={{ ...context, designKey }} />;
+  return <Renderer section={section} context={{ ...context, designKey: sectionDesignKey(section) }} />;
 }

@@ -20,10 +20,20 @@ describe("CMS block registry", () => {
     }
   });
 
-  it("passes the selected design and block index to the renderer", () => {
+  it("defaults unconfigured sections to the generic treatment", () => {
     const element = renderPageSection({ __component: "blocks.hero", slides: [] }, {
       designKey: "signal",
       theme: resolveTheme({ preset: "signal" }),
+      blockIndex: 4,
+    });
+
+    expect(element).toMatchObject({ props: { context: { designKey: "custom", blockIndex: 4 } } });
+  });
+
+  it("allows curated home sections to opt into a registered treatment", () => {
+    const element = renderPageSection({ __component: "blocks.hero", designTreatment: "signal", slides: [] }, {
+      designKey: "atelier",
+      theme: resolveTheme({ preset: "atelier" }),
       blockIndex: 4,
     });
 

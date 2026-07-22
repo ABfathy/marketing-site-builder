@@ -3,12 +3,19 @@
   "info": {
     "displayName": "Image banner",
     "icon": "image",
-    "description": "Responsive image banner. Choose editorial, report, or field-guide; overlay controls readability and missing headings remove the block."
+    "description": "Responsive image banner. Choose full-width or inset for the outer geometry, then editorial, report, or field-guide for the visual treatment. designTreatment is only for curated homepage styling; reusable pages should use generic. Missing headings remove the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"
@@ -27,6 +34,13 @@
       "type": "enumeration",
       "enum": ["editorial", "report", "field-guide"],
       "default": "editorial",
+      "required": true
+    },
+    "width": {
+      "type": "enumeration",
+      "description": "Full-width reaches the page edges; inset adds responsive side padding and a framed banner.",
+      "enum": ["full-width", "inset"],
+      "default": "full-width",
       "required": true
     },
     "image": {

@@ -3,7 +3,7 @@ import type { Schema, Struct } from '@strapi/strapi';
 export interface BlocksArticleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_article_feeds';
   info: {
-    description: 'CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Empty article results remove the block.';
+    description: 'CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Empty article results remove the block.';
     displayName: 'Article feed';
     icon: 'grid';
   };
@@ -12,6 +12,11 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
     articles: Schema.Attribute.Relation<'manyToMany', 'api::article.article'>;
     category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     featuredArticle: Schema.Attribute.Relation<
       'manyToOne',
@@ -54,13 +59,18 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
 export interface BlocksEventFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_event_feeds';
   info: {
-    description: 'Upcoming events block. Choose list or tiles; events without a title are ignored and an empty result removes the block.';
+    description: 'Upcoming events block. Choose list or tiles; use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Events without a title are ignored and an empty result removes the block.';
     displayName: 'Event feed';
     icon: 'calendar';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     events: Schema.Attribute.Relation<'manyToMany', 'api::event.event'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
@@ -95,13 +105,18 @@ export interface BlocksFaqItem extends Struct.ComponentSchema {
 export interface BlocksFaqSection extends Struct.ComponentSchema {
   collectionName: 'components_marketing_faq_sections';
   info: {
-    description: 'FAQ accordion. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed.';
+    description: 'FAQ accordion. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed.';
     displayName: 'FAQ section';
     icon: 'question';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     items: Schema.Attribute.Component<'blocks.faq-item', true>;
@@ -111,13 +126,18 @@ export interface BlocksFaqSection extends Struct.ComponentSchema {
 export interface BlocksHero extends Struct.ComponentSchema {
   collectionName: 'components_marketing_heroes';
   info: {
-    description: 'Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Missing slides or slide titles remove the block on the frontend.';
+    description: 'Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Use generic for reusable pages; choose a registered designTreatment only for curated homepage styling. Missing slides or slide titles remove the block on the frontend.';
     displayName: 'Hero';
     icon: 'star';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String;
     primaryCta: Schema.Attribute.Component<'shared.link', false>;
@@ -150,7 +170,7 @@ export interface BlocksHeroSlide extends Struct.ComponentSchema {
 export interface BlocksImageBanner extends Struct.ComponentSchema {
   collectionName: 'components_marketing_image_banners';
   info: {
-    description: 'Responsive image banner. Choose editorial, report, or field-guide; overlay controls readability and missing headings remove the block.';
+    description: 'Responsive image banner. Choose full-width or inset for the outer geometry, then editorial, report, or field-guide for the visual treatment. designTreatment is only for curated homepage styling; reusable pages should use generic. Missing headings remove the block.';
     displayName: 'Image banner';
     icon: 'image';
   };
@@ -158,6 +178,11 @@ export interface BlocksImageBanner extends Struct.ComponentSchema {
     anchorId: Schema.Attribute.String;
     badgeLabel: Schema.Attribute.String;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
@@ -169,13 +194,16 @@ export interface BlocksImageBanner extends Struct.ComponentSchema {
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'editorial'>;
+    width: Schema.Attribute.Enumeration<['full-width', 'inset']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'full-width'>;
   };
 }
 
 export interface BlocksNewsletterCta extends Struct.ComponentSchema {
   collectionName: 'components_marketing_newsletter_ctas';
   info: {
-    description: 'Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. A missing heading removes the block.';
+    description: 'Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. A missing heading removes the block.';
     displayName: 'Newsletter CTA';
     icon: 'mail';
   };
@@ -184,6 +212,11 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
     buttonLabel: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'Subscribe'>;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     emailPlaceholder: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'your@email.com'>;
     eyebrow: Schema.Attribute.String;
@@ -200,13 +233,18 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
 export interface BlocksPeopleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_people_feeds';
   info: {
-    description: 'People block. Choose circles, cards, list, or meter; showCoverage is optional. People without a name are ignored and an empty result removes the block.';
+    description: 'People block. Choose circles, cards, list, or meter; showCoverage is optional. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. People without a name are ignored and an empty result removes the block.';
     displayName: 'People feed';
     icon: 'user';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
+    designTreatment: Schema.Attribute.Enumeration<
+      ['generic', 'atelier', 'meridian', 'signal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     layout: Schema.Attribute.Enumeration<

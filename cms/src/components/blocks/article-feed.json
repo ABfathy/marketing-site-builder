@@ -3,12 +3,19 @@
   "info": {
     "displayName": "Article feed",
     "icon": "grid",
-    "description": "CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Empty article results remove the block."
+    "description": "CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Empty article results remove the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"

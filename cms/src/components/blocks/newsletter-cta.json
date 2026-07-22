@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Newsletter CTA",
     "icon": "mail",
-    "description": "Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. A missing heading removes the block."
+    "description": "Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. A missing heading removes the block."
   },
   "options": {},
   "attributes": {
@@ -15,6 +15,13 @@
     },
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"

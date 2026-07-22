@@ -3,12 +3,19 @@
   "info": {
     "displayName": "People feed",
     "icon": "user",
-    "description": "People block. Choose circles, cards, list, or meter; showCoverage is optional. People without a name are ignored and an empty result removes the block."
+    "description": "People block. Choose circles, cards, list, or meter; showCoverage is optional. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. People without a name are ignored and an empty result removes the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"

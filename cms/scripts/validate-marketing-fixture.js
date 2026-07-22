@@ -4,12 +4,14 @@ const { themes } = require('../data/marketing-content');
 const media = require('../data/marketing-media.json');
 
 const ENUMS = {
+  sectionDesignTreatment: ['generic', 'atelier', 'meridian', 'signal'],
   navigationVariant: ['standard', 'pill'],
   heroVariant: ['full-bleed', 'split', 'orbit'],
   articleLayout: ['grid', 'list', 'carousel', 'featured-stack'],
   eventLayout: ['list', 'tiles'],
   peopleLayout: ['circles', 'cards', 'list', 'meter'],
   imageBannerVariant: ['editorial', 'report', 'field-guide'],
+  imageBannerWidth: ['full-width', 'inset'],
   imageBannerOverlay: ['dark', 'light'],
   newsletterLayout: ['split', 'centered', 'full-width'],
 };
@@ -44,10 +46,12 @@ function validateTheme(definition) {
   assert(definition.articles.length === expectation.articles, `${definition.key}: expected ${expectation.articles} articles`);
   assert(definition.authors.length === expectation.authors, `${definition.key}: expected ${expectation.authors} authors`);
   assert(definition.events.length === expectation.events, `${definition.key}: expected ${expectation.events} events`);
+  assertEnum(definition.sectionDesignTreatment, ENUMS.sectionDesignTreatment, `${definition.key}: section design treatment`);
   assertEnum(definition.navigationVariant, ENUMS.navigationVariant, `${definition.key}: navigation variant`);
   assertEnum(definition.hero.variant, ENUMS.heroVariant, `${definition.key}: hero variant`);
   definition.feeds.forEach((feed) => assertEnum(feed.layout, ENUMS.articleLayout, `${definition.key}: feed ${feed.anchorId} layout`));
   assertEnum(definition.imageBanner.variant, ENUMS.imageBannerVariant, `${definition.key}: image banner variant`);
+  assertEnum(definition.imageBanner.width, ENUMS.imageBannerWidth, `${definition.key}: image banner width`);
   assertEnum(definition.imageBanner.overlay, ENUMS.imageBannerOverlay, `${definition.key}: image banner overlay`);
   assertEnum(definition.eventFeed.layout, ENUMS.eventLayout, `${definition.key}: event layout`);
   assertEnum(definition.peopleFeed.layout, ENUMS.peopleLayout, `${definition.key}: people layout`);

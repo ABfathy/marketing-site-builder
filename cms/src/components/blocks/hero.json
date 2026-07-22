@@ -3,12 +3,19 @@
   "info": {
     "displayName": "Hero",
     "icon": "star",
-    "description": "Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Missing slides or slide titles remove the block on the frontend."
+    "description": "Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Use generic for reusable pages; choose a registered designTreatment only for curated homepage styling. Missing slides or slide titles remove the block on the frontend."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "variant": {
       "type": "enumeration",

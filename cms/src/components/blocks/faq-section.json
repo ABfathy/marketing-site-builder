@@ -3,12 +3,19 @@
   "info": {
     "displayName": "FAQ section",
     "icon": "question",
-    "description": "FAQ accordion. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed."
+    "description": "FAQ accordion. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
+    },
+    "designTreatment": {
+      "type": "enumeration",
+      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
+      "enum": ["generic", "atelier", "meridian", "signal"],
+      "default": "generic",
+      "required": true
     },
     "eyebrow": {
       "type": "string"

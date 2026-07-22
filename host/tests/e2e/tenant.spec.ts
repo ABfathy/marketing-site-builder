@@ -48,6 +48,14 @@ test("CMS hero variant changes select a different structural renderer class", as
   }
 });
 
+test("CMS image-banner width and section treatment stay explicit", async ({ page }) => {
+  for (const [tenant, width, treatment] of [["atelier-demo", "full-width", "atelier"], ["meridian-demo", "inset", "meridian"], ["signal-demo", "full-width", "signal"]] as const) {
+    await page.goto(`/${tenant}`);
+    await expect(page.locator(`.image-banner.image-banner-${width}`)).toBeVisible();
+    await expect(page.locator(`main > .block-image-banner.image-banner-${treatment}`)).toBeVisible();
+  }
+});
+
 test("FAQ and newsletter blocks keep their CMS-driven interactions", async ({ page }) => {
   await page.goto("/signal-demo");
   const faqQuestion = page.locator(".faq-question").first();

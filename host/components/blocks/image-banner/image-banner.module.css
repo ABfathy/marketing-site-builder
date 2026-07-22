@@ -340,6 +340,17 @@
   white-space: pre-line;
 }
 
+/* CMS width controls the outer frame; the visual variant controls the inside. */
+.fullWidth {
+  width: 100%;
+}
+
+.inset {
+  width: min(calc(100% - 64px), 1152px);
+  margin-inline: auto;
+  border-radius: var(--site-card-radius);
+}
+
 @media (max-width: 900px) {
   .meridian .content {
     padding-inline: 56px;
@@ -410,6 +421,10 @@
     top: 8%;
     right: -35px;
     opacity: .6;
+  }
+
+  .inset {
+    width: calc(100% - 32px);
   }
 }
 
