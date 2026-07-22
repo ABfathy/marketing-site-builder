@@ -13,6 +13,12 @@
       "default": "standard",
       "required": true
     },
+    "linksAlignment": {
+      "type": "enumeration",
+      "enum": ["left", "center", "right"],
+      "default": "center",
+      "required": true
+    },
     "links": {
       "type": "component",
       "repeatable": true,

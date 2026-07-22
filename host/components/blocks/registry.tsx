@@ -9,6 +9,7 @@ import { ImageBannerBlock } from "./image-banner";
 import { NewsletterBlock } from "./newsletter-cta";
 import { PeopleFeedBlock } from "./people-feed";
 import type { BlockRenderContext, BlockRenderProps } from "./types";
+import styles from "./registry.module.css";
 
 type BlockRenderer = ComponentType<BlockRenderProps>;
 type BlockRegistry = Record<RegisteredDesignKey, Record<PageSection["__component"], BlockRenderer>>;
@@ -40,7 +41,7 @@ export const blockRegistry: BlockRegistry = {
 function unsupportedBlock(section: PageSection, context: BlockRenderContext) {
   if (process.env.NODE_ENV === "development") {
     console.warn(`[renderer:${context.designKey}] Unsupported CMS block: ${section.__component}.`);
-    return <div className="block-unsupported" data-component={section.__component}>Unsupported content block: {section.__component}</div>;
+    return <div className={styles.unsupported} data-component={section.__component}>Unsupported content block: {section.__component}</div>;
   }
   return null;
 }

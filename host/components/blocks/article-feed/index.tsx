@@ -1,5 +1,5 @@
 import type { ArticleFeedSection } from "@/lib/cms/types";
-import { ArticleCard, EmptyState, Media, SectionHeading } from "../shared";
+import { ArticleCard, EmptyState, Media, SectionHeading, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./article-feed.module.css";
 
@@ -10,7 +10,7 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
   const layout = section.layout ?? "grid";
 
   return (
-    <section id={section.anchorId ?? undefined} className={`block-article-feed content-section article-feed article-feed-${layout} article-feed-${context.designKey} page-width ${styles.root} ${styles[context.designKey]}`}>
+    <section id={section.anchorId ?? undefined} className={`block-article-feed article-feed article-feed-${layout} article-feed-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${styles[context.designKey]}`}>
       <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
       {!articles.length && !featured ? <EmptyState label="No stories are available yet." /> : null}
       {layout === "list" ? (

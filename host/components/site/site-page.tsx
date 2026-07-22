@@ -7,6 +7,7 @@ import { resolveTheme } from "@/lib/theme/resolve";
 import { SiteNav } from "./site-nav";
 import { SiteLink } from "./site-link";
 import footerStyles from "./site-footer.module.css";
+import styles from "./site-page.module.css";
 
 function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeTokens["designKey"] }) {
   const footer = site.footer;
@@ -14,7 +15,7 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
 
   return (
     <footer className={`${footerStyles.root} ${footerStyles[design]} site-footer site-footer-${design}`}>
-      <div className={`${footerStyles.main} page-width footer-main`}>
+      <div className={`${footerStyles.main} footer-main`}>
         <div className={`${footerStyles.intro} footer-intro`}>
           <span className={`${footerStyles.brand} footer-brand`}>
             {site.name}
@@ -25,14 +26,14 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
         </div>
         <div className={`${footerStyles.columns} footer-columns`}>
           {footer.columns.map((column) => (
-            <div key={column.heading}>
+            <div key={column.heading} className={footerStyles.column}>
               <p className={`${footerStyles.columnHeading} footer-column-heading`}>{column.heading}</p>
               {column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} />)}
             </div>
           ))}
         </div>
       </div>
-      <div className={`${footerStyles.bottom} page-width footer-bottom`}>
+      <div className={`${footerStyles.bottom} footer-bottom`}>
         <span>{footer.copyright ?? `© ${new Date().getFullYear()} ${site.name}`}</span>
         {design === "signal" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
         {footer.legalLinks.length ? <div className={footerStyles.bottomLinks}>{footer.legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} />)}</div> : null}
@@ -47,7 +48,7 @@ export function SitePage({ data }: { data: DeliveryData }) {
 
   return (
     <div
-      className={`site site-design-${theme.designKey}`}
+      className={`${styles.root} site site-design-${theme.designKey}`}
       data-design={theme.designKey}
       data-requested-design={theme.requestedDesignKey}
       style={style}

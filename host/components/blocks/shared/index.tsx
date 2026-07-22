@@ -1,7 +1,8 @@
 import Image from "next/image";
 import type { ArticleFeedSection, CmsArticle, CmsAuthor, CmsImage, CmsLink } from "@/lib/cms/types";
 import type { RegisteredDesignKey, ResolvedThemeTokens } from "@/lib/theme/resolve";
-import { SiteLink } from "../site/site-link";
+import { SiteLink } from "../../site/site-link";
+import styles from "./shared.module.css";
 
 export type BlockDesignContext = {
   design: RegisteredDesignKey;
@@ -9,6 +10,10 @@ export type BlockDesignContext = {
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" });
+
+function cx(...classes: Array<string | false | null | undefined>) {
+  return classes.filter(Boolean).join(" ");
+}
 
 export function articleHref(article: CmsArticle) {
   return article.slug ? `/articles/${article.slug}` : "#";
@@ -47,14 +52,14 @@ export function Media({
   className?: string;
   priority?: boolean;
 }) {
-  if (!image?.url) return <div className={`image-placeholder ${className}`} role="img" aria-label={alt} />;
+  if (!image?.url) return <div className={cx(styles.imagePlaceholder, "image-placeholder")} role="img" aria-label={alt} />;
   return (
     <Image
       src={image.url}
       alt={image.alternativeText ?? alt}
       fill
       sizes="(max-width: 760px) 100vw, 50vw"
-      className={className}
+      className={cx(styles.image, className)}
       priority={priority}
       unoptimized={process.env.NODE_ENV !== "production"}
     />
@@ -75,14 +80,14 @@ export function SectionHeading({
   context: BlockDesignContext;
 }) {
   return (
-    <div className={`section-heading section-heading-${context.design}`}>
+    <div className={cx(styles.sectionHeading, "section-heading", `section-heading-${context.design}`)}>
       <div>
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+        {eyebrow ? <p className={cx(styles.eyebrow, "eyebrow")}>{eyebrow}</p> : null}
         <h2>{heading}</h2>
       </div>
-      <div className="section-heading-side">
-        {description ? <p className="section-description">{description}</p> : null}
-        <SiteLink link={link} className="section-link" />
+      <div className={cx(styles.sectionHeadingSide, "section-heading-side")}>
+        {description ? <p className={cx(styles.sectionDescription, "section-description")}>{description}</p> : null}
+        <SiteLink link={link} className={cx(styles.sectionLink, "section-link")} />
       </div>
     </div>
   );
@@ -91,7 +96,7 @@ export function SectionHeading({
 export function AuthorLine({ author, date }: { author?: CmsAuthor | null; date?: string | null }) {
   if (!author) return null;
   return (
-    <div className="author-line">
+    <div className={cx(styles.authorLine, "author-line")}>
       <span>{author.name}</span>
       {date ? (
         <>
@@ -124,19 +129,19 @@ export function ArticleCard({
   featured?: boolean;
   compact?: boolean;
 }) {
-  const classes = `article-card article-card-${context.design}`;
+  const classes = cx(styles.articleCard, "article-card", `article-card-${context.design}`);
 
   if (compact) {
     return (
-      <article className={`${classes} article-card-compact`}>
-        <a className="compact-article" href={articleHref(article)}>
-          <div className="compact-article-image">
-            <Media image={article.cover} alt={article.title} className="article-image" />
+      <article className={cx(classes, styles.articleCardCompact, "article-card-compact")}>
+        <a className={cx(styles.compactArticle, "compact-article")} href={articleHref(article)}>
+          <div className={cx(styles.compactArticleImage, "compact-article-image")}>
+            <Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} />
           </div>
           <div>
-            <div className="article-meta"><span>{contentLabel(article)}</span></div>
+            <div className={cx(styles.articleMeta, "article-meta")}><span>{contentLabel(article)}</span></div>
             <h3>{article.title}</h3>
-            {formatDate(article.displayDate) ? <p className="article-list-date">{formatDate(article.displayDate)}</p> : null}
+            {formatDate(article.displayDate) ? <p className={cx(styles.articleListDate, "article-list-date")}>{formatDate(article.displayDate)}</p> : null}
           </div>
         </a>
       </article>
@@ -145,11 +150,11 @@ export function ArticleCard({
 
   if (featured) {
     return (
-      <a className={`featured-article featured-article-${context.design}`} href={articleHref(article)}>
-        <div className="featured-article-media"><Media image={article.cover} alt={article.title} className="article-image" priority /></div>
-        <div className="featured-article-overlay" />
-        <div className="featured-article-body">
-          <div className="article-meta"><span>{contentLabel(article)}</span></div>
+      <a className={cx(styles.featuredArticle, "featured-article", `featured-article-${context.design}`)} href={articleHref(article)}>
+        <div className={cx(styles.featuredArticleMedia, "featured-article-media")}><Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} priority /></div>
+        <div className={cx(styles.featuredArticleOverlay, "featured-article-overlay")} />
+        <div className={cx(styles.featuredArticleBody, "featured-article-body")}>
+          <div className={cx(styles.articleMeta, "article-meta")}><span>{contentLabel(article)}</span></div>
           <h3>{article.title}</h3>
           {article.description ? <p>{article.description}</p> : null}
           {showAuthor ? <AuthorLine author={article.author} date={article.displayDate} /> : null}
@@ -161,12 +166,12 @@ export function ArticleCard({
   return (
     <article className={classes}>
       {showCover ? (
-        <a href={articleHref(article)} className="article-image-wrap" aria-label={article.title}>
-          <Media image={article.cover} alt={article.title} className="article-image" />
+        <a href={articleHref(article)} className={cx(styles.articleImageWrap, "article-image-wrap")} aria-label={article.title}>
+          <Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} />
         </a>
       ) : null}
-      <div className="article-card-body">
-        <div className="article-meta">
+      <div className={cx(styles.articleCardBody, "article-card-body")}>
+        <div className={cx(styles.articleMeta, "article-meta")}>
           {showCategory ? <span>{contentLabel(article)}</span> : null}
           {showReadTime && article.readTime ? <span>{article.readTime} min read</span> : null}
           {showSignalScore && article.signalScore != null ? <span>{article.signalScore}% signal</span> : null}
@@ -180,9 +185,11 @@ export function ArticleCard({
 }
 
 export function EmptyState({ label, className = "" }: { label: string; className?: string }) {
-  return <p className={`block-empty-state ${className}`}>{label}</p>;
+  return <p className={cx(styles.emptyState, "block-empty-state", className)}>{label}</p>;
 }
 
 export function linkProps(link?: CmsLink | null) {
   return link ? { "aria-label": link.label } : undefined;
 }
+
+export { styles as sharedStyles };

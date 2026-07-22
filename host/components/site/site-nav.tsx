@@ -13,6 +13,12 @@ const designClasses: Record<RegisteredDesignKey, string> = {
   signal: styles.signal,
 };
 
+const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
+  left: styles.linksLeft,
+  center: styles.linksCenter,
+  right: styles.linksRight,
+};
+
 export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDesignKey }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -34,6 +40,8 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
   function closeMenu() {
     setOpen(false);
   }
+
+  const linksAlignment = navigation?.linksAlignment ?? "center";
 
   return (
     <header className={`${styles.root} ${designClasses[design]} site-nav site-nav-${design} site-nav-variant-${navigation?.variant ?? "standard"}`}>
@@ -62,7 +70,7 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
         </button>
 
         <nav id="site-menu" className={`${styles.menu} ${open ? styles.isOpen : ""} site-menu ${open ? "is-open" : ""}`} aria-label="Primary navigation">
-          <div className={`${styles.menuLinks} site-menu-links`}>
+          <div className={`${styles.menuLinks} ${linksAlignmentClasses[linksAlignment]} site-menu-links site-menu-links-${linksAlignment}`}>
             {navigation?.links.map((link) => (
               <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} />
             ))}

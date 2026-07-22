@@ -3,18 +3,19 @@
 import { useState } from "react";
 import type { NewsletterSection } from "@/lib/cms/types";
 import type { BlockRenderProps } from "../types";
+import { sharedStyles } from "../shared";
 import styles from "./newsletter-cta.module.css";
 
 export function NewsletterRenderer({ section, context }: { section: NewsletterSection; context: BlockRenderProps["context"] }) {
   const [submitted, setSubmitted] = useState(false);
   return (
-    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${section.layout ?? "full-width"} newsletter-section-${context.designKey} ${styles.root} ${styles[context.designKey]}`}>
+    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${section.layout ?? "full-width"} newsletter-section-${context.designKey} ${styles.root} ${styles[section.layout ?? "full-width"]} ${styles[context.designKey]}`}>
       <div className={`${styles.grid} newsletter-grid`}>
         <div className={`${styles.copy} newsletter-copy`}>
-          {section.eyebrow ? <p className="eyebrow">{section.eyebrow}</p> : null}
+          {section.eyebrow ? <p className={`${sharedStyles.eyebrow} eyebrow`}>{section.eyebrow}</p> : null}
           <h2>{section.heading}</h2>
           {section.description ? <p className={styles.description}>{section.description}</p> : null}
-          <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`}>
+          <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`} aria-live="polite">
             <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>Email address</label>
             <input id={`newsletter-email-${context.blockIndex}`} type="email" required placeholder={section.emailPlaceholder ?? "your@email.com"} />
             <button type="submit">{submitted ? section.successMessage ?? "You’re on the list" : section.buttonLabel ?? "Subscribe"}</button>

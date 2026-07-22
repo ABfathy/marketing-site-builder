@@ -256,6 +256,9 @@ export interface LayoutHeader extends Struct.ComponentSchema {
   };
   attributes: {
     links: Schema.Attribute.Component<'shared.link', true>;
+    linksAlignment: Schema.Attribute.Enumeration<['left', 'center', 'right']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'center'>;
     primaryAction: Schema.Attribute.Component<'shared.link', false>;
     secondaryAction: Schema.Attribute.Component<'shared.link', false>;
     variant: Schema.Attribute.Enumeration<['standard', 'pill']> &

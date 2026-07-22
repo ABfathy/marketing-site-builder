@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { HeroSection } from "@/lib/cms/types";
 import { SiteLink } from "../../site/site-link";
 import type { BlockRenderProps } from "../types";
-import type { BlockDesignContext } from "../shared";
+import { sharedStyles, type BlockDesignContext } from "../shared";
 import styles from "./hero.module.css";
 
 const designClasses: Record<BlockDesignContext["design"], string> = {
@@ -25,7 +25,7 @@ function joinClasses(...classes: Array<string | false | null | undefined>) {
 }
 
 function HeroImage({ image, alt, className, sizes = "(max-width: 760px) 100vw, 50vw" }: { image: HeroSection["slides"][number]["image"]; alt: string; className: string; sizes?: string }) {
-  if (!image?.url) return <div className={joinClasses(styles.imageElement, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
+  if (!image?.url) return <div className={joinClasses(styles.imageElement, styles.imagePlaceholderDark, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
   return <Image src={image.url} alt={image.alternativeText ?? alt} fill priority unoptimized={process.env.NODE_ENV !== "production"} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
 }
 
@@ -43,7 +43,7 @@ function HeroCopy({ section, slide, context, variant }: { section: HeroSection; 
 
   return (
     <div className={`${styles.copy} hero-copy`}>
-      {eyebrow ? <p className={`eyebrow ${variant === "full-bleed" ? "eyebrow-light" : ""}`}>{eyebrow}</p> : null}
+      {eyebrow ? <p className={joinClasses(sharedStyles.eyebrow, "eyebrow", variant === "full-bleed" && sharedStyles.eyebrowLight)}>{eyebrow}</p> : null}
       <h1>{isSignal ? <SignalHeading title={title} /> : title}</h1>
       {description ? <p className={`${styles.description} hero-description`}>{description}</p> : null}
       <div className={`${styles.actions} hero-actions`}>

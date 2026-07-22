@@ -214,6 +214,7 @@ export type CmsSite = {
   brandTheme?: BrandTheme | null;
   navigation?: {
     variant?: "standard" | "pill";
+    linksAlignment?: "left" | "center" | "right";
     links: CmsLink[];
     secondaryAction?: CmsLink | null;
     primaryAction?: CmsLink | null;

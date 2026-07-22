@@ -72,6 +72,12 @@ function validateTheme(definition) {
   for (const slug of definition.peopleFeed.people) assert(authorSlugs.has(slug), `${definition.key}: unknown people feed author ${slug}`);
   for (const slug of definition.eventFeed.events) assert(eventSlugs.has(slug), `${definition.key}: unknown event feed event ${slug}`);
 
+  assert(['left', 'center', 'right'].includes(definition.linksAlignment), `${definition.key}: invalid navigation alignment`);
+  const sectionAnchors = new Set(['top', ...definition.feeds.map((feed) => feed.anchorId), 'banner', 'events', 'people', 'faq', 'subscribe']);
+  for (const item of definition.navigation) {
+    if (item.href.startsWith('#')) assert(sectionAnchors.has(item.href.slice(1)), `${definition.key}: unknown navigation anchor ${item.href}`);
+  }
+
   const assetKeys = Object.keys(media[definition.key].assets);
   assert(assetKeys.length === referencedAssets.size, `${definition.key}: every media asset must be explained by fixture content`);
   assert(assetKeys.every((key) => referencedAssets.has(key)), `${definition.key}: unused media asset detected`);

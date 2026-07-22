@@ -1,0 +1,77 @@
+.root {
+  min-height: 100vh;
+  padding-top: 73px;
+  overflow: hidden;
+  background: var(--site-bg);
+  color: var(--site-text);
+  font-family: var(--site-body-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root :global([id]) {
+  scroll-margin-top: 92px;
+}
+
+.root :global(h1),
+.root :global(h2),
+.root :global(h3),
+.root :global(.site-brand) {
+  font-family: var(--site-heading-font, var(--font-playfair)), Georgia, serif;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.root :global(p) {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.root :global(.site-link) {
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.root :global(.site-link):hover {
+  color: var(--site-primary);
+}
+
+.root :global(button),
+.root :global(a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root :global(button) {
+  transition: transform .18s ease, color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+
+.root :global(button):active,
+.root :global(.site-link):active {
+  transform: scale(.96);
+}
+
+.root :global(a),
+.root :global(button),
+.root :global(input) {
+  --focus-ring-color: var(--site-primary);
+}
+
+.root :global(a:focus-visible),
+.root :global(button:focus-visible),
+.root :global(input:focus-visible) {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .root {
+    padding-top: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :global(button),
+  .root :global(a) {
+    transition-duration: .01ms;
+  }
+}

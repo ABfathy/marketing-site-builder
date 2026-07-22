@@ -19,6 +19,7 @@ const UIDS = {
 };
 
 const REMOVED_ARTICLE_BODY_COMPONENTS = ['shared.media', 'shared.rich-text'];
+const NAVIGATION_ALIGNMENTS = new Set(['left', 'center', 'right']);
 
 function relation(document) {
   return document?.documentId || document?.id;
@@ -71,6 +72,25 @@ function assertFixture(definition, mediaDefinition) {
   });
   definition.peopleFeed.people.forEach((slug) => assertReference(slug, authorSlugs, 'people feed author'));
   definition.eventFeed.events.forEach((slug) => assertReference(slug, eventSlugs, 'event feed event'));
+
+  if (!NAVIGATION_ALIGNMENTS.has(definition.linksAlignment)) {
+    throw new Error(`Invalid navigation alignment for ${definition.key}: ${definition.linksAlignment}.`);
+  }
+
+  const sectionAnchors = new Set([
+    'top',
+    ...definition.feeds.map((feed) => feed.anchorId),
+    'banner',
+    'events',
+    'people',
+    'faq',
+    'subscribe',
+  ]);
+  definition.navigation.forEach((item) => {
+    if (item.href.startsWith('#') && !sectionAnchors.has(item.href.slice(1))) {
+      throw new Error(`Unknown navigation anchor for ${definition.key}: ${item.href}.`);
+    }
+  });
 }
 
 async function findOne(uid, where) {
@@ -188,6 +208,7 @@ async function seedSiteMedia(definition) {
 function siteHeader(definition) {
   return {
     variant: definition.key === 'signal' ? 'pill' : 'standard',
+    linksAlignment: definition.linksAlignment,
     links: definition.navigation,
     primaryAction: definition.primaryAction || null,
     secondaryAction: definition.secondaryAction || null,

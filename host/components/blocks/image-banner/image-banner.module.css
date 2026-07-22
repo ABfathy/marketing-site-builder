@@ -7,6 +7,11 @@
   color: var(--site-bg);
 }
 
+.meridian,
+.signal {
+  --image-outline: rgba(255, 255, 255, .1);
+}
+
 .media,
 .overlay,
 .pattern {
@@ -21,6 +26,26 @@
 
 .overlay {
   background: linear-gradient(to right, color-mix(in srgb, var(--site-text) 80%, transparent) 0%, color-mix(in srgb, var(--site-text) 35%, transparent) 55%, transparent 100%);
+}
+
+.light {
+  color: var(--site-text);
+}
+
+.light .overlay {
+  background: linear-gradient(to right, color-mix(in srgb, #fff 88%, transparent) 0%, color-mix(in srgb, #fff 52%, transparent) 55%, transparent 100%);
+}
+
+.light .content h2 {
+  color: var(--site-text);
+}
+
+.light .description {
+  color: color-mix(in srgb, var(--site-text) 65%, transparent);
+}
+
+.light .content :global(.eyebrow) {
+  color: var(--site-primary);
 }
 
 .content {
@@ -62,6 +87,10 @@
   color: var(--site-bg);
   opacity: .85;
   text-decoration: none;
+}
+
+.link::after {
+  content: "→";
 }
 
 .badge {

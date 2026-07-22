@@ -9,6 +9,10 @@
   color: var(--site-bg);
 }
 
+.imagePlaceholderDark {
+  background: linear-gradient(135deg, var(--site-surface-alt), var(--site-text));
+}
+
 .fullBleed {
   display: flex;
 }
@@ -24,7 +28,13 @@
 }
 
 .imageElement {
+  outline: 1px solid var(--image-outline, rgba(0, 0, 0, .1));
   object-fit: cover;
+}
+
+.meridian,
+.signal {
+  --image-outline: rgba(255, 255, 255, .1);
 }
 
 .shade {
@@ -232,6 +242,11 @@
   overflow: visible;
   background: var(--site-bg);
   color: var(--site-text);
+}
+
+.signal.orbit {
+  min-height: 700px;
+  padding: 96px 0 32px;
 }
 
 .signal.orbit .copy {
@@ -616,7 +631,7 @@
   .signal.orbit {
     height: auto;
     min-height: 0;
-    padding: 120px 18px 70px;
+    padding: 88px 18px 50px;
     overflow: clip;
   }
 

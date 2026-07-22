@@ -1,0 +1,16 @@
+.unsupported {
+  width: min(calc(100% - 64px), 1152px);
+  margin: 24px auto;
+  padding: 18px 20px;
+  border: 1px dashed var(--site-primary);
+  border-radius: var(--site-radius);
+  color: var(--site-primary);
+  font-family: var(--site-label-font), monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .unsupported {
+    width: calc(100% - 36px);
+  }
+}

@@ -16,9 +16,9 @@
 }
 
 .inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  justify-content: space-between;
   width: 100%;
   min-height: 73px;
   padding: 20px 32px;
@@ -27,6 +27,8 @@
 
 .brand {
   display: inline-flex;
+  grid-column: 1;
+  justify-self: start;
   align-items: center;
   min-width: 0;
   color: var(--site-text);
@@ -42,10 +44,7 @@
 }
 
 .menu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
+  display: contents;
 }
 
 .menuLinks,
@@ -53,6 +52,29 @@
   display: flex;
   align-items: center;
   gap: 32px;
+}
+
+.menuLinks {
+  grid-column: 2;
+  width: 100%;
+  justify-content: center;
+}
+
+.linksLeft {
+  justify-content: flex-start;
+}
+
+.linksRight {
+  justify-content: flex-end;
+}
+
+.linksCenter {
+  justify-content: center;
+}
+
+.menuActions {
+  grid-column: 3;
+  justify-content: flex-end;
 }
 
 .navLink,
@@ -237,6 +259,10 @@
 }
 
 @media (max-width: 900px) {
+  .signal .inner {
+    display: flex;
+  }
+
   .signal {
     width: calc(100% - 32px);
     min-height: 58px;
@@ -283,6 +309,10 @@
     gap: 18px;
   }
 
+  .signal .menuLinks {
+    justify-content: flex-start;
+  }
+
   .signal .menuActions { margin-top: 20px; }
 
   .signal .navLink,
@@ -312,6 +342,7 @@
 
   .inner,
   .meridian .inner {
+    display: flex;
     min-height: 68px;
     padding: 18px;
   }
@@ -348,6 +379,10 @@
     align-items: stretch;
     flex-direction: column;
     gap: 18px;
+  }
+
+  .menuLinks {
+    justify-content: flex-start;
   }
 
   .menuActions {

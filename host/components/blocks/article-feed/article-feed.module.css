@@ -2,6 +2,111 @@
   min-width: 0;
 }
 
+.root :global(.article-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.root :global(.article-grid-carousel) {
+  display: flex;
+  overflow-x: auto;
+  gap: 24px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.root :global(.article-grid-carousel) > * {
+  min-width: min(330px, 82vw);
+  scroll-snap-align: start;
+}
+
+.root :global(.article-list) {
+  border-top: 1px solid var(--site-border);
+}
+
+.root :global(.article-list-row) {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 24px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--site-border);
+  transition: background-color .22s cubic-bezier(.2, 0, 0, 1), border-color .22s cubic-bezier(.2, 0, 0, 1), color .22s cubic-bezier(.2, 0, 0, 1), transform .22s cubic-bezier(.2, 0, 0, 1);
+}
+
+.root :global(.article-list-row):hover {
+  background: var(--site-surface-alt);
+  transform: translateX(2px);
+}
+
+.root :global(.article-list-number),
+.root :global(.article-list-category),
+.root :global(.article-list-date) {
+  color: var(--site-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.root :global(.article-list-title-wrap) {
+  min-width: 0;
+}
+
+.root :global(.article-list-title) {
+  color: var(--site-text);
+  font-family: var(--site-heading-font), Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.root :global(.article-list-row):hover :global(.article-list-title) {
+  color: var(--site-primary);
+}
+
+.root :global(.article-list-meter) {
+  display: block;
+  width: min(220px, 100%);
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--site-surface-alt);
+}
+
+.root :global(.article-list-meter) > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--site-accent);
+}
+
+.root :global(.article-feed-featured-stack) {
+  border-top: 1px solid var(--site-border);
+}
+
+.root :global(.featured-stack) {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--site-border);
+  border-radius: 2px;
+}
+
+.root :global(.stack-list) {
+  display: flex;
+  flex-direction: column;
+}
+
+.root :global(.article-card-compact:last-child .compact-article) {
+  border-bottom: 0;
+}
+
+.root :global(.event-list-tiles) {
+  position: relative;
+}
+
 .meridian :global(.article-card) {
   overflow: hidden;
   padding: 0;
@@ -9,6 +114,10 @@
   border-top: 2px solid var(--site-border);
   border-radius: 0;
   background: var(--site-surface-alt);
+}
+
+.meridian {
+  --image-outline: rgba(255, 255, 255, .1);
 }
 
 .meridian :global(.article-image-wrap) {
@@ -48,10 +157,6 @@
   font-weight: 800;
   letter-spacing: -.04em;
   line-height: 1;
-}
-
-.meridian :global(.article-list-title-wrap) {
-  min-width: 0;
 }
 
 .meridian :global(.article-list-title-wrap .article-list-category) {
@@ -108,6 +213,10 @@
   box-shadow: 0 6px 0 color-mix(in srgb, var(--site-text) 5%, transparent);
 }
 
+.signal {
+  --image-outline: rgba(255, 255, 255, .1);
+}
+
 .signal :global(.article-image-wrap) {
   overflow: hidden;
   margin: 0 0 18px;
@@ -124,6 +233,32 @@
   font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1.07;
+}
+
+.signal :global(.article-meta span),
+.signal :global(.article-list-category) {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: var(--site-secondary);
+  color: var(--site-text);
+  font-family: var(--site-label-font), monospace;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+.signal :global(.article-meta span + span)::before {
+  display: none;
+}
+
+.signal :global(.article-list-row) {
+  padding-block: 19px;
+  border-color: var(--site-border);
+}
+
+.signal :global(.article-list-row):hover {
+  padding-inline: 12px;
+  background: var(--site-surface);
+  border-radius: 16px;
 }
 
 .signal :global(.featured-stack) {
@@ -152,7 +287,6 @@
 
 .signal :global(.featured-article) {
   min-height: 580px;
-  overflow: hidden;
 }
 
 .signal :global(.compact-article) {
@@ -217,7 +351,54 @@
   font-size: 10px;
 }
 
+@media (max-width: 900px) {
+  .root :global(.article-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .signal :global(.featured-stack) {
+    grid-template-columns: 1fr;
+  }
+
+  .signal :global(.featured-article) {
+    min-height: 520px;
+  }
+
+  .signal :global(.stack-list) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .signal :global(.compact-article) {
+    min-height: 120px;
+  }
+}
+
 @media (max-width: 640px) {
+  .root :global(.article-grid) {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .root :global(.article-list-row) {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 12px;
+    padding-inline: 0;
+  }
+
+  .root :global(.article-list-category),
+  .root :global(.article-list-date) {
+    display: none;
+  }
+
+  .root :global(.article-list-title) {
+    font-size: 17px;
+  }
+
+  .root :global(.featured-stack) {
+    display: block;
+  }
+
   .meridian :global(.article-list-row) {
     grid-template-columns: 48px minmax(0, 1fr);
     gap: 14px;
@@ -243,11 +424,8 @@
   }
 
   .signal :global(.article-list-date) {
-    text-align: right;
-  }
-
-  .signal :global(.featured-stack) {
     display: block;
+    text-align: right;
   }
 
   .signal :global(.stack-list) {
@@ -258,24 +436,14 @@
     min-height: 470px;
   }
 
-  .signal :global(.compact-article) { min-height: 96px; }
+  .signal :global(.compact-article) {
+    min-height: 96px;
+  }
 }
 
-@media (min-width: 641px) and (max-width: 900px) {
-  .signal :global(.featured-stack) {
-    grid-template-columns: 1fr;
-  }
-
-  .signal :global(.featured-article) {
-    min-height: 520px;
-  }
-
-  .signal :global(.stack-list) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .signal :global(.compact-article) {
-    min-height: 120px;
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.article-list-row),
+  .root :global(.article-image) {
+    transition-duration: .01ms;
   }
 }

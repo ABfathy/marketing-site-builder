@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { FaqSection } from "@/lib/cms/types";
-import { EmptyState } from "../shared";
+import { EmptyState, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./faq-section.module.css";
 
@@ -15,10 +15,10 @@ const designClasses: Record<BlockRenderProps["context"]["designKey"], string> = 
 export function FaqRenderer({ section, context }: { section: FaqSection; context: BlockRenderProps["context"] }) {
   const [active, setActive] = useState<number | null>(null);
   return (
-    <section id={section.anchorId ?? undefined} className={`block-faq-section content-section faq-section faq-section-${context.designKey} page-width ${styles.root} ${designClasses[context.designKey]}`}>
+    <section id={section.anchorId ?? undefined} className={`block-faq-section faq-section faq-section-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${designClasses[context.designKey]}`}>
       <div className={`${styles.layout} faq-layout`}>
         <div className={`${styles.intro} faq-intro`}>
-          {section.eyebrow ? <p className="eyebrow">{section.eyebrow}</p> : null}
+          {section.eyebrow ? <p className={sharedStyles.eyebrow}>{section.eyebrow}</p> : null}
           <h2>{section.heading}</h2>
           {section.description ? <p className={`${styles.description} section-description`}>{section.description}</p> : null}
         </div>

@@ -2,6 +2,7 @@ import { factories } from '@strapi/strapi';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
+const ARTICLE_UID = 'api::article.article';
 
 const ARTICLE_CARD_POPULATE = {
   cover: true,
@@ -270,6 +271,7 @@ function siteResponse(value: any): AnyRecord {
     navigation: item.navigation
       ? {
           variant: item.navigation.variant,
+          linksAlignment: item.navigation.linksAlignment ?? 'center',
           links: (item.navigation.links ?? []).map(link).filter(Boolean),
           secondaryAction: link(item.navigation.secondaryAction),
           primaryAction: link(item.navigation.primaryAction),
@@ -290,7 +292,37 @@ function siteResponse(value: any): AnyRecord {
   };
 }
 
-function pageResponse(value: any, siteDocumentId?: string): AnyRecord {
+async function resolveArticleFeedSections(value: any, siteDocumentId: string, strapi: any): Promise<any[]> {
+  const sections = unwrap(value) ?? [];
+  return Promise.all(
+    sections.map(async (item: any) => {
+      if (item?.__component !== 'blocks.article-feed') return item;
+      const source = item.source ?? 'manual';
+      if (source === 'manual') return item;
+
+      const limit = typeof item.limit === 'number' && item.limit > 0 ? Math.min(item.limit, 100) : 6;
+      const categorySlug = unwrap(item.category)?.slug;
+      if (source === 'category' && !categorySlug) return { ...item, articles: [] };
+
+      const filters: AnyRecord = {
+        site: { documentId: siteDocumentId },
+      };
+      if (source === 'category') filters.category = { slug: categorySlug };
+
+      const articles = await strapi.documents(ARTICLE_UID).findMany({
+        status: 'published',
+        filters,
+        sort: ['displayDate:desc', 'publishedAt:desc'],
+        limit,
+        populate: ARTICLE_CARD_POPULATE,
+      });
+
+      return { ...item, articles };
+    }),
+  );
+}
+
+async function pageResponse(value: any, siteDocumentId: string | undefined, strapi: any): Promise<AnyRecord> {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,
@@ -304,7 +336,9 @@ function pageResponse(value: any, siteDocumentId?: string): AnyRecord {
           shareImage: media(item.seo.shareImage),
         }
       : null,
-    sections: (item.sections ?? []).map((sectionItem: any) => section(sectionItem, siteDocumentId)).filter(Boolean),
+    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', strapi))
+      .map((sectionItem: any) => section(sectionItem, siteDocumentId))
+      .filter(Boolean),
   };
 }
 
@@ -364,7 +398,7 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
     ctx.body = {
       data: {
         site: siteResponse(site),
-        page: pageResponse(page, site.documentId),
+        page: await pageResponse(page, site.documentId, strapi),
       },
       meta: {
         delivery: 'published',

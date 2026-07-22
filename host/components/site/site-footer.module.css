@@ -7,13 +7,15 @@
 
 .main {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
   gap: 40px;
+  width: min(calc(100% - 64px), 1152px);
+  margin-inline: auto;
   padding-bottom: 40px;
 }
 
 .intro {
-  grid-column: span 2;
+  min-width: 0;
 }
 
 .brand {
@@ -52,6 +54,10 @@
   display: contents;
 }
 
+.column {
+  min-width: 0;
+}
+
 .columnHeading {
   margin: 0 0 20px;
   color: color-mix(in srgb, var(--site-bg) 32%, transparent);
@@ -78,6 +84,8 @@
   display: flex;
   justify-content: space-between;
   gap: 24px;
+  width: min(calc(100% - 64px), 1152px);
+  margin-inline: auto;
   padding-top: 24px;
   border-top: 1px solid color-mix(in srgb, var(--site-bg) 10%, transparent);
   color: color-mix(in srgb, var(--site-bg) 32%, transparent);
@@ -120,6 +128,14 @@
 
 .meridian .link:hover {
   color: var(--site-text);
+}
+
+.meridian .main {
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+}
+
+.meridian .intro {
+  grid-column: auto;
 }
 
 .signal {
@@ -193,6 +209,11 @@
 }
 
 @media (max-width: 640px) {
+  .main,
+  .bottom {
+    width: calc(100% - 36px);
+  }
+
   .main {
     display: block;
   }
