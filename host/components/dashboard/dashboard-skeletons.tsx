@@ -1,7 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextShimmer } from "@/components/motion/text-shimmer";
 
 export function DashboardLandingSkeleton() {
-  return <div className="mx-auto my-auto w-full max-w-[700px] rounded-[24px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-6 shadow-[var(--dashboard-shadow-lg)] sm:p-8"><Skeleton className="h-3 w-20" /><Skeleton className="mt-4 h-12 w-3/4" /><Skeleton className="mt-4 h-4 w-2/3" /><div className="mt-8 grid gap-3 sm:grid-cols-2"><Skeleton className="h-40 rounded-[20px]" /><Skeleton className="h-40 rounded-[20px]" /></div></div>;
+  return <div className="mx-auto my-auto w-full max-w-[700px] rounded-[24px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-6 shadow-[var(--dashboard-shadow-lg)] sm:p-8"><TextShimmer as="p" className="text-[10px] font-bold uppercase tracking-[0.22em]">Loading dashboard…</TextShimmer><Skeleton className="mt-4 h-12 w-3/4" /><Skeleton className="mt-4 h-4 w-2/3" /><div className="mt-8 grid gap-3 sm:grid-cols-2"><Skeleton className="h-40 rounded-[20px]" /><Skeleton className="h-40 rounded-[20px]" /></div></div>;
 }
 
 export function DashboardGridSkeleton({ count = 6 }: { count?: number }) {
