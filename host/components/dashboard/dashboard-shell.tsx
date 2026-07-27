@@ -1,39 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { DashboardShellProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardShaderBackground } from "@/components/dashboard/shader-background";
+import { applyDashboardTheme, DASHBOARD_THEME_EVENT, THEME_STORAGE_KEY, useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import { DashboardThemeToggle, type DashboardThemeMode } from "@/components/dashboard/dashboard-theme-toggle";
 import { TextReveal } from "@/components/motion/text-reveal";
 import { Icon } from "@/components/ui/icon";
 
-const THEME_STORAGE_KEY = "marketing-sites-dashboard-theme";
-const DASHBOARD_THEME_EVENT = "dashboard-theme-change";
-
-function applyDashboardTheme(theme: DashboardThemeMode) {
-  document.documentElement.dataset.dashboardTheme = theme;
-  document.body.dataset.dashboardTheme = theme;
-}
-
-function subscribeToDashboardTheme(onStoreChange: () => void) {
-  window.addEventListener(DASHBOARD_THEME_EVENT, onStoreChange);
-  return () => window.removeEventListener(DASHBOARD_THEME_EVENT, onStoreChange);
-}
-
-function getDashboardTheme(): DashboardThemeMode {
-  return document.documentElement.dataset.dashboardTheme === "light" ? "light" : "dark";
-}
-
-function getServerDashboardTheme(): DashboardThemeMode {
-  return "dark";
-}
-
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore(subscribeToDashboardTheme, getDashboardTheme, getServerDashboardTheme);
-
-  useEffect(() => {
-    applyDashboardTheme(getDashboardTheme());
-  }, []);
+  const theme = useDashboardTheme();
 
   function handleThemeChange(nextTheme: DashboardThemeMode) {
     applyDashboardTheme(nextTheme);
@@ -41,21 +18,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(DASHBOARD_THEME_EVENT));
   }
 
-  useEffect(() => () => {
-    delete document.documentElement.dataset.dashboardTheme;
-    delete document.body.dataset.dashboardTheme;
-  }, []);
-
   return (
-    <div data-dashboard-theme={theme} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
-      <DashboardShaderBackground theme={theme} />
-      <div className="fixed right-5 top-5 z-30 sm:right-8 lg:right-12">
-        <DashboardThemeToggle theme={theme} onThemeChange={handleThemeChange} />
+    <DashboardShellProvider>
+      <div data-dashboard-theme={theme} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
+        <DashboardShaderBackground theme={theme} />
+        <div className="fixed right-5 top-5 z-30 sm:right-8 lg:right-12">
+          <DashboardThemeToggle theme={theme} onThemeChange={handleThemeChange} />
+        </div>
+        <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <main className="flex min-h-[100dvh] w-full flex-1 flex-col">{children}</main>
+        </div>
       </div>
-      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <main className="flex min-h-[100dvh] w-full flex-1 flex-col">{children}</main>
-      </div>
-    </div>
+    </DashboardShellProvider>
   );
 }
 

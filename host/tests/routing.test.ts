@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveTenantRequest } from "@/lib/tenant/routing";
+import { getTenantHomePath, resolveTenantRequest } from "@/lib/tenant/routing";
 
 describe("tenant request resolution", () => {
   it("resolves a production-style local subdomain", () => {
@@ -41,5 +41,11 @@ describe("tenant request resolution", () => {
   it("does not rewrite the dashboard production subdomain as a tenant", () => {
     expect(resolveTenantRequest("dashboard.example.com", "/organizations", "example.com")).toBeNull();
     expect(resolveTenantRequest("dashboard.localhost:3000", "/organizations", "example.com")).toBeNull();
+  });
+
+  it("maps missing site pages to the correct site homepage", () => {
+    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/about", source: "path" })).toBe("/atelier-demo");
+    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/about", source: "subdomain" })).toBe("/");
+    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/", source: "path" })).toBeNull();
   });
 });

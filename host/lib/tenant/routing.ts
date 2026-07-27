@@ -11,6 +11,19 @@ function isDashboardHost(host: string, rootDomain?: string): boolean {
   return host === "dashboard.localhost" || Boolean(root && host === `dashboard.${root}`);
 }
 
+export const SITE_HOME_HEADER = "x-marketing-site-home";
+
+export type TenantRequestResolution = {
+  tenant: string;
+  path: string;
+  source: "path" | "subdomain";
+};
+
+export function getTenantHomePath(resolved: TenantRequestResolution): string | null {
+  if (resolved.path === "/") return null;
+  return resolved.source === "path" ? `/${resolved.tenant}` : "/";
+}
+
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
   const host = withoutPort(hostHeader);
   const root = withoutPort(rootDomain ?? "");

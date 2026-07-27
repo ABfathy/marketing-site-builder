@@ -1,6 +1,11 @@
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { OrganizationSitesView } from "@/components/dashboard/organization-sites-view";
+import { getOrganizationSites } from "@/lib/cms/client";
 
 export default async function OrganizationPage({ params }: { params: Promise<{ organizationSlug: string }> }) {
   const { organizationSlug } = await params;
-  redirect(`/organizations/${organizationSlug}/sites`);
+  const data = await getOrganizationSites(organizationSlug);
+  if (!data) notFound();
+
+  return <OrganizationSitesView data={data} />;
 }

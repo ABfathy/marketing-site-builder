@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getHostEnvironment } from "@/lib/env";
-import { resolveTenantRequest } from "@/lib/tenant/routing";
+import { getTenantHomePath, resolveTenantRequest, SITE_HOME_HEADER } from "@/lib/tenant/routing";
 
 export function proxy(request: NextRequest) {
   const resolved = resolveTenantRequest(
@@ -10,11 +10,19 @@ export function proxy(request: NextRequest) {
     getHostEnvironment().rootDomain,
   );
 
-  if (!resolved || resolved.source === "path") return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete(SITE_HOME_HEADER);
+
+  if (!resolved) return NextResponse.next({ request: { headers: requestHeaders } });
+
+  const siteHomePath = getTenantHomePath(resolved);
+  if (siteHomePath) requestHeaders.set(SITE_HOME_HEADER, siteHomePath);
+
+  if (resolved.source === "path") return NextResponse.next({ request: { headers: requestHeaders } });
 
   const destination = request.nextUrl.clone();
   destination.pathname = `/${resolved.tenant}${resolved.path === "/" ? "" : resolved.path}`;
-  return NextResponse.rewrite(destination);
+  return NextResponse.rewrite(destination, { request: { headers: requestHeaders } });
 }
 
 export const config = {
