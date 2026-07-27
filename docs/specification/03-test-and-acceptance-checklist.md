@@ -27,8 +27,9 @@ The first host slice now has executable Vitest and Playwright coverage:
 - Vitest: tenant subdomain/path classification, reserved local paths, delivery URL construction, cache tags, and server-side token forwarding.
 - Playwright: Atelier subdomain delivery, Atelier localhost path fallback, and Meridian subdomain delivery.
 - CMS-backed M1 verification now covers published-only behavior, draft-query ignoring, Site-scoped same-path delivery, safe 404s, response correlation, and broad public CRUD restriction through `cms/scripts/verify-m1-delivery.js`.
+- CMS-backed M2 verification covers the three registered presets, authoritative section order, all current blocks, section treatments, banner widths, and newsletter layouts through `cms/scripts/verify-m2-renderer.js`. A temporary Atelier hero mismatch was corrected as local CMS database drift; it did not require a repository or contract change.
 - Remaining broader security follow-up: add a hostile cross-Site relation fixture that intentionally points a Page block at another Site's record and asserts omission/rejection.
-- The Atelier visual pass now follows the root `design/figma-design` reference for header translucency, content width, full-bleed banner, hero controls, section composition, newsletter CTA, and footer. Automated screenshot baselines remain a follow-up gate.
+- The Atelier visual pass now follows the root `design/figma-design` reference for header translucency, content width, full-bleed banner, hero controls, section composition, newsletter CTA, and footer. Committed screenshot baselines exist for all three seeded themes at desktop, tablet, and mobile viewports.
 
 ## 2. Required test fixtures
 
@@ -152,7 +153,7 @@ The fixture set must also include:
 - [x] Fixed translucent header and 73px page offset match the reference structure.
 - [x] Hero overlay, CTA shape, and navigation controls match the reference structure.
 - [x] Content width, full-bleed image banner, featured story, contributors, FAQ, newsletter, and footer match the reference structure.
-- [ ] Add committed screenshot baselines once the reference viewport dimensions are frozen.
+- [x] ~~Add committed screenshot baselines once the reference viewport dimensions are frozen.~~
 
 For every block, test the happy path, missing optional fields, empty relation, invalid relation, responsive behavior, keyboard behavior where interactive, and unsupported enum fallback.
 

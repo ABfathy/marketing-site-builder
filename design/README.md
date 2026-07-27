@@ -1,5 +1,9 @@
 # React + Vite
 
+## Project status
+
+~~This folder is only a minimal Vite template.~~ It is the visual implementation reference for the CMS-driven Atelier, Meridian, and Signal renderer, with a companion Figma/Vite reference under `design/figma-design/`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

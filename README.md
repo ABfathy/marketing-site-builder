@@ -7,6 +7,13 @@ A marketing/blog site in two parts:
 
 The root `package.json` is a thin orchestration layer (not an npm-workspaces monorepo): each subproject keeps its own dependencies and lockfile, and the root scripts shell into them via `npm --prefix`.
 
+## Current stage
+
+- ~~M1 published delivery slice~~ — complete for the three seeded tenants: Site-scoped published delivery, local subdomain/path routing, safe 404s, and CMS/host tests are implemented.
+- ~~M2 renderer implementation~~ — complete for the Atelier, Meridian, and Signal themes, all current Page blocks, Site shell, metadata, responsive layouts, and committed visual baselines.
+- M2 acceptance hardening remains: broader accessibility/security coverage and a clean end-to-end verification run.
+- The dashboard is a browse-only organization/Site directory that links to Strapi Admin; authentication, memberships, page mutations, preview, revalidation webhooks, and custom domains remain future work.
+
 ## Getting started
 
 Install dependencies for both subprojects:

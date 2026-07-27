@@ -34,11 +34,11 @@ This log records decisions that shape the implementation. A decision may be conf
 
 | ID | Constraint | Impact |
 | --- | --- | --- |
-| BASE-001 | `host/` is still the default Next.js starter. | The first implementation slice must establish project conventions and integration boundaries. |
-| BASE-002 | No test runner is configured. | Test infrastructure is a first-class work item, not a final cleanup task. |
+| ~~BASE-001~~ | ~~`host/` is still the default Next.js starter.~~ | ~~The first implementation slice must establish project conventions and integration boundaries.~~ Superseded by the CMS-driven tenant renderer and dashboard browse surface. |
+| ~~BASE-002~~ | ~~No test runner is configured.~~ | ~~Test infrastructure is a first-class work item, not a final cleanup task.~~ Superseded by Vitest, Playwright, and CMS verification scripts. |
 | BASE-003 | `Site.domain` is one unique string. | It can support a single early domain value but not verified aliases or multiple custom domains. |
 | BASE-004 | There is no membership content model. | Public rendering can proceed, but dashboard authorization and customer preview permissions require a later design. |
-| BASE-005 | Public CRUD find/findOne permissions are set by seed for several content types. | A delivery API and response-shape restriction are needed before broad public exposure is considered production-ready. |
+| ~~BASE-005~~ | ~~Public CRUD find/findOne permissions are set by seed for several content types.~~ | ~~A delivery API and response-shape restriction are needed before broad public exposure is considered production-ready.~~ Superseded by the dedicated delivery boundary and restricted broad public CRUD permissions. |
 | BASE-006 | Current page validation is application-level document-service validation. | Duplicate path and homepage rules need integration coverage; do not assume the database alone protects them. |
 
 ## Remaining questions requiring product confirmation

@@ -150,31 +150,31 @@ flowchart LR
 
 **Tasks:** `M2-01` to `M2-08`
 
-- [ ] `M2-01` Implement the approved theme preset mapping: Atelier, Meridian, and Signal.
-- [ ] `M2-02` Map all CMS colors, font enums, and radius styles to safe host tokens.
-- [ ] `M2-03` Implement Header links, primary action, secondary action, and variants.
-- [ ] `M2-04` Implement Footer columns, legal links, copyright, note, and description.
-- [ ] `M2-05` Implement logo, favicon, responsive image handling, and missing-media fallback.
-- [ ] `M2-06` Implement metadata fallback from Page SEO to Site default SEO to title/name.
-- [ ] `M2-07` Add canonical URL and robots handling.
+- [x] ~~`M2-01` Implement the approved theme preset mapping: Atelier, Meridian, and Signal.~~
+- [x] ~~`M2-02` Map all CMS colors, font enums, and radius styles to safe host tokens.~~
+- [x] ~~`M2-03` Implement Header links, primary action, secondary action, and variants.~~
+- [x] ~~`M2-04` Implement Footer columns, legal links, copyright, note, and description.~~
+- [x] ~~`M2-05` Implement logo, favicon, responsive image handling, and missing-media fallback.~~
+- [x] ~~`M2-06` Implement metadata fallback from Page SEO to Site default SEO to title/name.~~
+- [x] ~~`M2-07` Add canonical URL and robots handling.~~
 - [ ] `M2-08` Add theme contrast and keyboard navigation checks.
 
 ### M2.2 Page block renderers
 
 **Tasks:** `M2-09` to `M2-20`
 
-- [ ] `M2-09` Implement the Page renderer registry keyed by `__component`.
-- [ ] `M2-10` Implement Hero variants, slides, CTAs, metrics, and article links.
-- [ ] `M2-11` Implement Article Feed manual/latest/category sources and layouts.
-- [ ] `M2-12` Implement Event Feed list/tiles layouts and registration states.
-- [ ] `M2-13` Implement People Feed layouts, avatars, coverage, and limits.
-- [ ] `M2-14` Implement Image Banner variants, overlays, media, and links.
-- [ ] `M2-15` Implement FAQ disclosure behavior.
-- [ ] `M2-16` Implement Newsletter CTA presentation and explicit submission boundary.
-- [ ] `M2-17` Add empty, loading, and unavailable-related-content states.
-- [ ] `M2-18` Add unsupported block behavior and diagnostics.
+- [x] ~~`M2-09` Implement the Page renderer registry keyed by `__component`.~~
+- [x] ~~`M2-10` Implement Hero variants, slides, CTAs, metrics, and article links.~~
+- [x] ~~`M2-11` Implement Article Feed manual/latest/category sources and layouts.~~
+- [x] ~~`M2-12` Implement Event Feed list/tiles layouts and registration states.~~
+- [x] ~~`M2-13` Implement People Feed layouts, avatars, coverage, and limits.~~
+- [x] ~~`M2-14` Implement Image Banner variants, overlays, media, and links.~~
+- [x] ~~`M2-15` Implement FAQ disclosure behavior.~~
+- [x] ~~`M2-16` Implement Newsletter CTA presentation and explicit submission boundary.~~
+- [ ] `M2-17` Add empty, loading, and unavailable-related-content states for each site.
+- [x] ~~`M2-18` Add unsupported block behavior and diagnostics.~~
 - [ ] `M2-19` Add safe link and rich text handling.
-- [ ] `M2-20` Add responsive behavior for mobile, tablet, and desktop layouts.
+- [x] ~~`M2-20` Add responsive behavior for mobile, tablet, and desktop layouts.~~
 
 **Tests:** each block has fixture coverage, renderer mapping coverage, missing/empty data tests, keyboard/accessibility tests, and visual regression or screenshot evidence where appropriate.
 
@@ -182,19 +182,21 @@ flowchart LR
 
 **Tasks:** `M2-21` to `M2-25`
 
-- [ ] `M2-21` Create a deterministic host fixture using the existing Atelier, Meridian, and Signal data.
-- [ ] `M2-22` Verify each seeded Page block appears at least once in a test Page.
-- [ ] `M2-23` Add a fixture with the same Page path in two Sites.
-- [ ] `M2-24` Add visual snapshots for the three theme presets at defined viewport sizes.
+- [x] ~~`M2-21` Create a deterministic host fixture using the existing Atelier, Meridian, and Signal data.~~
+- [x] ~~`M2-22` Verify each seeded Page block appears at least once in a test Page.~~
+- [x] ~~`M2-23` Add a fixture with the same Page path in two Sites.~~
+- [x] ~~`M2-24` Add visual snapshots for the three theme presets at defined viewport sizes.~~
 - [ ] `M2-25` Record known fixture limitations, including external media and newsletter behavior.
 
 **Milestone M2 exit criteria:**
 
-- [ ] All current Page dynamic-zone blocks render.
-- [ ] All three seeded themes render with their intended visual identity.
-- [ ] Site shell and metadata are complete.
-- [ ] No supported block silently disappears because of a missing mapping.
+- [x] ~~All current Page dynamic-zone blocks render.~~
+- [x] ~~All three seeded themes render with their intended visual identity.~~
+- [x] ~~Site shell and metadata are complete.~~
+- [x] ~~No supported block silently disappears because of a missing mapping.~~
 - [ ] Accessibility and visual checks pass at agreed viewports.
+
+**M2 implementation status (2026-07-27):** The renderer and fixture implementation is complete. The temporary Atelier hero mismatch was corrected as local CMS database drift; it is not a repository contract change. Remaining M2 work is acceptance hardening: broader accessibility/security coverage, explicit empty/loading/unavailable behavior, rich-text coverage if introduced, and fixture limitation notes.
 
 ## 7. M3 - Preview
 

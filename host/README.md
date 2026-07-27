@@ -2,6 +2,10 @@
 
 The host is the public Next.js renderer. Strapi Admin remains the editing surface for the first milestone; the browser never calls the Strapi delivery API directly for page content.
 
+## Current status
+
+~~The host is still the default Next.js starter.~~ It now renders the CMS-driven Atelier, Meridian, and Signal tenants with their themed Site shells and current Page blocks. The `/organizations` dashboard is browse-only: it lists published Organizations and Sites and links editors to Strapi Admin; it is not yet an authenticated customer dashboard.
+
 ## Local development
 
 From the monorepo root, start both services with one command:

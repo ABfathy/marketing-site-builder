@@ -21,6 +21,6 @@ This folder is the working product and engineering specification for the marketi
 
 ## Current status
 
-The first published-delivery vertical slice is implemented: Strapi exposes the explicit published render-data boundary, and the Next.js host renders the seeded Atelier and Meridian tenants through subdomain-shaped local URLs plus the localhost path fallback. The Atelier renderer now follows the root design reference for its layout composition, and existing draft/publish validation preserves the draft Site relation. Preview, webhook revalidation, article/detail routes, newsletter delivery, custom domains, and the separate dashboard remain later milestones.
+ M1 published delivery is complete, and the M2 renderer implementation is complete for the seeded Atelier, Meridian, and Signal tenants: Site-scoped published delivery, local subdomain/path routing, all current Page blocks, three theme presets, Site shell, metadata, responsive layouts, and committed visual baselines are present.
 
-These documents are a living contract. When implementation proves that a requirement or interface needs to change, update the specification and decision log in the same change as the code.
+M2 acceptance hardening still needs broader accessibility/security coverage and a clean end-to-end verification run. The dashboard currently provides a browse-only organization/Site directory and links to Strapi Admin; authentication, memberships, page mutations, preview, webhook revalidation, article/detail routes, newsletter delivery, and custom domains remain later work.

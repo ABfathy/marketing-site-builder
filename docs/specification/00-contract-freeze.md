@@ -417,16 +417,4 @@ design reference
 
 Design files should be referenced by name from the relevant implementation task or decision when a design requires a new block, field, variant, or interaction.
 
-## 10. First coding task after confirmation
 
-Once Q1-Q3 are confirmed, begin with:
-
-```text
-M1-01 to M1-07
-  -> host environment contract
-  -> render-data types
-  -> server-only CMS client
-  -> test runner setup
-```
-
-Then implement the CMS delivery boundary and the first homepage vertical slice.

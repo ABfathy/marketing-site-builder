@@ -1,5 +1,9 @@
 # 🚀 Getting started with Strapi
 
+## Project status
+
+~~This project is only the generated Strapi starter.~~ The CMS now contains the Organization/Site/Page model, Site-scoped Articles/Authors/Categories/Events, marketing fixtures for Atelier/Meridian/Signal, the published delivery boundary, draft/publish validation, and restricted broad public CRUD permissions. Preview and publish-webhook flows are not implemented yet.
+
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
 ### `develop`

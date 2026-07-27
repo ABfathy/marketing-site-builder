@@ -62,9 +62,9 @@ The plan needs the following corrections before implementation:
 | --- | --- | --- |
 | Page identity | Pages use `path`, not `slug`. Custom validation normalizes paths and rejects duplicates per Site. | Keep `path` as the routing contract. `/` is the only homepage path. |
 | Site identity | Site has a globally unique `slug` and one unique `domain` string. | Use `slug` as the platform tenant key for the first frontend milestone. Evolve domain storage before supporting multiple custom domains. |
-| Delivery API | Public CRUD routes exist and are draft-protected, but there is no host-aware delivery endpoint. | Add a dedicated delivery boundary. Public rendering must not depend on arbitrary CRUD filters or client-visible secrets. |
-| Tenant security | Content records relate to a Site, but membership and cross-record tenant policies are not implemented. | Treat Site scoping as a mandatory rule in every delivery and dashboard query. Add membership authorization before exposing customer dashboard workflows. |
-| Frontend | `host/` is still the default Next.js starter and has no test runner. | Build the host in vertical slices: delivery contract, routing, renderer, preview, revalidation, then product dashboard. |
+| Delivery API | ~~Public CRUD routes exist and are draft-protected, but there is no host-aware delivery endpoint.~~ The dedicated published delivery boundary is implemented; broad public CRUD remains restricted. | Keep public rendering behind the dedicated boundary and out of client-visible secrets. |
+| Tenant security | Content records relate to a Site, and delivery filters cross-Site relations; membership authorization is not implemented. | Treat Site scoping as a mandatory rule in every delivery and dashboard query. Add membership authorization before exposing customer dashboard workflows. |
+| Frontend | ~~`host/` is still the default Next.js starter and has no test runner.~~ The CMS-driven renderer, three seeded themes, current blocks, and browse-only dashboard are implemented. | Continue with preview, revalidation, production hardening, then authenticated dashboard workflows. |
 | Preview | The CMS blocks unauthenticated draft queries, but there is no preview entry route or frontend Draft Mode flow. | Implement a server-only preview boundary with validated destinations. Start with a protected preview secret; upgrade to user/session authorization with the dashboard. |
 | Cache invalidation | No webhook contract or Next.js cache tags exist yet. | Define the event payload and tag policy before implementing publish integration. |
 | Content model | The PDF and schemas already cover the first marketing page blocks, articles, authors, categories, and events. | Preserve the existing model unless an implementation task identifies a concrete contract gap. |
@@ -183,18 +183,18 @@ The root package is an orchestration layer, not an npm workspaces package. `cms/
 - A `reject-draft-status` policy that prevents unauthenticated requests from asking CRUD routes for `status=draft`.
 - Marketing seed data for the Atelier, Meridian, and Signal demo Sites.
 
-### 5.3 Not implemented yet
+### 5.3 Previously planned gaps
 
-- Hostname parsing and tenant resolution in `host/`.
-- CMS delivery endpoints designed for rendering.
-- Next.js page routing for tenant pages.
-- Page block React components.
-- Site theme application and metadata generation.
-- Preview enable/disable route handlers.
-- Publish webhook and cache invalidation.
-- Custom domain records and verification.
-- Customer membership and dashboard authorization.
-- Automated tests. The repository currently has no configured test runner.
+- ~~Hostname parsing and tenant resolution in `host/`.~~ Implemented for platform subdomains and the localhost path fallback.
+- ~~CMS delivery endpoints designed for rendering.~~ Implemented with the published Site/Page render-data boundary and dashboard delivery endpoints.
+- ~~Next.js page routing for tenant pages.~~ Implemented for homepage and nested Page paths.
+- ~~Page block React components.~~ Implemented for the current Hero, Article Feed, Event Feed, People Feed, Image Banner, FAQ, and Newsletter blocks.
+- ~~Site theme application and metadata generation.~~ Implemented for the Atelier, Meridian, Signal, and safe custom fallback themes, plus SEO/canonical metadata.
+- Preview enable/disable route handlers. Still pending.
+- Publish webhook and cache invalidation. Still pending.
+- Custom domain records and verification. Still pending.
+- Customer membership and dashboard authorization. The current dashboard is browse-only; membership and authorization are still pending.
+- ~~Automated tests. The repository currently has no configured test runner.~~ Vitest and Playwright are configured, with CMS-backed M1/M2 verification scripts.
 
 ## 6. Target architecture
 
