@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { CmsDashboardSite, CmsOrganization } from "@/lib/cms/types";
+import { resolveTheme } from "@/lib/theme/resolve";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 
@@ -36,18 +37,34 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
   );
 }
 
-function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
-  const style = {
-    "--site-primary": site.brandTheme?.primaryColor ?? "var(--dashboard-accent)",
-    "--site-surface": site.brandTheme?.surfaceColor ?? "var(--dashboard-surface-hover)",
+function sitePreviewStyle(site: CmsDashboardSite) {
+  const theme = resolveTheme(site.brandTheme);
+  return {
+    ...theme.cssVars,
+    "--site-primary-soft": `color-mix(in srgb, ${theme.primaryColor} 18%, transparent)`,
+    "--site-border-soft": `color-mix(in srgb, ${theme.textColor} 18%, transparent)`,
   } as CSSProperties;
+}
+
+function SitePreviewBackdrop() {
+  return (
+    <>
+      <div className="absolute inset-0 bg-[var(--site-bg)]" />
+      <div className="absolute -right-16 -top-20 size-64 rounded-full bg-[var(--site-primary-soft)] blur-3xl" />
+      <div className="absolute -bottom-20 -left-10 size-52 rounded-full border border-[var(--site-border-soft)]" />
+    </>
+  );
+}
+
+function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
+  const style = sitePreviewStyle(site);
 
   return (
     <div className="relative flex h-full min-h-48 items-end overflow-hidden p-5" style={style}>
-      <div className="absolute inset-0 bg-[var(--site-surface)]" />
+      <SitePreviewBackdrop />
       <div className="relative flex w-full items-end justify-between gap-4">
         <div>
-          <p className="max-w-[14ch] text-2xl font-bold leading-none tracking-[-0.06em] text-[var(--dashboard-fg)]">{initials(site.name)}</p>
+          <p className="max-w-[14ch] text-2xl font-bold leading-none tracking-[-0.06em] text-[var(--site-text)]">{initials(site.name)}</p>
         </div>
         <Icon name="globe" size={17} className="text-[var(--site-primary)]" />
       </div>
@@ -62,7 +79,10 @@ export function SiteCard({ site, organizationSlug }: { site: CmsDashboardSite; o
       <Card className="h-full overflow-hidden transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="relative overflow-hidden border-b border-[var(--dashboard-border)]">
           {site.logo?.url ? (
-            <Image src={site.logo.url} alt={site.logo.alternativeText || site.name} width={720} height={400} className="h-48 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 transition-transform duration-500 group-hover:scale-[1.02]" unoptimized />
+            <div className="relative flex h-48 items-center justify-center overflow-hidden" style={sitePreviewStyle(site)}>
+              <SitePreviewBackdrop />
+              <Image src={site.logo.url} alt={site.logo.alternativeText || site.name} width={720} height={400} className="relative h-full w-full object-contain p-8 outline outline-1 -outline-offset-1 outline-black/10 transition-transform duration-500 group-hover:scale-[1.02]" unoptimized />
+            </div>
           ) : (
             <SiteBrandFallback site={site} />
           )}
