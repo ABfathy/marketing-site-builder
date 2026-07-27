@@ -47,7 +47,7 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Marketing Site Builder",
-  description: "Published multi-tenant marketing sites powered by Strapi.",
+  description: "A workspace for managing Strapi-backed marketing sites.",
 };
 
 export default function RootLayout({

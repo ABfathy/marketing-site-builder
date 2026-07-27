@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDeliveryPage } from "@/lib/cms/client";
+import { getDeliveryPage, getOrganizationSites, getOrganizations } from "@/lib/cms/client";
 
 describe("CMS delivery client", () => {
   afterEach(() => {
@@ -85,5 +85,39 @@ describe("CMS delivery client", () => {
       code: "CMS_INVALID_PAYLOAD",
       status: 502,
     });
+  });
+
+  it("loads CMS-backed organizations and published sites through the dashboard delivery routes", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({
+          data: [{ name: "Marketing Concepts", slug: "marketing-concepts", description: "From CMS", siteCount: 1 }],
+        }),
+      })
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({
+          data: {
+            organization: { name: "Marketing Concepts", slug: "marketing-concepts", description: "From CMS", siteCount: 1 },
+            sites: [{ name: "Atelier Demo", slug: "atelier-demo", siteDescription: "From CMS", pageCount: 1, logo: { url: "/uploads/logo.png" } }],
+          },
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getOrganizations()).resolves.toEqual([
+      { name: "Marketing Concepts", slug: "marketing-concepts", description: "From CMS", siteCount: 1 },
+    ]);
+    await expect(getOrganizationSites("marketing-concepts")).resolves.toMatchObject({
+      organization: { slug: "marketing-concepts" },
+      sites: [{ slug: "atelier-demo", logo: { url: "http://cms.test/uploads/logo.png" } }],
+    });
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://cms.test/api/delivery/organizations");
+    expect(String(fetchMock.mock.calls[1][0])).toBe("http://cms.test/api/delivery/organizations/marketing-concepts");
   });
 });

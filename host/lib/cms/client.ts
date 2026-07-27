@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { getHostEnvironment } from "@/lib/env";
 import { CmsDeliveryError, createRequestId, logCmsDeliveryError } from "./errors";
-import type { DeliveryData } from "./types";
+import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, DeliveryData } from "./types";
 
 function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
   if (stage === "production") return 300;
@@ -34,6 +34,159 @@ function isDeliveryData(value: unknown): value is DeliveryData {
   if (!page || typeof page !== "object") return false;
   const pageRecord = page as Record<string, unknown>;
   return typeof pageRecord.title === "string" && typeof pageRecord.path === "string" && Array.isArray(pageRecord.sections);
+}
+
+function isDashboardSite(value: unknown): value is CmsDashboardSite {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.name === "string" &&
+    typeof item.slug === "string" &&
+    typeof item.pageCount === "number"
+  );
+}
+
+function isOrganization(value: unknown): value is CmsOrganization {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.name === "string" &&
+    typeof item.slug === "string" &&
+    typeof item.siteCount === "number"
+  );
+}
+
+function dashboardCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
+  if (stage === "production") return 300;
+  if (stage === "staging") return 60;
+  return 0;
+}
+
+async function getDashboardPayload<T>(endpoint: string, context: { path: string }): Promise<T | null> {
+  const environment = getHostEnvironment();
+  const url = new URL(`${environment.cmsUrl}${endpoint}`);
+  const requestId = createRequestId();
+  const revalidate = dashboardCache(environment.cacheStage);
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Request-ID": requestId,
+  };
+  if (environment.deliveryToken) headers.Authorization = `Bearer ${environment.deliveryToken}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers,
+      ...(revalidate > 0
+        ? { next: { revalidate, tags: ["dashboard:organizations", `dashboard:${context.path}`] } }
+        : { cache: "no-store" }),
+    });
+  } catch (cause) {
+    const error = new CmsDeliveryError("CMS dashboard data is unavailable.", {
+      cause,
+      code: "CMS_UNAVAILABLE",
+      status: 503,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path: context.path });
+    throw error;
+  }
+
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    const error = new CmsDeliveryError("CMS dashboard data returned an upstream error.", {
+      code: "CMS_UPSTREAM_ERROR",
+      status: 502,
+      requestId,
+      upstreamStatus: response.status,
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path: context.path });
+    throw error;
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (cause) {
+    const error = new CmsDeliveryError("CMS dashboard data returned invalid JSON.", {
+      cause,
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path: context.path });
+    throw error;
+  }
+
+  const data = (payload as { data?: unknown } | null)?.data;
+  if (data === undefined) {
+    const error = new CmsDeliveryError("CMS dashboard data returned an invalid payload.", {
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path: context.path });
+    throw error;
+  }
+
+  return normalizeMediaUrls(data as T, environment.cmsUrl);
+}
+
+export const getOrganizations = cache(async (): Promise<CmsOrganization[]> => {
+  const data = await getDashboardPayload<unknown>("/api/delivery/organizations", { path: "organizations" });
+  if (!Array.isArray(data) || !data.every(isOrganization)) {
+    const error = new CmsDeliveryError("CMS dashboard data returned an invalid payload.", {
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId: createRequestId(),
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path: "organizations" });
+    throw error;
+  }
+  return data;
+});
+
+export const getOrganizationSites = cache(async (organizationSlug: string): Promise<CmsOrganizationDetail | null> => {
+  const encodedSlug = encodeURIComponent(organizationSlug);
+  const path = `organizations/${organizationSlug}`;
+  const data = await getDashboardPayload<unknown>(
+    `/api/delivery/organizations/${encodedSlug}`,
+    { path },
+  );
+  if (data === null) return null;
+
+  const record = data as Record<string, unknown>;
+  const organization = record.organization;
+  const sites = record.sites;
+  if (!isOrganization(organization) || !Array.isArray(sites) || !sites.every(isDashboardSite)) {
+    const error = new CmsDeliveryError("CMS dashboard data returned an invalid payload.", {
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId: createRequestId(),
+    });
+    logCmsDeliveryError(error, { siteSlug: "dashboard", path });
+    throw error;
+  }
+
+  return { organization, sites };
+});
+
+export function getStrapiAdminUrl() {
+  return `${getHostEnvironment().cmsUrl}/admin`;
+}
+
+export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">) {
+  const domain = site.domain?.trim();
+  if (!domain) return `/${site.slug}`;
+
+  try {
+    const candidate = domain.includes("://")
+      ? domain
+      : `${domain.includes("localhost") ? "http" : "https"}://${domain}`;
+    return new URL(candidate).toString();
+  } catch {
+    return `/${site.slug}`;
+  }
 }
 
 export const getDeliveryPage = cache(async (siteSlug: string, path: string): Promise<DeliveryData | null> => {

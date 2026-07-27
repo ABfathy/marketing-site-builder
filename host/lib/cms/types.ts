@@ -239,6 +239,26 @@ export type CmsSite = {
   } | null;
 };
 
+export type CmsDashboardSite = Pick<
+  CmsSite,
+  "documentId" | "name" | "slug" | "domain" | "siteDescription" | "logo" | "brandTheme"
+> & {
+  pageCount: number;
+};
+
+export type CmsOrganization = {
+  documentId?: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  siteCount: number;
+};
+
+export type CmsOrganizationDetail = {
+  organization: CmsOrganization;
+  sites: CmsDashboardSite[];
+};
+
 export type CmsPage = {
   documentId?: string;
   title: string;

@@ -6,15 +6,22 @@ function isLocalHost(host: string): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
 }
 
+function isDashboardHost(host: string, rootDomain?: string): boolean {
+  const root = withoutPort(rootDomain ?? "");
+  return host === "dashboard.localhost" || Boolean(root && host === `dashboard.${root}`);
+}
+
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
   const host = withoutPort(hostHeader);
   const root = withoutPort(rootDomain ?? "");
   const cleanPath = pathname === "" ? "/" : pathname;
 
+  if (isDashboardHost(host, rootDomain)) return null;
+
   if (isLocalHost(host)) {
     const parts = cleanPath.split("/").filter(Boolean);
     if (!parts.length) return null;
-    if (["api", "_next", "dashboard", "admin"].includes(parts[0])) return null;
+    if (["api", "_next", "dashboard", "admin", "organizations"].includes(parts[0])) return null;
 
     return {
       tenant: parts[0],
@@ -25,12 +32,12 @@ export function resolveTenantRequest(hostHeader: string, pathname: string, rootD
 
   if (host.endsWith(".localhost")) {
     const tenant = host.slice(0, -".localhost".length).split(".")[0];
-    return tenant ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
+    return tenant && tenant !== "dashboard" ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
   }
 
   if (root && host.endsWith(`.${root}`)) {
     const tenant = host.slice(0, -(root.length + 1)).split(".")[0];
-    return tenant ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
+    return tenant && tenant !== "dashboard" ? { tenant, path: cleanPath, source: "subdomain" as const } : null;
   }
 
   return null;

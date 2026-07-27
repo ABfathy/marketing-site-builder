@@ -33,4 +33,13 @@ describe("tenant request resolution", () => {
   it("leaves reserved platform paths out of localhost tenant routing", () => {
     expect(resolveTenantRequest("localhost:3000", "/dashboard", "example.com")).toBeNull();
   });
+
+  it("leaves dashboard organization paths out of localhost tenant routing", () => {
+    expect(resolveTenantRequest("localhost:3000", "/organizations/marketing-concepts/sites", "example.com")).toBeNull();
+  });
+
+  it("does not rewrite the dashboard production subdomain as a tenant", () => {
+    expect(resolveTenantRequest("dashboard.example.com", "/organizations", "example.com")).toBeNull();
+    expect(resolveTenantRequest("dashboard.localhost:3000", "/organizations", "example.com")).toBeNull();
+  });
 });

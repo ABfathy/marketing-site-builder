@@ -1,3 +1,16 @@
-import { factories } from '@strapi/strapi';
-
-export default factories.createCoreRouter('api::organization.organization');
+export default {
+  routes: [
+    {
+      method: 'GET',
+      path: '/delivery/organizations',
+      handler: 'api::organization.organization.delivery',
+      config: { auth: false, policies: [] },
+    },
+    {
+      method: 'GET',
+      path: '/delivery/organizations/:organizationSlug',
+      handler: 'api::organization.organization.deliveryOne',
+      config: { auth: false, policies: [] },
+    },
+  ],
+};
