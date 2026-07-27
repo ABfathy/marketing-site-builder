@@ -72,9 +72,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}>
-      <Script id="dashboard-theme-init" strategy="beforeInteractive">{dashboardThemeScript}</Script>
-      <body>{children}</body>
+    <html suppressHydrationWarning lang="en" className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}>
+      <head>
+        <Script id="dashboard-theme-init" strategy="beforeInteractive">{dashboardThemeScript}</Script>
+      </head>
+      <body>
+        {children}
+      </body>
     </html>
   );
 }

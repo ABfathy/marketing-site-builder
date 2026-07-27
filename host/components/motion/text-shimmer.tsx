@@ -22,7 +22,7 @@ export function TextShimmer({
   return (
     <Comp
       style={style}
-      className={`inline-block bg-[length:200%_100%] bg-clip-text text-transparent ${className ?? ""}`}
+      className={`dashboard-text-shimmer inline-block bg-[length:200%_100%] bg-clip-text text-transparent ${className ?? ""}`}
     >
       {children}
     </Comp>
