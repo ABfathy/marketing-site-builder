@@ -3,6 +3,7 @@
 :root {
   --background: #f5f1eb;
   --foreground: #18140e;
+  --dashboard-chrome-bg: #141719;
 }
 
 * {
@@ -11,14 +12,20 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--dashboard-chrome-bg);
 }
 
 body {
   margin: 0;
-  background: var(--background);
+  background: var(--dashboard-chrome-bg);
   color: var(--foreground);
   font-family: var(--font-dm-sans), Arial, Helvetica, sans-serif;
   overflow-x: hidden;
+}
+
+html[data-dashboard-theme="light"],
+body[data-dashboard-theme="light"] {
+  --dashboard-chrome-bg: #f3f6f4;
 }
 
 a {
@@ -70,6 +77,51 @@ button {
   --dashboard-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.1);
   --dashboard-shadow-lg: 0 32px 70px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.16);
   -webkit-font-smoothing: antialiased;
+}
+
+.dashboard-theme[data-dashboard-theme="light"] {
+  color-scheme: light;
+  --dashboard-bg: #f3f6f4;
+  --dashboard-surface: #ffffff;
+  --dashboard-surface-soft: #e8efeb;
+  --dashboard-surface-hover: #eef4f1;
+  --dashboard-fg: #15221e;
+  --dashboard-muted-strong: #52655e;
+  --dashboard-muted: #75877f;
+  --dashboard-border: rgba(21, 34, 30, 0.11);
+  --dashboard-border-strong: rgba(21, 34, 30, 0.2);
+  --dashboard-accent: #356b58;
+  --dashboard-accent-strong: #285844;
+  --dashboard-accent-ink: #f4faf7;
+  --dashboard-accent-soft: rgba(53, 107, 88, 0.1);
+  --dashboard-ring: rgba(53, 107, 88, 0.5);
+  --dashboard-success: #3f805e;
+  --dashboard-danger: #b75f57;
+  --dashboard-danger-soft: rgba(183, 95, 87, 0.12);
+  --dashboard-skeleton: rgba(21, 34, 30, 0.08);
+  --dashboard-shadow: 0 12px 30px rgba(33, 60, 49, 0.08), 0 0 0 1px rgba(33, 60, 49, 0.05);
+  --dashboard-shadow-lg: 0 32px 70px rgba(33, 60, 49, 0.14), 0 0 0 1px rgba(33, 60, 49, 0.08);
+}
+
+html[data-dashboard-vt="rect"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-dashboard-vt="rect"]::view-transition-new(root) {
+  animation: dashboard-rect-reveal 400ms ease-out;
+  mix-blend-mode: normal;
+}
+
+@keyframes dashboard-rect-reveal {
+  from { clip-path: var(--dashboard-vt-from, inset(0 0 100% 100%)); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-dashboard-vt="rect"]::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

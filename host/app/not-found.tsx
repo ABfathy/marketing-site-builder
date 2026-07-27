@@ -1,5 +1,5 @@
 import { DashboardNotFoundState } from "@/components/dashboard/dashboard-state";
 
 export default function GlobalNotFound() {
-  return <DashboardNotFoundState />;
+  return <DashboardNotFoundState standalone />;
 }
