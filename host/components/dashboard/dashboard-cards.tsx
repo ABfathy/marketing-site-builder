@@ -21,7 +21,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
       <Card className="h-full p-6 transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="flex items-start justify-between gap-4">
           <div className="grid size-12 place-items-center rounded-2xl border border-[var(--dashboard-border-strong)] bg-[var(--dashboard-accent-soft)] text-sm font-bold tracking-[-0.04em] text-[var(--dashboard-accent)]">{initials(organization.name)}</div>
-          <Icon name="arrow-up-right" size={17} className="text-[var(--dashboard-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+          <Icon name="chevron-right" size={17} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
         </div>
         <div className="mt-8">
           <h2 className="text-lg font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{organization.name}</h2>
@@ -29,7 +29,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
         </div>
         <div className="mt-8 flex items-center justify-between border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.16em]">
           <span className="text-[var(--dashboard-muted-strong)]">{organization.siteCount} {organization.siteCount === 1 ? "site" : "sites"}</span>
-          <Icon name="arrow-right" size={14} className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
+          <Icon name="chevron-right" size={14} className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
         </div>
       </Card>
     </Link>
@@ -73,7 +73,7 @@ export function SiteCard({ site, organizationSlug }: { site: CmsDashboardSite; o
               <h2 className="truncate text-base font-bold tracking-[-0.03em] text-[var(--dashboard-fg)]">{site.name}</h2>
               {site.siteDescription ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--dashboard-muted)]">{site.siteDescription}</p> : null}
             </div>
-            <Icon name="arrow-up-right" size={17} className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+            <Icon name="chevron-right" size={17} className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted-strong)]">
             <span className="inline-flex items-center gap-1.5"><Icon name="globe" size={12} />{displayTarget}</span>

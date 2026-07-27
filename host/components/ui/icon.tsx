@@ -4,6 +4,7 @@ export type IconName =
   | "arrow-right"
   | "arrow-up-right"
   | "building"
+  | "chevron-right"
   | "chevron-left"
   | "circle-user"
   | "external"
@@ -36,6 +37,8 @@ export function Icon({ name, size = 18, ...props }: SVGProps<SVGSVGElement> & { 
       return <svg {...common}><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>;
     case "building":
       return <svg {...common}><path d="M4 21V5.5L12 3l8 2.5V21" /><path d="M8 9h1M8 13h1M8 17h1M15 9h1M15 13h1M15 17h1M10 21v-4h4v4" /></svg>;
+    case "chevron-right":
+      return <svg {...common}><path d="m9 18 6-6-6-6" /></svg>;
     case "chevron-left":
       return <svg {...common}><path d="m15 18-6-6 6-6" /></svg>;
     case "circle-user":

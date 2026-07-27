@@ -85,7 +85,7 @@ export function DashboardActionCard({
     <div className="h-full rounded-[18px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-[18px] shadow-[var(--dashboard-shadow)] transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
       <div className="mb-7 flex items-start justify-between">
         <span className="grid size-9 place-items-center rounded-[10px] bg-[var(--dashboard-accent-soft)] text-[var(--dashboard-accent)]"><Icon name={icon} size={18} /></span>
-        <Icon name={external ? "external" : "arrow-up-right"} size={16} className="text-[var(--dashboard-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+        <Icon name={external ? "external" : "chevron-right"} size={16} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
       </div>
       <p className="text-sm font-bold tracking-[-0.02em] text-[var(--dashboard-fg)]">{label}</p>
       <p className="mt-2 max-w-[28ch] text-xs leading-5 text-[var(--dashboard-muted-strong)]">{description}</p>
