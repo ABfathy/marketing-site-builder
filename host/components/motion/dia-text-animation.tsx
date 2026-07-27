@@ -1,94 +1,142 @@
 "use client";
 
-import { motion, useReducedMotion, type MotionStyle } from "motion/react";
-import { useEffect, useState, type ElementType } from "react";
+import {
+  type MotionStyle,
+  motion,
+  type UseInViewOptions,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-const DIA_PALETTE = ["#60a5fa", "#818cf8", "#c084fc", "#fb7185", "#fbbf24"];
+// beui.dev/components/motion/text-animation
+const CHROMATIC_PALETTE = ["#60a5fa", "#818cf8", "#c084fc", "#fb7185", "#fbbf24"];
 const TRAIL_HALF_WIDTH = 14;
+const REVEAL_START = `-${TRAIL_HALF_WIDTH}%`;
+const REVEAL_FINISH = `${100 + TRAIL_HALF_WIDTH}%`;
+const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-function diaGradient(foregroundColor: string, colors: string[]) {
-  const palette = colors.length ? colors : DIA_PALETTE;
-  const trail = palette
-    .map((color, index) => {
-      const offset = -TRAIL_HALF_WIDTH + (index / Math.max(palette.length - 1, 1)) * TRAIL_HALF_WIDTH * 2;
-      return `${color} calc(var(--dia-sweep) + ${offset}%)`;
-    })
-    .join(", ");
+function composeChromaticGradient(colors: string[], foregroundColor: string) {
+  const palette = colors.length > 0 ? colors : CHROMATIC_PALETTE;
+  const colorStops = palette.map((color, index) => {
+    const offset = palette.length === 1 ? 0 : -TRAIL_HALF_WIDTH + (index / (palette.length - 1)) * TRAIL_HALF_WIDTH * 2;
+    const operator = offset < 0 ? "-" : "+";
+    const distance = Number(Math.abs(offset).toFixed(2));
+    return `${color} calc(var(--chromatic-sweep) ${operator} ${distance}%)`;
+  });
 
-  return `linear-gradient(90deg, ${foregroundColor} 0%, ${foregroundColor} calc(var(--dia-sweep) - ${TRAIL_HALF_WIDTH}%), ${trail}, ${foregroundColor} calc(var(--dia-sweep) + ${TRAIL_HALF_WIDTH}%), ${foregroundColor} 100%)`;
+  return `linear-gradient(90deg, ${foregroundColor} 0%, ${foregroundColor} calc(var(--chromatic-sweep) - ${TRAIL_HALF_WIDTH}%), ${colorStops.join(", ")}, transparent calc(var(--chromatic-sweep) + ${TRAIL_HALF_WIDTH}%), transparent 100%)`;
 }
 
-export function DiaTextAnimation({
-  prefix,
-  words,
-  as: Comp = "span",
-  colors = DIA_PALETTE,
-  foregroundColor = "var(--dashboard-fg)",
-  duration = 1.2,
-  pauseDuration = 1.2,
-  className,
-}: {
+type DiaTextAnimationProps = {
   prefix: string;
   words: string[];
-  as?: ElementType;
   colors?: string[];
   foregroundColor?: string;
   duration?: number;
+  delay?: number;
   pauseDuration?: number;
+  loop?: boolean;
+  startOnView?: boolean;
+  once?: boolean;
+  inViewMargin?: UseInViewOptions["margin"];
   className?: string;
-}) {
-  const reduceMotion = useReducedMotion() ?? false;
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeWord = words[activeIndex] ?? words[0] ?? "";
-  const longestWord = words.reduce((longest, word) => (word.length > longest.length ? word : longest), "");
-  const gradient = diaGradient(foregroundColor, colors);
+};
 
-  useEffect(() => {
-    if (words.length < 2) return;
-    const interval = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % words.length);
-    }, (duration + pauseDuration) * 1000);
-    return () => window.clearInterval(interval);
-  }, [duration, pauseDuration, words.length]);
+/** Dia-inspired chromatic reveal with a fixed width and a paused word cycle. */
+export function ChromaticTextReveal({
+  prefix,
+  words,
+  colors = CHROMATIC_PALETTE,
+  foregroundColor = "var(--dashboard-fg)",
+  duration = 1.2,
+  delay = 0,
+  pauseDuration = 0.8,
+  loop = true,
+  startOnView = true,
+  once = true,
+  inViewMargin,
+  className,
+}: DiaTextAnimationProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const [wordIndex, setWordIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const isInView = useInView(ref, { once, margin: inViewMargin, amount: 0.4 });
+  const shouldReveal = !startOnView || isInView || reduceMotion;
+  const hasWords = words.length > 0;
+  const activeIndex = hasWords ? wordIndex % words.length : 0;
+  const activeWord = words[activeIndex] ?? "";
+  const sizingWords = Array.from(new Set(words));
+  const backgroundImage = composeChromaticGradient(colors, foregroundColor);
 
-  const motionStyle = {
-    "--dia-sweep": reduceMotion ? "114%" : "-14%",
-    "--dia-gradient": gradient,
-  } as MotionStyle;
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const scheduleNextWord = useCallback(() => {
+    clearTimer();
+    const isLastWord = activeIndex === words.length - 1;
+    if (reduceMotion || !shouldReveal || words.length < 2 || (isLastWord && !loop)) return;
+
+    timerRef.current = window.setTimeout(() => {
+      setWordIndex((index) => (index + 1) % words.length);
+    }, pauseDuration * 1000);
+  }, [activeIndex, clearTimer, loop, pauseDuration, reduceMotion, shouldReveal, words.length]);
+
+  useEffect(() => clearTimer, [clearTimer]);
 
   return (
-    <Comp className={`block ${className ?? ""}`} aria-label={`${prefix} ${activeWord}`}>
-      <span aria-hidden="true">
-        {prefix}&nbsp;
-        <span className="inline-grid align-baseline">
-          <span className="invisible col-start-1 row-start-1 whitespace-nowrap">{longestWord}</span>
+    <span ref={ref} className={`inline-flex items-baseline ${className ?? ""}`}>
+      <span className="whitespace-nowrap">
+        {prefix}
+        {hasWords ? "\u00A0" : null}
+      </span>
+      {hasWords ? (
+        <span className="relative inline-grid align-baseline leading-[1.08]">
+          {sizingWords.map((word) => (
+            <span key={word} aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap">
+              {word}
+            </span>
+          ))}
           <motion.span
             key={`${activeWord}-${activeIndex}`}
-            initial={reduceMotion ? false : { opacity: 0.56, filter: "blur(6px)", y: 5 }}
+            aria-hidden="true"
+            initial={reduceMotion ? false : { opacity: 0.56, filter: "blur(6px)", transform: "translateY(5px)" }}
             animate={{
-              "--dia-sweep": "114%",
+              "--chromatic-sweep": shouldReveal ? REVEAL_FINISH : REVEAL_START,
               opacity: 1,
               filter: "blur(0px)",
-              y: 0,
+              transform: "translateY(0px)",
             }}
-            transition={
-              reduceMotion
+            transition={{
+              "--chromatic-sweep": reduceMotion
                 ? { duration: 0 }
-                : {
-                    "--dia-sweep": { duration, ease: [0.77, 0, 0.175, 1] },
-                    opacity: { duration: 0.36, ease: [0.16, 1, 0.3, 1] },
-                    filter: { duration: 0.48, ease: [0.16, 1, 0.3, 1] },
-                    y: { duration: 0.36, ease: [0.16, 1, 0.3, 1] },
-                  }
-            }
-            className="col-start-1 row-start-1 whitespace-nowrap bg-clip-text text-transparent [background-image:var(--dia-gradient)] [contain:paint]"
-            style={motionStyle}
+                : { duration, delay, ease: EASE_IN_OUT },
+              opacity: reduceMotion ? { duration: 0 } : { duration: 0.28, ease: EASE_OUT },
+              filter: reduceMotion ? { duration: 0 } : { duration: 0.36, ease: EASE_OUT },
+              transform: reduceMotion ? { duration: 0 } : { duration: 0.36, ease: EASE_OUT },
+            }}
+            onAnimationComplete={scheduleNextWord}
+            className="absolute start-0 top-0 whitespace-nowrap bg-clip-text text-transparent [background-image:var(--chromatic-gradient)]"
+            style={{
+              "--chromatic-sweep": reduceMotion ? REVEAL_FINISH : REVEAL_START,
+              "--chromatic-gradient": backgroundImage,
+              backgroundSize: "100% 100%",
+              backgroundRepeat: "no-repeat",
+            } as MotionStyle}
           >
             {activeWord}
           </motion.span>
+          <span className="sr-only">{activeWord}</span>
         </span>
-      </span>
-      <span className="sr-only">{activeWord}</span>
-    </Comp>
+      ) : null}
+    </span>
   );
 }
+
+export { ChromaticTextReveal as DiaTextAnimation };

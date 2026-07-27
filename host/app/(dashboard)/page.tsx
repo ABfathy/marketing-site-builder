@@ -1,5 +1,5 @@
 import { DashboardActionCard } from "@/components/dashboard/dashboard-shell";
-import { DiaTextAnimation } from "@/components/motion/dia-text-animation";
+import { ChromaticTextReveal } from "@/components/motion/dia-text-animation";
 import { getStrapiAdminUrl } from "@/lib/cms/client";
 
 const HOMEPAGE_WORDS = ["organizations.", "sites.", "pages."];
@@ -7,10 +7,15 @@ const HOMEPAGE_WORDS = ["organizations.", "sites.", "pages."];
 export default function DashboardHomePage() {
   return (
     <div className="flex flex-1 items-center justify-center py-7 sm:py-11">
-      <section className="w-full max-w-[630px] rounded-[22px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-[22px] shadow-[var(--dashboard-shadow-lg)] sm:p-7">
-        <div className="max-w-2xl">
+      <section className="w-full max-w-[630px] rounded-[24px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-6 shadow-[var(--dashboard-shadow-lg)] sm:p-7">
+        <div className="max-w-xl">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-accent)]">Workspace</p>
-          <DiaTextAnimation as="h1" prefix="Manage published" words={HOMEPAGE_WORDS} className="mt-3.5 max-w-[15ch] text-balance text-[2.15rem] font-bold leading-[1.03] tracking-[-0.06em] text-[var(--dashboard-fg)] sm:text-[2.7rem]" />
+          <h1 className="mt-3.5 max-w-[18ch] text-balance text-[2.15rem] font-bold leading-[1.04] tracking-[-0.06em] text-[var(--dashboard-fg)] sm:text-[2.7rem] sm:leading-[1.02]">
+            <span className="block">Manage published</span>
+            <span className="mt-1 block leading-[1.08]">
+              <ChromaticTextReveal prefix="" words={HOMEPAGE_WORDS} startOnView={false} />
+            </span>
+          </h1>
         </div>
 
         <div className="mt-7 grid gap-3 sm:grid-cols-2">
