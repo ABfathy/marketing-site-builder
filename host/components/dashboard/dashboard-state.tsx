@@ -11,7 +11,7 @@ type DashboardStateProps = {
 
 export function DashboardErrorState({ reset, standalone = false }: { reset: () => void } & DashboardStateProps) {
   return (
-    <main className={`dashboard-theme relative flex flex-1 ${standalone ? "min-h-[100dvh]" : "min-h-[28rem]"} items-center justify-center overflow-x-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased`}>
+    <main data-dashboard-standalone={standalone ? "true" : undefined} className={`${standalone ? "dashboard-theme" : "dashboard-state"} relative flex flex-1 ${standalone ? "min-h-[100dvh]" : "min-h-[28rem]"} items-center justify-center overflow-x-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased`}>
       {standalone ? <DashboardShaderBackground /> : null}
       <div className="relative w-full max-w-lg rounded-[28px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-8 text-center shadow-[var(--dashboard-shadow-lg)] sm:p-10">
         <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--dashboard-danger-soft)] text-[var(--dashboard-danger)]"><Icon name="triangle-alert" size={20} /></span>
@@ -26,7 +26,7 @@ export function DashboardErrorState({ reset, standalone = false }: { reset: () =
 
 export function DashboardNotFoundState({ standalone = false }: DashboardStateProps) {
   return (
-    <main className={`dashboard-theme relative flex flex-1 ${standalone ? "min-h-[100dvh]" : "min-h-[28rem]"} items-center justify-center overflow-x-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased`}>
+    <main data-dashboard-standalone={standalone ? "true" : undefined} className={`${standalone ? "dashboard-theme" : "dashboard-state"} relative flex flex-1 ${standalone ? "min-h-[100dvh]" : "min-h-[28rem]"} items-center justify-center overflow-x-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased`}>
       {standalone ? <DashboardShaderBackground /> : null}
       <div className="relative w-full max-w-lg rounded-[28px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-8 text-center shadow-[var(--dashboard-shadow-lg)] sm:p-10">
         <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--dashboard-accent-soft)] text-[var(--dashboard-accent)]"><Icon name="chevron-left" size={20} /></span>

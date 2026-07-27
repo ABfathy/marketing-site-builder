@@ -14,15 +14,16 @@ function applyDashboardTheme(theme: DashboardThemeMode) {
   document.body.dataset.dashboardTheme = theme;
 }
 
-export function DashboardShell({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<DashboardThemeMode>("dark");
+function getInitialDashboardTheme(): DashboardThemeMode {
+  if (typeof document !== "undefined" && document.documentElement.dataset.dashboardTheme === "light") {
+    return "light";
+  }
 
-  useEffect(() => {
-    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (storedTheme !== "light" && storedTheme !== "dark") return;
-    const timer = window.setTimeout(() => setTheme(storedTheme), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+  return "dark";
+}
+
+export function DashboardShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<DashboardThemeMode>(getInitialDashboardTheme);
 
   useEffect(() => {
     applyDashboardTheme(theme);
@@ -34,7 +35,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }, [theme]);
 
   return (
-    <div data-dashboard-theme={theme} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
+    <div suppressHydrationWarning data-dashboard-theme={theme} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
       <DashboardShaderBackground theme={theme} />
       <div className="fixed right-5 top-5 z-30 sm:right-8 lg:right-12">
         <DashboardThemeToggle theme={theme} onThemeChange={setTheme} />

@@ -1,6 +1,22 @@
 import type { Metadata } from "next";
 import { DM_Mono, DM_Sans, Inter, Manrope, Outfit, Playfair_Display, Syne } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
+
+const dashboardThemeScript = `
+(() => {
+  try {
+    const pathname = window.location.pathname;
+    const isDashboardRoute = pathname === "/" || pathname === "/organizations" || pathname.startsWith("/organizations/");
+    if (!isDashboardRoute) return;
+
+    const storedTheme = window.localStorage.getItem("marketing-sites-dashboard-theme");
+    if (storedTheme === "light" || storedTheme === "dark") {
+      document.documentElement.dataset.dashboardTheme = storedTheme;
+    }
+  } catch {}
+})();
+`;
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -57,6 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}>
+      <Script id="dashboard-theme-init" strategy="beforeInteractive">{dashboardThemeScript}</Script>
       <body>{children}</body>
     </html>
   );

@@ -28,6 +28,10 @@ body[data-dashboard-theme="light"] {
   --dashboard-chrome-bg: #f3f6f4;
 }
 
+html[data-dashboard-theme="light"] body {
+  --dashboard-chrome-bg: #f3f6f4;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -79,7 +83,8 @@ button {
   -webkit-font-smoothing: antialiased;
 }
 
-.dashboard-theme[data-dashboard-theme="light"] {
+.dashboard-theme[data-dashboard-theme="light"],
+html[data-dashboard-theme="light"] .dashboard-theme[data-dashboard-standalone="true"] {
   color-scheme: light;
   --dashboard-bg: #f3f6f4;
   --dashboard-surface: #ffffff;
