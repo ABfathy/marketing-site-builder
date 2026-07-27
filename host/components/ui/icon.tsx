@@ -11,6 +11,8 @@ export type IconName =
   | "layers"
   | "panel"
   | "refresh"
+  | "moon"
+  | "sun"
   | "triangle-alert";
 
 export function Icon({ name, size = 18, ...props }: SVGProps<SVGSVGElement> & { name: IconName; size?: number }) {
@@ -48,6 +50,10 @@ export function Icon({ name, size = 18, ...props }: SVGProps<SVGSVGElement> & { 
       return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9h16M9 9v11" /></svg>;
     case "refresh":
       return <svg {...common}><path d="M20 11a8 8 0 0 0-14.7-4L3 10" /><path d="M3 5v5h5" /><path d="M4 13a8 8 0 0 0 14.7 4L21 14" /><path d="M21 19v-5h-5" /></svg>;
+    case "moon":
+      return <svg {...common}><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z" /></svg>;
+    case "sun":
+      return <svg {...common}><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.46 4.46l1.42 1.42M18.12 18.12l1.42 1.42M2.5 12h2M19.5 12h2M4.46 19.54l1.42-1.42M18.12 5.88l1.42-1.42" /></svg>;
     case "triangle-alert":
       return <svg {...common}><path d="m12 3 9 17H3L12 3Z" /><path d="M12 9v4M12 17h.01" /></svg>;
   }
