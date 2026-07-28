@@ -2,6 +2,7 @@ import { cache } from "react";
 import { getHostEnvironment } from "@/lib/env";
 import { CmsDeliveryError, createRequestId, logCmsDeliveryError } from "./errors";
 import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, DeliveryData } from "./types";
+import type { SiteLocale } from "@/lib/site/locale";
 
 function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
   if (stage === "production") return 300;
@@ -25,7 +26,7 @@ function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
   return normalized as T;
 }
 
-function isDeliveryData(value: unknown): value is DeliveryData {
+function isDeliveryData(value: unknown, locale: SiteLocale): value is DeliveryData {
   if (!value || typeof value !== "object") return false;
   const data = value as Record<string, unknown>;
   const site = data.site;
@@ -33,7 +34,12 @@ function isDeliveryData(value: unknown): value is DeliveryData {
   if (!site || typeof site !== "object" || typeof (site as Record<string, unknown>).slug !== "string") return false;
   if (!page || typeof page !== "object") return false;
   const pageRecord = page as Record<string, unknown>;
-  return typeof pageRecord.title === "string" && typeof pageRecord.path === "string" && Array.isArray(pageRecord.sections);
+  return (
+    typeof pageRecord.title === "string" &&
+    typeof pageRecord.path === "string" &&
+    Array.isArray(pageRecord.sections) &&
+    data.locale === locale
+  );
 }
 
 function isDashboardSite(value: unknown): value is CmsDashboardSite {
@@ -189,12 +195,13 @@ export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">
   }
 }
 
-export const getDeliveryPage = cache(async (siteSlug: string, path: string): Promise<DeliveryData | null> => {
+export const getDeliveryPage = cache(async (siteSlug: string, path: string, locale: SiteLocale = "en"): Promise<DeliveryData | null> => {
   const environment = getHostEnvironment();
   const cmsUrl = environment.cmsUrl;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = new URL(`${cmsUrl}/api/delivery/sites/${encodeURIComponent(siteSlug)}/page`);
   url.searchParams.set("path", normalizedPath);
+  if (locale !== "en") url.searchParams.set("locale", locale);
 
   const requestId = createRequestId();
   const revalidate = deploymentCache(environment.cacheStage);
@@ -212,7 +219,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string): Pro
         ? {
             next: {
               revalidate,
-              tags: [`site:${siteSlug}`, `site-page:${siteSlug}:${normalizedPath}`],
+              tags: [`site:${siteSlug}`, `site:${siteSlug}:${locale}`, `site-page:${siteSlug}:${locale}:${normalizedPath}`],
             },
           }
         : { cache: "no-store" }),
@@ -224,7 +231,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string): Pro
       status: 503,
       requestId,
     });
-    logCmsDeliveryError(error, { siteSlug, path: normalizedPath });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:${normalizedPath}` });
     throw error;
   }
 
@@ -236,7 +243,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string): Pro
       requestId,
       upstreamStatus: response.status,
     });
-    logCmsDeliveryError(error, { siteSlug, path: normalizedPath });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:${normalizedPath}` });
     throw error;
   }
 
@@ -250,18 +257,18 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string): Pro
       status: 502,
       requestId,
     });
-    logCmsDeliveryError(error, { siteSlug, path: normalizedPath });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:${normalizedPath}` });
     throw error;
   }
 
   const data = (payload as { data?: unknown } | null)?.data;
-  if (!isDeliveryData(data)) {
+  if (!isDeliveryData(data, locale)) {
     const error = new CmsDeliveryError("CMS delivery returned an invalid payload.", {
       code: "CMS_INVALID_PAYLOAD",
       status: 502,
       requestId,
     });
-    logCmsDeliveryError(error, { siteSlug, path: normalizedPath });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:${normalizedPath}` });
     throw error;
   }
 

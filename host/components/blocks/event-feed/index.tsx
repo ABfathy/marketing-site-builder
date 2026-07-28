@@ -1,39 +1,45 @@
 import type { CmsEvent, EventFeedSection } from "@/lib/cms/types";
-import { SectionHeading, sharedStyles } from "../shared";
+import { SectionHeading, formatNumber, sharedStyles } from "../shared";
+import { getSiteCopy } from "@/lib/site/ui-copy";
+import { localizedSitePath } from "@/lib/site/locale";
 import type { BlockRenderProps } from "../types";
 import styles from "./event-feed.module.css";
 
-function eventDate(event: CmsEvent) {
+function eventDate(event: CmsEvent, locale: "en" | "ar" = "en") {
   if (!event.startAt) return { day: "—", month: "" };
   const date = new Date(event.startAt);
-  return { day: date.toLocaleDateString("en", { day: "2-digit" }), month: date.toLocaleDateString("en", { month: "short" }) };
+  const dateLocale = locale === "ar" ? "ar-EG" : "en-US";
+  return { day: date.toLocaleDateString(dateLocale, { day: "2-digit" }), month: date.toLocaleDateString(dateLocale, { month: "short" }) };
 }
 
-function eventAction(event: CmsEvent) {
-  if (event.registrationStatus === "sold-out") return "Sold out";
-  if (event.registrationStatus === "closed") return "Closed";
-  if (event.registrationStatus === "cancelled") return "Cancelled";
-  if (event.seatsRemaining != null) return `${event.seatsRemaining} seats left`;
-  if (event.eventType === "Gathering") return "Join the table";
-  return "Register →";
+function eventAction(event: CmsEvent, locale: "en" | "ar" = "en") {
+  const labels = getSiteCopy(locale);
+  if (event.registrationStatus === "sold-out") return labels.soldOut;
+  if (event.registrationStatus === "closed") return labels.closed;
+  if (event.registrationStatus === "cancelled") return labels.cancelled;
+  if (event.seatsRemaining != null) return `${formatNumber(event.seatsRemaining, locale)} ${labels.seatsLeft}`;
+  if (event.eventType === "Gathering" || event.eventType === "لقاء") return labels.joinTable;
+  return labels.register;
 }
 
-function registrationHref(value?: string | null) {
+function registrationHref(value?: string | null, siteRootPath = "", locale: "en" | "ar" = "en") {
   if (!value) return null;
   const href = value.trim();
-  if (href.startsWith("/") || href.startsWith("#") || /^https?:\/\//i.test(href)) return href;
+  if (href.startsWith("/")) return localizedSitePath(href, siteRootPath, locale);
+  if (href.startsWith("#") || /^https?:\/\//i.test(href)) return href;
   return null;
 }
 
-function EventAction({ event }: { event: CmsEvent }) {
-  const label = eventAction(event);
-  const href = (event.registrationStatus ?? "open") === "open" ? registrationHref(event.registrationUrl) : null;
+function EventAction({ event, locale, siteRootPath }: { event: CmsEvent; locale: "en" | "ar"; siteRootPath?: string }) {
+  const label = eventAction(event, locale);
+  const href = (event.registrationStatus ?? "open") === "open" ? registrationHref(event.registrationUrl, siteRootPath, locale) : null;
   if (!href) return <span>{label}</span>;
   return <a href={href}>{label}</a>;
 }
 
 export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {
-  const designContext = { design: context.designKey, theme: context.theme };
+  const designContext = { design: context.designKey, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const labels = getSiteCopy(context.locale);
   const sourceEvents = (section.events ?? []).filter((event) => Boolean(event?.title));
   const events = sourceEvents.slice(0, section.limit ?? sourceEvents.length);
   const layout = section.layout === "tiles" ? "tiles" : "list";
@@ -44,14 +50,14 @@ export function EventFeedRenderer({ section, context }: { section: EventFeedSect
       <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
       <div className={`${styles.list} ${layout === "tiles" ? styles.tiles : ""} event-list event-list-${layout}`}>
         {events.map((event) => {
-          const date = eventDate(event);
+          const date = eventDate(event, context.locale);
           return (
             <article className={`${styles.row} event-row`} key={event.documentId ?? event.slug ?? event.title}>
               <div className={`${styles.date} event-date`}><strong>{date.day}</strong><span>{date.month}</span></div>
               <div className={`${styles.divider} event-divider`} aria-hidden="true" />
-              <div className={`${styles.details} event-details`}><p className={`${styles.type} event-type`}>{event.eventType ?? "Event"}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
-              <div className={`${styles.time} event-time`}>{event.timeLabel ?? "Details soon"}</div>
-              <span className={`${styles.register} event-register event-status-${event.registrationStatus ?? "open"}`}><EventAction event={event} /></span>
+              <div className={`${styles.details} event-details`}><p className={`${styles.type} event-type`}>{event.eventType ?? labels.event}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
+              <div className={`${styles.time} event-time`}>{event.timeLabel ?? labels.detailsSoon}</div>
+              <span className={`${styles.register} event-register event-status-${event.registrationStatus ?? "open"}`}><EventAction event={event} locale={context.locale ?? "en"} siteRootPath={context.siteRootPath} /></span>
             </article>
           );
         })}

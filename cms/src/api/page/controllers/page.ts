@@ -3,6 +3,8 @@ import { factories } from '@strapi/strapi';
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
 const ARTICLE_UID = 'api::article.article';
+const DEFAULT_LOCALE = 'en';
+const SUPPORTED_LOCALES = new Set(['en', 'ar']);
 
 const ARTICLE_CARD_POPULATE = {
   cover: true,
@@ -115,9 +117,9 @@ function link(value: any): AnyRecord | null {
   };
 }
 
-function category(value: any): AnyRecord | null {
+function category(value: any, siteDocumentId?: string): AnyRecord | null {
   const item = unwrap(value);
-  if (!item) return null;
+  if (!item || !belongsToSite(item, siteDocumentId)) return null;
   return { name: item.name, slug: item.slug, description: item.description };
 }
 
@@ -154,7 +156,7 @@ function article(value: any, siteDocumentId?: string): AnyRecord | null {
     slug: item.slug,
     cover: media(item.cover),
     author: belongsToSite(item.author, siteDocumentId) ? author(item.author, siteDocumentId) : null,
-    category: belongsToSite(item.category, siteDocumentId) ? category(item.category) : null,
+    category: category(item.category, siteDocumentId),
     contentType: item.contentType,
     readTime: item.readTime,
     featured: item.featured,
@@ -212,7 +214,7 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
     case 'blocks.article-feed':
       result.articles = (item.articles ?? []).map((item: any) => article(item, siteDocumentId)).filter(Boolean);
       result.featuredArticle = article(item.featuredArticle, siteDocumentId);
-      result.category = category(item.category);
+      result.category = category(item.category, siteDocumentId);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.event-feed':
@@ -292,7 +294,7 @@ function siteResponse(value: any): AnyRecord {
   };
 }
 
-async function resolveArticleFeedSections(value: any, siteDocumentId: string, strapi: any): Promise<any[]> {
+async function resolveArticleFeedSections(value: any, siteDocumentId: string, locale: string, strapi: any): Promise<any[]> {
   const sections = unwrap(value) ?? [];
   return Promise.all(
     sections.map(async (item: any) => {
@@ -307,9 +309,10 @@ async function resolveArticleFeedSections(value: any, siteDocumentId: string, st
       const filters: AnyRecord = {
         site: { documentId: siteDocumentId },
       };
-      if (source === 'category') filters.category = { slug: categorySlug };
+      if (source === 'category') filters.category = { slug: categorySlug, site: { documentId: siteDocumentId } };
 
       const articles = await strapi.documents(ARTICLE_UID).findMany({
+        locale,
         status: 'published',
         filters,
         sort: ['displayDate:desc', 'publishedAt:desc'],
@@ -322,7 +325,7 @@ async function resolveArticleFeedSections(value: any, siteDocumentId: string, st
   );
 }
 
-async function pageResponse(value: any, siteDocumentId: string | undefined, strapi: any): Promise<AnyRecord> {
+async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any): Promise<AnyRecord> {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,
@@ -336,7 +339,7 @@ async function pageResponse(value: any, siteDocumentId: string | undefined, stra
           shareImage: media(item.seo.shareImage),
         }
       : null,
-    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', strapi))
+    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', locale, strapi))
       .map((sectionItem: any) => section(sectionItem, siteDocumentId))
       .filter(Boolean),
   };
@@ -348,6 +351,14 @@ function normalizePath(value: unknown): string {
   if (!path.startsWith('/')) path = `/${path}`;
   if (path.length > 1) path = path.replace(/\/+$/, '');
   return path;
+}
+
+function normalizeLocale(value: unknown): string | null {
+  if (value == null || value === '') return DEFAULT_LOCALE;
+  if (Array.isArray(value)) return normalizeLocale(value[0]);
+  if (typeof value !== 'string') return null;
+  const locale = value.trim().toLowerCase();
+  return SUPPORTED_LOCALES.has(locale) ? locale : null;
 }
 
 function createDeliveryRequestId(): string {
@@ -376,10 +387,14 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
 
     const siteSlug = String(ctx.params.siteSlug ?? '').trim();
     const path = normalizePath(Array.isArray(ctx.query.path) ? ctx.query.path[0] : ctx.query.path);
+    const locale = normalizeLocale(ctx.query.locale);
+
+    if (!locale) return ctx.badRequest('Unsupported locale.');
 
     if (!siteSlug) return ctx.notFound('Site not found.');
 
     const site = await strapi.documents(SITE_UID).findFirst({
+      locale,
       status: 'published',
       filters: { slug: siteSlug },
       populate: SITE_POPULATE,
@@ -388,6 +403,7 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
     if (!site) return ctx.notFound('Site not found.');
 
     const page = await strapi.documents(PAGE_UID).findFirst({
+      locale,
       status: 'published',
       filters: { path, site: { documentId: site.documentId } },
       populate: PAGE_POPULATE,
@@ -397,13 +413,15 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
 
     ctx.body = {
       data: {
+        locale,
         site: siteResponse(site),
-        page: await pageResponse(page, site.documentId, strapi),
+        page: await pageResponse(page, site.documentId, locale, strapi),
       },
       meta: {
         delivery: 'published',
         siteSlug,
         path,
+        locale,
       },
     };
   },

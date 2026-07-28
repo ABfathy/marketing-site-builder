@@ -10,11 +10,16 @@
   "options": {
     "draftAndPublish": true
   },
-  "pluginOptions": {},
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
   "attributes": {
     "title": {
       "type": "string",
-      "required": true
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
     },
     "path": {
       "type": "string",
@@ -36,10 +41,12 @@
     "seo": {
       "type": "component",
       "repeatable": false,
-      "component": "shared.seo"
+      "component": "shared.seo",
+      "pluginOptions": { "i18n": { "localized": true } }
     },
     "sections": {
       "type": "dynamiczone",
+      "pluginOptions": { "i18n": { "localized": true } },
       "components": [
         "blocks.hero",
         "blocks.article-feed",

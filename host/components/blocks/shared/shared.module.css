@@ -64,6 +64,10 @@
   content: "→";
 }
 
+:global([dir="rtl"]) .sectionLink::after {
+  content: "←";
+}
+
 .sectionLink:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -129,7 +133,7 @@
 
 .articleMeta span + span::before {
   content: "·";
-  margin-right: 12px;
+  margin-inline-end: 12px;
   color: var(--site-muted);
 }
 

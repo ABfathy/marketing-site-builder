@@ -23,7 +23,7 @@ export function ImageBannerRenderer({ section, context }: { section: ImageBanner
   const themeClass = styles[context.designKey] ?? "";
   return (
     <section id={section.anchorId ?? undefined} className={`block-image-banner image-banner image-banner-${variant} image-banner-${width} image-banner-${overlay} image-banner-${context.designKey} ${styles.root} ${variantClasses[variant]} ${widthClasses[width]} ${styles[overlay]} ${themeClass}`}>
-      <div className={`${styles.media} image-banner-media`}><Media image={section.image} alt={section.heading} className={`${styles.image} image-banner-image`} /></div>
+      <div className={`${styles.media} image-banner-media`}><Media image={section.image} alt={section.heading} className={`${styles.image} image-banner-image`} locale={context.locale} /></div>
       <div className={`${styles.overlay} image-banner-overlay`} />
       <div className={`${styles.pattern} image-banner-pattern`} aria-hidden="true" />
       <div className={`${styles.content} image-banner-content`}>
@@ -31,7 +31,7 @@ export function ImageBannerRenderer({ section, context }: { section: ImageBanner
         {section.badgeLabel ? <span className={`${styles.badge} image-banner-badge`}>{section.badgeLabel}</span> : null}
         <h2>{section.heading}</h2>
         {section.description ? <p className={`${styles.description} image-banner-description`}>{section.description}</p> : null}
-        <SiteLink link={section.link} className={`${styles.link} banner-link`} />
+        <SiteLink link={section.link} className={`${styles.link} banner-link`} siteRootPath={context.siteRootPath} locale={context.locale} />
       </div>
       {section.badgeLabel ? <span className={`${styles.floatingBadge} image-banner-floating-badge`} aria-hidden="true">{section.badgeLabel}</span> : null}
     </section>

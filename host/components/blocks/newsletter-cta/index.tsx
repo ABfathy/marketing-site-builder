@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { NewsletterSection } from "@/lib/cms/types";
+import { getSiteCopy } from "@/lib/site/ui-copy";
 import type { BlockRenderProps } from "../types";
 import { sharedStyles } from "../shared";
 import styles from "./newsletter-cta.module.css";
@@ -12,6 +13,7 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
   const layout = section.layout === "split" || section.layout === "centered" ? section.layout : "full-width";
   const themeClass = styles[context.designKey] ?? "";
   const layoutClass = layout === "full-width" ? styles.fullWidth : styles[layout] ?? "";
+  const labels = getSiteCopy(context.locale);
   return (
     <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${layout} newsletter-section-${context.designKey} ${styles.root} ${layoutClass} ${themeClass}`}>
       <div className={`${styles.grid} newsletter-grid`}>
@@ -20,11 +22,11 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
           <h2>{section.heading}</h2>
           {section.description ? <p className={styles.description}>{section.description}</p> : null}
           <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`} aria-live="polite">
-            <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>Email address</label>
-            <input id={`newsletter-email-${context.blockIndex}`} type="email" required placeholder={section.emailPlaceholder ?? "your@email.com"} />
-            <button type="submit">{submitted ? section.successMessage ?? "You’re on the list" : section.buttonLabel ?? "Subscribe"}</button>
+            <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>{labels.emailAddress}</label>
+            <input id={`newsletter-email-${context.blockIndex}`} type="email" required dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
+            <button type="submit">{submitted ? section.successMessage ?? labels.onList : section.buttonLabel ?? labels.subscribe}</button>
           </form>
-          <p className={`${styles.note} newsletter-note`}>{section.privacyText ?? "No noise. Unsubscribe anytime."}</p>
+          <p className={`${styles.note} newsletter-note`}>{section.privacyText ?? labels.privacy}</p>
         </div>
         {section.quote?.body ? (
           <figure className={`${styles.quote} newsletter-quote`}>

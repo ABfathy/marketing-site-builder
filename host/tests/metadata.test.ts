@@ -3,6 +3,7 @@ import { buildMetadataForRequest, safeOrigin } from "@/lib/site/metadata";
 import type { DeliveryData } from "@/lib/cms/types";
 
 const data: DeliveryData = {
+  locale: "en",
   site: {
     name: "Signal Demo",
     slug: "signal-demo",
@@ -46,5 +47,15 @@ describe("site metadata", () => {
   it("rejects unsupported canonical origins", () => {
     expect(safeOrigin("javascript:alert(1)", null)).toBeUndefined();
     expect(safeOrigin(null, "localhost:3000")).toBe("http://localhost:3000");
+  });
+
+  it("publishes locale alternates from the public route shape", () => {
+    const localData = { ...data, site: { ...data.site, domain: null } };
+    const metadata = buildMetadataForRequest(localData, "localhost:3000", "/signal-demo", "signal-demo");
+    expect(metadata.alternates?.canonical).toBe("http://localhost:3000/signal-demo");
+    expect(metadata.alternates?.languages).toEqual({
+      en: "http://localhost:3000/signal-demo",
+      ar: "http://localhost:3000/signal-demo/ar",
+    });
   });
 });

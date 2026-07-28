@@ -1,10 +1,10 @@
 import type { ArticleFeedSection } from "@/lib/cms/types";
-import { ArticleCard, Media, SectionHeading, sharedStyles } from "../shared";
+import { ArticleCard, Media, SectionHeading, articleHref, contentLabel, formatDate, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./article-feed.module.css";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {
-  const designContext = { design: context.designKey, theme: context.theme };
+  const designContext = { design: context.designKey, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
   const sourceArticles = (section.articles ?? []).filter((article) => Boolean(article?.title));
   const articles = sourceArticles.slice(0, section.limit ?? sourceArticles.length);
   const featured = section.featuredArticle;
@@ -25,17 +25,17 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
       {layout === "list" ? (
         <div className={`article-list ${showCover ? "article-list-has-cover" : ""} ${categoryInline ? "article-list-category-inline" : ""}`}>
           {articles.map((article, index) => (
-            <a className="article-list-row" href={article.slug ? `/articles/${article.slug}` : "#"} key={article.documentId ?? article.slug ?? article.title}>
+            <a className="article-list-row" href={articleHref(article, context.siteRootPath, context.locale)} key={article.documentId ?? article.slug ?? article.title}>
               <span className="article-list-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="article-list-title-wrap">
-                {categoryInline ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
+                {categoryInline ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
                 <span className="article-list-title">{article.title}</span>
                 {section.showDescription && article.description ? <span className="article-list-excerpt">{article.description}</span> : null}
                 {showSignalScore && article.signalScore != null ? <span className="article-list-meter"><span style={{ width: `${article.signalScore}%` }} /></span> : null}
               </span>
-              {!categoryInline && showCategory ? <span className="article-list-category">{article.category?.name ?? article.contentType ?? "Story"}</span> : null}
-              <span className="article-list-date">{article.displayDate ? new Date(article.displayDate).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }) : null}</span>
-              {showCover ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" /></span> : null}
+              {!categoryInline && showCategory ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
+              <span className="article-list-date">{formatDate(article.displayDate, context.locale)}</span>
+              {showCover ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" locale={context.locale} /></span> : null}
             </a>
           ))}
         </div>

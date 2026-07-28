@@ -21,7 +21,8 @@ export type TenantRequestResolution = {
 
 export function getTenantHomePath(resolved: TenantRequestResolution): string | null {
   if (resolved.path === "/") return null;
-  return resolved.source === "path" ? `/${resolved.tenant}` : "/";
+  const localeSuffix = resolved.path.split("/").filter(Boolean)[0] === "ar" ? "/ar" : "";
+  return resolved.source === "path" ? `/${resolved.tenant}${localeSuffix}` : localeSuffix || "/";
 }
 
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {

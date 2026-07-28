@@ -120,11 +120,56 @@
   opacity: .78;
 }
 
+.languageSwitcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.languageSwitcher::after {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 14px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--site-text);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-65%) rotate(45deg);
+}
+
+.languageSwitcher select {
+  min-width: 82px;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 14px 36px;
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--site-text) 18%, transparent);
+  border-radius: var(--site-button-radius, 999px);
+  background: var(--site-surface, var(--site-bg));
+  color: var(--site-text);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.languageSwitcher select:hover {
+  border-color: var(--site-primary);
+}
+
+.languageSwitcher select:active {
+  transform: scale(.96);
+}
+
 .toggle {
   display: none;
   width: 28px;
+  min-width: 40px;
+  min-height: 40px;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-direction: column;
   align-items: center;
   gap: 5px;
@@ -238,6 +283,10 @@
   padding: 10px 12px 10px 22px;
 }
 
+:global([dir="rtl"]) .variantPill .inner {
+  padding: 10px 22px 10px 12px;
+}
+
 .variantPill .brand {
   font-weight: 700;
 }
@@ -262,7 +311,7 @@
 .signal .brand::before {
   width: 14px;
   height: 14px;
-  margin-right: 10px;
+  margin-inline-end: 10px;
   border-radius: 50%;
   background: var(--site-accent);
   box-shadow: 5px 0 0 var(--site-secondary);
@@ -367,6 +416,10 @@
   .signal.variantPill .inner {
     min-height: 58px;
     padding: 9px 12px 9px 17px;
+  }
+
+  :global([dir="rtl"]) .signal.variantPill .inner {
+    padding: 9px 17px 9px 12px;
   }
 
   .signal.variantPill .menu {
@@ -501,6 +554,18 @@
     color: var(--site-text);
   }
 
+  .languageSwitcher {
+    align-self: stretch;
+  }
+
+  .languageSwitcher select {
+    width: 100%;
+    min-height: 42px;
+    border-color: color-mix(in srgb, var(--site-bg) 32%, transparent);
+    background: var(--site-bg);
+    color: var(--site-text);
+  }
+
   .toggle {
     display: flex;
   }
@@ -520,6 +585,10 @@
   .variantPill .inner {
     min-height: 58px;
     padding: 9px 12px 9px 17px;
+  }
+
+  :global([dir="rtl"]) .variantPill .inner {
+    padding: 9px 17px 9px 12px;
   }
 
   .signal.variantPill .inner {
@@ -559,4 +628,14 @@
 @media (prefers-reduced-motion: reduce) {
   .toggle > span:not(.srOnly),
   .menu { transition-duration: .01ms; }
+}
+
+:global([dir="rtl"]) .variantPill .inner {
+  padding-left: 12px;
+  padding-right: 22px;
+}
+
+:global([dir="rtl"]) .signal.variantPill .inner {
+  padding-left: 12px;
+  padding-right: 22px;
 }

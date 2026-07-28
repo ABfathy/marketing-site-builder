@@ -4,6 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { CmsSite } from "@/lib/cms/types";
 import type { RegisteredDesignKey } from "@/lib/theme/resolve";
+import type { SiteLocale } from "@/lib/site/locale";
+import { getSiteCopy } from "@/lib/site/ui-copy";
+import { LanguageSwitcher } from "./language-switcher";
 import { SiteLink } from "./site-link";
 import styles from "./site-nav.module.css";
 
@@ -25,11 +28,12 @@ const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
   right: styles.linksRight,
 };
 
-export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDesignKey }) {
+export function SiteNav({ site, design, locale = "en", siteRootPath = "" }: { site: CmsSite; design: RegisteredDesignKey; locale?: SiteLocale; siteRootPath?: string }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigation = site.navigation;
   const navigationLinks = navigation?.links ?? [];
+  const labels = getSiteCopy(locale);
 
   useEffect(() => {
     if (!open) return;
@@ -54,9 +58,9 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
   return (
     <header className={`${styles.root} ${designClasses[design]} ${variantClasses[variant]} site-nav site-nav-${design} site-nav-variant-${variant}`}>
       <div className={`${styles.inner} site-nav-inner`}>
-        <a className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} home`} onClick={closeMenu}>
+        <a className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} ${labels.home}`} onClick={closeMenu}>
           {site.logo?.url ? (
-            <Image src={site.logo.url} alt={site.logo.alternativeText ?? site.name} width={120} height={36} priority unoptimized={process.env.NODE_ENV !== "production"} />
+            <Image src={site.logo.url} alt={locale === "ar" ? site.name : site.logo.alternativeText?.trim() || site.name} width={120} height={36} priority unoptimized={process.env.NODE_ENV !== "production"} />
           ) : (
             <span>{site.name}</span>
           )}
@@ -68,24 +72,25 @@ export function SiteNav({ site, design }: { site: CmsSite; design: RegisteredDes
           type="button"
           aria-expanded={open}
           aria-controls="site-menu"
-          aria-label="Toggle navigation"
+          aria-label={labels.toggleNavigation}
           onClick={() => setOpen((current) => !current)}
         >
           <span />
           <span />
           <span />
-          <span className={`${styles.srOnly} sr-only`}>Toggle navigation</span>
+          <span className={`${styles.srOnly} sr-only`}>{labels.toggleNavigation}</span>
         </button>
 
-        <nav id="site-menu" className={`${styles.menu} ${open ? styles.isOpen : ""} site-menu ${open ? "is-open" : ""}`} aria-label="Primary navigation">
+        <nav id="site-menu" className={`${styles.menu} ${open ? styles.isOpen : ""} site-menu ${open ? "is-open" : ""}`} aria-label={labels.navigation}>
           <div className={`${styles.menuLinks} ${linksAlignmentClasses[linksAlignment]} site-menu-links site-menu-links-${linksAlignment}`}>
             {navigationLinks.map((link) => (
-              <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} />
+              <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
             ))}
           </div>
           <div className={`${styles.menuActions} site-menu-actions`}>
-            <SiteLink link={navigation?.secondaryAction} className={`${styles.secondary} nav-action-secondary`} onClick={closeMenu} />
-            <SiteLink link={navigation?.primaryAction} className={`${styles.primary} nav-action-primary`} onClick={closeMenu} />
+            <LanguageSwitcher locale={locale} siteSlug={site.slug} />
+            <SiteLink link={navigation?.secondaryAction} className={`${styles.secondary} nav-action-secondary`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
+            <SiteLink link={navigation?.primaryAction} className={`${styles.primary} nav-action-primary`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
           </div>
         </nav>
       </div>

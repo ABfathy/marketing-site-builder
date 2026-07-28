@@ -4,7 +4,7 @@
   overflow: hidden;
   background: var(--site-bg);
   color: var(--site-text);
-  font-family: var(--site-body-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-family: var(--site-body-font, var(--font-dm-sans)), Tahoma, "Noto Sans Arabic", Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .root :global(.site-link) {
-  font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
+  font-family: var(--site-label-font, var(--font-dm-sans)), Tahoma, "Noto Sans Arabic", Arial, Helvetica, sans-serif;
   font-size: 14px;
   font-weight: 500;
 }
@@ -61,6 +61,21 @@
 .root :global(input:focus-visible) {
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 3px;
+}
+
+.root[dir="rtl"] {
+  direction: rtl;
+}
+
+.root[dir="rtl"] :global(.site-nav),
+.root[dir="rtl"] :global(.site-footer),
+.root[dir="rtl"] :global(.hero),
+.root[dir="rtl"] :global(.article-feed),
+.root[dir="rtl"] :global(.event-section),
+.root[dir="rtl"] :global(.people-section),
+.root[dir="rtl"] :global(.faq-section),
+.root[dir="rtl"] :global(.newsletter-section) {
+  direction: rtl;
 }
 
 @media (max-width: 640px) {

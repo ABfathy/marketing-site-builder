@@ -275,9 +275,10 @@ export type CmsPage = {
 export type DeliveryData = {
   site: CmsSite;
   page: CmsPage;
+  locale: "en" | "ar";
 };
 
 export type DeliveryResponse = {
   data: DeliveryData;
-  meta: { delivery: "published"; siteSlug: string; path: string };
+  meta: { delivery: "published"; siteSlug: string; path: string; locale: "en" | "ar" };
 };

@@ -96,7 +96,7 @@
   margin-top: 10px;
   color: var(--site-muted);
   font-size: 10px;
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
 }
 
@@ -150,7 +150,7 @@
   gap: 20px;
   padding: 18px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--site-bg) 16%, transparent);
-  text-align: left;
+  text-align: start;
 }
 
 .grid.list .avatarWrap {
@@ -218,13 +218,13 @@
   border-width: 0 0 1px;
   border-radius: 0;
   background: transparent;
-  text-align: left;
+  text-align: start;
 }
 
 .meridian .grid.cards .card:last-child {
   padding: 20px 24px;
   border: 0;
-  border-left: 4px solid var(--site-primary);
+  border-inline-start: 4px solid var(--site-primary);
   background: var(--site-surface-alt);
 }
 
@@ -276,7 +276,7 @@
   border: 1px solid color-mix(in srgb, var(--site-bg) 12%, transparent);
   border-radius: 27px;
   background: color-mix(in srgb, var(--site-bg) 5%, transparent);
-  text-align: left;
+  text-align: start;
 }
 
 .signal .grid.meter .avatarWrap {
@@ -288,14 +288,16 @@
 
 .signal .grid.meter .card h3 {
   align-self: end;
-  margin: 0 0 6px 13px;
+  margin: 0 0 6px;
+  margin-inline-start: 13px;
   color: var(--site-bg);
   font-size: 16px;
   line-height: 1;
 }
 
 .signal .grid.meter .role {
-  margin: 0 0 0 13px;
+  margin: 0;
+  margin-inline-start: 13px;
   font-family: var(--site-label-font), monospace;
   font-size: 10px;
   letter-spacing: .04em;
@@ -374,7 +376,7 @@
     gap: 0 16px;
     padding: 16px 0;
     border-bottom: 1px solid color-mix(in srgb, var(--site-bg) 16%, transparent);
-    text-align: left;
+    text-align: start;
   }
 
   .grid.circles .avatarWrap {

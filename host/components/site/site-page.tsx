@@ -6,10 +6,11 @@ import { renderPageSection } from "../blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { SiteNav } from "./site-nav";
 import { SiteLink } from "./site-link";
+import { SiteDocumentAttributes } from "./site-document-attributes";
 import footerStyles from "./site-footer.module.css";
 import styles from "./site-page.module.css";
 
-function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeTokens["designKey"] }) {
+function SiteFooter({ site, design, locale = "en", siteRootPath = "" }: { site: CmsSite; design: ResolvedThemeTokens["designKey"]; locale?: DeliveryData["locale"]; siteRootPath?: string }) {
   const footer = site.footer;
   if (!footer) return null;
   const columns = footer.columns ?? [];
@@ -39,7 +40,7 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
           {columns.map((column) => (
             <div key={column.heading} className={footerStyles.column}>
               <p className={`${footerStyles.columnHeading} footer-column-heading`}>{column.heading}</p>
-              {column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} />)}
+              {column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} siteRootPath={siteRootPath} locale={locale} />)}
             </div>
           ))}
         </div>
@@ -47,13 +48,13 @@ function SiteFooter({ site, design }: { site: CmsSite; design: ResolvedThemeToke
       <div className={`${footerStyles.bottom} footer-bottom`}>
         <span>{footer.copyright ?? `© ${new Date().getFullYear()} ${site.name}`}</span>
         {design === "signal" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
-        {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} />)}</div> : null}
+        {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} siteRootPath={siteRootPath} locale={locale} />)}</div> : null}
       </div>
     </footer>
   );
 }
 
-export function SitePage({ data }: { data: DeliveryData }) {
+export function SitePage({ data, siteRootPath = "" }: { data: DeliveryData; siteRootPath?: string }) {
   const theme = resolveTheme(data.site.brandTheme);
   const navigationVariant = data.site.navigation?.variant ?? "standard";
   const style = {
@@ -68,17 +69,20 @@ export function SitePage({ data }: { data: DeliveryData }) {
       data-design={theme.designKey}
       data-requested-design={theme.requestedDesignKey}
       data-navigation-variant={navigationVariant}
+      lang={data.locale}
+      dir={data.locale === "ar" ? "rtl" : "ltr"}
       style={style}
     >
-      <SiteNav site={data.site} design={theme.designKey} />
+      <SiteDocumentAttributes locale={data.locale} />
+      <SiteNav site={data.site} design={theme.designKey} locale={data.locale} siteRootPath={siteRootPath} />
       <main>
         {data.page.sections.map((section, index) => (
           <Fragment key={`${section.__component}-${section.anchorId ?? "section"}-${index}`}>
-            {renderPageSection(section, { designKey: theme.designKey, theme, blockIndex: index })}
+            {renderPageSection(section, { designKey: theme.designKey, theme, blockIndex: index, locale: data.locale, siteRootPath })}
           </Fragment>
         ))}
       </main>
-      <SiteFooter site={data.site} design={theme.designKey} />
+      <SiteFooter site={data.site} design={theme.designKey} locale={data.locale} siteRootPath={siteRootPath} />
     </div>
   );
 }

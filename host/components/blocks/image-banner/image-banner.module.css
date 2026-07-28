@@ -28,12 +28,20 @@
   background: linear-gradient(to right, color-mix(in srgb, var(--site-text) 80%, transparent) 0%, color-mix(in srgb, var(--site-text) 35%, transparent) 55%, transparent 100%);
 }
 
+:global([dir="rtl"]) .overlay {
+  background: linear-gradient(to left, color-mix(in srgb, var(--site-text) 80%, transparent) 0%, color-mix(in srgb, var(--site-text) 35%, transparent) 55%, transparent 100%);
+}
+
 .light {
   color: var(--site-text);
 }
 
 .light .overlay {
   background: linear-gradient(to right, color-mix(in srgb, #fff 88%, transparent) 0%, color-mix(in srgb, #fff 52%, transparent) 55%, transparent 100%);
+}
+
+:global([dir="rtl"]) .light .overlay {
+  background: linear-gradient(to left, color-mix(in srgb, #fff 88%, transparent) 0%, color-mix(in srgb, #fff 52%, transparent) 55%, transparent 100%);
 }
 
 .light .content h2 {
@@ -93,6 +101,10 @@
   content: "→";
 }
 
+:global([dir="rtl"]) .link::after {
+  content: "←";
+}
+
 .badge {
   display: inline-flex;
   margin-bottom: 20px;
@@ -131,7 +143,7 @@
   z-index: 2;
   top: 0;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   width: 4px;
   background: var(--site-primary);
   content: "";
@@ -202,6 +214,11 @@
   mask-image: linear-gradient(90deg, #000, transparent 75%);
 }
 
+:global([dir="rtl"]) .signal .pattern,
+:global([dir="rtl"]) .fieldGuide .pattern {
+  mask-image: linear-gradient(270deg, #000, transparent 75%);
+}
+
 .signal .content {
   width: min(1180px, calc(100% - 48px));
   min-height: 470px;
@@ -246,7 +263,7 @@
 
 .signal .floatingBadge {
   top: 18%;
-  right: 8%;
+  inset-inline-end: 8%;
   width: 130px;
   height: 130px;
   border: 1px solid rgba(255, 255, 255, .45);
@@ -330,7 +347,7 @@
 
 .fieldGuide .floatingBadge {
   top: 18%;
-  right: 8%;
+  inset-inline-end: 8%;
   width: 130px;
   height: 130px;
   border: 1px solid rgba(255, 255, 255, .45);
@@ -388,7 +405,7 @@
 
   .signal .floatingBadge {
     top: 8%;
-    right: -35px;
+    inset-inline-end: -35px;
     opacity: .6;
   }
 
@@ -419,7 +436,7 @@
 
   .fieldGuide .floatingBadge {
     top: 8%;
-    right: -35px;
+    inset-inline-end: -35px;
     opacity: .6;
   }
 

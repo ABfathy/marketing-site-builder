@@ -87,6 +87,7 @@
 .form input {
   min-width: 0;
   flex: 1;
+  direction: ltr;
   padding: 12px 16px;
   border: 1px solid color-mix(in srgb, var(--site-bg) 18%, transparent);
   border-right: 0;
@@ -95,6 +96,7 @@
   background: color-mix(in srgb, var(--site-bg) 8%, transparent);
   color: var(--site-bg);
   font-size: 14px;
+  text-align: start;
 }
 
 .form input::placeholder {
@@ -114,6 +116,18 @@
 
 .form button:hover {
   opacity: .85;
+}
+
+/* The email field keeps LTR text metrics, so mirror the pill corners explicitly
+   for Atelier's RTL form instead of relying on the field's own direction. */
+:global([dir="rtl"] .newsletter-section-atelier) .form input {
+  border-right: 1px solid color-mix(in srgb, var(--site-bg) 18%, transparent);
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+}
+
+:global([dir="rtl"] .newsletter-section-atelier) .form button {
+  border-radius: 999px 0 0 999px;
 }
 
 .note {
@@ -287,7 +301,7 @@
 .split .copy {
   display: block;
   align-items: initial;
-  text-align: left;
+  text-align: start;
 }
 
 .centered .grid,

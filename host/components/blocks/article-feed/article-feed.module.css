@@ -181,7 +181,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .14em;
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
 }
 
@@ -201,7 +201,7 @@
 }
 
 .meridian :global(.article-list-date) {
-  text-align: right;
+  text-align: end;
 }
 
 .meridian :global(.article-list-thumb) {
@@ -442,7 +442,7 @@
 
   .signal :global(.article-list-date) {
     display: block;
-    text-align: right;
+    text-align: end;
   }
 
   .signal :global(.stack-list) {

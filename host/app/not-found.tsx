@@ -4,7 +4,7 @@ import { DashboardNotFoundState } from "@/components/dashboard/dashboard-state";
 import { SITE_HOME_HEADER } from "@/lib/tenant/routing";
 
 function isSafeSiteHomePath(value: string): boolean {
-  return /^\/(?:[A-Za-z0-9._~-]+)?$/.test(value);
+  return /^\/(?:[A-Za-z0-9._~-]+)?(?:\/ar)?$/.test(value);
 }
 
 export default async function GlobalNotFound() {

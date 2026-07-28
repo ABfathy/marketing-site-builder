@@ -41,6 +41,27 @@ test("renders Signal and preserves the CMS section order", async ({ page }) => {
   ]);
 });
 
+test("switches Signal to Arabic, renders RTL content, and restores the choice", async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await page.goto("/signal-demo");
+  const language = page.getByRole("combobox", { name: "Choose language" });
+  await language.selectOption("ar");
+
+  await page.waitForURL(/\/signal-demo\/ar$/, { waitUntil: "commit", timeout: 30_000 });
+  await expect(page.locator('.site[lang="ar"][dir="rtl"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "اختيار اللغة" })).toHaveValue("ar");
+  await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === "marketing-site-locale")?.value).toBe("ar");
+
+  await page.goto("/signal-demo");
+  await expect(page).toHaveURL(/\/signal-demo\/ar$/);
+  await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
+
+  await page.getByRole("combobox", { name: "اختيار اللغة" }).selectOption("en");
+  await page.waitForURL(/\/signal-demo$/, { waitUntil: "commit", timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
+});
+
 test("CMS hero variant changes select a different structural renderer class", async ({ page }) => {
   for (const [tenant, variant] of [["atelier-demo", "full-bleed"], ["meridian-demo", "split"], ["signal-demo", "orbit"]] as const) {
     await page.goto(`/${tenant}`);

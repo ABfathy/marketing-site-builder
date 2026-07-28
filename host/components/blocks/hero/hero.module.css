@@ -41,6 +41,10 @@
   background: linear-gradient(to top, color-mix(in srgb, var(--site-text) 88%, transparent) 0%, color-mix(in srgb, var(--site-text) 15%, transparent) 55%, transparent 100%), linear-gradient(to right, color-mix(in srgb, var(--site-text) 40%, transparent) 0%, transparent 65%);
 }
 
+:global([dir="rtl"]) .shade {
+  background: linear-gradient(to top, color-mix(in srgb, var(--site-text) 88%, transparent) 0%, color-mix(in srgb, var(--site-text) 15%, transparent) 55%, transparent 100%), linear-gradient(to left, color-mix(in srgb, var(--site-text) 40%, transparent) 0%, transparent 65%);
+}
+
 .content {
   position: relative;
   z-index: 1;
@@ -101,7 +105,7 @@
 .controls {
   position: absolute;
   z-index: 1;
-  right: 40px;
+  inset-inline-end: 40px;
   bottom: 32px;
   display: flex;
   align-items: center;
@@ -111,7 +115,9 @@
 .arrow {
   display: inline-flex;
   width: 40px;
+  min-width: 40px;
   height: 40px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -177,7 +183,7 @@
 .splitIndex {
   position: absolute;
   top: 50%;
-  left: 40px;
+  inset-inline-start: 40px;
   color: color-mix(in srgb, var(--site-primary) 7%, transparent);
   font-family: var(--site-heading-font), sans-serif;
   font-size: clamp(10rem, 18vw, 18rem);
@@ -198,7 +204,7 @@
 .splitTag {
   position: absolute;
   z-index: 2;
-  right: 24px;
+  inset-inline-end: 24px;
   bottom: 24px;
   padding: 5px 10px;
   background: var(--site-primary);
@@ -212,15 +218,18 @@
 
 .split .controls {
   position: relative;
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
   margin-top: 48px;
 }
 
 .orbit .controls {
   position: relative;
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 18px;
   margin-top: 22px;
 }
 
@@ -228,7 +237,9 @@
   color: var(--site-muted);
   font-family: var(--site-label-font), monospace;
   font-size: 11px;
+  direction: ltr;
   white-space: nowrap;
+  unicode-bidi: isolate;
 }
 
 .orbit {
@@ -294,8 +305,10 @@
 }
 
 .orbit .arrow {
-  width: 35px;
-  height: 35px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
   border-color: var(--site-border);
   color: var(--site-text);
 }
@@ -329,7 +342,7 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding-left: max(24px, calc((100vw - 1180px) / 2));
+  padding-inline-start: max(24px, calc((100vw - 1180px) / 2));
 }
 
 .orbitCopy :global(.eyebrow) {
@@ -357,7 +370,7 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding-right: max(24px, calc((100vw - 1180px) / 2));
+  padding-inline-end: max(24px, calc((100vw - 1180px) / 2));
 }
 
 .orbitCard {
@@ -386,7 +399,7 @@
 .orbitLabel {
   position: absolute;
   top: 33px;
-  left: -30px;
+  inset-inline-start: -30px;
   padding: 13px 17px;
   border: 3px solid var(--site-bg);
   border-radius: 999px;
@@ -399,7 +412,7 @@
 
 .orbitMetric {
   position: absolute;
-  right: -27px;
+  inset-inline-end: -27px;
   bottom: 26px;
   display: flex;
   width: 145px;
@@ -435,7 +448,7 @@
 .orbitCaption {
   position: absolute;
   bottom: 31px;
-  left: 35px;
+  inset-inline-start: 35px;
   max-width: 190px;
   margin: 0;
   color: #fff;
@@ -455,14 +468,14 @@
 
 .orbitRingOne {
   top: 26%;
-  right: 11%;
+  inset-inline-end: 11%;
   width: 410px;
   height: 410px;
 }
 
 .orbitRingTwo {
   top: 13%;
-  right: 2%;
+  inset-inline-end: 2%;
   width: 620px;
   height: 620px;
   border-color: color-mix(in srgb, var(--site-accent) 25%, transparent);
@@ -551,7 +564,7 @@
 }
 
 .split .controls {
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
 }
 
@@ -561,7 +574,7 @@
   }
 
   .controls {
-    right: 32px;
+    inset-inline-end: 32px;
   }
 
   .orbit {
@@ -586,12 +599,12 @@
 
   .orbitRingOne {
     top: 48%;
-    right: 5%;
+    inset-inline-end: 5%;
   }
 
   .orbitRingTwo {
     top: 40%;
-    right: -12%;
+    inset-inline-end: -12%;
   }
 
   .split .splitCopy {
@@ -618,7 +631,7 @@
   }
 
   .controls {
-    right: 18px;
+    inset-inline-end: 18px;
     bottom: 28px;
     gap: 10px;
   }
@@ -652,17 +665,17 @@
   }
 
   .orbitMetric {
-    right: -12px;
+    inset-inline-end: -12px;
     width: 116px;
     height: 116px;
   }
 
   .orbitLabel {
-    left: -10px;
+    inset-inline-start: -10px;
   }
 
   .orbit .controls {
-    right: auto;
+    inset-inline-end: auto;
     bottom: auto;
     gap: 9px;
   }
@@ -685,7 +698,7 @@
   }
 
   .split .controls {
-    right: 18px;
+    inset-inline-end: 18px;
     bottom: 24px;
     margin-top: 40px;
   }

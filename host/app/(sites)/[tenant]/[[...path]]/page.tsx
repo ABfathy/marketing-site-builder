@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getDeliveryPage } from "@/lib/cms/client";
 import { getHostEnvironment } from "@/lib/env";
+import { localeFromSegments, pathnameWithLocale, type SiteLocale } from "@/lib/site/locale";
 import { buildMetadataForRequest, routePath } from "@/lib/site/metadata";
 import { resolveTenantRequest } from "@/lib/tenant/routing";
 import { SitePage } from "@/components/site/site-page";
@@ -10,31 +11,46 @@ type SiteRouteProps = {
   params: Promise<{ tenant: string; path?: string[] }>;
 };
 
-async function getSiteRequest({ tenant, path }: { tenant: string; path?: string[] }) {
+type SiteRequestContext = {
+  headers: Headers;
+  locale: SiteLocale;
+  contentPath: string;
+  publicPath: string;
+  siteRootPath: string;
+};
+
+async function getSiteRequest({ tenant, path }: { tenant: string; path?: string[] }): Promise<SiteRequestContext> {
   const requestHeaders = await headers();
   const requestHost = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
   const requestedPath = `/${[tenant, ...(path ?? [])].join("/")}`;
   const resolved = resolveTenantRequest(requestHost, requestedPath, getHostEnvironment().rootDomain);
 
   if (!resolved) notFound();
-  return requestHeaders;
+  const localePath = localeFromSegments(path);
+  const sourcePath = resolved.source === "path" ? requestedPath : routePath(path);
+  return {
+    headers: requestHeaders,
+    locale: localePath.locale,
+    contentPath: localePath.path,
+    publicPath: pathnameWithLocale(sourcePath, tenant, localePath.locale),
+    siteRootPath: resolved.source === "path" ? `/${tenant}` : "",
+  };
 }
 
 export async function generateMetadata({ params }: SiteRouteProps) {
   const { tenant, path } = await params;
-  const requestHeaders = await getSiteRequest({ tenant, path });
-  const normalizedPath = routePath(path);
-  const data = await getDeliveryPage(tenant, normalizedPath);
+  const context = await getSiteRequest({ tenant, path });
+  const data = await getDeliveryPage(tenant, context.contentPath, context.locale);
   if (!data) return {};
 
-  const requestHost = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  return buildMetadataForRequest(data, requestHost);
+  const requestHost = context.headers.get("x-forwarded-host") ?? context.headers.get("host");
+  return buildMetadataForRequest(data, requestHost, context.publicPath, tenant);
 }
 
 export default async function TenantPage({ params }: SiteRouteProps) {
   const { tenant, path } = await params;
-  await getSiteRequest({ tenant, path });
-  const data = await getDeliveryPage(tenant, routePath(path));
+  const context = await getSiteRequest({ tenant, path });
+  const data = await getDeliveryPage(tenant, context.contentPath, context.locale);
   if (!data) notFound();
-  return <SitePage data={data} />;
+  return <SitePage data={data} siteRootPath={context.siteRootPath} />;
 }

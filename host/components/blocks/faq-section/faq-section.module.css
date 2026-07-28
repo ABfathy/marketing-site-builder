@@ -51,7 +51,7 @@
   font-size: 18px;
   font-weight: 500;
   line-height: 1.35;
-  text-align: left;
+  text-align: start;
   transition: color .2s cubic-bezier(.2, 0, 0, 1), transform .18s cubic-bezier(.2, 0, 0, 1);
 }
 
@@ -81,7 +81,9 @@
   display: grid;
   grid-template-rows: 0fr;
   max-width: 700px;
-  margin: 0 60px 0 0;
+  margin-block: 0;
+  margin-inline-end: 60px;
+  margin-inline-start: 0;
   color: var(--site-muted);
   font-size: 14px;
   opacity: 0;

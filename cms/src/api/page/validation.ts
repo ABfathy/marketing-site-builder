@@ -9,6 +9,7 @@ type PageDocumentContext = {
   params: {
     data?: Record<string, any>;
     documentId?: string;
+    locale?: any;
     where?: Record<string, any>;
     [key: string]: any;
   };
@@ -75,14 +76,16 @@ function idFromParams(params: PageDocumentContext['params']): number | string | 
 async function findPageByParams(
   strapi: Core.Strapi,
   params: PageDocumentContext['params'],
-  draftOnly: boolean
+  draftOnly: boolean,
+  locale?: string
 ): Promise<any | null> {
   const documentId = documentIdFromParams(params);
   const publishedFilter = draftOnly ? { publishedAt: null } : {};
+  const localeFilter = locale ? { locale } : {};
 
   if (documentId) {
     const page = await strapi.db.query(PAGE_UID).findOne({
-      where: { documentId, ...publishedFilter },
+      where: { documentId, ...localeFilter, ...publishedFilter },
       populate: { site: true },
     });
     if (page) return page;
@@ -92,7 +95,7 @@ async function findPageByParams(
   if (id == null) return null;
 
   const page = await strapi.db.query(PAGE_UID).findOne({
-    where: { id },
+    where: { id, ...localeFilter },
     populate: { site: true },
   });
 
@@ -101,7 +104,7 @@ async function findPageByParams(
   if (page.publishedAt == null) return page;
 
   return strapi.db.query(PAGE_UID).findOne({
-    where: { documentId: page.documentId, publishedAt: null },
+    where: { documentId: page.documentId, ...localeFilter, publishedAt: null },
     populate: { site: true },
   });
 }
@@ -132,8 +135,9 @@ export async function validatePageDocument(
   const params = context.params ?? {};
   const data = params.data ?? {};
   const documentId = documentIdFromParams(params);
-  const existingDraft = await findPageByParams(strapi, params, true);
-  const existing = existingDraft ?? (await findPageByParams(strapi, params, false));
+  const locale = params.locale ?? data.locale ?? 'en';
+  const existingDraft = await findPageByParams(strapi, params, true, locale);
+  const existing = existingDraft ?? (await findPageByParams(strapi, params, false, locale));
 
   if (context.action === 'publish' && !existingDraft) {
     throw new errors.ValidationError('A page draft is required before publishing.');
@@ -163,6 +167,7 @@ export async function validatePageDocument(
     where: {
       site: { id: siteId },
       path,
+      ...(locale ? { locale } : {}),
     },
     select: ['id'],
   });
