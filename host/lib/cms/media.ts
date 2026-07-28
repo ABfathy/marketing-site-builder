@@ -1,0 +1,11 @@
+export function shouldUnoptimizeMedia(url?: string | null) {
+  if (process.env.NODE_ENV !== "production") return true;
+  if (!url) return false;
+
+  try {
+    const hostname = new URL(url).hostname.toLowerCase();
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  } catch {
+    return false;
+  }
+}

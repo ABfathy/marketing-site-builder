@@ -3,18 +3,36 @@
   "info": {
     "displayName": "Article feed",
     "icon": "grid",
-    "description": "CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Empty article results remove the block."
+    "description": "CMS-ordered article feed. Layout and presentation controls are independent of the global Site theme. Empty article results remove the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
     },
-    "designTreatment": {
+    "presentation": {
       "type": "enumeration",
-      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
-      "enum": ["generic", "atelier", "meridian", "signal"],
-      "default": "generic",
+      "description": "Choose a neutral presentation direction for this section. Structural layout and typed treatment fields control the component details.",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "cardTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "metadataTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "inline"],
+      "default": "standard",
+      "required": true
+    },
+    "featuredTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "stacked"],
+      "default": "standard",
       "required": true
     },
     "eyebrow": {

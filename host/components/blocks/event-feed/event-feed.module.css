@@ -1,7 +1,6 @@
 .root {
   border-top: 1px solid var(--site-border);
 }
-
 .list {
   border-top: 1px solid var(--site-border);
 }
@@ -140,14 +139,14 @@
   color: var(--site-muted);
 }
 
-.signal .event-list-tiles {
+.presentationAccented .event-list-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   border-top: 0;
 }
 
-.signal .event-list-tiles .row {
+.presentationAccented .event-list-tiles .row {
   position: relative;
   display: flex;
   min-height: 215px;
@@ -160,25 +159,25 @@
   background: var(--site-surface);
 }
 
-.signal .event-list-tiles .row:hover {
+.presentationAccented .event-list-tiles .row:hover {
   background: var(--site-surface);
   transform: translateY(-2px);
 }
 
-.signal .event-list-tiles .divider {
+.presentationAccented .event-list-tiles .divider {
   display: none;
 }
 
-.signal .event-list-tiles .details {
+.presentationAccented .event-list-tiles .details {
   margin-top: 18px;
 }
 
-.signal .event-list-tiles .time {
+.presentationAccented .event-list-tiles .time {
   margin-top: auto;
   padding-top: 22px;
 }
 
-.signal .event-list-tiles .register {
+.presentationAccented .event-list-tiles .register {
   position: absolute;
   inset-inline-end: 24px;
   bottom: 22px;
@@ -204,13 +203,13 @@
     font-size: 17px;
   }
 
-  .signal .event-list-tiles {
+  .presentationAccented .event-list-tiles {
     display: grid;
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .signal .event-list-tiles .row {
+  .presentationAccented .event-list-tiles .row {
     min-height: 190px;
   }
 

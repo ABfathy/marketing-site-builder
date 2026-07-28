@@ -7,8 +7,8 @@
   color: var(--site-bg);
 }
 
-.meridian,
-.signal {
+.presentationTechnical,
+.presentationAccented {
   --image-outline: rgba(255, 255, 255, .1);
 }
 
@@ -131,14 +131,26 @@
   text-align: center;
 }
 
-.meridian {
+:global(.image-banner-pattern-grid) .pattern {
+  opacity: .23;
+  background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, #000, transparent 75%);
+}
+
+:global(.image-banner-pattern-rings) .pattern {
+  opacity: .3;
+  background: radial-gradient(circle at 78% 50%, transparent 0 22%, rgba(255, 255, 255, .55) 22.3% 22.6%, transparent 23%), radial-gradient(circle at 78% 50%, transparent 0 38%, rgba(255, 255, 255, .45) 38.3% 38.6%, transparent 39%);
+}
+
+.presentationTechnical {
   height: 400px;
   min-height: 400px;
   margin-inline: auto;
   background: var(--site-bg);
 }
 
-.meridian::before {
+.presentationTechnical::before {
   position: absolute;
   z-index: 2;
   top: 0;
@@ -149,21 +161,21 @@
   content: "";
 }
 
-.meridian .image {
+.presentationTechnical .image {
   opacity: .1;
 }
 
-.meridian .overlay,
-.meridian .pattern {
+.presentationTechnical .overlay,
+.presentationTechnical .pattern {
   display: none;
 }
 
-.meridian .content {
+.presentationTechnical .content {
   width: min(100%, 860px);
   padding: 0 80px;
 }
 
-.meridian .content h2 {
+.presentationTechnical .content h2 {
   max-width: 760px;
   margin-bottom: 24px;
   color: var(--site-text);
@@ -173,12 +185,12 @@
   line-height: 1.08;
 }
 
-.meridian .content :global(.eyebrow) {
+.presentationTechnical .content :global(.eyebrow) {
   margin-bottom: 20px;
   color: var(--site-primary);
 }
 
-.meridian .link {
+.presentationTechnical .link {
   padding: 0 0 2px;
   border-bottom: 1px solid var(--site-primary);
   border-radius: 0;
@@ -186,51 +198,51 @@
   color: var(--site-primary);
 }
 
-.meridian .link:hover {
+.presentationTechnical .link:hover {
   opacity: 1;
   background: transparent;
   color: var(--site-primary);
 }
 
-.signal {
+.presentationAccented {
   height: 470px;
   min-height: 470px;
   background: var(--site-primary);
 }
 
-.signal .image {
+.presentationAccented .image {
   opacity: .22;
   mix-blend-mode: multiply;
 }
 
-.signal .overlay {
+.presentationAccented .overlay {
   display: none;
 }
 
-.signal .pattern {
+.presentationAccented .pattern {
   opacity: .23;
   background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
   background-size: 18px 18px;
   mask-image: linear-gradient(90deg, #000, transparent 75%);
 }
 
-:global([dir="rtl"]) .signal .pattern,
+:global([dir="rtl"]) .presentationAccented .pattern,
 :global([dir="rtl"]) .fieldGuide .pattern {
   mask-image: linear-gradient(270deg, #000, transparent 75%);
 }
 
-.signal .content {
+.presentationAccented .content {
   width: min(1180px, calc(100% - 48px));
   min-height: 470px;
   margin-inline: auto;
   padding: 0;
 }
 
-.signal .content :global(.eyebrow) {
+.presentationAccented .content :global(.eyebrow) {
   color: var(--site-secondary);
 }
 
-.signal .content h2 {
+.presentationAccented .content h2 {
   max-width: 760px;
   margin: 22px 0 18px;
   font-size: clamp(2.45rem, 5vw, 5.7rem);
@@ -239,14 +251,14 @@
   line-height: .88;
 }
 
-.signal .description {
+.presentationAccented .description {
   max-width: 410px;
   margin-bottom: 28px;
   color: color-mix(in srgb, #fff 72%, transparent);
   font-size: 14px;
 }
 
-.signal .link {
+.presentationAccented .link {
   align-self: flex-start;
   padding: 14px 20px;
   border-radius: 999px;
@@ -256,12 +268,12 @@
   font-weight: 800;
 }
 
-.signal .link:hover {
+.presentationAccented .link:hover {
   background: var(--site-text);
   color: #fff;
 }
 
-.signal .floatingBadge {
+.presentationAccented .floatingBadge {
   top: 18%;
   inset-inline-end: 8%;
   width: 130px;
@@ -369,7 +381,7 @@
 }
 
 @media (max-width: 900px) {
-  .meridian .content {
+  .presentationTechnical .content {
     padding-inline: 56px;
   }
 }
@@ -384,26 +396,26 @@
     font-size: 38px;
   }
 
-  .meridian {
+  .presentationTechnical {
     height: 440px;
     min-height: 440px;
   }
 
-  .meridian .content {
+  .presentationTechnical .content {
     padding: 32px 28px;
   }
 
-  .signal {
+  .presentationAccented {
     height: 480px;
     min-height: 480px;
   }
 
-  .signal .content {
+  .presentationAccented .content {
     width: calc(100% - 32px);
     min-height: 480px;
   }
 
-  .signal .floatingBadge {
+  .presentationAccented .floatingBadge {
     top: 8%;
     inset-inline-end: -35px;
     opacity: .6;

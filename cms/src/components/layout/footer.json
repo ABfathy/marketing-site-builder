@@ -6,6 +6,24 @@
   },
   "options": {},
   "attributes": {
+    "presentation": {
+      "type": "enumeration",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "brandMark": {
+      "type": "enumeration",
+      "enum": ["plain", "accent-dot"],
+      "default": "plain",
+      "required": true
+    },
+    "notePlacement": {
+      "type": "enumeration",
+      "enum": ["intro", "bottom"],
+      "default": "intro",
+      "required": true
+    },
     "description": {
       "type": "text"
     },

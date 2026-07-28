@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { Fragment } from "react";
-import type { CmsSite, DeliveryData } from "@/lib/cms/types";
-import type { ResolvedThemeTokens } from "@/lib/theme/resolve";
+import type { BlockPresentation, CmsSite, DeliveryData } from "@/lib/cms/types";
 import { renderPageSection } from "../blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { SiteNav } from "./site-nav";
@@ -10,7 +9,7 @@ import { SiteDocumentAttributes } from "./site-document-attributes";
 import footerStyles from "./site-footer.module.css";
 import styles from "./site-page.module.css";
 
-function SiteFooter({ site, design, locale = "en", siteRootPath = "" }: { site: CmsSite; design: ResolvedThemeTokens["designKey"]; locale?: DeliveryData["locale"]; siteRootPath?: string }) {
+function SiteFooter({ site, locale = "en", siteRootPath = "" }: { site: CmsSite; locale?: DeliveryData["locale"]; siteRootPath?: string }) {
   const footer = site.footer;
   if (!footer) return null;
   const columns = footer.columns ?? [];
@@ -25,16 +24,25 @@ function SiteFooter({ site, design, locale = "en", siteRootPath = "" }: { site: 
   );
   if (!hasFooterContent) return null;
 
+  const presentation: BlockPresentation = footer.presentation === "technical" || footer.presentation === "accented" ? footer.presentation : "standard";
+  const brandMark = footer.brandMark === "accent-dot" ? "accent-dot" : "plain";
+  const notePlacement = footer.notePlacement === "bottom" ? "bottom" : "intro";
+  const presentationClass = presentation === "technical"
+    ? footerStyles.presentationTechnical
+    : presentation === "accented"
+      ? footerStyles.presentationAccented
+      : "";
+
   return (
-    <footer className={`${footerStyles.root} ${footerStyles[design] ?? ""} site-footer site-footer-${design}`}>
+    <footer className={`${footerStyles.root} ${presentationClass} ${brandMark === "accent-dot" ? footerStyles.brandMarkAccentDot : ""} site-footer site-footer-presentation-${presentation} site-footer-note-${notePlacement}`}>
       <div className={`${footerStyles.main} footer-main`}>
         <div className={`${footerStyles.intro} footer-intro`}>
           <span className={`${footerStyles.brand} footer-brand`}>
             {site.name}
-            {design === "signal" ? <span className={footerStyles.brandAccent}>.</span> : null}
+            {brandMark === "accent-dot" ? <span className={footerStyles.brandAccent}>.</span> : null}
           </span>
           {footer.description ? <p className={`${footerStyles.introDescription} footer-intro-description`}>{footer.description}</p> : null}
-          {footer.note && design !== "signal" ? <p className={`${footerStyles.note} footer-note`}>{footer.note}</p> : null}
+          {footer.note && notePlacement === "intro" ? <p className={`${footerStyles.note} footer-note`}>{footer.note}</p> : null}
         </div>
         <div className={`${footerStyles.columns} footer-columns`}>
           {columns.map((column) => (
@@ -47,7 +55,7 @@ function SiteFooter({ site, design, locale = "en", siteRootPath = "" }: { site: 
       </div>
       <div className={`${footerStyles.bottom} footer-bottom`}>
         <span>{footer.copyright ?? `© ${new Date().getFullYear()} ${site.name}`}</span>
-        {design === "signal" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
+        {notePlacement === "bottom" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
         {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} siteRootPath={siteRootPath} locale={locale} />)}</div> : null}
       </div>
     </footer>
@@ -65,24 +73,23 @@ export function SitePage({ data, siteRootPath = "" }: { data: DeliveryData; site
 
   return (
     <div
-      className={`${styles.root} site site-design-${theme.designKey}`}
-      data-design={theme.designKey}
-      data-requested-design={theme.requestedDesignKey}
+      className={`${styles.root} site`}
+      data-site={data.site.slug}
       data-navigation-variant={navigationVariant}
       lang={data.locale}
       dir={data.locale === "ar" ? "rtl" : "ltr"}
       style={style}
     >
       <SiteDocumentAttributes locale={data.locale} />
-      <SiteNav site={data.site} design={theme.designKey} locale={data.locale} siteRootPath={siteRootPath} />
+      <SiteNav site={data.site} locale={data.locale} siteRootPath={siteRootPath} />
       <main>
         {data.page.sections.map((section, index) => (
           <Fragment key={`${section.__component}-${section.anchorId ?? "section"}-${index}`}>
-            {renderPageSection(section, { designKey: theme.designKey, theme, blockIndex: index, locale: data.locale, siteRootPath })}
+            {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale, siteRootPath })}
           </Fragment>
         ))}
       </main>
-      <SiteFooter site={data.site} design={theme.designKey} locale={data.locale} siteRootPath={siteRootPath} />
+      <SiteFooter site={data.site} locale={data.locale} siteRootPath={siteRootPath} />
     </div>
   );
 }

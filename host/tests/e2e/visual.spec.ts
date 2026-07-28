@@ -42,7 +42,7 @@ for (const [design, tenant] of sites) {
       await page.setViewportSize(viewport);
       await page.goto(`/${tenant}`);
       await waitForVisualAssets(page);
-      await expect(page.locator(`[data-design="${design}"]`)).toBeVisible();
+      await expect(page.locator(`[data-site="${tenant}"]`)).toBeVisible();
       await expect(page.locator("main > section")).toHaveCount(9);
       for (const component of ["hero", "article-feed", "event-feed", "people-feed", "image-banner", "faq-section", "newsletter-cta"]) {
         await expect(page.locator(`main > .block-${component}`)).toHaveCount(component === "article-feed" ? 3 : 1);

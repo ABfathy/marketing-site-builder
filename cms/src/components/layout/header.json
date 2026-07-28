@@ -3,15 +3,31 @@
   "info": {
     "displayName": "Header",
     "icon": "menu",
-    "description": "Header navigation and actions. Choose standard for an inline header or pill for a floating rounded header; this is independent of the brand theme preset."
+    "description": "Header navigation and actions. Choose a structural variant and neutral presentation options; all values are independent of the Site theme tokens."
   },
   "options": {},
   "attributes": {
     "variant": {
       "type": "enumeration",
-      "enum": ["standard", "pill"],
+      "enum": ["standard", "pill", "compact"],
       "default": "standard",
       "required": true
+    },
+    "presentation": {
+      "type": "enumeration",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "brandMark": {
+      "type": "enumeration",
+      "enum": ["plain", "accent-dots"],
+      "default": "plain",
+      "required": true
+    },
+    "accentRule": {
+      "type": "boolean",
+      "default": false
     },
     "linksAlignment": {
       "type": "enumeration",

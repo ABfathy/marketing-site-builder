@@ -3,18 +3,30 @@
   "info": {
     "displayName": "FAQ section",
     "icon": "question",
-    "description": "FAQ accordion. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed."
+    "description": "FAQ accordion. Choose question and indicator presentation. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
     },
-    "designTreatment": {
+    "presentation": {
       "type": "enumeration",
-      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
-      "enum": ["generic", "atelier", "meridian", "signal"],
-      "default": "generic",
+      "description": "Choose a neutral presentation direction for this section. Structural layout and typed treatment fields control the component details.",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "questionTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "indicatorTreatment": {
+      "type": "enumeration",
+      "enum": ["plain", "filled"],
+      "default": "plain",
       "required": true
     },
     "eyebrow": {

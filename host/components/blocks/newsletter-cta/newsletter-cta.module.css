@@ -65,12 +65,12 @@
 .description {
   max-width: 400px;
   margin: 0 0 32px;
-  color: color-mix(in srgb, var(--site-bg) 52%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 78%, transparent);
   font-size: 14px;
 }
 
 .copy :global(.eyebrow) {
-  color: color-mix(in srgb, var(--site-bg) 38%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 76%, transparent);
 }
 
 .form {
@@ -100,7 +100,7 @@
 }
 
 .form input::placeholder {
-  color: color-mix(in srgb, var(--site-bg) 48%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 72%, transparent);
 }
 
 .form button {
@@ -119,20 +119,20 @@
 }
 
 /* The email field keeps LTR text metrics, so mirror the pill corners explicitly
-   for Atelier's RTL form instead of relying on the field's own direction. */
-:global([dir="rtl"] .newsletter-section-atelier) .form input {
+   for the standard RTL form instead of relying on the field's own direction. */
+:global([dir="rtl"] .newsletter-section-presentation-standard) .form input {
   border-right: 1px solid color-mix(in srgb, var(--site-bg) 18%, transparent);
   border-left: 0;
   border-radius: 0 999px 999px 0;
 }
 
-:global([dir="rtl"] .newsletter-section-atelier) .form button {
+:global([dir="rtl"] .newsletter-section-presentation-standard) .form button {
   border-radius: 999px 0 0 999px;
 }
 
 .note {
   margin: 12px 0 0;
-  color: color-mix(in srgb, var(--site-bg) 38%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 76%, transparent);
   font-size: 12px;
 }
 
@@ -155,19 +155,27 @@
 }
 
 .quote figcaption {
-  color: color-mix(in srgb, var(--site-bg) 60%, transparent);
+  color: var(--site-bg);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .15em;
   text-transform: uppercase;
 }
 
-.meridian .grid {
+:global(.newsletter-quote-editorial) .quote blockquote {
+  font-style: italic;
+}
+
+:global(.newsletter-quote-standard) .quote blockquote {
+  font-style: normal;
+}
+
+.presentationTechnical .grid {
   display: block;
   min-height: 0;
 }
 
-.meridian .copy {
+.presentationTechnical .copy {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -177,7 +185,7 @@
   text-align: center;
 }
 
-.meridian .copy::before {
+.presentationTechnical .copy::before {
   width: 40px;
   height: 3px;
   margin-bottom: 40px;
@@ -185,7 +193,7 @@
   content: "";
 }
 
-.meridian .copy h2 {
+.presentationTechnical .copy h2 {
   max-width: 800px;
   color: var(--site-text);
   font-weight: 800;
@@ -193,33 +201,33 @@
   line-height: 1;
 }
 
-.meridian .description {
+.presentationTechnical .description {
   max-width: 480px;
   color: var(--site-muted);
   font-size: 16px;
 }
 
-.meridian .copy :global(.eyebrow) {
+.presentationTechnical .copy :global(.eyebrow) {
   display: none;
 }
 
-.meridian .form {
+.presentationTechnical .form {
   max-width: 420px;
 }
 
-.meridian .form input {
+.presentationTechnical .form input {
   border-color: var(--site-border);
   border-radius: 0;
   background: var(--site-surface-alt);
   color: var(--site-text);
 }
 
-.meridian .form input::placeholder {
+.presentationTechnical .form input::placeholder {
   color: var(--site-muted);
   opacity: 1;
 }
 
-.meridian .form button {
+.presentationTechnical .form button {
   border-radius: 0;
   color: var(--site-bg);
   font-weight: 700;
@@ -227,16 +235,16 @@
   text-transform: uppercase;
 }
 
-.meridian .note {
+.presentationTechnical .note {
   color: var(--site-muted);
 }
 
-.signal .grid {
+.presentationAccented .grid {
   display: block;
   min-height: 0;
 }
 
-.signal .copy {
+.presentationAccented .copy {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -246,7 +254,7 @@
   text-align: center;
 }
 
-.signal .copy h2 {
+.presentationAccented .copy h2 {
   max-width: 720px;
   color: var(--site-text);
   font-weight: 700;
@@ -255,17 +263,17 @@
   font-size: clamp(2.7rem, 6vw, 6.3rem);
 }
 
-.signal .description {
+.presentationAccented .description {
   max-width: 460px;
   margin-bottom: 33px;
-  color: color-mix(in srgb, var(--site-text) 68%, transparent);
+  color: var(--site-text);
 }
 
-.signal .copy :global(.eyebrow) {
-  color: color-mix(in srgb, var(--site-text) 58%, transparent);
+.presentationAccented .copy :global(.eyebrow) {
+  color: var(--site-text);
 }
 
-.signal .form {
+.presentationAccented .form {
   max-width: 480px;
   margin-inline: auto;
   padding: 5px;
@@ -273,25 +281,25 @@
   background: var(--site-text);
 }
 
-.signal .form input {
+.presentationAccented .form input {
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--site-surface);
 }
 
-.signal .form button {
+.presentationAccented .form button {
   border-radius: 999px;
   background: var(--site-secondary);
   color: var(--site-text);
   font-weight: 800;
 }
 
-.signal .note {
-  color: color-mix(in srgb, var(--site-text) 52%, transparent);
+.presentationAccented .note {
+  color: var(--site-text);
 }
 
-/* Layout modifiers are authoritative. Theme classes may change color and type, but cannot
+/* Layout modifiers are authoritative. Presentation classes may change color and type, but cannot
    turn a CMS-selected split/centered/full-width layout into another structure. */
 .split .grid {
   display: grid;
@@ -344,21 +352,21 @@
     padding: 40px 24px;
   }
 
-  .meridian .copy {
+  .presentationTechnical .copy {
     padding: 74px 24px;
   }
 
-  .signal .copy {
+  .presentationAccented .copy {
     padding: 86px 24px;
   }
 
-  .signal .form {
+  .presentationAccented .form {
     flex-direction: column;
     border-radius: 22px;
     padding: 8px;
   }
 
-  .signal .form input {
+  .presentationAccented .form input {
     min-height: 42px;
   }
 

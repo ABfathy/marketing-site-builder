@@ -14,38 +14,61 @@ const blockKeys = [
 ] as const;
 
 describe("CMS block registry", () => {
-  it("covers every registered CMS component for every design", () => {
-    for (const design of ["atelier", "meridian", "signal", "custom"] as const) {
-      expect(Object.keys(blockRegistry[design]).sort()).toEqual([...blockKeys].sort());
-    }
+  it("covers every registered CMS component with one shared registry", () => {
+    expect(Object.keys(blockRegistry).sort()).toEqual([...blockKeys].sort());
   });
 
-  it("defaults unconfigured sections to the generic treatment", () => {
+  it("defaults unconfigured sections to the standard presentation", () => {
     const element = renderPageSection({ __component: "blocks.hero", slides: [] }, {
-      designKey: "signal",
-      theme: resolveTheme({ preset: "signal" }),
+      theme: resolveTheme(),
+      presentation: "standard",
       blockIndex: 4,
     });
 
-    expect(element).toMatchObject({ props: { context: { designKey: "custom", blockIndex: 4 } } });
+    expect(element).toMatchObject({ props: { context: { presentation: "standard", blockIndex: 4 } } });
   });
 
-  it("allows curated home sections to opt into a registered treatment", () => {
-    const element = renderPageSection({ __component: "blocks.hero", designTreatment: "signal", slides: [] }, {
-      designKey: "atelier",
-      theme: resolveTheme({ preset: "atelier" }),
-      blockIndex: 4,
+  it.each([
+    {
+      name: "technical tokens with split hero and editorial banner",
+      presentation: "technical" as const,
+      theme: resolveTheme({ backgroundColor: "#0C0F18", headingFont: "outfit", bodyFont: "inter", labelFont: "inter", radiusStyle: "sharp" }),
+      sections: [
+        { __component: "blocks.hero", presentation: "technical", variant: "split", slides: [] },
+        { __component: "blocks.image-banner", presentation: "technical", variant: "editorial", heading: "Report", image: null },
+      ],
+    },
+    {
+      name: "accented tokens with full-bleed hero and article grid",
+      presentation: "accented" as const,
+      theme: resolveTheme({ backgroundColor: "#F3F7F2", headingFont: "syne", bodyFont: "manrope", labelFont: "dm-mono", radiusStyle: "pill" }),
+      sections: [
+        { __component: "blocks.hero", presentation: "accented", variant: "full-bleed", slides: [] },
+        { __component: "blocks.article-feed", presentation: "accented", layout: "grid", heading: "Stories", articles: [] },
+      ],
+    },
+    {
+      name: "custom tokens with orbit hero and report banner",
+      presentation: "standard" as const,
+      theme: resolveTheme({ backgroundColor: "#101820", surfaceColor: "#ffffff", surfaceAltColor: "#eeeeee", textColor: "#111111", mutedTextColor: "#666666", borderColor: "#dddddd", primaryColor: "#2456f5", accentColor: "#ff725c", secondaryColor: "#d8f36a", headingFont: "outfit", bodyFont: "inter", labelFont: "dm-mono", radiusStyle: "soft" }),
+      sections: [
+        { __component: "blocks.hero", presentation: "standard", variant: "orbit", slides: [] },
+        { __component: "blocks.image-banner", presentation: "standard", variant: "report", heading: "Report", image: null },
+      ],
+    },
+  ])("passes $name through the shared renderer", ({ presentation, theme, sections }) => {
+    sections.forEach((section, index) => {
+      const element = renderPageSection(section as PageSection, { theme, presentation, blockIndex: index });
+      expect(element).toMatchObject({ props: { section, context: { presentation, theme } } });
     });
-
-    expect(element).toMatchObject({ props: { context: { designKey: "signal", blockIndex: 4 } } });
   });
 
   it("renders a visible development fallback for unknown CMS blocks", () => {
     vi.stubEnv("NODE_ENV", "development");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const element = renderPageSection({ __component: "blocks.unknown" } as unknown as PageSection, {
-      designKey: "atelier",
-      theme: resolveTheme({ preset: "atelier" }),
+      theme: resolveTheme(),
+      presentation: "standard",
       blockIndex: 0,
     });
 

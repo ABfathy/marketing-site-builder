@@ -189,10 +189,12 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
   const item = unwrap(value);
   if (!item || typeof item.__component !== 'string') return null;
 
+  const presentation = item.presentation === 'technical' || item.presentation === 'accented' ? item.presentation : 'standard';
+
   const result: AnyRecord = {
     __component: item.__component,
     anchorId: item.anchorId,
-    designTreatment: item.designTreatment,
+    presentation,
     eyebrow: item.eyebrow,
     heading: item.heading,
     description: item.description,
@@ -200,7 +202,11 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
 
   switch (item.__component) {
     case 'blocks.hero':
-      result.variant = item.variant;
+      result.variant = item.variant || 'split';
+      result.headingTreatment = item.headingTreatment || 'standard';
+      result.headingAccentWord = item.headingAccentWord;
+      result.imageTreatment = item.imageTreatment || 'standard';
+      result.controlsTreatment = item.controlsTreatment || 'standard';
       result.slides = (item.slides ?? []).map((slide: any) => ({
         tag: slide.tag,
         title: slide.title,
@@ -215,8 +221,11 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
       result.secondaryCta = link(item.secondaryCta);
       break;
     case 'blocks.article-feed':
-      result.source = item.source;
-      result.layout = item.layout;
+      result.cardTreatment = item.cardTreatment || 'standard';
+      result.metadataTreatment = item.metadataTreatment || 'standard';
+      result.featuredTreatment = item.featuredTreatment || 'standard';
+      result.source = item.source || 'manual';
+      result.layout = item.layout || 'grid';
       result.limit = item.limit;
       result.showAuthor = item.showAuthor;
       result.showFeaturedAuthor = item.showFeaturedAuthor;
@@ -232,36 +241,45 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.event-feed':
-      result.layout = item.layout;
+      result.rowTreatment = item.rowTreatment || 'standard';
+      result.layout = item.layout || 'tiles';
       result.limit = item.limit;
       result.events = (item.events ?? []).map((item: any) => event(item, siteDocumentId)).filter(Boolean);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.people-feed':
-      result.layout = item.layout;
+      result.cardTreatment = item.cardTreatment || 'standard';
+      result.metricTreatment = item.metricTreatment || 'standard';
+      result.layout = item.layout || 'cards';
       result.limit = item.limit;
       result.showCoverage = item.showCoverage;
       result.people = (item.people ?? []).map((item: any) => author(item, siteDocumentId)).filter(Boolean);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.image-banner':
+      result.patternTreatment = item.patternTreatment || 'none';
+      result.badgeTreatment = item.badgeTreatment || 'inline';
       result.badgeLabel = item.badgeLabel;
-      result.variant = item.variant;
-      result.overlay = item.overlay;
-      result.width = item.width;
+      result.variant = item.variant || 'editorial';
+      result.overlay = item.overlay || 'dark';
+      result.width = item.width || 'full-width';
       result.image = media(item.image);
       result.link = link(item.link);
       break;
     case 'blocks.faq-section':
+      result.questionTreatment = item.questionTreatment || 'standard';
+      result.indicatorTreatment = item.indicatorTreatment || 'plain';
       result.items = (item.items ?? []).map((faq: any) => ({
         question: faq.question,
         answer: faq.answer,
       }));
       break;
     case 'blocks.newsletter-cta':
-      result.layout = item.layout;
-      result.emailPlaceholder = item.emailPlaceholder;
-      result.buttonLabel = item.buttonLabel;
+      result.formTreatment = item.formTreatment || 'standard';
+      result.quoteTreatment = item.quoteTreatment || 'standard';
+      result.layout = item.layout || 'full-width';
+      result.emailPlaceholder = item.emailPlaceholder || 'your@email.com';
+      result.buttonLabel = item.buttonLabel || 'Subscribe';
       result.privacyText = item.privacyText;
       result.successMessage = item.successMessage;
       result.quote = item.quote
@@ -305,7 +323,10 @@ function siteResponse(value: any): AnyRecord {
     brandTheme: item.brandTheme ?? null,
     navigation: item.navigation
       ? {
-          variant: item.navigation.variant,
+          variant: item.navigation.variant || 'standard',
+          presentation: item.navigation.presentation || 'standard',
+          brandMark: item.navigation.brandMark || 'plain',
+          accentRule: item.navigation.accentRule === true,
           linksAlignment: item.navigation.linksAlignment ?? 'center',
           links: (item.navigation.links ?? []).map(link).filter(Boolean),
           secondaryAction: link(item.navigation.secondaryAction),
@@ -314,6 +335,9 @@ function siteResponse(value: any): AnyRecord {
       : null,
     footer: item.footer
       ? {
+          presentation: item.footer.presentation || 'standard',
+          brandMark: item.footer.brandMark || 'plain',
+          notePlacement: item.footer.notePlacement || 'intro',
           description: item.footer.description,
           note: item.footer.note,
           columns: (item.footer.columns ?? []).map((column: any) => ({

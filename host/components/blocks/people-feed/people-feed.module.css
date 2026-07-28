@@ -6,6 +6,12 @@
   color: var(--site-bg);
 }
 
+.root:global(.people-section-standard),
+.root:global(.people-section-accented) {
+  --site-primary: var(--site-primary-on-dark);
+  --site-muted: var(--site-muted-on-dark);
+  --section-description-color: var(--site-muted-on-dark);
+}
 .inner {
   padding-bottom: 32px;
 }
@@ -84,7 +90,7 @@
 
 .bio {
   margin: 0;
-  color: color-mix(in srgb, var(--site-bg) 42%, transparent);
+  color: var(--site-muted);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -176,7 +182,7 @@
   display: grid;
 }
 
-.meridian {
+.presentationTechnical {
   --section-heading-color: var(--site-text);
   --section-description-color: var(--site-muted);
   --image-outline: rgba(255, 255, 255, .1);
@@ -184,30 +190,30 @@
   color: var(--site-text);
 }
 
-.meridian .card h3 {
+.presentationTechnical .card h3 {
   color: var(--site-text);
 }
 
-.meridian .bio {
+.presentationTechnical .bio {
   color: var(--site-muted);
 }
 
-.meridian .inner {
+.presentationTechnical .inner {
   width: min(calc(100% - 152px), 1720px);
   padding-bottom: 72px;
 }
 
-.meridian :global(.section-heading) h2 {
+.presentationTechnical :global(.section-heading) h2 {
   font-size: clamp(36px, 4vw, 52px);
   letter-spacing: -.05em;
 }
 
-.meridian .grid.cards {
+.presentationTechnical .grid.cards {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 56px;
 }
 
-.meridian .grid.cards .card {
+.presentationTechnical .grid.cards .card {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
   align-items: start;
@@ -221,14 +227,14 @@
   text-align: start;
 }
 
-.meridian .grid.cards .card:last-child {
+.presentationTechnical .grid.cards .card:last-child {
   padding: 20px 24px;
   border: 0;
   border-inline-start: 4px solid var(--site-primary);
   background: var(--site-surface-alt);
 }
 
-.meridian .grid.cards .avatarWrap {
+.presentationTechnical .grid.cards .avatarWrap {
   grid-row: 1 / span 3;
   width: 104px;
   height: 104px;
@@ -236,24 +242,24 @@
   border-radius: 0;
 }
 
-.meridian .grid.cards .card h3,
-.meridian .grid.cards .role {
+.presentationTechnical .grid.cards .card h3,
+.presentationTechnical .grid.cards .role {
   grid-column: 2;
 }
 
-.meridian .grid.cards .card h3 {
+.presentationTechnical .grid.cards .card h3 {
   margin: 4px 0 8px;
   font-size: 20px;
   letter-spacing: -.035em;
 }
 
-.meridian .grid.cards .role {
+.presentationTechnical .grid.cards .role {
   margin: 0;
   font-size: 12px;
   letter-spacing: .08em;
 }
 
-.meridian .grid.cards .bio {
+.presentationTechnical .grid.cards .bio {
   grid-column: 2;
   max-width: 560px;
   margin-top: 6px;
@@ -262,12 +268,12 @@
   line-height: 1.55;
 }
 
-.signal .grid.meter {
+.presentationAccented .grid.meter {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
-.signal .grid.meter .card {
+.presentationAccented .grid.meter .card {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr);
   align-content: start;
@@ -279,14 +285,14 @@
   text-align: start;
 }
 
-.signal .grid.meter .avatarWrap {
+.presentationAccented .grid.meter .avatarWrap {
   grid-row: 1 / span 2;
   width: 58px;
   height: 58px;
   margin: 0;
 }
 
-.signal .grid.meter .card h3 {
+.presentationAccented .grid.meter .card h3 {
   align-self: end;
   margin: 0 0 6px;
   margin-inline-start: 13px;
@@ -295,7 +301,7 @@
   line-height: 1;
 }
 
-.signal .grid.meter .role {
+.presentationAccented .grid.meter .role {
   margin: 0;
   margin-inline-start: 13px;
   font-family: var(--site-label-font), monospace;
@@ -303,36 +309,40 @@
   letter-spacing: .04em;
 }
 
-.signal .grid.meter .bio {
+.presentationAccented .grid.meter .bio {
   grid-column: 1 / -1;
   min-height: 52px;
   margin: 21px 0 17px;
   color: color-mix(in srgb, var(--site-bg) 58%, transparent);
 }
 
-.signal .grid.meter .coverage {
+.presentationAccented .grid.meter .coverage {
   grid-column: 1 / -1;
   width: 100%;
   margin-top: 0;
 }
 
-.signal {
+.presentationAccented {
   --image-outline: rgba(255, 255, 255, .1);
   background: var(--site-text);
 }
 
-.signal .role {
+.presentationAccented .role {
   color: var(--site-secondary);
   font-family: var(--site-label-font), monospace;
 }
 
-.signal .avatarWrap {
+.presentationAccented .avatarWrap {
   width: 78px;
   height: 78px;
   border: 3px solid var(--site-secondary);
 }
 
-.signal .coverage strong {
+.presentationAccented .coverage strong {
+  color: var(--site-accent);
+}
+
+:global(.people-metric-treatment-accented) .coverage strong {
   color: var(--site-accent);
 }
 
@@ -351,7 +361,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .meridian .grid.cards {
+  .presentationTechnical .grid.cards {
     grid-template-columns: 1fr;
   }
 }
@@ -396,40 +406,40 @@
     margin-top: 2px;
   }
 
-  .meridian .inner {
+  .presentationTechnical .inner {
     width: calc(100% - 36px);
     padding-bottom: 48px;
   }
 
-  .meridian .grid.cards {
+  .presentationTechnical .grid.cards {
     gap: 0;
   }
 
-  .meridian .grid.cards .card {
+  .presentationTechnical .grid.cards .card {
     grid-template-columns: 72px minmax(0, 1fr);
     min-height: 0;
     gap: 0 18px;
     padding: 18px 0;
   }
 
-  .meridian .grid.cards .card:last-child {
+  .presentationTechnical .grid.cards .card:last-child {
     padding: 18px;
   }
 
-  .meridian .grid.cards .avatarWrap {
+  .presentationTechnical .grid.cards .avatarWrap {
     width: 72px;
     height: 72px;
   }
 
-  .meridian .grid.cards .card h3 {
+  .presentationTechnical .grid.cards .card h3 {
     font-size: 18px;
   }
 
-  .meridian .grid.cards .bio {
+  .presentationTechnical .grid.cards .bio {
     font-size: 13px;
   }
 
-  .signal .grid.meter {
+  .presentationAccented .grid.meter {
     grid-template-columns: 1fr;
     gap: 12px;
   }

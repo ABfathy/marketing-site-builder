@@ -1,10 +1,11 @@
 import type { PageSection } from "@/lib/cms/types";
 import type { SiteLocale } from "@/lib/site/locale";
-import type { RegisteredDesignKey, ResolvedThemeTokens } from "@/lib/theme/resolve";
+import type { ResolvedThemeTokens } from "@/lib/theme/resolve";
+import type { BlockPresentation } from "@/lib/cms/types";
 
 export type BlockRenderContext = {
-  designKey: RegisteredDesignKey;
   theme: ResolvedThemeTokens;
+  presentation: BlockPresentation;
   blockIndex: number;
   locale?: SiteLocale;
   siteRootPath?: string;

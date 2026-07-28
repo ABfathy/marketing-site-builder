@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ArticleFeedSection, CmsArticle, CmsAuthor, CmsImage, CmsLink } from "@/lib/cms/types";
+import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import { localizedSitePath, type SiteLocale } from "@/lib/site/locale";
 import { getSiteCopy } from "@/lib/site/ui-copy";
-import type { RegisteredDesignKey, ResolvedThemeTokens } from "@/lib/theme/resolve";
+import type { BlockPresentation } from "@/lib/cms/types";
+import type { ResolvedThemeTokens } from "@/lib/theme/resolve";
 import { SiteLink } from "../../site/site-link";
 import styles from "./shared.module.css";
 
 export type BlockDesignContext = {
-  design: RegisteredDesignKey;
   theme: ResolvedThemeTokens;
+  presentation: BlockPresentation;
   locale?: SiteLocale;
   siteRootPath?: string;
 };
@@ -77,7 +79,7 @@ export function Media({
       fill
       sizes="(max-width: 760px) 100vw, 50vw"
       className={cx(styles.image, className)}
-      unoptimized={process.env.NODE_ENV !== "production"}
+      unoptimized={shouldUnoptimizeMedia(image.url)}
     />
   );
 }
@@ -96,7 +98,7 @@ export function SectionHeading({
   context: BlockDesignContext;
 }) {
   return (
-    <div className={cx(styles.sectionHeading, "section-heading", `section-heading-${context.design}`)}>
+    <div className={cx(styles.sectionHeading, "section-heading", `section-heading-${context.presentation}`)}>
       <div>
         {eyebrow ? <p className={cx(styles.eyebrow, "eyebrow")}>{eyebrow}</p> : null}
         <h2>{heading}</h2>
@@ -145,7 +147,7 @@ export function ArticleCard({
   featured?: boolean;
   compact?: boolean;
 }) {
-  const classes = cx(styles.articleCard, "article-card", `article-card-${context.design}`);
+  const classes = cx(styles.articleCard, "article-card", `article-card-${context.presentation}`);
   const href = articleHref(article, context.siteRootPath, context.locale);
 
   if (compact) {
@@ -167,7 +169,7 @@ export function ArticleCard({
 
   if (featured) {
     return (
-      <Link className={cx(styles.featuredArticle, "featured-article", `featured-article-${context.design}`)} href={href}>
+        <Link className={cx(styles.featuredArticle, "featured-article", `featured-article-${context.presentation}`)} href={href}>
         <div className={cx(styles.featuredArticleMedia, "featured-article-media")}><Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} locale={context.locale} /></div>
         <div className={cx(styles.featuredArticleOverlay, "featured-article-overlay")} />
         <div className={cx(styles.featuredArticleBody, "featured-article-body")}>

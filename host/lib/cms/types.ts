@@ -80,7 +80,11 @@ export type HeroSlide = {
 export type HeroSection = {
   __component: "blocks.hero";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  headingTreatment?: "standard" | "accented";
+  headingAccentWord?: string | null;
+  imageTreatment?: "standard" | "outlined";
+  controlsTreatment?: "standard" | "framed";
   variant?: "full-bleed" | "split" | "orbit";
   eyebrow?: string | null;
   heading?: string | null;
@@ -93,7 +97,10 @@ export type HeroSection = {
 export type ArticleFeedSection = {
   __component: "blocks.article-feed";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  cardTreatment?: "standard" | "technical" | "accented";
+  metadataTreatment?: "standard" | "inline";
+  featuredTreatment?: "standard" | "stacked";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -117,7 +124,8 @@ export type ArticleFeedSection = {
 export type EventFeedSection = {
   __component: "blocks.event-feed";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  rowTreatment?: "standard" | "accented";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -130,7 +138,9 @@ export type EventFeedSection = {
 export type PeopleFeedSection = {
   __component: "blocks.people-feed";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  cardTreatment?: "standard" | "technical" | "accented";
+  metricTreatment?: "standard" | "accented";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -144,7 +154,9 @@ export type PeopleFeedSection = {
 export type ImageBannerSection = {
   __component: "blocks.image-banner";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  patternTreatment?: "none" | "grid" | "rings";
+  badgeTreatment?: "inline" | "floating" | "inline-floating";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -159,7 +171,9 @@ export type ImageBannerSection = {
 export type FaqSection = {
   __component: "blocks.faq-section";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  questionTreatment?: "standard" | "accented";
+  indicatorTreatment?: "plain" | "filled";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -169,7 +183,9 @@ export type FaqSection = {
 export type NewsletterSection = {
   __component: "blocks.newsletter-cta";
   anchorId?: string | null;
-  designTreatment?: SectionDesignTreatment;
+  presentation?: BlockPresentation;
+  formTreatment?: "standard" | "technical" | "accented";
+  quoteTreatment?: "standard" | "editorial";
   eyebrow?: string | null;
   heading: string;
   description?: string | null;
@@ -181,7 +197,7 @@ export type NewsletterSection = {
   quote?: { title?: string | null; body?: string | null; attribution?: string | null; role?: string | null } | null;
 };
 
-export type SectionDesignTreatment = "generic" | "atelier" | "meridian" | "signal";
+export type BlockPresentation = "standard" | "technical" | "accented";
 
 export type PageSection =
   | HeroSection
@@ -193,7 +209,6 @@ export type PageSection =
   | NewsletterSection;
 
 export type BrandTheme = {
-  preset?: "atelier" | "meridian" | "signal" | "custom" | string | null;
   backgroundColor?: string | null;
   surfaceColor?: string | null;
   surfaceAltColor?: string | null;
@@ -224,13 +239,19 @@ export type CmsSite = {
   } | null;
   brandTheme?: BrandTheme | null;
   navigation?: {
-    variant?: "standard" | "pill";
+    variant?: "standard" | "pill" | "compact";
+    presentation?: BlockPresentation;
+    brandMark?: "plain" | "accent-dots";
+    accentRule?: boolean;
     linksAlignment?: "left" | "center" | "right";
     links: CmsLink[];
     secondaryAction?: CmsLink | null;
     primaryAction?: CmsLink | null;
   } | null;
   footer?: {
+    presentation?: BlockPresentation;
+    brandMark?: "plain" | "accent-dot";
+    notePlacement?: "intro" | "bottom";
     description?: string | null;
     note?: string | null;
     columns: Array<{ heading: string; links: CmsLink[] }>;

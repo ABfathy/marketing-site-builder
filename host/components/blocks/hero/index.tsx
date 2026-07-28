@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import type { HeroSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { SiteLink } from "../../site/site-link";
@@ -9,11 +10,10 @@ import type { BlockRenderProps } from "../types";
 import { sharedStyles, type BlockDesignContext } from "../shared";
 import styles from "./hero.module.css";
 
-const designClasses: Record<BlockDesignContext["design"], string> = {
-  atelier: styles.atelier,
-  meridian: styles.meridian,
-  signal: styles.signal,
-  custom: styles.custom ?? "",
+const presentationClasses: Record<BlockDesignContext["presentation"], string> = {
+  standard: styles.presentationStandard ?? "",
+  technical: styles.presentationTechnical ?? "",
+  accented: styles.presentationAccented ?? "",
 };
 
 const variantClasses: Record<NonNullable<HeroSection["variant"]> | "full-bleed", string> = {
@@ -26,27 +26,29 @@ function joinClasses(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function HeroImage({ image, alt, className, sizes = "(max-width: 760px) 100vw, 50vw", locale = "en" }: { image: HeroSection["slides"][number]["image"]; alt: string; className: string; sizes?: string; locale?: "en" | "ar" }) {
-  if (!image?.url) return <div className={joinClasses(styles.imageElement, styles.imagePlaceholderDark, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
-  return <Image src={image.url} alt={locale === "ar" ? alt : image.alternativeText?.trim() || alt} fill preload fetchPriority="high" unoptimized={process.env.NODE_ENV !== "production"} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
+function renderAccentedHeading(title: string, accentWord?: string | null) {
+  if (!accentWord?.trim()) return title;
+  const escapedWord = accentWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = title.match(new RegExp(`(${escapedWord})`, "i"));
+  if (!match || match.index == null) return title;
+  return <>{title.slice(0, match.index)}<em>{match[0]}</em>{title.slice(match.index + match[0].length)}</>;
 }
 
-function SignalHeading({ title }: { title: string }) {
-  const match = title.match(/^(.*?)(signal)(.*)$/i);
-  if (!match) return title;
-  return <>{match[1]}<em>{match[2]}</em>{match[3]}</>;
+function HeroImage({ image, alt, className, sizes = "(max-width: 760px) 100vw, 50vw", locale = "en" }: { image: HeroSection["slides"][number]["image"]; alt: string; className: string; sizes?: string; locale?: "en" | "ar" }) {
+  if (!image?.url) return <div className={joinClasses(styles.imageElement, styles.imagePlaceholderDark, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
+  return <Image src={image.url} alt={locale === "ar" ? alt : image.alternativeText?.trim() || alt} fill preload fetchPriority="high" unoptimized={shouldUnoptimizeMedia(image.url)} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
 }
 
 function HeroCopy({ section, slide, context, variant }: { section: HeroSection; slide: HeroSection["slides"][number]; context: BlockDesignContext; variant: HeroSection["variant"] }) {
   const eyebrow = section.eyebrow ?? slide.tag;
   const title = section.heading ?? slide.title;
   const description = section.description ?? slide.description;
-  const isSignal = context.design === "signal";
+  const accentHeading = section.headingTreatment === "accented";
 
   return (
     <div className={`${styles.copy} hero-copy`}>
       {eyebrow ? <p className={joinClasses(sharedStyles.eyebrow, "eyebrow", variant === "full-bleed" && sharedStyles.eyebrowLight)}>{eyebrow}</p> : null}
-      <h1>{isSignal ? <SignalHeading title={title} /> : title}</h1>
+      <h1>{accentHeading ? renderAccentedHeading(title, section.headingAccentWord) : title}</h1>
       {description ? <p className={`${styles.description} hero-description`}>{description}</p> : null}
       <div className={`${styles.actions} hero-actions`}>
         <SiteLink link={section.primaryCta ?? slide.cta} className={`${styles.cta} hero-cta hero-primary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
@@ -60,7 +62,7 @@ function HeroControls({ section, active, setActive, variant, locale = "en" }: { 
   if (section.slides.length < 2) return null;
   const labels = getSiteCopy(locale);
   return (
-    <div className={`${styles.controls} hero-controls hero-controls-${variant ?? "full-bleed"}`} role="group" aria-label={labels.featuredStoryNavigation}>
+    <div className={`${styles.controls} hero-controls hero-controls-${variant ?? "full-bleed"} hero-controls-treatment-${section.controlsTreatment ?? "standard"}`} role="group" aria-label={labels.featuredStoryNavigation}>
       {variant === "orbit" ? <span className={`${styles.controlsCount} hero-controls-count`}>0{active + 1} / 0{section.slides.length}</span> : null}
       <button type="button" className={`${styles.arrow} hero-arrow`} onClick={() => setActive((active - 1 + section.slides.length) % section.slides.length)} aria-label={labels.previousSlide}>{locale === "ar" ? "→" : "←"}</button>
       <div className={`${styles.progress} hero-progress`}>
@@ -80,17 +82,18 @@ function HeroControls({ section, active, setActive, variant, locale = "en" }: { 
   );
 }
 
-export function HeroRenderer({ section, context, design }: { section: HeroSection; context: BlockRenderProps["context"]; design: BlockDesignContext["design"] }) {
+export function HeroRenderer({ section, context }: { section: HeroSection; context: BlockRenderProps["context"] }) {
   const [active, setActive] = useState(0);
   const slides = section.slides ?? [];
   const variant = section.variant === "split" || section.variant === "orbit" || section.variant === "full-bleed" ? section.variant : "full-bleed";
   const safeSection = { ...section, slides };
-  const classes = joinClasses("block-hero", "hero", `hero-${design}`, `hero-variant-${variant}`, styles.root, designClasses[design], variantClasses[variant]);
+  const presentation = context.presentation;
+  const classes = joinClasses("block-hero", "hero", `hero-presentation-${presentation}`, `hero-variant-${variant}`, `hero-heading-${section.headingTreatment ?? "standard"}`, `hero-image-${section.imageTreatment ?? "standard"}`, `hero-controls-${section.controlsTreatment ?? "standard"}`, styles.root, presentationClasses[presentation], variantClasses[variant]);
   const slide = slides[active];
 
   if (!slide?.title) return null;
 
-  const designContext = { design, theme: context.theme, siteRootPath: context.siteRootPath };
+  const designContext = { presentation, theme: context.theme, siteRootPath: context.siteRootPath };
   const labels = getSiteCopy(context.locale);
 
   if (variant === "orbit") {
@@ -134,5 +137,5 @@ export function HeroRenderer({ section, context, design }: { section: HeroSectio
 
 export function HeroBlock(props: BlockRenderProps) {
   if (props.section.__component !== "blocks.hero") return null;
-  return <HeroRenderer section={props.section} context={props.context} design={props.context.designKey} />;
+  return <HeroRenderer section={props.section} context={props.context} />;
 }

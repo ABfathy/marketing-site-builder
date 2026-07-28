@@ -3,18 +3,39 @@
   "info": {
     "displayName": "Hero",
     "icon": "star",
-    "description": "Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Use generic for reusable pages; choose a registered designTreatment only for curated homepage styling. Missing slides or slide titles remove the block on the frontend."
+    "description": "Responsive hero block. Choose a layout variant and neutral presentation controls. Missing slides or slide titles remove the block on the frontend."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
     },
-    "designTreatment": {
+    "presentation": {
       "type": "enumeration",
-      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
-      "enum": ["generic", "atelier", "meridian", "signal"],
-      "default": "generic",
+      "description": "Choose a neutral presentation direction for this section. Structural layout and typed treatment fields control the component details.",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "headingTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "headingAccentWord": {
+      "type": "string"
+    },
+    "imageTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "outlined"],
+      "default": "standard",
+      "required": true
+    },
+    "controlsTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "framed"],
+      "default": "standard",
       "required": true
     },
     "variant": {

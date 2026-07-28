@@ -2,15 +2,6 @@
   border-top: 1px solid var(--site-border);
 }
 
-.atelier,
-.meridian {
-  --faq-preset: atelier;
-}
-
-.custom {
-  --faq-preset: custom;
-}
-
 .layout {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -59,6 +50,11 @@
   color: var(--site-primary);
 }
 
+:global(.faq-question-accented) .question {
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+
 .question:active {
   transform: translateY(1px);
 }
@@ -75,6 +71,16 @@
   font-weight: 300;
   line-height: 1;
   transition: transform .3s cubic-bezier(.2, 0, 0, 1), background-color .2s cubic-bezier(.2, 0, 0, 1), color .2s cubic-bezier(.2, 0, 0, 1);
+}
+
+:global(.faq-indicator-filled) .plus {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-primary) 12%, transparent);
+}
+
+:global(.faq-indicator-filled) .item.isOpen .plus {
+  background: var(--site-primary);
+  color: var(--site-surface);
 }
 
 .answer {
@@ -108,18 +114,18 @@
   transform: translateY(0);
 }
 
-.signal .question {
+.presentationAccented .question {
   font-family: var(--site-heading-font), sans-serif;
   font-weight: 700;
   letter-spacing: -.04em;
 }
 
-.signal .plus {
+.presentationAccented .plus {
   border-radius: 50%;
   background: color-mix(in srgb, var(--site-primary) 12%, transparent);
 }
 
-.signal .item.isOpen .plus {
+.presentationAccented .item.isOpen .plus {
   background: var(--site-primary);
   color: var(--site-surface);
 }

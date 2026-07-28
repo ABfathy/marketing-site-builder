@@ -17,10 +17,6 @@
   display: flex;
 }
 
-.atelier {
-  --hero-preset: atelier;
-}
-
 .image,
 .shade {
   position: absolute;
@@ -32,8 +28,12 @@
   object-fit: cover;
 }
 
-.meridian,
-.signal {
+:global(.hero-image-outlined) .imageElement {
+  --image-outline: rgba(255, 255, 255, .1);
+}
+
+.presentationTechnical,
+.presentationAccented {
   --image-outline: rgba(255, 255, 255, .1);
 }
 
@@ -126,6 +126,10 @@
   background: transparent;
   color: var(--site-bg);
   font-size: 16px;
+}
+
+:global(.hero-controls-treatment-framed) .arrow {
+  border-radius: var(--site-radius-sm, 5px);
 }
 
 .arrow:hover {

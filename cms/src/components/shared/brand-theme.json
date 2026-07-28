@@ -3,16 +3,10 @@
   "info": {
     "displayName": "Brand theme",
     "icon": "paint-brush",
-    "description": "Semantic site tokens. Use a reference preset or custom, then tune colors, fonts, and radiusStyle without changing block content or order."
+    "description": "Global semantic Site tokens. Choose approved fonts and tune colors and shape without changing page content or block layout."
   },
   "options": {},
   "attributes": {
-    "preset": {
-      "type": "enumeration",
-      "enum": ["atelier", "meridian", "signal", "custom"],
-      "required": true,
-      "default": "signal"
-    },
     "backgroundColor": {
       "type": "string"
     },

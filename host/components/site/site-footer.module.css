@@ -5,6 +5,10 @@
   color: var(--site-bg);
 }
 
+.root:global(.site-footer-presentation-standard),
+.root:global(.site-footer-presentation-accented) {
+  --site-primary: var(--site-primary-on-dark);
+}
 .main {
   display: grid;
   grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
@@ -35,7 +39,7 @@
 .introDescription {
   max-width: 320px;
   margin: 0;
-  color: color-mix(in srgb, var(--site-bg) 48%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 76%, transparent);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -60,7 +64,7 @@
 
 .columnHeading {
   margin: 0 0 20px;
-  color: color-mix(in srgb, var(--site-bg) 32%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 72%, transparent);
   font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 500;
@@ -71,7 +75,7 @@
 .link {
   display: flex;
   margin: 0 0 10px;
-  color: color-mix(in srgb, var(--site-bg) 52%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 78%, transparent);
   font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
   font-size: 14px;
 }
@@ -88,7 +92,7 @@
   margin-inline: auto;
   padding-top: 24px;
   border-top: 1px solid color-mix(in srgb, var(--site-bg) 10%, transparent);
-  color: color-mix(in srgb, var(--site-bg) 32%, transparent);
+  color: color-mix(in srgb, var(--site-bg) 72%, transparent);
   font-family: var(--site-label-font, var(--font-dm-sans)), Arial, Helvetica, sans-serif;
   font-size: 12px;
 }
@@ -102,13 +106,13 @@
   font-size: 12px;
 }
 
-.meridian {
+.presentationTechnical {
   border-top: 1px solid var(--site-border);
   background: var(--site-surface);
   color: var(--site-text);
 }
 
-.meridian .brand {
+.presentationTechnical .brand {
   color: var(--site-text);
   font-family: var(--site-heading-font, var(--font-playfair)), Georgia, serif;
   font-size: 1.3rem;
@@ -116,44 +120,44 @@
   letter-spacing: -.02em;
 }
 
-.meridian .introDescription {
+.presentationTechnical .introDescription {
   color: var(--site-muted);
 }
 
-.meridian .columnHeading,
-.meridian .link,
-.meridian .bottom {
+.presentationTechnical .columnHeading,
+.presentationTechnical .link,
+.presentationTechnical .bottom {
   color: var(--site-muted);
 }
 
-.meridian .link:hover {
+.presentationTechnical .link:hover {
   color: var(--site-text);
 }
 
-.meridian .main {
+.presentationTechnical .main {
   grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
 }
 
-.meridian .intro {
+.presentationTechnical .intro {
   grid-column: auto;
 }
 
-.signal {
+.presentationAccented {
   padding: 54px 0 25px;
   background: var(--site-text);
   color: color-mix(in srgb, var(--site-bg) 62%, transparent);
 }
 
-.signal .main {
+.presentationAccented .main {
   grid-template-columns: 1.5fr 1fr 1fr 1fr;
   padding-bottom: 46px;
 }
 
-.signal .intro {
+.presentationAccented .intro {
   grid-column: auto;
 }
 
-.signal .brand {
+.presentationAccented .brand {
   color: var(--site-bg);
   font-family: var(--site-heading-font, sans-serif);
   font-size: 24px;
@@ -162,11 +166,11 @@
   line-height: 1;
 }
 
-.signal .brandAccent {
+.presentationAccented .brandAccent {
   color: var(--site-accent);
 }
 
-.signal .introDescription {
+.presentationAccented .introDescription {
   max-width: 260px;
   margin-top: 17px;
   color: color-mix(in srgb, var(--site-bg) 62%, transparent);
@@ -174,31 +178,31 @@
   line-height: 1.65;
 }
 
-.signal .columnHeading {
+.presentationAccented .columnHeading {
   margin-bottom: 5px;
   color: var(--site-secondary);
   font-size: 10px;
   font-weight: 500;
 }
 
-.signal .link {
+.presentationAccented .link {
   margin: 0;
   color: color-mix(in srgb, var(--site-bg) 62%, transparent);
   font-size: 12px;
 }
 
-.signal .link:hover {
+.presentationAccented .link:hover {
   color: var(--site-bg);
 }
 
-.signal .bottom {
+.presentationAccented .bottom {
   padding-top: 21px;
   border-top-color: color-mix(in srgb, var(--site-bg) 12%, transparent);
   color: color-mix(in srgb, var(--site-bg) 62%, transparent);
   font-size: 10px;
 }
 
-.signal .note {
+.presentationAccented .note {
   display: inline;
   margin: 0;
   color: inherit;
@@ -234,15 +238,15 @@
     margin-top: 16px;
   }
 
-  .signal .main {
+  .presentationAccented .main {
     display: block;
   }
 
-  .signal .columns {
+  .presentationAccented .columns {
     gap: 32px 20px;
   }
 
-  .signal .bottom {
+  .presentationAccented .bottom {
     display: flex;
     flex-direction: column;
     gap: 8px;

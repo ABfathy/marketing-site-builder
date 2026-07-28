@@ -25,8 +25,25 @@ const ARABIC_LOCALE = 'ar';
 const REMOVED_ARTICLE_BODY_COMPONENTS = ['shared.media', 'shared.rich-text'];
 const NAVIGATION_ALIGNMENTS = new Set(['left', 'center', 'right']);
 const ENUMS = {
-  sectionDesignTreatment: new Set(['generic', 'atelier', 'meridian', 'signal']),
-  navigationVariant: new Set(['standard', 'pill']),
+  presentation: new Set(['standard', 'technical', 'accented']),
+  heroHeadingTreatment: new Set(['standard', 'accented']),
+  heroImageTreatment: new Set(['standard', 'outlined']),
+  heroControlsTreatment: new Set(['standard', 'framed']),
+  articleCardTreatment: new Set(['standard', 'technical', 'accented']),
+  articleMetadataTreatment: new Set(['standard', 'inline']),
+  articleFeaturedTreatment: new Set(['standard', 'stacked']),
+  eventRowTreatment: new Set(['standard', 'accented']),
+  peopleCardTreatment: new Set(['standard', 'technical', 'accented']),
+  peopleMetricTreatment: new Set(['standard', 'accented']),
+  imagePatternTreatment: new Set(['none', 'grid', 'rings']),
+  imageBadgeTreatment: new Set(['inline', 'floating', 'inline-floating']),
+  faqQuestionTreatment: new Set(['standard', 'accented']),
+  faqIndicatorTreatment: new Set(['plain', 'filled']),
+  newsletterFormTreatment: new Set(['standard', 'technical', 'accented']),
+  newsletterQuoteTreatment: new Set(['standard', 'editorial']),
+  navigationVariant: new Set(['standard', 'pill', 'compact']),
+  brandMark: new Set(['plain', 'accent-dots', 'accent-dot']),
+  notePlacement: new Set(['intro', 'bottom']),
   heroVariant: new Set(['full-bleed', 'split', 'orbit']),
   articleLayout: new Set(['grid', 'list', 'carousel', 'featured-stack']),
   eventLayout: new Set(['list', 'tiles']),
@@ -59,16 +76,38 @@ function assertFixture(definition, mediaDefinition) {
     if (!allowed.has(value)) throw new Error(`Invalid ${context} for ${definition.key}: ${value}.`);
   };
 
-  assertEnum(definition.sectionDesignTreatment || 'generic', ENUMS.sectionDesignTreatment, 'section design treatment');
+  assertEnum(definition.presentation || 'standard', ENUMS.presentation, 'site presentation');
   assertEnum(definition.navigationVariant || 'standard', ENUMS.navigationVariant, 'navigation variant');
+  assertEnum(definition.navigationPresentation || definition.presentation || 'standard', ENUMS.presentation, 'navigation presentation');
+  assertEnum(definition.navigationBrandMark || 'plain', ENUMS.brandMark, 'navigation brand mark');
+  assertEnum(definition.footer.presentation || definition.presentation || 'standard', ENUMS.presentation, 'footer presentation');
+  assertEnum(definition.footer.brandMark || 'plain', ENUMS.brandMark, 'footer brand mark');
+  assertEnum(definition.footer.notePlacement || 'intro', ENUMS.notePlacement, 'footer note placement');
   assertEnum(definition.hero.variant, ENUMS.heroVariant, 'hero variant');
-  definition.feeds.forEach((feed) => assertEnum(feed.layout, ENUMS.articleLayout, `feed ${feed.anchorId} layout`));
+  assertEnum(definition.hero.headingTreatment || (definition.presentation === 'accented' ? 'accented' : 'standard'), ENUMS.heroHeadingTreatment, 'hero heading treatment');
+  assertEnum(definition.hero.imageTreatment || (definition.presentation !== 'standard' ? 'outlined' : 'standard'), ENUMS.heroImageTreatment, 'hero image treatment');
+  assertEnum(definition.hero.controlsTreatment || 'standard', ENUMS.heroControlsTreatment, 'hero controls treatment');
+  definition.feeds.forEach((feed) => {
+    assertEnum(feed.layout, ENUMS.articleLayout, `feed ${feed.anchorId} layout`);
+    assertEnum(feed.cardTreatment || feed.presentation || definition.presentation || 'standard', ENUMS.articleCardTreatment, `feed ${feed.anchorId} card treatment`);
+    assertEnum(feed.metadataTreatment || 'standard', ENUMS.articleMetadataTreatment, `feed ${feed.anchorId} metadata treatment`);
+    assertEnum(feed.featuredTreatment || (feed.layout === 'featured-stack' ? 'stacked' : 'standard'), ENUMS.articleFeaturedTreatment, `feed ${feed.anchorId} featured treatment`);
+  });
   assertEnum(definition.imageBanner.variant, ENUMS.imageBannerVariant, 'image banner variant');
   assertEnum(definition.imageBanner.width || 'full-width', ENUMS.imageBannerWidth, 'image banner width');
   assertEnum(definition.imageBanner.overlay, ENUMS.imageBannerOverlay, 'image banner overlay');
+  assertEnum(definition.imageBanner.patternTreatment || (definition.presentation === 'accented' ? 'grid' : 'none'), ENUMS.imagePatternTreatment, 'image banner pattern treatment');
+  assertEnum(definition.imageBanner.badgeTreatment || (definition.presentation === 'accented' ? 'inline-floating' : 'inline'), ENUMS.imageBadgeTreatment, 'image banner badge treatment');
   assertEnum(definition.eventFeed.layout, ENUMS.eventLayout, 'event layout');
+  assertEnum(definition.eventFeed.rowTreatment || (definition.presentation === 'accented' ? 'accented' : 'standard'), ENUMS.eventRowTreatment, 'event row treatment');
   assertEnum(definition.peopleFeed.layout, ENUMS.peopleLayout, 'people layout');
+  assertEnum(definition.peopleFeed.cardTreatment || definition.presentation || 'standard', ENUMS.peopleCardTreatment, 'people card treatment');
+  assertEnum(definition.peopleFeed.metricTreatment || (definition.presentation === 'accented' ? 'accented' : 'standard'), ENUMS.peopleMetricTreatment, 'people metric treatment');
+  assertEnum(definition.faq.questionTreatment || (definition.presentation === 'accented' ? 'accented' : 'standard'), ENUMS.faqQuestionTreatment, 'FAQ question treatment');
+  assertEnum(definition.faq.indicatorTreatment || (definition.presentation === 'accented' ? 'filled' : 'plain'), ENUMS.faqIndicatorTreatment, 'FAQ indicator treatment');
   assertEnum(definition.newsletter.layout, ENUMS.newsletterLayout, 'newsletter layout');
+  assertEnum(definition.newsletter.formTreatment || definition.presentation || 'standard', ENUMS.newsletterFormTreatment, 'newsletter form treatment');
+  assertEnum(definition.newsletter.quoteTreatment || (definition.newsletter.quote ? 'editorial' : 'standard'), ENUMS.newsletterQuoteTreatment, 'newsletter quote treatment');
 
   const rememberAsset = (mediaKey, context) => {
     if (!mediaKey) return;
@@ -220,15 +259,9 @@ async function cleanupOrphanRemovedArticleBodyComponents() {
   }
 }
 
-async function ensureMediaFolder(name, legacyName) {
+async function ensureMediaFolder(name) {
   const existing = await strapi.query('plugin::upload.folder').findOne({ where: { name } });
   if (existing) return existing;
-  if (legacyName) {
-    const legacy = await strapi.query('plugin::upload.folder').findOne({ where: { name: legacyName } });
-    if (legacy) {
-      return strapi.db.query('plugin::upload.folder').update({ where: { id: legacy.id }, data: { name } });
-    }
-  }
   return strapi.plugin('upload').service('folder').create({ name, parent: null });
 }
 
@@ -264,7 +297,7 @@ async function seedSiteMedia(definition) {
   if (!mediaDefinition) throw new Error(`No media manifest entry exists for ${definition.key}.`);
   assertFixture(definition, mediaDefinition);
 
-  const folder = await ensureMediaFolder(mediaDefinition.folderName, `${definition.siteName} Demo`);
+  const folder = await ensureMediaFolder(mediaDefinition.folderName);
   const files = {};
   for (const [assetKey, asset] of Object.entries(mediaDefinition.assets)) {
     const filepath = path.join(__dirname, '..', 'data', 'uploads', 'marketing', definition.key, asset.filename);
@@ -283,6 +316,9 @@ async function seedSiteMedia(definition) {
 function siteHeader(definition) {
   return {
     variant: definition.navigationVariant || 'standard',
+    presentation: definition.navigationPresentation || definition.presentation || 'standard',
+    brandMark: definition.navigationBrandMark || 'plain',
+    accentRule: definition.navigationAccentRule || false,
     linksAlignment: definition.linksAlignment,
     links: definition.navigation,
     primaryAction: definition.primaryAction || null,
@@ -292,6 +328,9 @@ function siteHeader(definition) {
 
 function siteFooter(definition) {
   return {
+    presentation: definition.footer.presentation || definition.presentation || 'standard',
+    brandMark: definition.footer.brandMark || 'plain',
+    notePlacement: definition.footer.notePlacement || 'intro',
     description: definition.footer.description,
     columns: definition.footer.columns,
     copyright: definition.footer.copyright,
@@ -408,13 +447,19 @@ function buildPageSections(definition, records, media) {
   const authorBySlug = records.authorBySlug;
   const eventBySlug = records.eventBySlug;
   const articleRelations = (slugs) => connectMany(slugs.map((slug) => articleBySlug[slug]));
-  const treatmentFor = (section) => section.designTreatment || definition.sectionDesignTreatment || 'generic';
+  const presentationFor = (section) => section.presentation || definition.presentation || 'standard';
+  const isAccented = (section) => presentationFor(section) === 'accented';
+  const isTechnical = (section) => presentationFor(section) === 'technical';
 
   const sections = [
     {
       __component: 'blocks.hero',
       anchorId: 'top',
-      designTreatment: treatmentFor(definition.hero),
+      presentation: presentationFor(definition.hero),
+      headingTreatment: definition.hero.headingTreatment || (isAccented(definition.hero) ? 'accented' : 'standard'),
+      headingAccentWord: definition.hero.headingAccentWord || null,
+      imageTreatment: definition.hero.imageTreatment || (isTechnical(definition.hero) || isAccented(definition.hero) ? 'outlined' : 'standard'),
+      controlsTreatment: definition.hero.controlsTreatment || (isAccented(definition.hero) ? 'framed' : 'standard'),
       variant: definition.hero.variant,
       eyebrow: definition.hero.eyebrow || null,
       heading: definition.hero.heading || null,
@@ -438,7 +483,10 @@ function buildPageSections(definition, records, media) {
     sections.push({
       __component: 'blocks.article-feed',
       anchorId: feed.anchorId,
-      designTreatment: treatmentFor(feed),
+      presentation: presentationFor(feed),
+      cardTreatment: feed.cardTreatment || presentationFor(feed),
+      metadataTreatment: feed.metadataTreatment || 'standard',
+      featuredTreatment: feed.featuredTreatment || (feed.layout === 'featured-stack' ? 'stacked' : 'standard'),
       eyebrow: feed.eyebrow || null,
       heading: feed.heading,
       description: feed.description || null,
@@ -462,7 +510,9 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.image-banner',
     anchorId: 'banner',
-    designTreatment: treatmentFor(definition.imageBanner),
+    presentation: presentationFor(definition.imageBanner),
+    patternTreatment: definition.imageBanner.patternTreatment || (isAccented(definition.imageBanner) ? 'grid' : 'none'),
+    badgeTreatment: definition.imageBanner.badgeTreatment || (isAccented(definition.imageBanner) ? 'inline-floating' : 'inline'),
     eyebrow: definition.imageBanner.eyebrow || null,
     heading: definition.imageBanner.heading,
     description: definition.imageBanner.description || null,
@@ -477,7 +527,8 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.event-feed',
     anchorId: 'events',
-    designTreatment: treatmentFor(definition.eventFeed),
+    presentation: presentationFor(definition.eventFeed),
+    rowTreatment: definition.eventFeed.rowTreatment || (isAccented(definition.eventFeed) ? 'accented' : 'standard'),
     eyebrow: definition.eventFeed.eyebrow || null,
     heading: definition.eventFeed.heading,
     description: definition.eventFeed.description || null,
@@ -490,7 +541,9 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.people-feed',
     anchorId: 'people',
-    designTreatment: treatmentFor(definition.peopleFeed),
+    presentation: presentationFor(definition.peopleFeed),
+    cardTreatment: definition.peopleFeed.cardTreatment || presentationFor(definition.peopleFeed),
+    metricTreatment: definition.peopleFeed.metricTreatment || (isAccented(definition.peopleFeed) ? 'accented' : 'standard'),
     eyebrow: definition.peopleFeed.eyebrow || null,
     heading: definition.peopleFeed.heading,
     description: definition.peopleFeed.description || null,
@@ -504,7 +557,9 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.faq-section',
     anchorId: 'faq',
-    designTreatment: treatmentFor(definition.faq),
+    presentation: presentationFor(definition.faq),
+    questionTreatment: definition.faq.questionTreatment || (isAccented(definition.faq) ? 'accented' : 'standard'),
+    indicatorTreatment: definition.faq.indicatorTreatment || (isAccented(definition.faq) ? 'filled' : 'plain'),
     eyebrow: definition.faq.eyebrow || null,
     heading: definition.faq.heading,
     description: definition.faq.description || null,
@@ -514,7 +569,9 @@ function buildPageSections(definition, records, media) {
   sections.push({
     __component: 'blocks.newsletter-cta',
     anchorId: 'subscribe',
-    designTreatment: treatmentFor(definition.newsletter),
+    presentation: presentationFor(definition.newsletter),
+    formTreatment: definition.newsletter.formTreatment || presentationFor(definition.newsletter),
+    quoteTreatment: definition.newsletter.quoteTreatment || (definition.newsletter.quote ? 'editorial' : 'standard'),
     layout: definition.newsletter.layout,
     eyebrow: definition.newsletter.eyebrow || null,
     heading: definition.newsletter.heading,
@@ -791,29 +848,6 @@ async function createOrUpdateArabicSiteContent(englishRecords, definition, organ
   await upsertLocale(UIDS.page, englishHomepage.documentId, pageData);
 }
 
-async function migrateLegacySiteSlug(definition) {
-  const legacy = await findOne(UIDS.site, { slug: `${definition.key}-demo` });
-  if (!legacy) return;
-
-  const canonical = await findOne(UIDS.site, { slug: definition.siteSlug });
-  if (canonical && canonical.documentId !== legacy.documentId) {
-    throw new Error(`Both legacy and canonical Sites exist for ${definition.key}; remove the duplicate before seeding.`);
-  }
-
-  await saveDocument(UIDS.site, legacy, { name: definition.siteName, slug: definition.siteSlug }, true);
-}
-
-async function cleanupLegacyDemoFooters() {
-  const footers = await strapi.db.query('layout.footer').findMany({ select: ['id', 'copyright'] });
-  for (const footer of footers) {
-    if (!/\bdemo\b/i.test(footer.copyright || '')) continue;
-    await strapi.db.query('layout.footer').update({
-      where: { id: footer.id },
-      data: { copyright: footer.copyright.replace(/\s+demo\b/gi, '') },
-    });
-  }
-}
-
 async function reconcileSiteRecords(site, definition, records) {
   const rules = [
     { uid: UIDS.article, keep: new Set(definition.articles.map((item) => item.slug)), field: 'slug', key: (item) => item.slug },
@@ -841,11 +875,9 @@ async function run() {
   }, false);
 
   for (const definition of themes) {
-    await migrateLegacySiteSlug(definition);
     const englishRecords = await createOrUpdateSiteContent(organization, definition);
     await createOrUpdateArabicSiteContent(englishRecords, definition, organization);
   }
-  await cleanupLegacyDemoFooters();
   await cleanupOrphanRemovedArticleBodyComponents();
 }
 

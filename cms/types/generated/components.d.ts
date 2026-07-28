@@ -3,25 +3,28 @@ import type { Schema, Struct } from '@strapi/strapi';
 export interface BlocksArticleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_article_feeds';
   info: {
-    description: 'CMS-ordered article feed. Layout controls the structure; showAuthor, showCategory, showReadTime, showSignalScore, showCover, and showDescription control optional content. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Empty article results remove the block.';
+    description: 'CMS-ordered article feed. Layout and presentation controls are independent of the global Site theme. Empty article results remove the block.';
     displayName: 'Article feed';
     icon: 'grid';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     articles: Schema.Attribute.Relation<'manyToMany', 'api::article.article'>;
-    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
-    description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
+    cardTreatment: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
     > &
       Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
+      Schema.Attribute.DefaultTo<'standard'>;
+    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
+    description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     featuredArticle: Schema.Attribute.Relation<
       'manyToOne',
       'api::article.article'
     >;
+    featuredTreatment: Schema.Attribute.Enumeration<['standard', 'stacked']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     layout: Schema.Attribute.Enumeration<
       ['grid', 'list', 'carousel', 'featured-stack']
@@ -37,6 +40,14 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
         number
       > &
       Schema.Attribute.DefaultTo<6>;
+    metadataTreatment: Schema.Attribute.Enumeration<['standard', 'inline']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showAuthor: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCategory: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
@@ -59,18 +70,13 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
 export interface BlocksEventFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_event_feeds';
   info: {
-    description: 'Upcoming events block. Choose list or tiles; use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Events without a title are ignored and an empty result removes the block.';
+    description: 'Upcoming events block. Choose a layout and row presentation. Events without a title are ignored and an empty result removes the block.';
     displayName: 'Event feed';
     icon: 'calendar';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
     events: Schema.Attribute.Relation<'manyToMany', 'api::event.event'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
@@ -86,6 +92,14 @@ export interface BlocksEventFeed extends Struct.ComponentSchema {
         number
       > &
       Schema.Attribute.DefaultTo<4>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
+    rowTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
   };
 }
@@ -105,41 +119,57 @@ export interface BlocksFaqItem extends Struct.ComponentSchema {
 export interface BlocksFaqSection extends Struct.ComponentSchema {
   collectionName: 'components_marketing_faq_sections';
   info: {
-    description: 'FAQ accordion. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed.';
+    description: 'FAQ accordion. Choose question and indicator presentation. Invalid or incomplete question/answer items are ignored; if none remain, the block is removed.';
     displayName: 'FAQ section';
     icon: 'question';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
+    indicatorTreatment: Schema.Attribute.Enumeration<['plain', 'filled']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'plain'>;
     items: Schema.Attribute.Component<'blocks.faq-item', true>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
+    questionTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
   };
 }
 
 export interface BlocksHero extends Struct.ComponentSchema {
   collectionName: 'components_marketing_heroes';
   info: {
-    description: 'Responsive hero block. Choose full-bleed for an image-led opener, split for copy beside media, or orbit for the framed feature layout. Use generic for reusable pages; choose a registered designTreatment only for curated homepage styling. Missing slides or slide titles remove the block on the frontend.';
+    description: 'Responsive hero block. Choose a layout variant and neutral presentation controls. Missing slides or slide titles remove the block on the frontend.';
     displayName: 'Hero';
     icon: 'star';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
-    description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
-    > &
+    controlsTreatment: Schema.Attribute.Enumeration<['standard', 'framed']> &
       Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
+      Schema.Attribute.DefaultTo<'standard'>;
+    description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String;
+    headingAccentWord: Schema.Attribute.String;
+    headingTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
+    imageTreatment: Schema.Attribute.Enumeration<['standard', 'outlined']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     primaryCta: Schema.Attribute.Component<'shared.link', false>;
     secondaryCta: Schema.Attribute.Component<'shared.link', false>;
     slides: Schema.Attribute.Component<'blocks.hero-slide', true>;
@@ -170,25 +200,33 @@ export interface BlocksHeroSlide extends Struct.ComponentSchema {
 export interface BlocksImageBanner extends Struct.ComponentSchema {
   collectionName: 'components_marketing_image_banners';
   info: {
-    description: 'Responsive image banner. Choose full-width or inset for the outer geometry, then editorial, report, or field-guide for the visual treatment. designTreatment is only for curated homepage styling; reusable pages should use generic. Missing headings remove the block.';
+    description: 'Responsive image banner. Choose width, overlay, structural variant, pattern, and badge presentation. Missing headings remove the block.';
     displayName: 'Image banner';
     icon: 'image';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
     badgeLabel: Schema.Attribute.String;
-    description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
+    badgeTreatment: Schema.Attribute.Enumeration<
+      ['inline', 'floating', 'inline-floating']
     > &
       Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
+      Schema.Attribute.DefaultTo<'inline'>;
+    description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
     link: Schema.Attribute.Component<'shared.link', false>;
     overlay: Schema.Attribute.Enumeration<['dark', 'light']> &
       Schema.Attribute.DefaultTo<'dark'>;
+    patternTreatment: Schema.Attribute.Enumeration<['none', 'grid', 'rings']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'none'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     variant: Schema.Attribute.Enumeration<
       ['editorial', 'report', 'field-guide']
     > &
@@ -203,7 +241,7 @@ export interface BlocksImageBanner extends Struct.ComponentSchema {
 export interface BlocksNewsletterCta extends Struct.ComponentSchema {
   collectionName: 'components_marketing_newsletter_ctas';
   info: {
-    description: 'Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. A missing heading removes the block.';
+    description: 'Newsletter signup block. Choose a layout and form presentation. A missing heading removes the block.';
     displayName: 'Newsletter CTA';
     icon: 'mail';
   };
@@ -212,20 +250,28 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
     buttonLabel: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'Subscribe'>;
     description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
     emailPlaceholder: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'your@email.com'>;
     eyebrow: Schema.Attribute.String;
+    formTreatment: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     layout: Schema.Attribute.Enumeration<['split', 'centered', 'full-width']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'full-width'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     privacyText: Schema.Attribute.String;
     quote: Schema.Attribute.Component<'shared.quote', false>;
+    quoteTreatment: Schema.Attribute.Enumeration<['standard', 'editorial']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     successMessage: Schema.Attribute.String;
   };
 }
@@ -233,18 +279,18 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
 export interface BlocksPeopleFeed extends Struct.ComponentSchema {
   collectionName: 'components_marketing_people_feeds';
   info: {
-    description: 'People block. Choose circles, cards, list, or meter; showCoverage is optional. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. People without a name are ignored and an empty result removes the block.';
+    description: 'People block. Choose a layout and card presentation; showCoverage is optional. People without a name are ignored and an empty result removes the block.';
     displayName: 'People feed';
     icon: 'user';
   };
   attributes: {
     anchorId: Schema.Attribute.String;
-    description: Schema.Attribute.Text;
-    designTreatment: Schema.Attribute.Enumeration<
-      ['generic', 'atelier', 'meridian', 'signal']
+    cardTreatment: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
     > &
       Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'generic'>;
+      Schema.Attribute.DefaultTo<'standard'>;
+    description: Schema.Attribute.Text;
     eyebrow: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     layout: Schema.Attribute.Enumeration<
@@ -261,7 +307,15 @@ export interface BlocksPeopleFeed extends Struct.ComponentSchema {
         number
       > &
       Schema.Attribute.DefaultTo<6>;
+    metricTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     people: Schema.Attribute.Relation<'manyToMany', 'api::author.author'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showCoverage: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
   };
@@ -274,11 +328,22 @@ export interface LayoutFooter extends Struct.ComponentSchema {
     icon: 'layout';
   };
   attributes: {
+    brandMark: Schema.Attribute.Enumeration<['plain', 'accent-dot']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'plain'>;
     columns: Schema.Attribute.Component<'layout.footer-column', true>;
     copyright: Schema.Attribute.String;
     description: Schema.Attribute.Text;
     legalLinks: Schema.Attribute.Component<'shared.link', true>;
     note: Schema.Attribute.String;
+    notePlacement: Schema.Attribute.Enumeration<['intro', 'bottom']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'intro'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
   };
 }
 
@@ -297,18 +362,27 @@ export interface LayoutFooterColumn extends Struct.ComponentSchema {
 export interface LayoutHeader extends Struct.ComponentSchema {
   collectionName: 'components_shared_navigations';
   info: {
-    description: 'Header navigation and actions. Choose standard for an inline header or pill for a floating rounded header; this is independent of the brand theme preset.';
+    description: 'Header navigation and actions. Choose a structural variant and neutral presentation options; all values are independent of the Site theme tokens.';
     displayName: 'Header';
     icon: 'menu';
   };
   attributes: {
+    accentRule: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    brandMark: Schema.Attribute.Enumeration<['plain', 'accent-dots']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'plain'>;
     links: Schema.Attribute.Component<'shared.link', true>;
     linksAlignment: Schema.Attribute.Enumeration<['left', 'center', 'right']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'center'>;
+    presentation: Schema.Attribute.Enumeration<
+      ['standard', 'technical', 'accented']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'standard'>;
     primaryAction: Schema.Attribute.Component<'shared.link', false>;
     secondaryAction: Schema.Attribute.Component<'shared.link', false>;
-    variant: Schema.Attribute.Enumeration<['standard', 'pill']> &
+    variant: Schema.Attribute.Enumeration<['standard', 'pill', 'compact']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
   };
@@ -317,7 +391,7 @@ export interface LayoutHeader extends Struct.ComponentSchema {
 export interface SharedBrandTheme extends Struct.ComponentSchema {
   collectionName: 'components_shared_brand_themes';
   info: {
-    description: 'Semantic site tokens. Use a reference preset or custom, then tune colors, fonts, and radiusStyle without changing block content or order.';
+    description: 'Global semantic Site tokens. Choose approved fonts and tune colors and shape without changing page content or block layout.';
     displayName: 'Brand theme';
     icon: 'paint-brush';
   };
@@ -361,11 +435,6 @@ export interface SharedBrandTheme extends Struct.ComponentSchema {
     > &
       Schema.Attribute.DefaultTo<'system'>;
     mutedTextColor: Schema.Attribute.String;
-    preset: Schema.Attribute.Enumeration<
-      ['atelier', 'meridian', 'signal', 'custom']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'signal'>;
     primaryColor: Schema.Attribute.String;
     radiusStyle: Schema.Attribute.Enumeration<['sharp', 'soft', 'pill']> &
       Schema.Attribute.DefaultTo<'soft'>;

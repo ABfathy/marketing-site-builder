@@ -25,7 +25,7 @@ test("renders a second tenant from the same host process", async ({ page }) => {
 
 test("renders Signal and preserves the CMS section order", async ({ page }) => {
   await page.goto("/signal");
-  await expect(page.locator('[data-design="signal"]')).toBeVisible();
+  await expect(page.locator('[data-site="signal"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
   await expect(page.locator("main > section")).toHaveCount(9);
   expect(await page.locator("main > section").evaluateAll((sections) => sections.map((section) => section.className.split(" ")[0]))).toEqual([
@@ -69,11 +69,11 @@ test("CMS hero variant changes select a different structural renderer class", as
   }
 });
 
-test("CMS image-banner width and section treatment stay explicit", async ({ page }) => {
-  for (const [tenant, width, treatment] of [["atelier", "full-width", "atelier"], ["meridian", "inset", "meridian"], ["signal", "full-width", "signal"]] as const) {
+test("CMS image-banner width and neutral presentation stay explicit", async ({ page }) => {
+  for (const [tenant, width, presentation] of [["atelier", "full-width", "standard"], ["meridian", "inset", "technical"], ["signal", "full-width", "accented"]] as const) {
     await page.goto(`/${tenant}`);
     await expect(page.locator(`.image-banner.image-banner-${width}`)).toBeVisible();
-    await expect(page.locator(`main > .block-image-banner.image-banner-${treatment}`)).toBeVisible();
+    await expect(page.locator(`main > .block-image-banner.image-banner-presentation-${presentation}`)).toBeVisible();
   }
 });
 

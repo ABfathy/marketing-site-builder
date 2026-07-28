@@ -39,15 +39,16 @@ function EventAction({ event, locale, siteRootPath }: { event: CmsEvent; locale:
 }
 
 export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {
-  const designContext = { design: context.designKey, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const presentation = section.rowTreatment === "accented" ? "accented" : context.presentation;
+  const designContext = { presentation, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
   const labels = getSiteCopy(context.locale);
   const sourceEvents = (section.events ?? []).filter((event) => Boolean(event?.title));
   const events = sourceEvents.slice(0, section.limit ?? sourceEvents.length);
   const layout = section.layout === "tiles" ? "tiles" : "list";
-  const themeClass = styles[context.designKey] ?? "";
+  const themeClass = styles[`presentation${presentation[0].toUpperCase()}${presentation.slice(1)}`] ?? "";
   if (!section.heading || !events.length) return null;
   return (
-    <section id={section.anchorId ?? undefined} className={`block-event-feed event-section event-section-${layout} event-section-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${themeClass}`}>
+    <section id={section.anchorId ?? undefined} className={`block-event-feed event-section event-section-${layout} event-section-presentation-${presentation} event-row-treatment-${section.rowTreatment ?? "standard"} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${themeClass}`}>
       <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
       <div className={`${styles.list} ${layout === "tiles" ? styles.tiles : ""} event-list event-list-${layout}`}>
         {events.map((event) => {

@@ -3,18 +3,30 @@
   "info": {
     "displayName": "Image banner",
     "icon": "image",
-    "description": "Responsive image banner. Choose full-width or inset for the outer geometry, then editorial, report, or field-guide for the visual treatment. designTreatment is only for curated homepage styling; reusable pages should use generic. Missing headings remove the block."
+    "description": "Responsive image banner. Choose width, overlay, structural variant, pattern, and badge presentation. Missing headings remove the block."
   },
   "options": {},
   "attributes": {
     "anchorId": {
       "type": "string"
     },
-    "designTreatment": {
+    "presentation": {
       "type": "enumeration",
-      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
-      "enum": ["generic", "atelier", "meridian", "signal"],
-      "default": "generic",
+      "description": "Choose a neutral presentation direction for this section. Structural layout and typed treatment fields control the component details.",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "patternTreatment": {
+      "type": "enumeration",
+      "enum": ["none", "grid", "rings"],
+      "default": "none",
+      "required": true
+    },
+    "badgeTreatment": {
+      "type": "enumeration",
+      "enum": ["inline", "floating", "inline-floating"],
+      "default": "inline",
       "required": true
     },
     "eyebrow": {

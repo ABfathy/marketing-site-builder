@@ -4,11 +4,64 @@ const assert = require('node:assert/strict');
 
 const cmsUrl = (process.env.M2_CMS_URL || 'http://127.0.0.1:1337').replace(/\/$/, '');
 
-async function request(site) {
-  const response = await fetch(`${cmsUrl}/api/delivery/sites/${site}/page?path=%2F`);
+async function request(site, locale = 'en') {
+  const response = await fetch(`${cmsUrl}/api/delivery/sites/${site}/page?path=%2F&locale=${locale}`);
   const body = await response.json();
   assert.equal(response.status, 200, `${site} delivery should succeed`);
   return body.data;
+}
+
+const THEME_FIELDS = [
+  'backgroundColor',
+  'surfaceColor',
+  'surfaceAltColor',
+  'textColor',
+  'mutedTextColor',
+  'borderColor',
+  'primaryColor',
+  'accentColor',
+  'secondaryColor',
+  'headingFont',
+  'bodyFont',
+  'labelFont',
+  'radiusStyle',
+];
+
+const SECTION_FIELDS = {
+  'blocks.hero': ['presentation', 'variant', 'headingTreatment', 'imageTreatment', 'controlsTreatment'],
+  'blocks.article-feed': ['presentation', 'layout', 'cardTreatment', 'metadataTreatment', 'featuredTreatment'],
+  'blocks.event-feed': ['presentation', 'layout', 'rowTreatment'],
+  'blocks.people-feed': ['presentation', 'layout', 'cardTreatment', 'metricTreatment'],
+  'blocks.image-banner': ['presentation', 'variant', 'width', 'overlay', 'patternTreatment', 'badgeTreatment'],
+  'blocks.faq-section': ['presentation', 'questionTreatment', 'indicatorTreatment'],
+  'blocks.newsletter-cta': ['presentation', 'layout', 'formTreatment', 'quoteTreatment'],
+};
+
+function assertThemeAndSectionConfiguration(data, siteSlug, locale) {
+  assert(data.site.brandTheme, `${siteSlug}/${locale} must deliver the global Site brand theme`);
+  THEME_FIELDS.forEach((field) => {
+    assert.notEqual(data.site.brandTheme[field], undefined, `${siteSlug}/${locale} theme is missing ${field}`);
+    assert.notEqual(data.site.brandTheme[field], null, `${siteSlug}/${locale} theme has null ${field}`);
+  });
+
+  assert(data.site.navigation, `${siteSlug}/${locale} must deliver navigation configuration`);
+  ['variant', 'presentation', 'brandMark', 'accentRule'].forEach((field) => {
+    assert.notEqual(data.site.navigation[field], undefined, `${siteSlug}/${locale} navigation is missing ${field}`);
+  });
+  assert(data.site.footer, `${siteSlug}/${locale} must deliver footer configuration`);
+  ['presentation', 'brandMark', 'notePlacement'].forEach((field) => {
+    assert.notEqual(data.site.footer[field], undefined, `${siteSlug}/${locale} footer is missing ${field}`);
+  });
+
+  data.page.sections.forEach((section) => {
+    const requiredFields = SECTION_FIELDS[section.__component];
+    assert(requiredFields, `${siteSlug}/${locale} has an unsupported section ${section.__component}`);
+    requiredFields.forEach((field) => {
+      assert.notEqual(section[field], undefined, `${siteSlug}/${locale} ${section.__component} is missing ${field}`);
+      assert.notEqual(section[field], null, `${siteSlug}/${locale} ${section.__component} has null ${field}`);
+    });
+    assert.equal('designTreatment' in section, false, `${siteSlug}/${locale} must not expose legacy section treatments`);
+  });
 }
 
 function sectionKey(section) {
@@ -29,17 +82,19 @@ async function main() {
     signal: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
   };
 
-  const expectedTreatment = {
-    atelier: 'atelier',
-    meridian: 'meridian',
-    signal: 'signal',
+  const expectedPresentation = {
+    atelier: 'standard',
+    meridian: 'technical',
+    signal: 'accented',
   };
 
   for (const [siteSlug, order] of Object.entries(expected)) {
-    const data = await request(siteSlug);
-    assert.equal(data.site.brandTheme.preset, siteSlug);
-    assert.deepEqual(data.page.sections.map(sectionKey), order, `${siteSlug} must preserve CMS section order`);
-    assert(data.page.sections.every((section) => section.designTreatment === expectedTreatment[siteSlug]), `${siteSlug} must seed an explicit section designTreatment`);
+    for (const locale of ['en', 'ar']) {
+      const data = await request(siteSlug, locale);
+      assert.deepEqual(data.page.sections.map(sectionKey), order, `${siteSlug}/${locale} must preserve CMS section order`);
+      assert(data.page.sections.every((section) => section.presentation === expectedPresentation[siteSlug]), `${siteSlug}/${locale} must seed an explicit neutral presentation`);
+      assertThemeAndSectionConfiguration(data, siteSlug, locale);
+    }
   }
 
   const atelier = await request('atelier');
@@ -50,7 +105,7 @@ async function main() {
   const meridianBanner = (await request('meridian')).page.sections.find((section) => section.__component === 'blocks.image-banner');
   assert.equal(meridianBanner.width, 'inset');
   assert.equal(signal.page.sections.find((section) => section.__component === 'blocks.newsletter-cta').layout, 'full-width');
-  console.log('M2 CMS renderer checks passed: registered presets, section treatments, banner widths, all blocks, and authoritative section order.');
+  console.log('M2 CMS renderer checks passed: site tokens, neutral presentations, banner widths, all blocks, and authoritative section order.');
 }
 
 main().catch((error) => {

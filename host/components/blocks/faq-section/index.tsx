@@ -6,11 +6,10 @@ import { sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./faq-section.module.css";
 
-const designClasses: Record<BlockRenderProps["context"]["designKey"], string> = {
-  atelier: styles.atelier,
-  meridian: styles.meridian,
-  signal: styles.signal,
-  custom: styles.custom ?? "",
+const presentationClasses: Record<BlockRenderProps["context"]["presentation"], string> = {
+  standard: styles.presentationStandard ?? "",
+  technical: styles.presentationTechnical ?? "",
+  accented: styles.presentationAccented ?? "",
 };
 
 export function FaqRenderer({ section, context }: { section: FaqSection; context: BlockRenderProps["context"] }) {
@@ -18,7 +17,7 @@ export function FaqRenderer({ section, context }: { section: FaqSection; context
   const items = (section.items ?? []).filter((item) => Boolean(item?.question && item?.answer));
   if (!section.heading || !items.length) return null;
   return (
-    <section id={section.anchorId ?? undefined} className={`block-faq-section faq-section faq-section-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${designClasses[context.designKey]}`}>
+    <section id={section.anchorId ?? undefined} className={`block-faq-section faq-section faq-section-${context.presentation} faq-question-${section.questionTreatment ?? "standard"} faq-indicator-${section.indicatorTreatment ?? "plain"} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${presentationClasses[context.presentation]}`}>
       <div className={`${styles.layout} faq-layout`}>
         <div className={`${styles.intro} faq-intro`}>
           {section.eyebrow ? <p className={sharedStyles.eyebrow}>{section.eyebrow}</p> : null}

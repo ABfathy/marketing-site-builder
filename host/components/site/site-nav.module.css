@@ -11,16 +11,27 @@
   color: var(--site-text);
 }
 
-.atelier {
-  --nav-preset: atelier;
-}
-
-.custom {
-  --nav-preset: custom;
-}
-
 .variantStandard {
   --site-nav-radius: var(--site-radius);
+}
+
+.variantCompact {
+  min-height: 64px;
+}
+
+.variantCompact .inner {
+  min-height: 64px;
+  padding-block: 12px;
+}
+
+.hasAccentRule::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--site-primary);
+  content: "";
 }
 
 .inner {
@@ -213,48 +224,38 @@
   border: 0;
 }
 
-/* Theme classes preserve the three reference identities. Variant classes below are CMS-owned. */
-.meridian {
+/* Presentation classes are CMS-owned; structural variants remain independent. */
+.presentationTechnical {
   min-height: 64px;
   background: color-mix(in srgb, var(--site-bg) 94%, transparent);
 }
 
-.meridian::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: var(--site-primary);
-  content: "";
-}
-
-.meridian .inner {
+.presentationTechnical .inner {
   min-height: 64px;
   padding: 0 40px;
 }
 
-.meridian .brand {
+.presentationTechnical .brand {
   color: var(--site-text);
 }
 
-.meridian .navLink,
-.meridian .secondary {
+.presentationTechnical .navLink,
+.presentationTechnical .secondary {
   color: var(--site-muted);
 }
 
-.meridian .navLink:hover,
-.meridian .secondary:hover {
+.presentationTechnical .navLink:hover,
+.presentationTechnical .secondary:hover {
   color: var(--site-primary);
 }
 
-.meridian .primary {
+.presentationTechnical .primary {
   border-radius: var(--site-radius);
   background: var(--site-primary);
   color: var(--site-text);
 }
 
-.signal.variantPill {
+.presentationAccented.variantPill {
   top: 12px;
   left: 50%;
   width: min(calc(100% - 32px), 1180px);
@@ -298,17 +299,17 @@
   color: var(--site-surface);
 }
 
-.signal.variantPill .inner {
+.presentationAccented.variantPill .inner {
   min-height: 68px;
   padding: 10px 12px 10px 22px;
 }
 
-.signal .brand {
+.presentationAccented .brand {
   font-weight: 800;
   letter-spacing: -.07em;
 }
 
-.signal .brand::before {
+.brandMarkAccentDots .brand::before {
   width: 14px;
   height: 14px;
   margin-inline-end: 10px;
@@ -318,23 +319,23 @@
   content: "";
 }
 
-.signal .menu {
+.presentationAccented .menu {
   gap: 26px;
 }
 
-.signal .menuLinks {
+.presentationAccented .menuLinks {
   gap: 26px;
 }
 
-.signal .navLink,
-.signal .secondary {
+.presentationAccented .navLink,
+.presentationAccented .secondary {
   color: var(--site-muted);
   font-family: var(--site-label-font), monospace;
   font-size: 12px;
   font-weight: 700;
 }
 
-.signal .primary {
+.presentationAccented .primary {
   padding: 13px 19px;
   border-radius: 999px;
   background: var(--site-primary);
@@ -345,11 +346,11 @@
 }
 
 @media (max-width: 900px) {
-  .signal.variantPill .inner {
+  .presentationAccented.variantPill .inner {
     display: flex;
   }
 
-  .signal.variantPill {
+  .presentationAccented.variantPill {
     width: calc(100% - 32px);
     min-height: 58px;
   }
@@ -413,16 +414,16 @@
     display: flex;
   }
 
-  .signal.variantPill .inner {
+  .presentationAccented.variantPill .inner {
     min-height: 58px;
     padding: 9px 12px 9px 17px;
   }
 
-  :global([dir="rtl"]) .signal.variantPill .inner {
+  :global([dir="rtl"]) .presentationAccented.variantPill .inner {
     padding: 9px 17px 9px 12px;
   }
 
-  .signal.variantPill .menu {
+  .presentationAccented.variantPill .menu {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
@@ -444,53 +445,53 @@
     transition: opacity .2s cubic-bezier(.2, 0, 0, 1), transform .24s cubic-bezier(.2, 0, 0, 1), visibility .2s linear;
   }
 
-  .signal.variantPill .menu.isOpen {
+  .presentationAccented.variantPill .menu.isOpen {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0) scale(1);
     visibility: visible;
   }
 
-  .signal.variantPill .menuLinks,
-  .signal.variantPill .menuActions {
+  .presentationAccented.variantPill .menuLinks,
+  .presentationAccented.variantPill .menuActions {
     align-items: stretch;
     flex-direction: column;
     gap: 18px;
   }
 
-  .signal.variantPill .menuLinks {
+  .presentationAccented.variantPill .menuLinks {
     justify-content: flex-start;
   }
 
-  .signal.variantPill .menuActions { margin-top: 20px; }
+  .presentationAccented.variantPill .menuActions { margin-top: 20px; }
 
-  .signal .navLink,
-  .signal .secondary {
+  .presentationAccented .navLink,
+  .presentationAccented .secondary {
     color: var(--site-muted);
   }
 
-  .signal .navLink:hover,
-  .signal .secondary:hover {
+  .presentationAccented .navLink:hover,
+  .presentationAccented .secondary:hover {
     color: var(--site-text);
   }
 
-  .signal .primary {
+  .presentationAccented .primary {
     justify-content: center;
     background: var(--site-primary);
     color: var(--site-surface);
   }
 
-  .signal.variantPill .toggle { display: flex; }
+  .presentationAccented.variantPill .toggle { display: flex; }
 }
 
 @media (max-width: 640px) {
   .root,
-  .meridian {
+  .presentationTechnical {
     min-height: 68px;
   }
 
   .inner,
-  .meridian .inner {
+  .presentationTechnical .inner {
     display: flex;
     min-height: 68px;
     padding: 18px;
@@ -570,7 +571,7 @@
     display: flex;
   }
 
-  .signal.variantPill {
+  .presentationAccented.variantPill {
     top: 12px;
     width: calc(100% - 32px);
     min-height: 58px;
@@ -591,12 +592,12 @@
     padding: 9px 17px 9px 12px;
   }
 
-  .signal.variantPill .inner {
+  .presentationAccented.variantPill .inner {
     min-height: 58px;
     padding: 9px 12px 9px 17px;
   }
 
-  .signal.variantPill .menu {
+  .presentationAccented.variantPill .menu {
     display: flex;
     top: 68px;
     right: 0;
@@ -605,22 +606,22 @@
     background: var(--site-bg);
   }
 
-  .signal .navLink,
-  .signal .secondary {
+  .presentationAccented .navLink,
+  .presentationAccented .secondary {
     color: var(--site-muted);
   }
 
-  .signal .navLink:hover,
-  .signal .secondary:hover {
+  .presentationAccented .navLink:hover,
+  .presentationAccented .secondary:hover {
     color: var(--site-text);
   }
 
-  .signal .primary {
+  .presentationAccented .primary {
     background: var(--site-primary);
     color: var(--site-surface);
   }
 
-  .signal.variantPill .toggle {
+  .presentationAccented.variantPill .toggle {
     display: flex;
   }
 }
@@ -635,7 +636,7 @@
   padding-right: 22px;
 }
 
-:global([dir="rtl"]) .signal.variantPill .inner {
+:global([dir="rtl"]) .presentationAccented.variantPill .inner {
   padding-left: 12px;
   padding-right: 22px;
 }

@@ -3,24 +3,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import type { CmsSite } from "@/lib/cms/types";
-import type { RegisteredDesignKey } from "@/lib/theme/resolve";
+import type { BlockPresentation } from "@/lib/cms/types";
 import type { SiteLocale } from "@/lib/site/locale";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { LanguageSwitcher } from "./language-switcher";
 import { SiteLink } from "./site-link";
 import styles from "./site-nav.module.css";
 
-const designClasses: Record<RegisteredDesignKey, string> = {
-  atelier: styles.atelier,
-  meridian: styles.meridian,
-  signal: styles.signal,
-  custom: styles.custom ?? "",
+const presentationClasses: Record<BlockPresentation, string> = {
+  standard: styles.presentationStandard ?? "",
+  technical: styles.presentationTechnical ?? "",
+  accented: styles.presentationAccented ?? "",
 };
 
-const variantClasses: Record<"standard" | "pill", string> = {
+const variantClasses: Record<"standard" | "pill" | "compact", string> = {
   standard: styles.variantStandard,
   pill: styles.variantPill,
+  compact: styles.variantCompact,
 };
 
 const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
@@ -29,7 +30,7 @@ const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
   right: styles.linksRight,
 };
 
-export function SiteNav({ site, design, locale = "en", siteRootPath = "" }: { site: CmsSite; design: RegisteredDesignKey; locale?: SiteLocale; siteRootPath?: string }) {
+export function SiteNav({ site, locale = "en", siteRootPath = "" }: { site: CmsSite; locale?: SiteLocale; siteRootPath?: string }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigation = site.navigation;
@@ -54,14 +55,16 @@ export function SiteNav({ site, design, locale = "en", siteRootPath = "" }: { si
   }
 
   const linksAlignment = navigation?.linksAlignment ?? "center";
-  const variant = navigation?.variant === "pill" ? "pill" : "standard";
+  const variant = navigation?.variant === "pill" ? "pill" : navigation?.variant === "compact" ? "compact" : "standard";
+  const presentation = navigation?.presentation === "technical" || navigation?.presentation === "accented" ? navigation.presentation : "standard";
+  const brandMark = navigation?.brandMark === "accent-dots" ? "accent-dots" : "plain";
 
   return (
-    <header className={`${styles.root} ${designClasses[design]} ${variantClasses[variant]} site-nav site-nav-${design} site-nav-variant-${variant}`}>
+    <header className={`${styles.root} ${presentationClasses[presentation]} ${variantClasses[variant]} ${brandMark === "accent-dots" ? styles.brandMarkAccentDots : ""} ${navigation?.accentRule ? styles.hasAccentRule : ""} site-nav site-nav-presentation-${presentation} site-nav-variant-${variant}`}>
       <div className={`${styles.inner} site-nav-inner`}>
         <Link className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} ${labels.home}`} onClick={closeMenu}>
           {site.logo?.url ? (
-            <Image src={site.logo.url} alt={locale === "ar" ? site.name : site.logo.alternativeText?.trim() || site.name} width={120} height={36} loading="eager" unoptimized={process.env.NODE_ENV !== "production"} />
+            <Image src={site.logo.url} alt={locale === "ar" ? site.name : site.logo.alternativeText?.trim() || site.name} width={120} height={36} loading="eager" unoptimized={shouldUnoptimizeMedia(site.logo.url)} />
           ) : (
             <span>{site.name}</span>
           )}

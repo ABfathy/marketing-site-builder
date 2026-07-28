@@ -5,12 +5,13 @@ import type { BlockRenderProps } from "../types";
 import styles from "./article-feed.module.css";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {
-  const designContext = { design: context.designKey, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const presentation = section.cardTreatment === "technical" || section.cardTreatment === "accented" ? section.cardTreatment : context.presentation;
+  const designContext = { presentation, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
   const sourceArticles = (section.articles ?? []).filter((article) => Boolean(article?.title));
   const articles = sourceArticles.slice(0, section.limit ?? sourceArticles.length);
   const featured = section.featuredArticle;
   const layout = section.layout === "list" || section.layout === "carousel" || section.layout === "featured-stack" ? section.layout : "grid";
-  const themeClass = styles[context.designKey] ?? "";
+  const themeClass = styles[`presentation${presentation[0].toUpperCase()}${presentation.slice(1)}`] ?? "";
   const showAuthor = section.showAuthor !== false;
   const showCategory = section.showCategory !== false;
   const showReadTime = section.showReadTime !== false;
@@ -21,7 +22,7 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
   if (!section.heading || (!articles.length && !featured)) return null;
 
   return (
-    <section id={section.anchorId ?? undefined} className={`block-article-feed article-feed article-feed-${layout} article-feed-${context.designKey} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${themeClass}`}>
+    <section id={section.anchorId ?? undefined} className={`block-article-feed article-feed article-feed-${layout} article-feed-presentation-${presentation} article-feed-metadata-${section.metadataTreatment ?? "standard"} article-feed-featured-${section.featuredTreatment ?? "standard"} ${sharedStyles.contentSection} ${sharedStyles.pageWidth} ${styles.root} ${themeClass}`}>
       <SectionHeading eyebrow={section.eyebrow} heading={section.heading} description={section.description} link={section.seeAllLink} context={designContext} />
       {layout === "list" ? (
         <div className={`article-list ${showCover ? "article-list-has-cover" : ""} ${categoryInline ? "article-list-category-inline" : ""}`}>

@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Newsletter CTA",
     "icon": "mail",
-    "description": "Newsletter signup block. Choose split, centered, or full-width; the selected layout remains authoritative across all brand themes. Use generic designTreatment for reusable pages and a registered treatment only for curated homepages. A missing heading removes the block."
+    "description": "Newsletter signup block. Choose a layout and form presentation. A missing heading removes the block."
   },
   "options": {},
   "attributes": {
@@ -16,11 +16,23 @@
     "anchorId": {
       "type": "string"
     },
-    "designTreatment": {
+    "presentation": {
       "type": "enumeration",
-      "description": "Use generic for reusable pages. Choose Atelier, Meridian, or Signal only when this section intentionally uses that curated code treatment.",
-      "enum": ["generic", "atelier", "meridian", "signal"],
-      "default": "generic",
+      "description": "Choose a neutral presentation direction for this section. Structural layout and typed treatment fields control the component details.",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "formTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "technical", "accented"],
+      "default": "standard",
+      "required": true
+    },
+    "quoteTreatment": {
+      "type": "enumeration",
+      "enum": ["standard", "editorial"],
+      "default": "standard",
       "required": true
     },
     "eyebrow": {

@@ -11,11 +11,12 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
   const [submitted, setSubmitted] = useState(false);
   if (!section.heading?.trim()) return null;
   const layout = section.layout === "split" || section.layout === "centered" ? section.layout : "full-width";
-  const themeClass = styles[context.designKey] ?? "";
+  const presentation = section.formTreatment === "technical" || section.formTreatment === "accented" ? section.formTreatment : context.presentation;
+  const themeClass = styles[`presentation${presentation[0].toUpperCase()}${presentation.slice(1)}`] ?? "";
   const layoutClass = layout === "full-width" ? styles.fullWidth : styles[layout] ?? "";
   const labels = getSiteCopy(context.locale);
   return (
-    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${layout} newsletter-section-${context.designKey} ${styles.root} ${layoutClass} ${themeClass}`}>
+    <section id={section.anchorId ?? "subscribe"} className={`block-newsletter-cta newsletter-section newsletter-section-${layout} newsletter-section-presentation-${presentation} newsletter-form-${section.formTreatment ?? "standard"} newsletter-quote-${section.quoteTreatment ?? "standard"} ${styles.root} ${layoutClass} ${themeClass}`}>
       <div className={`${styles.grid} newsletter-grid`}>
         <div className={`${styles.copy} newsletter-copy`}>
           {section.eyebrow ? <p className={`${sharedStyles.eyebrow} eyebrow`}>{section.eyebrow}</p> : null}

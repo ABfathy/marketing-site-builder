@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { PageSection } from "@/lib/cms/types";
-import { resolveDesignKey, type RegisteredDesignKey } from "@/lib/theme/resolve";
+import type { BlockPresentation } from "@/lib/cms/types";
 import { ArticleFeedBlock } from "./article-feed";
 import { EventFeedBlock } from "./event-feed";
 import { FaqBlock } from "./faq-section";
@@ -12,54 +12,43 @@ import type { BlockRenderContext, BlockRenderProps } from "./types";
 import styles from "./registry.module.css";
 
 type BlockRenderer = ComponentType<BlockRenderProps>;
-type BlockRegistry = Record<RegisteredDesignKey, Record<PageSection["__component"], BlockRenderer>>;
+type BlockRegistry = Record<PageSection["__component"], BlockRenderer>;
 
-function designBlock(Renderer: BlockRenderer): BlockRenderer {
-  return function DesignBlock(props) {
+function registerBlock(Renderer: BlockRenderer): BlockRenderer {
+  return function RegisteredBlock(props) {
     return <Renderer {...props} />;
   };
 }
 
-function createDesignRegistry(): Record<PageSection["__component"], BlockRenderer> {
+function createBlockRegistry(): Record<PageSection["__component"], BlockRenderer> {
   return {
-    "blocks.hero": designBlock(HeroBlock),
-    "blocks.article-feed": designBlock(ArticleFeedBlock),
-    "blocks.event-feed": designBlock(EventFeedBlock),
-    "blocks.people-feed": designBlock(PeopleFeedBlock),
-    "blocks.image-banner": designBlock(ImageBannerBlock),
-    "blocks.faq-section": designBlock(FaqBlock),
-    "blocks.newsletter-cta": designBlock(NewsletterBlock),
+    "blocks.hero": registerBlock(HeroBlock),
+    "blocks.article-feed": registerBlock(ArticleFeedBlock),
+    "blocks.event-feed": registerBlock(EventFeedBlock),
+    "blocks.people-feed": registerBlock(PeopleFeedBlock),
+    "blocks.image-banner": registerBlock(ImageBannerBlock),
+    "blocks.faq-section": registerBlock(FaqBlock),
+    "blocks.newsletter-cta": registerBlock(NewsletterBlock),
   };
 }
 
-export const blockRegistry: BlockRegistry = {
-  atelier: createDesignRegistry(),
-  meridian: createDesignRegistry(),
-  signal: createDesignRegistry(),
-  custom: createDesignRegistry(),
-};
+export const blockRegistry: BlockRegistry = createBlockRegistry();
 
-function sectionDesignKey(section: PageSection): RegisteredDesignKey {
-  return section.designTreatment === "atelier" || section.designTreatment === "meridian" || section.designTreatment === "signal"
-    ? section.designTreatment
-    : "custom";
+function presentationFor(section: PageSection): BlockPresentation {
+  return section.presentation === "technical" || section.presentation === "accented" ? section.presentation : "standard";
 }
 
-function unsupportedBlock(section: PageSection, context: BlockRenderContext) {
+function unsupportedBlock(section: PageSection) {
   if (process.env.NODE_ENV === "development") {
-    console.warn(`[renderer:${context.designKey}] Unsupported CMS block: ${section.__component}.`);
+    console.warn(`[renderer] Unsupported CMS block: ${section.__component}.`);
     return <div className={styles.unsupported} data-component={section.__component}>Unsupported content block: {section.__component}</div>;
   }
   return null;
 }
 
 export function renderPageSection(section: PageSection, context: BlockRenderContext) {
-  const designKey = resolveDesignKey(context.designKey);
-  if (process.env.NODE_ENV === "development" && context.designKey !== designKey) {
-    console.warn(`[renderer] Unsupported design key; using ${designKey} fallback.`);
-  }
-  const renderer = blockRegistry[designKey][section.__component];
-  if (!renderer) return unsupportedBlock(section, context);
+  const renderer = blockRegistry[section.__component];
+  if (!renderer) return unsupportedBlock(section);
   const Renderer = renderer;
-  return <Renderer section={section} context={{ ...context, designKey: sectionDesignKey(section) }} />;
+  return <Renderer section={section} context={{ ...context, presentation: presentationFor(section) }} />;
 }
