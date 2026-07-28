@@ -22,39 +22,39 @@ async function request(path, options) {
 
 async function main() {
   const requestId = 'm1-integration-check';
-  const atelier = await request('/api/delivery/sites/atelier-demo/page?path=%2F', {
+  const atelier = await request('/api/delivery/sites/atelier/page?path=%2F', {
     headers: { 'X-Request-ID': requestId },
   });
   assert.equal(atelier.response.status, 200, 'Atelier delivery should succeed');
   assert.equal(atelier.response.headers.get('x-request-id'), requestId);
   assert.equal(atelier.body.meta.delivery, 'published');
-  assert.equal(atelier.body.meta.siteSlug, 'atelier-demo');
+  assert.equal(atelier.body.meta.siteSlug, 'atelier');
   assert.equal(atelier.body.meta.locale, 'en');
   assert.equal(atelier.body.data.locale, 'en');
   assert.equal(atelier.body.data.page.path, '/');
-  assert.equal(atelier.body.data.page.title, 'Atelier Demo Homepage');
+  assert.equal(atelier.body.data.page.title, 'Atelier Homepage');
 
-  const atelierDraftQuery = await request('/api/delivery/sites/atelier-demo/page?path=%2F&status=draft');
+  const atelierDraftQuery = await request('/api/delivery/sites/atelier/page?path=%2F&status=draft');
   assert.equal(atelierDraftQuery.response.status, 200, 'Draft query should not change public delivery');
   assert.equal(atelierDraftQuery.body.meta.delivery, 'published');
   assert.equal(atelierDraftQuery.body.data.page.title, atelier.body.data.page.title);
 
-  const meridian = await request('/api/delivery/sites/meridian-demo/page?path=%2F');
+  const meridian = await request('/api/delivery/sites/meridian/page?path=%2F');
   assert.equal(meridian.response.status, 200, 'Meridian delivery should succeed');
-  assert.equal(meridian.body.meta.siteSlug, 'meridian-demo');
-  assert.equal(meridian.body.data.page.title, 'Meridian Demo Homepage');
+  assert.equal(meridian.body.meta.siteSlug, 'meridian');
+  assert.equal(meridian.body.data.page.title, 'Meridian Homepage');
   assert.notEqual(meridian.body.data.page.title, atelier.body.data.page.title, 'The same path must remain Site-scoped');
 
-  const missing = await request('/api/delivery/sites/atelier-demo/page?path=%2Fdoes-not-exist');
+  const missing = await request('/api/delivery/sites/atelier/page?path=%2Fdoes-not-exist');
   assert.equal(missing.response.status, 404, 'Unknown published Page should be a safe 404');
 
   const unknownSite = await request('/api/delivery/sites/not-a-site/page?path=%2F');
   assert.equal(unknownSite.response.status, 404, 'Unknown Site should be a safe 404');
 
   for (const [siteSlug, englishTitle] of [
-    ['atelier-demo', 'Atelier Demo Homepage'],
-    ['meridian-demo', 'Meridian Demo Homepage'],
-    ['signal-demo', 'Signal Demo Homepage'],
+    ['atelier', 'Atelier Homepage'],
+    ['meridian', 'Meridian Homepage'],
+    ['signal', 'Signal Homepage'],
   ]) {
     const arabic = await request(`/api/delivery/sites/${siteSlug}/page?path=%2F&locale=ar`);
     assert.equal(arabic.response.status, 200, `${siteSlug} Arabic delivery should succeed`);
@@ -64,7 +64,7 @@ async function main() {
     assert.match(arabic.body.data.page.title, /[\u0600-\u06ff]/, `${siteSlug} homepage should contain Arabic editorial copy`);
   }
 
-  const unsupportedLocale = await request('/api/delivery/sites/atelier-demo/page?path=%2F&locale=fr');
+  const unsupportedLocale = await request('/api/delivery/sites/atelier/page?path=%2F&locale=fr');
   assert.equal(unsupportedLocale.response.status, 400, 'Unsupported locales should be rejected');
 
   for (const model of ['sites', 'pages', 'articles', 'authors', 'categories', 'events']) {

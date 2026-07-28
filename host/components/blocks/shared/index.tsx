@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ArticleFeedSection, CmsArticle, CmsAuthor, CmsImage, CmsLink } from "@/lib/cms/types";
 import { localizedSitePath, type SiteLocale } from "@/lib/site/locale";
 import { getSiteCopy } from "@/lib/site/ui-copy";
@@ -61,13 +62,11 @@ export function Media({
   image,
   alt,
   className = "",
-  priority = false,
   locale = "en",
 }: {
   image?: CmsImage | null;
   alt: string;
   className?: string;
-  priority?: boolean;
   locale?: SiteLocale;
 }) {
   if (!image?.url) return <div className={cx(styles.imagePlaceholder, "image-placeholder")} role="img" aria-label={alt} />;
@@ -78,7 +77,6 @@ export function Media({
       fill
       sizes="(max-width: 760px) 100vw, 50vw"
       className={cx(styles.image, className)}
-      priority={priority}
       unoptimized={process.env.NODE_ENV !== "production"}
     />
   );
@@ -148,11 +146,12 @@ export function ArticleCard({
   compact?: boolean;
 }) {
   const classes = cx(styles.articleCard, "article-card", `article-card-${context.design}`);
+  const href = articleHref(article, context.siteRootPath, context.locale);
 
   if (compact) {
     return (
       <article className={cx(classes, styles.articleCardCompact, "article-card-compact")}>
-        <a className={cx(styles.compactArticle, "compact-article")} href={articleHref(article, context.siteRootPath, context.locale)}>
+        <Link className={cx(styles.compactArticle, "compact-article")} href={href}>
           <div className={cx(styles.compactArticleImage, "compact-article-image")}>
             <Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} locale={context.locale} />
           </div>
@@ -161,15 +160,15 @@ export function ArticleCard({
             <h3>{article.title}</h3>
             {formatDate(article.displayDate, context.locale) ? <p className={cx(styles.articleListDate, "article-list-date")}>{formatDate(article.displayDate, context.locale)}</p> : null}
           </div>
-        </a>
+        </Link>
       </article>
     );
   }
 
   if (featured) {
     return (
-      <a className={cx(styles.featuredArticle, "featured-article", `featured-article-${context.design}`)} href={articleHref(article, context.siteRootPath, context.locale)}>
-        <div className={cx(styles.featuredArticleMedia, "featured-article-media")}><Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} priority locale={context.locale} /></div>
+      <Link className={cx(styles.featuredArticle, "featured-article", `featured-article-${context.design}`)} href={href}>
+        <div className={cx(styles.featuredArticleMedia, "featured-article-media")}><Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} locale={context.locale} /></div>
         <div className={cx(styles.featuredArticleOverlay, "featured-article-overlay")} />
         <div className={cx(styles.featuredArticleBody, "featured-article-body")}>
           <div className={cx(styles.articleMeta, "article-meta")}><span>{contentLabel(article, context.locale)}</span></div>
@@ -177,16 +176,16 @@ export function ArticleCard({
           {article.description ? <p>{article.description}</p> : null}
           {showAuthor ? <AuthorLine author={article.author} date={article.displayDate} locale={context.locale} /> : null}
         </div>
-      </a>
+      </Link>
     );
   }
 
   return (
     <article className={classes}>
       {showCover ? (
-        <a href={articleHref(article, context.siteRootPath, context.locale)} className={cx(styles.articleImageWrap, "article-image-wrap")} aria-label={article.title}>
+        <Link href={href} className={cx(styles.articleImageWrap, "article-image-wrap")} aria-label={article.title}>
           <Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} locale={context.locale} />
-        </a>
+        </Link>
       ) : null}
       <div className={cx(styles.articleCardBody, "article-card-body")}>
         <div className={cx(styles.articleMeta, "article-meta")}>
@@ -194,7 +193,7 @@ export function ArticleCard({
           {showReadTime && article.readTime ? <span>{formatNumber(article.readTime, context.locale)} {getSiteCopy(context.locale).minRead}</span> : null}
           {showSignalScore && article.signalScore != null ? <span>{formatNumber(article.signalScore, context.locale)}% {getSiteCopy(context.locale).signal}</span> : null}
         </div>
-        <h3><a href={articleHref(article, context.siteRootPath, context.locale)}>{article.title}</a></h3>
+        <h3><Link href={href}>{article.title}</Link></h3>
         {article.description ? <p>{article.description}</p> : null}
         {showAuthor ? <AuthorLine author={article.author} date={article.displayDate} locale={context.locale} /> : null}
       </div>

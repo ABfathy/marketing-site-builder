@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CmsSite } from "@/lib/cms/types";
 import type { RegisteredDesignKey } from "@/lib/theme/resolve";
@@ -58,13 +59,13 @@ export function SiteNav({ site, design, locale = "en", siteRootPath = "" }: { si
   return (
     <header className={`${styles.root} ${designClasses[design]} ${variantClasses[variant]} site-nav site-nav-${design} site-nav-variant-${variant}`}>
       <div className={`${styles.inner} site-nav-inner`}>
-        <a className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} ${labels.home}`} onClick={closeMenu}>
+        <Link className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} ${labels.home}`} onClick={closeMenu}>
           {site.logo?.url ? (
-            <Image src={site.logo.url} alt={locale === "ar" ? site.name : site.logo.alternativeText?.trim() || site.name} width={120} height={36} priority unoptimized={process.env.NODE_ENV !== "production"} />
+            <Image src={site.logo.url} alt={locale === "ar" ? site.name : site.logo.alternativeText?.trim() || site.name} width={120} height={36} loading="eager" unoptimized={process.env.NODE_ENV !== "production"} />
           ) : (
             <span>{site.name}</span>
           )}
-        </a>
+        </Link>
 
         <button
           ref={toggleRef}

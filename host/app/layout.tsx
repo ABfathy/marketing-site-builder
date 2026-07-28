@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Mono, DM_Sans, Inter, Manrope, Outfit, Playfair_Display, Syne } from "next/font/google";
+import { DEFAULT_LOCALE, SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -50,16 +52,21 @@ export const metadata: Metadata = {
   description: "A workspace for managing Strapi-backed marketing sites.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const requestHeaders = await headers();
+  const requestedLocale = requestHeaders.get(SITE_LOCALE_HEADER);
+  const locale = isSiteLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE;
+
   return (
     <html
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      lang="en"
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
       className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}
     >
       <body>

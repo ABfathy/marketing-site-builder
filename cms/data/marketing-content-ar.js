@@ -4,7 +4,7 @@
 // The seed keeps the English document identities and creates their `ar` locale versions.
 const translations = {
   atelier: {
-    siteName: 'أتلييه التجريبي',
+    siteName: 'أتلييه',
     description: 'منشور مستقل يستكشف التصميم والحِرف والثقافة وفن العيش المتأني منذ عام 2014.',
     footerCopyright: '© 2026 منشورات أتلييه. جميع الحقوق محفوظة.',
     labels: {
@@ -76,7 +76,7 @@ const translations = {
     },
   },
   meridian: {
-    siteName: 'ميريديان التجريبي',
+    siteName: 'ميريديان',
     description: 'استخبارات عالمية وتحليل استراتيجي للمهنيين الذين يتحركون في عالم غير يقيني.',
     footerCopyright: '© 2026 ميريديان إنتليجنس. جميع الحقوق محفوظة.',
     labels: {
@@ -143,7 +143,7 @@ const translations = {
     },
   },
   signal: {
-    siteName: 'سيغنال التجريبي',
+    siteName: 'سيغنال',
     description: 'منشور مستقل لمن يحاولون فهم ما يأتي بعد ذلك.',
     footerCopyright: '© 2026 مجلة سيغنال',
     labels: {

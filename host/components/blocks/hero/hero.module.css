@@ -149,30 +149,41 @@
 
 .dot {
   position: relative;
-  width: 10px;
-  height: 2px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--site-bg) 30%, transparent);
+  background: transparent;
 }
 
-.dot::before {
+.dot::after {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 40px;
-  height: 40px;
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-bg) 30%, transparent);
   content: "";
   transform: translate(-50%, -50%);
 }
 
-.dot:hover {
-  transform: scaleY(2);
+.dot:hover::after {
+  transform: translate(-50%, -50%) scaleY(2);
 }
 
-.dotActive {
+.dotActive::after {
   width: 28px;
+  background: var(--site-bg);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--site-bg);
+  outline-offset: 2px;
+}
+
+.dot:focus-visible::after {
   background: var(--site-bg);
 }
 
@@ -329,12 +340,17 @@
 }
 
 .orbit .dot {
+  width: 40px;
+  height: 40px;
+}
+
+.orbit .dot::after {
   width: 30px;
   height: 5px;
   background: var(--site-border);
 }
 
-.orbit .dotActive {
+.orbit .dotActive::after {
   background: var(--site-accent);
 }
 
@@ -556,10 +572,14 @@
 
 .split .dot {
   border-radius: 2px;
+}
+
+.split .dot::after {
+  border-radius: 2px;
   background: var(--site-border);
 }
 
-.split .dotActive {
+.split .dotActive::after {
   background: var(--site-primary);
 }
 

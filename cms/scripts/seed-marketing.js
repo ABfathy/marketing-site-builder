@@ -220,9 +220,15 @@ async function cleanupOrphanRemovedArticleBodyComponents() {
   }
 }
 
-async function ensureMediaFolder(name) {
+async function ensureMediaFolder(name, legacyName) {
   const existing = await strapi.query('plugin::upload.folder').findOne({ where: { name } });
   if (existing) return existing;
+  if (legacyName) {
+    const legacy = await strapi.query('plugin::upload.folder').findOne({ where: { name: legacyName } });
+    if (legacy) {
+      return strapi.db.query('plugin::upload.folder').update({ where: { id: legacy.id }, data: { name } });
+    }
+  }
   return strapi.plugin('upload').service('folder').create({ name, parent: null });
 }
 
@@ -258,7 +264,7 @@ async function seedSiteMedia(definition) {
   if (!mediaDefinition) throw new Error(`No media manifest entry exists for ${definition.key}.`);
   assertFixture(definition, mediaDefinition);
 
-  const folder = await ensureMediaFolder(mediaDefinition.folderName);
+  const folder = await ensureMediaFolder(mediaDefinition.folderName, `${definition.siteName} Demo`);
   const files = {};
   for (const [assetKey, asset] of Object.entries(mediaDefinition.assets)) {
     const filepath = path.join(__dirname, '..', 'data', 'uploads', 'marketing', definition.key, asset.filename);
@@ -785,6 +791,29 @@ async function createOrUpdateArabicSiteContent(englishRecords, definition, organ
   await upsertLocale(UIDS.page, englishHomepage.documentId, pageData);
 }
 
+async function migrateLegacySiteSlug(definition) {
+  const legacy = await findOne(UIDS.site, { slug: `${definition.key}-demo` });
+  if (!legacy) return;
+
+  const canonical = await findOne(UIDS.site, { slug: definition.siteSlug });
+  if (canonical && canonical.documentId !== legacy.documentId) {
+    throw new Error(`Both legacy and canonical Sites exist for ${definition.key}; remove the duplicate before seeding.`);
+  }
+
+  await saveDocument(UIDS.site, legacy, { name: definition.siteName, slug: definition.siteSlug }, true);
+}
+
+async function cleanupLegacyDemoFooters() {
+  const footers = await strapi.db.query('layout.footer').findMany({ select: ['id', 'copyright'] });
+  for (const footer of footers) {
+    if (!/\bdemo\b/i.test(footer.copyright || '')) continue;
+    await strapi.db.query('layout.footer').update({
+      where: { id: footer.id },
+      data: { copyright: footer.copyright.replace(/\s+demo\b/gi, '') },
+    });
+  }
+}
+
 async function reconcileSiteRecords(site, definition, records) {
   const rules = [
     { uid: UIDS.article, keep: new Set(definition.articles.map((item) => item.slug)), field: 'slug', key: (item) => item.slug },
@@ -808,13 +837,15 @@ async function run() {
   const organization = await upsert(UIDS.organization, { slug: 'marketing-concepts' }, {
     name: 'Marketing Concepts',
     slug: 'marketing-concepts',
-    description: 'Demo organization for the Atelier, Meridian, and Signal CMS concepts.',
+    description: 'Marketing organization for the Atelier, Meridian, and Signal sites.',
   }, false);
 
   for (const definition of themes) {
+    await migrateLegacySiteSlug(definition);
     const englishRecords = await createOrUpdateSiteContent(organization, definition);
     await createOrUpdateArabicSiteContent(englishRecords, definition, organization);
   }
+  await cleanupLegacyDemoFooters();
   await cleanupOrphanRemovedArticleBodyComponents();
 }
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CmsEvent, EventFeedSection } from "@/lib/cms/types";
 import { SectionHeading, formatNumber, sharedStyles } from "../shared";
 import { getSiteCopy } from "@/lib/site/ui-copy";
@@ -34,7 +35,7 @@ function EventAction({ event, locale, siteRootPath }: { event: CmsEvent; locale:
   const label = eventAction(event, locale);
   const href = (event.registrationStatus ?? "open") === "open" ? registrationHref(event.registrationUrl, siteRootPath, locale) : null;
   if (!href) return <span>{label}</span>;
-  return <a href={href}>{label}</a>;
+  return href.startsWith("/") || href.startsWith("#") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>;
 }
 
 export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {

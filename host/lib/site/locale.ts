@@ -1,11 +1,34 @@
 export const DEFAULT_LOCALE = "en" as const;
 export const SUPPORTED_LOCALES = ["en", "ar"] as const;
 export const LOCALE_PREFERENCE_COOKIE = "marketing-site-locale";
+export const SITE_LOCALE_HEADER = "x-site-locale";
 
 export type SiteLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export function isSiteLocale(value: string | undefined | null): value is SiteLocale {
   return value === "en" || value === "ar";
+}
+
+export function localeFromAcceptLanguage(value: string | null | undefined): SiteLocale {
+  if (!value) return DEFAULT_LOCALE;
+
+  const preferred = value
+    .split(",")
+    .map((part, index) => {
+      const [tag, ...parameters] = part.trim().split(";");
+      const qualityParameter = parameters.find((parameter) => parameter.trim().toLowerCase().startsWith("q="));
+      const quality = qualityParameter ? Number(qualityParameter.trim().slice(2)) : 1;
+      return {
+        base: tag?.trim().toLowerCase().split("-")[0] ?? "",
+        quality: Number.isFinite(quality) ? quality : 0,
+        index,
+      };
+    })
+    .filter((candidate) => candidate.quality > 0 && isSiteLocale(candidate.base))
+    .sort((left, right) => right.quality - left.quality || left.index - right.index)
+    .at(0);
+
+  return preferred && isSiteLocale(preferred.base) ? preferred.base : DEFAULT_LOCALE;
 }
 
 export function localeFromSegments(segments?: string[]): { locale: SiteLocale; path: string; explicit: boolean } {

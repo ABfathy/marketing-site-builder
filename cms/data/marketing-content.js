@@ -56,8 +56,8 @@ const atelierArticles = [
 const atelier = {
   key: 'atelier',
   sectionOrder: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
-  siteName: 'Atelier Demo',
-  siteSlug: 'atelier-demo',
+  siteName: 'Atelier',
+  siteSlug: 'atelier',
   description: 'An independent publication exploring design, craft, culture, and considered living since 2014.',
   sectionDesignTreatment: 'atelier',
   brandTheme: { preset: 'atelier', backgroundColor: '#F5F1EB', surfaceColor: '#FFFFFF', surfaceAltColor: '#EDE8E0', textColor: '#18140E', mutedTextColor: '#9B9189', borderColor: '#DDD7CE', primaryColor: '#B85C38', accentColor: '#B85C38', secondaryColor: '#EDE8E0', headingFont: 'playfair-display', bodyFont: 'dm-sans', labelFont: 'dm-sans', radiusStyle: 'soft' },
@@ -132,8 +132,8 @@ const meridianArticles = [
 const meridian = {
   key: 'meridian',
   sectionOrder: ['hero', 'feed:stories', 'people-feed', 'image-banner', 'feed:field-notes', 'event-feed', 'feed:signals', 'faq', 'newsletter'],
-  siteName: 'Meridian Demo',
-  siteSlug: 'meridian-demo',
+  siteName: 'Meridian',
+  siteSlug: 'meridian',
   description: 'Global intelligence and strategic analysis for professionals navigating an uncertain world.',
   sectionDesignTreatment: 'meridian',
   brandTheme: { preset: 'meridian', backgroundColor: '#0C0F18', surfaceColor: '#121520', surfaceAltColor: '#181C2A', textColor: '#E6E9F4', mutedTextColor: '#8A90A8', borderColor: '#1C2036', primaryColor: '#F0A500', accentColor: '#4F7CFF', secondaryColor: '#1E2234', headingFont: 'outfit', bodyFont: 'inter', labelFont: 'inter', radiusStyle: 'sharp' },
@@ -203,8 +203,8 @@ const signalArticles = [
 const signal = {
   key: 'signal',
   sectionOrder: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
-  siteName: 'Signal Demo',
-  siteSlug: 'signal-demo',
+  siteName: 'Signal',
+  siteSlug: 'signal',
   description: 'An independent publication for people making sense of what comes next.',
   sectionDesignTreatment: 'signal',
   brandTheme: { preset: 'signal', backgroundColor: '#F3F7F2', surfaceColor: '#FFFFFF', surfaceAltColor: '#E5EEE8', textColor: '#112A34', mutedTextColor: '#648078', borderColor: '#C9D9D2', primaryColor: '#2456F5', accentColor: '#FF725C', secondaryColor: '#D8F36A', headingFont: 'syne', bodyFont: 'manrope', labelFont: 'dm-mono', radiusStyle: 'pill' },

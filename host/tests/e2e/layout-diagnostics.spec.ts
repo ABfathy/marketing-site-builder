@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const tenants = ["atelier-demo", "meridian-demo", "signal-demo"] as const;
+const tenants = ["atelier", "meridian", "signal"] as const;
 const locales = ["en", "ar"] as const;
 const viewports = [
   { name: "desktop", width: 1440, height: 1000 },
@@ -74,7 +74,7 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
         if (locale === "ar" && result.email.some((input) => input.direction !== "ltr" || !input.withinViewport)) {
           failures.push(`${prefix}: email input direction/bounds ${JSON.stringify(result.email)}`);
         }
-        if (tenant === "atelier-demo" && locale === "ar" && result.atelierNewsletterShape && (
+        if (tenant === "atelier" && locale === "ar" && result.atelierNewsletterShape && (
           result.atelierNewsletterShape.input.borderRadius !== "0px 999px 999px 0px" ||
           result.atelierNewsletterShape.input.borderLeft !== "0px" ||
           result.atelierNewsletterShape.input.borderRight !== "1px" ||

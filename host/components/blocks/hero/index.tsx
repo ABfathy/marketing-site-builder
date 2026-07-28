@@ -28,7 +28,7 @@ function joinClasses(...classes: Array<string | false | null | undefined>) {
 
 function HeroImage({ image, alt, className, sizes = "(max-width: 760px) 100vw, 50vw", locale = "en" }: { image: HeroSection["slides"][number]["image"]; alt: string; className: string; sizes?: string; locale?: "en" | "ar" }) {
   if (!image?.url) return <div className={joinClasses(styles.imageElement, styles.imagePlaceholderDark, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
-  return <Image src={image.url} alt={locale === "ar" ? alt : image.alternativeText?.trim() || alt} fill priority unoptimized={process.env.NODE_ENV !== "production"} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
+  return <Image src={image.url} alt={locale === "ar" ? alt : image.alternativeText?.trim() || alt} fill preload fetchPriority="high" unoptimized={process.env.NODE_ENV !== "production"} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
 }
 
 function SignalHeading({ title }: { title: string }) {

@@ -25,6 +25,11 @@ export function getTenantHomePath(resolved: TenantRequestResolution): string | n
   return resolved.source === "path" ? `/${resolved.tenant}${localeSuffix}` : localeSuffix || "/";
 }
 
+export function getTenantHomeRedirectPath(currentPath: string, resolved: TenantRequestResolution): string | null {
+  const homePath = getTenantHomePath(resolved);
+  return homePath && homePath !== currentPath ? homePath : null;
+}
+
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
   const host = withoutPort(hostHeader);
   const root = withoutPort(rootDomain ?? "");

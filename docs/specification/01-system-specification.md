@@ -142,7 +142,7 @@ The dashboard, customer-facing mutations, invitations, roles, and billing are la
 | Organization | The owning customer or internal group. |
 | Site | One independently branded website belonging to an Organization. |
 | Tenant key | The platform-safe identifier used to address a Site. In the first release this is `Site.slug`. |
-| Hostname | The normalized request host without a port, for example `atelier-demo.platform.test`. |
+| Hostname | The normalized request host without a port, for example `atelier.platform.test`. |
 | Page path | The normalized route stored on a Page, for example `/`, `/about`, or `/stories/first-story`. |
 | Delivery | Server-side retrieval of public published content for rendering. |
 | Preview | Authenticated or secret-protected retrieval of draft content for an editor. |
@@ -181,7 +181,7 @@ The root package is an orchestration layer, not an npm workspaces package. `cms/
   - prevents non-home pages from using `/`;
   - rejects duplicate paths within the same Site.
 - A `reject-draft-status` policy that prevents unauthenticated requests from asking CRUD routes for `status=draft`.
-- Marketing seed data for the Atelier, Meridian, and Signal demo Sites.
+- Marketing seed data for the Atelier, Meridian, and Signal Sites.
 
 ### 5.3 Previously planned gaps
 
@@ -277,8 +277,8 @@ The first release supports these forms:
 
 | Environment | URL form | Example |
 | --- | --- | --- |
-| Local development | `/{tenantKey}{pagePath}` | `http://localhost:3000/atelier-demo/about` |
-| Platform subdomain | `https://{tenantKey}.{rootDomain}{pagePath}` | `https://atelier-demo.platform.example/about` |
+| Local development | `/{tenantKey}{pagePath}` | `http://localhost:3000/atelier/about` |
+| Platform subdomain | `https://{tenantKey}.{rootDomain}{pagePath}` | `https://atelier.platform.example/about` |
 | Platform root | `https://{rootDomain}/...` | Platform landing, login, or reserved routes |
 
 Custom domains are designed but deferred until domain verification exists:
@@ -331,7 +331,7 @@ sequenceDiagram
   participant N as Next.js
   participant C as Strapi
 
-  B->>N: GET https://atelier-demo.platform.example/about
+  B->>N: GET https://atelier.platform.example/about
   N->>N: Normalize host and path
   N->>N: Resolve host to Site identity
   N->>C: Fetch Page where Site = resolved Site and path = /about
@@ -1000,13 +1000,13 @@ Vercel automatically provides a `vercel.app` deployment URL, which is useful for
 
 ```text
 ROOT_DOMAIN = sites.example.com
-atelier-demo.sites.example.com
-meridian-demo.sites.example.com
+atelier.sites.example.com
+meridian.sites.example.com
 ```
 
 To make arbitrary tenant subdomains work, the chosen Vercel project must be configured with a wildcard domain such as `*.sites.example.com`, and the domain's DNS/nameserver setup must be completed. Vercel's current documentation explains that wildcard domains use the nameservers method so Vercel can provision and renew wildcard certificates: [Vercel wildcard domains](https://vercel.com/docs/domains/working-with-domains) and [Vercel custom domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
 
-This is what “the hosting provider owns wildcard/custom-domain TLS” means: the provider receives HTTPS requests for the domain and provisions the certificates that make `atelier-demo.sites.example.com` secure. The application still resolves the hostname to a Site; the provider handles DNS/TLS termination.
+This is what “the hosting provider owns wildcard/custom-domain TLS” means: the provider receives HTTPS requests for the domain and provisions the certificates that make `atelier.sites.example.com` secure. The application still resolves the hostname to a Site; the provider handles DNS/TLS termination.
 
 The first release does not need customer-owned domains. It needs only a stable platform root domain before real wildcard subdomain testing. Until then, local path mode and the Vercel deployment URL are sufficient for development.
 

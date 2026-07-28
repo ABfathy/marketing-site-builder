@@ -1,4 +1,5 @@
 import type { MouseEventHandler } from "react";
+import Link from "next/link";
 import type { CmsLink } from "@/lib/cms/types";
 import { localizedSitePath, type SiteLocale } from "@/lib/site/locale";
 
@@ -15,15 +16,15 @@ function usableHref(href: string, siteRootPath: string, locale: SiteLocale) {
 export function SiteLink({ link, className = "", onClick, siteRootPath = "", locale = "en" }: { link?: CmsLink | null; className?: string; onClick?: MouseEventHandler<HTMLAnchorElement>; siteRootPath?: string; locale?: SiteLocale }) {
   if (!link) return null;
 
-  return (
-    <a
-      className={`site-link site-link-${link.variant ?? "default"} ${className}`}
-      href={usableHref(link.href, siteRootPath, locale)}
-      target={link.openInNewTab ? "_blank" : undefined}
-      rel={link.openInNewTab ? "noopener noreferrer" : undefined}
-      onClick={onClick}
-    >
-      {link.label}
-    </a>
-  );
+  const href = usableHref(link.href, siteRootPath, locale);
+  const props = {
+    className: `site-link site-link-${link.variant ?? "default"} ${className}`,
+    href,
+    target: link.openInNewTab ? "_blank" : undefined,
+    rel: link.openInNewTab ? "noopener noreferrer" : undefined,
+    onClick,
+  };
+
+  if (href.startsWith("/") || href.startsWith("#")) return <Link {...props}>{link.label}</Link>;
+  return <a {...props}>{link.label}</a>;
 }

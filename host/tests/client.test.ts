@@ -138,7 +138,7 @@ describe("CMS delivery client", () => {
         json: async () => ({
           data: {
             organization: { name: "Marketing Concepts", slug: "marketing-concepts", description: "From CMS", siteCount: 1 },
-            sites: [{ name: "Atelier Demo", slug: "atelier-demo", siteDescription: "From CMS", pageCount: 1, logo: { url: "/uploads/logo.png" } }],
+            sites: [{ name: "Atelier", slug: "atelier", siteDescription: "From CMS", pageCount: 1, logo: { url: "/uploads/logo.png" } }],
           },
         }),
       });
@@ -149,7 +149,7 @@ describe("CMS delivery client", () => {
     ]);
     await expect(getOrganizationSites("marketing-concepts")).resolves.toMatchObject({
       organization: { slug: "marketing-concepts" },
-      sites: [{ slug: "atelier-demo", logo: { url: "http://cms.test/uploads/logo.png" } }],
+      sites: [{ slug: "atelier", logo: { url: "http://cms.test/uploads/logo.png" } }],
     });
     expect(String(fetchMock.mock.calls[0][0])).toBe("http://cms.test/api/delivery/organizations");
     expect(String(fetchMock.mock.calls[1][0])).toBe("http://cms.test/api/delivery/organizations/marketing-concepts");

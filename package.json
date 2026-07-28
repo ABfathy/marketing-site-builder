@@ -12,7 +12,7 @@
     "build:host": "npm --prefix host run build",
     "start": "concurrently -n cms,host -c blue,green \"npm --prefix cms run start\" \"npm --prefix host run start\"",
     "lint": "npm --prefix host run lint",
-    "seed": "npm --prefix cms run seed:example",
+    "seed": "npm --prefix cms run seed:marketing",
     "setup": "npm --prefix cms install && npm --prefix host install"
   },
   "devDependencies": {

@@ -31,9 +31,9 @@ const viewports = [
 ] as const;
 
 const sites = [
-  ["atelier", "atelier-demo"],
-  ["meridian", "meridian-demo"],
-  ["signal", "signal-demo"],
+  ["atelier", "atelier"],
+  ["meridian", "meridian"],
+  ["signal", "signal"],
 ] as const;
 
 for (const [design, tenant] of sites) {

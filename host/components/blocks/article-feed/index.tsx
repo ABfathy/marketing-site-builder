@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ArticleFeedSection } from "@/lib/cms/types";
 import { ArticleCard, Media, SectionHeading, articleHref, contentLabel, formatDate, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
@@ -25,7 +26,7 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
       {layout === "list" ? (
         <div className={`article-list ${showCover ? "article-list-has-cover" : ""} ${categoryInline ? "article-list-category-inline" : ""}`}>
           {articles.map((article, index) => (
-            <a className="article-list-row" href={articleHref(article, context.siteRootPath, context.locale)} key={article.documentId ?? article.slug ?? article.title}>
+            <Link className="article-list-row" href={articleHref(article, context.siteRootPath, context.locale)} key={article.documentId ?? article.slug ?? article.title}>
               <span className="article-list-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="article-list-title-wrap">
                 {categoryInline ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
@@ -36,7 +37,7 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
               {!categoryInline && showCategory ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
               <span className="article-list-date">{formatDate(article.displayDate, context.locale)}</span>
               {showCover ? <span className="article-list-thumb"><Media image={article.cover} alt={article.title} className="article-image" locale={context.locale} /></span> : null}
-            </a>
+            </Link>
           ))}
         </div>
       ) : layout === "featured-stack" ? (

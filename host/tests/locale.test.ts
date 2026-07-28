@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localizedSitePath, localeFromSegments, pathnameWithLocale } from "@/lib/site/locale";
+import { localizedSitePath, localeFromAcceptLanguage, localeFromSegments, pathnameWithLocale } from "@/lib/site/locale";
 
 describe("site locale routing", () => {
   it("strips the locale before asking CMS for the page path", () => {
@@ -9,15 +9,21 @@ describe("site locale routing", () => {
   });
 
   it("preserves the tenant path shape while switching locale", () => {
-    expect(pathnameWithLocale("/signal-demo", "signal-demo", "ar")).toBe("/signal-demo/ar");
-    expect(pathnameWithLocale("/signal-demo/ar/about", "signal-demo", "en")).toBe("/signal-demo/about");
-    expect(pathnameWithLocale("/about", "signal-demo", "ar")).toBe("/ar/about");
-    expect(pathnameWithLocale("/signal-demo/AR/about", "signal-demo", "en")).toBe("/signal-demo/about");
+    expect(pathnameWithLocale("/signal", "signal", "ar")).toBe("/signal/ar");
+    expect(pathnameWithLocale("/signal/ar/about", "signal", "en")).toBe("/signal/about");
+    expect(pathnameWithLocale("/about", "signal", "ar")).toBe("/ar/about");
+    expect(pathnameWithLocale("/signal/AR/about", "signal", "en")).toBe("/signal/about");
   });
 
   it("keeps internal links inside a path-based tenant and locale", () => {
-    expect(localizedSitePath("/articles/slow-city", "/signal-demo", "ar")).toBe("/signal-demo/ar/articles/slow-city");
-    expect(localizedSitePath("/about?from=nav#team", "/signal-demo", "en")).toBe("/signal-demo/about?from=nav#team");
+    expect(localizedSitePath("/articles/slow-city", "/signal", "ar")).toBe("/signal/ar/articles/slow-city");
+    expect(localizedSitePath("/about?from=nav#team", "/signal", "en")).toBe("/signal/about?from=nav#team");
     expect(localizedSitePath("/articles/slow-city", "", "ar")).toBe("/ar/articles/slow-city");
+  });
+
+  it("chooses the highest-priority supported browser locale", () => {
+    expect(localeFromAcceptLanguage("fr-FR, ar-EG;q=0.9, en;q=0.8")).toBe("ar");
+    expect(localeFromAcceptLanguage("en-US,en;q=0.9,ar;q=0.8")).toBe("en");
+    expect(localeFromAcceptLanguage("fr-FR,de;q=0.8")).toBe("en");
   });
 });

@@ -2,8 +2,8 @@ import { themes } from '../data/themeRoutes'
 
 const ThemeSwitcher = ({ activeTheme, onChange }) => {
   return (
-    <aside className="theme-switcher" aria-label="Demo theme selector">
-      <span className="theme-switcher__label">Demo themes</span>
+    <aside className="theme-switcher" aria-label="Theme selector">
+      <span className="theme-switcher__label">Themes</span>
       <div className="theme-switcher__options">
         {themes.map((theme) => (
           <a

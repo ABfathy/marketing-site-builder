@@ -23,7 +23,7 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
           {section.description ? <p className={styles.description}>{section.description}</p> : null}
           <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`} aria-live="polite">
             <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>{labels.emailAddress}</label>
-            <input id={`newsletter-email-${context.blockIndex}`} type="email" required dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
+            <input id={`newsletter-email-${context.blockIndex}`} name="email" type="email" required dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
             <button type="submit">{submitted ? section.successMessage ?? labels.onList : section.buttonLabel ?? labels.subscribe}</button>
           </form>
           <p className={`${styles.note} newsletter-note`}>{section.privacyText ?? labels.privacy}</p>

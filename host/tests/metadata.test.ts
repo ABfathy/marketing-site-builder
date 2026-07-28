@@ -5,8 +5,8 @@ import type { DeliveryData } from "@/lib/cms/types";
 const data: DeliveryData = {
   locale: "en",
   site: {
-    name: "Signal Demo",
-    slug: "signal-demo",
+    name: "Signal",
+    slug: "signal",
     domain: "signal.example.com",
     siteDescription: "Site fallback description",
     favicon: { url: "https://cdn.example.com/favicon.png" },
@@ -51,11 +51,11 @@ describe("site metadata", () => {
 
   it("publishes locale alternates from the public route shape", () => {
     const localData = { ...data, site: { ...data.site, domain: null } };
-    const metadata = buildMetadataForRequest(localData, "localhost:3000", "/signal-demo", "signal-demo");
-    expect(metadata.alternates?.canonical).toBe("http://localhost:3000/signal-demo");
+    const metadata = buildMetadataForRequest(localData, "localhost:3000", "/signal", "signal");
+    expect(metadata.alternates?.canonical).toBe("http://localhost:3000/signal");
     expect(metadata.alternates?.languages).toEqual({
-      en: "http://localhost:3000/signal-demo",
-      ar: "http://localhost:3000/signal-demo/ar",
+      en: "http://localhost:3000/signal",
+      ar: "http://localhost:3000/signal/ar",
     });
   });
 });

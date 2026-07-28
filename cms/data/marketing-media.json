@@ -1,8 +1,8 @@
 {
   "atelier": {
-    "siteName": "Atelier Demo",
-    "siteSlug": "atelier-demo",
-    "folderName": "Atelier Demo",
+    "siteName": "Atelier",
+    "siteSlug": "atelier",
+    "folderName": "Atelier",
     "assets": {
       "hero-architecture": {
         "filename": "hero-architecture.jpg",
@@ -97,9 +97,9 @@
     }
   },
   "meridian": {
-    "siteName": "Meridian Demo",
-    "siteSlug": "meridian-demo",
-    "folderName": "Meridian Demo",
+    "siteName": "Meridian",
+    "siteSlug": "meridian",
+    "folderName": "Meridian",
     "assets": {
       "hero-infrastructure": {
         "filename": "hero-infrastructure.jpg",
@@ -189,9 +189,9 @@
     }
   },
   "signal": {
-    "siteName": "Signal Demo",
-    "siteSlug": "signal-demo",
-    "folderName": "Signal Demo",
+    "siteName": "Signal",
+    "siteSlug": "signal",
+    "folderName": "Signal",
     "assets": {
       "hero-cities": {
         "filename": "hero-cities.jpg",

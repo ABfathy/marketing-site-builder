@@ -187,17 +187,20 @@ function event(value: any, siteDocumentId?: string): AnyRecord | null {
 
 function section(value: any, siteDocumentId?: string): AnyRecord | null {
   const item = unwrap(value);
-  if (!item) return null;
+  if (!item || typeof item.__component !== 'string') return null;
 
-  const result: AnyRecord = { ...item };
-  delete result.id;
-  delete result.documentId;
-  delete result.createdAt;
-  delete result.updatedAt;
-  delete result.publishedAt;
+  const result: AnyRecord = {
+    __component: item.__component,
+    anchorId: item.anchorId,
+    designTreatment: item.designTreatment,
+    eyebrow: item.eyebrow,
+    heading: item.heading,
+    description: item.description,
+  };
 
   switch (item.__component) {
     case 'blocks.hero':
+      result.variant = item.variant;
       result.slides = (item.slides ?? []).map((slide: any) => ({
         tag: slide.tag,
         title: slide.title,
@@ -212,20 +215,40 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
       result.secondaryCta = link(item.secondaryCta);
       break;
     case 'blocks.article-feed':
+      result.source = item.source;
+      result.layout = item.layout;
+      result.limit = item.limit;
+      result.showAuthor = item.showAuthor;
+      result.showFeaturedAuthor = item.showFeaturedAuthor;
+      result.showCategory = item.showCategory;
+      result.showReadTime = item.showReadTime;
+      result.showFeaturedReadTime = item.showFeaturedReadTime;
+      result.showSignalScore = item.showSignalScore;
+      result.showCover = item.showCover;
+      result.showDescription = item.showDescription;
       result.articles = (item.articles ?? []).map((item: any) => article(item, siteDocumentId)).filter(Boolean);
       result.featuredArticle = article(item.featuredArticle, siteDocumentId);
       result.category = category(item.category, siteDocumentId);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.event-feed':
+      result.layout = item.layout;
+      result.limit = item.limit;
       result.events = (item.events ?? []).map((item: any) => event(item, siteDocumentId)).filter(Boolean);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.people-feed':
+      result.layout = item.layout;
+      result.limit = item.limit;
+      result.showCoverage = item.showCoverage;
       result.people = (item.people ?? []).map((item: any) => author(item, siteDocumentId)).filter(Boolean);
       result.seeAllLink = link(item.seeAllLink);
       break;
     case 'blocks.image-banner':
+      result.badgeLabel = item.badgeLabel;
+      result.variant = item.variant;
+      result.overlay = item.overlay;
+      result.width = item.width;
       result.image = media(item.image);
       result.link = link(item.link);
       break;
@@ -236,6 +259,11 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
       }));
       break;
     case 'blocks.newsletter-cta':
+      result.layout = item.layout;
+      result.emailPlaceholder = item.emailPlaceholder;
+      result.buttonLabel = item.buttonLabel;
+      result.privacyText = item.privacyText;
+      result.successMessage = item.successMessage;
       result.quote = item.quote
         ? {
             title: item.quote.title,
@@ -250,6 +278,11 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
   }
 
   return result;
+}
+
+async function sanitizeDocument(strapi: any, uid: string, value: any, auth: any): Promise<any> {
+  if (!value) return value;
+  return strapi.contentAPI.sanitize.output(value, strapi.contentType(uid), { auth });
 }
 
 function siteResponse(value: any): AnyRecord {
@@ -294,7 +327,7 @@ function siteResponse(value: any): AnyRecord {
   };
 }
 
-async function resolveArticleFeedSections(value: any, siteDocumentId: string, locale: string, strapi: any): Promise<any[]> {
+async function resolveArticleFeedSections(value: any, siteDocumentId: string, locale: string, strapi: any, auth: any): Promise<any[]> {
   const sections = unwrap(value) ?? [];
   return Promise.all(
     sections.map(async (item: any) => {
@@ -320,12 +353,13 @@ async function resolveArticleFeedSections(value: any, siteDocumentId: string, lo
         populate: ARTICLE_CARD_POPULATE,
       });
 
-      return { ...item, articles };
+      const sanitizedArticles = await Promise.all(articles.map((articleItem: any) => sanitizeDocument(strapi, ARTICLE_UID, articleItem, auth)));
+      return { ...item, articles: sanitizedArticles };
     }),
   );
 }
 
-async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any): Promise<AnyRecord> {
+async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any, auth: any): Promise<AnyRecord> {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,
@@ -339,7 +373,7 @@ async function pageResponse(value: any, siteDocumentId: string | undefined, loca
           shareImage: media(item.seo.shareImage),
         }
       : null,
-    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', locale, strapi))
+    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', locale, strapi, auth))
       .map((sectionItem: any) => section(sectionItem, siteDocumentId))
       .filter(Boolean),
   };
@@ -402,20 +436,25 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
 
     if (!site) return ctx.notFound('Site not found.');
 
+    const auth = ctx.state?.auth;
+    const sanitizedSite = await sanitizeDocument(strapi, SITE_UID, site, auth);
+
     const page = await strapi.documents(PAGE_UID).findFirst({
       locale,
       status: 'published',
-      filters: { path, site: { documentId: site.documentId } },
+      filters: { path, site: { documentId: sanitizedSite.documentId } },
       populate: PAGE_POPULATE,
     });
 
     if (!page) return ctx.notFound('Published page not found.');
 
+    const sanitizedPage = await sanitizeDocument(strapi, PAGE_UID, page, auth);
+
     ctx.body = {
       data: {
         locale,
-        site: siteResponse(site),
-        page: await pageResponse(page, site.documentId, locale, strapi),
+        site: siteResponse(sanitizedSite),
+        page: await pageResponse(sanitizedPage, sanitizedSite.documentId, locale, strapi, auth),
       },
       meta: {
         delivery: 'published',

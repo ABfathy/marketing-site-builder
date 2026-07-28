@@ -24,30 +24,30 @@ function sectionKey(section) {
 
 async function main() {
   const expected = {
-    'atelier-demo': ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
-    'meridian-demo': ['hero', 'feed:stories', 'people-feed', 'image-banner', 'feed:field-notes', 'event-feed', 'feed:signals', 'faq', 'newsletter'],
-    'signal-demo': ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
+    atelier: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
+    meridian: ['hero', 'feed:stories', 'people-feed', 'image-banner', 'feed:field-notes', 'event-feed', 'feed:signals', 'faq', 'newsletter'],
+    signal: ['hero', 'feed:stories', 'feed:signals', 'feed:field-notes', 'image-banner', 'event-feed', 'people-feed', 'faq', 'newsletter'],
   };
 
   const expectedTreatment = {
-    'atelier-demo': 'atelier',
-    'meridian-demo': 'meridian',
-    'signal-demo': 'signal',
+    atelier: 'atelier',
+    meridian: 'meridian',
+    signal: 'signal',
   };
 
   for (const [siteSlug, order] of Object.entries(expected)) {
     const data = await request(siteSlug);
-    assert.equal(data.site.brandTheme.preset, siteSlug.replace('-demo', ''));
+    assert.equal(data.site.brandTheme.preset, siteSlug);
     assert.deepEqual(data.page.sections.map(sectionKey), order, `${siteSlug} must preserve CMS section order`);
     assert(data.page.sections.every((section) => section.designTreatment === expectedTreatment[siteSlug]), `${siteSlug} must seed an explicit section designTreatment`);
   }
 
-  const atelier = await request('atelier-demo');
-  const signal = await request('signal-demo');
+  const atelier = await request('atelier');
+  const signal = await request('signal');
   assert.equal(atelier.page.sections.find((section) => section.__component === 'blocks.hero').variant, 'full-bleed');
   assert.equal(signal.page.sections.find((section) => section.__component === 'blocks.hero').variant, 'orbit');
   assert.equal(atelier.page.sections.find((section) => section.__component === 'blocks.image-banner').width, 'full-width');
-  const meridianBanner = (await request('meridian-demo')).page.sections.find((section) => section.__component === 'blocks.image-banner');
+  const meridianBanner = (await request('meridian')).page.sections.find((section) => section.__component === 'blocks.image-banner');
   assert.equal(meridianBanner.width, 'inset');
   assert.equal(signal.page.sections.find((section) => section.__component === 'blocks.newsletter-cta').layout, 'full-width');
   console.log('M2 CMS renderer checks passed: registered presets, section treatments, banner widths, all blocks, and authoritative section order.');

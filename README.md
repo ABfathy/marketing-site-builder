@@ -33,7 +33,7 @@ npm run dev
 - CMS admin: http://localhost:1337/admin
 - Frontend: http://localhost:3000
 
-Optionally, seed the CMS with demo content (only works on a fresh database):
+Optionally, seed the CMS with marketing content:
 
 ```bash
 npm run seed
@@ -52,6 +52,6 @@ Run these from the repository root:
 | `npm run build` | Build both projects (cms, then host) |
 | `npm run start` | Run both in production mode |
 | `npm run lint` | Lint `host/` |
-| `npm run seed` | Seed the CMS with demo content |
+| `npm run seed` | Seed the CMS with marketing content |
 
 > Running `npm install` at the root only installs the orchestration tooling (`concurrently`); use `npm run setup` to install the subprojects. You can also work inside `cms/` or `host/` directly with their own npm scripts.

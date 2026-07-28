@@ -1,26 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { getTenantHomePath, resolveTenantRequest } from "@/lib/tenant/routing";
+import { getTenantHomePath, getTenantHomeRedirectPath, resolveTenantRequest } from "@/lib/tenant/routing";
 
 describe("tenant request resolution", () => {
   it("resolves a production-style local subdomain", () => {
-    expect(resolveTenantRequest("atelier-demo.localhost:3000", "/about", "example.com")).toEqual({
-      tenant: "atelier-demo",
+    expect(resolveTenantRequest("atelier.localhost:3000", "/about", "example.com")).toEqual({
+      tenant: "atelier",
       path: "/about",
       source: "subdomain",
     });
   });
 
   it("resolves localhost path fallback", () => {
-    expect(resolveTenantRequest("localhost:3000", "/atelier-demo/about", "example.com")).toEqual({
-      tenant: "atelier-demo",
+    expect(resolveTenantRequest("localhost:3000", "/atelier/about", "example.com")).toEqual({
+      tenant: "atelier",
       path: "/about",
       source: "path",
     });
   });
 
   it("resolves the production root domain from ROOT_DOMAIN", () => {
-    expect(resolveTenantRequest("atelier-demo.example.com", "/", "example.com")).toEqual({
-      tenant: "atelier-demo",
+    expect(resolveTenantRequest("atelier.example.com", "/", "example.com")).toEqual({
+      tenant: "atelier",
       path: "/",
       source: "subdomain",
     });
@@ -44,8 +44,14 @@ describe("tenant request resolution", () => {
   });
 
   it("maps missing site pages to the correct site homepage", () => {
-    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/about", source: "path" })).toBe("/atelier-demo");
-    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/about", source: "subdomain" })).toBe("/");
-    expect(getTenantHomePath({ tenant: "atelier-demo", path: "/", source: "path" })).toBeNull();
+    expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "path" })).toBe("/atelier");
+    expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "subdomain" })).toBe("/");
+    expect(getTenantHomePath({ tenant: "atelier", path: "/", source: "path" })).toBeNull();
+  });
+
+  it("does not redirect a missing subdomain page back to the same locale URL", () => {
+    const resolved = { tenant: "legacy-site", path: "/ar", source: "subdomain" as const };
+    expect(getTenantHomeRedirectPath("/ar", resolved)).toBeNull();
+    expect(getTenantHomeRedirectPath("/ar/about", resolved)).toBe("/ar");
   });
 });

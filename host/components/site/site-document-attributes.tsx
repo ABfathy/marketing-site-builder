@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { SiteLocale } from "@/lib/site/locale";
+import { DEFAULT_LOCALE, type SiteLocale } from "@/lib/site/locale";
 
 export function SiteDocumentAttributes({ locale }: { locale: SiteLocale }) {
   useEffect(() => {
@@ -12,7 +12,7 @@ export function SiteDocumentAttributes({ locale }: { locale: SiteLocale }) {
     root.dir = locale === "ar" ? "rtl" : "ltr";
 
     return () => {
-      root.lang = previousLang || "en";
+      root.lang = previousLang || DEFAULT_LOCALE;
       root.dir = previousDir || "ltr";
     };
   }, [locale]);

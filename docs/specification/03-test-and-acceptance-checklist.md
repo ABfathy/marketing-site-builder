@@ -37,18 +37,18 @@ Create deterministic test data with at least:
 
 ```text
 Organization Alpha
-  Site atelier-demo
+  Site atelier
     Page /
     Page /about
     Page /stories/first-story
     published and draft versions that differ
 
 Organization Beta
-  Site meridian-demo
+  Site meridian
     Page /
     Page /about
 
-Site signal-demo
+Site signal
   Page / with every current Page block represented across fixtures
 ```
 
@@ -91,8 +91,8 @@ The fixture set must also include:
 | ROUTE-04 | Root platform domain | Classified as platform route, not a tenant. |
 | ROUTE-05 | `www` platform domain | Classified according to the configured root-domain policy. |
 | ROUTE-06 | Unknown subdomain | Safe unknown-host result; no arbitrary CMS lookup. |
-| ROUTE-07 | Local path mode `/atelier-demo/about` | Extracts tenant key `atelier-demo` and Page path `/about`. |
-| ROUTE-08 | Local homepage `/atelier-demo` | Resolves Page path `/`. |
+| ROUTE-07 | Local path mode `/atelier/about` | Extracts tenant key `atelier` and Page path `/about`. |
+| ROUTE-08 | Local homepage `/atelier` | Resolves Page path `/`. |
 | ROUTE-09 | Root Page `/` | Preserved exactly. |
 | ROUTE-10 | `/about/` | Normalizes to `/about` or redirects according to the chosen policy. |
 | ROUTE-11 | Missing leading slash in internal input | Normalizes to a leading slash. |
@@ -149,7 +149,7 @@ The fixture set must also include:
 
 ### 7.0 Atelier reference fidelity
 
-- [ ] Compare the rendered Atelier Demo against `design/figma-design/src/App.tsx` at desktop and mobile reference viewports.
+- [ ] Compare the rendered Atelier against `design/figma-design/src/App.tsx` at desktop and mobile reference viewports.
 - [x] Fixed translucent header and 73px page offset match the reference structure.
 - [x] Hero overlay, CTA shape, and navigation controls match the reference structure.
 - [x] Content width, full-bleed image banner, featured story, contributors, FAQ, newsletter, and footer match the reference structure.

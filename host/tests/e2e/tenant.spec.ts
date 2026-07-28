@@ -6,25 +6,25 @@ function tenantUrl(tenant: string) {
 }
 
 test("renders the published Atelier tenant through the local subdomain shape", async ({ page }) => {
-  await page.goto(tenantUrl("atelier-demo"));
-  await expect(page).toHaveTitle("Atelier Demo");
+  await page.goto(tenantUrl("atelier"));
+  await expect(page).toHaveTitle("Atelier");
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest Stories" })).toBeVisible();
 });
 
 test("renders the same tenant through the localhost path fallback", async ({ page }) => {
-  await page.goto("/atelier-demo");
+  await page.goto("/atelier");
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
 });
 
 test("renders a second tenant from the same host process", async ({ page }) => {
-  await page.goto(tenantUrl("meridian-demo"));
-  await expect(page).toHaveTitle("Meridian Demo");
+  await page.goto(tenantUrl("meridian"));
+  await expect(page).toHaveTitle("Meridian");
   await expect(page.getByRole("heading", { name: "The Coming Decade of Decentralised Infrastructure" })).toBeVisible();
 });
 
 test("renders Signal and preserves the CMS section order", async ({ page }) => {
-  await page.goto("/signal-demo");
+  await page.goto("/signal");
   await expect(page.locator('[data-design="signal"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
   await expect(page.locator("main > section")).toHaveCount(9);
@@ -43,34 +43,34 @@ test("renders Signal and preserves the CMS section order", async ({ page }) => {
 
 test("switches Signal to Arabic, renders RTL content, and restores the choice", async ({ page, context }) => {
   test.setTimeout(60_000);
-  await page.goto("/signal-demo");
+  await page.goto("/signal");
   const language = page.getByRole("combobox", { name: "Choose language" });
   await language.selectOption("ar");
 
-  await page.waitForURL(/\/signal-demo\/ar$/, { waitUntil: "commit", timeout: 30_000 });
+  await page.waitForURL(/\/signal\/ar$/, { waitUntil: "commit", timeout: 30_000 });
   await expect(page.locator('.site[lang="ar"][dir="rtl"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "اختيار اللغة" })).toHaveValue("ar");
   await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === "marketing-site-locale")?.value).toBe("ar");
 
-  await page.goto("/signal-demo");
-  await expect(page).toHaveURL(/\/signal-demo\/ar$/);
+  await page.goto("/signal");
+  await expect(page).toHaveURL(/\/signal\/ar$/);
   await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
 
   await page.getByRole("combobox", { name: "اختيار اللغة" }).selectOption("en");
-  await page.waitForURL(/\/signal-demo$/, { waitUntil: "commit", timeout: 30_000 });
+  await page.waitForURL(/\/signal$/, { waitUntil: "commit", timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
 });
 
 test("CMS hero variant changes select a different structural renderer class", async ({ page }) => {
-  for (const [tenant, variant] of [["atelier-demo", "full-bleed"], ["meridian-demo", "split"], ["signal-demo", "orbit"]] as const) {
+  for (const [tenant, variant] of [["atelier", "full-bleed"], ["meridian", "split"], ["signal", "orbit"]] as const) {
     await page.goto(`/${tenant}`);
     await expect(page.locator(`.block-hero.hero-variant-${variant}`)).toBeVisible();
   }
 });
 
 test("CMS image-banner width and section treatment stay explicit", async ({ page }) => {
-  for (const [tenant, width, treatment] of [["atelier-demo", "full-width", "atelier"], ["meridian-demo", "inset", "meridian"], ["signal-demo", "full-width", "signal"]] as const) {
+  for (const [tenant, width, treatment] of [["atelier", "full-width", "atelier"], ["meridian", "inset", "meridian"], ["signal", "full-width", "signal"]] as const) {
     await page.goto(`/${tenant}`);
     await expect(page.locator(`.image-banner.image-banner-${width}`)).toBeVisible();
     await expect(page.locator(`main > .block-image-banner.image-banner-${treatment}`)).toBeVisible();
@@ -78,7 +78,7 @@ test("CMS image-banner width and section treatment stay explicit", async ({ page
 });
 
 test("FAQ and newsletter blocks keep their CMS-driven interactions", async ({ page }) => {
-  await page.goto("/signal-demo");
+  await page.goto("/signal");
   const faqQuestion = page.locator(".faq-question").first();
   await faqQuestion.click();
   await expect(faqQuestion).toHaveAttribute("aria-expanded", "true");

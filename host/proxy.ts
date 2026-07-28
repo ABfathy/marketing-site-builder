@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getHostEnvironment } from "@/lib/env";
-import { LOCALE_PREFERENCE_COOKIE, isSiteLocale, localeFromPathname, pathnameWithLocale } from "@/lib/site/locale";
-import { getTenantHomePath, resolveTenantRequest, SITE_HOME_HEADER } from "@/lib/tenant/routing";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_PREFERENCE_COOKIE,
+  SITE_LOCALE_HEADER,
+  isSiteLocale,
+  localeFromAcceptLanguage,
+  localeFromPathname,
+  pathnameWithLocale,
+} from "@/lib/site/locale";
+import { getTenantHomeRedirectPath, resolveTenantRequest, SITE_HOME_HEADER } from "@/lib/tenant/routing";
 
 export function proxy(request: NextRequest) {
   const resolved = resolveTenantRequest(
@@ -26,14 +34,19 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const preferredLocale = request.cookies.get(LOCALE_PREFERENCE_COOKIE)?.value;
-  if (!requestedLocale.explicit && isSiteLocale(preferredLocale) && preferredLocale !== "en") {
+  const cookieLocale = request.cookies.get(LOCALE_PREFERENCE_COOKIE)?.value;
+  const preferredLocale = isSiteLocale(cookieLocale)
+    ? cookieLocale
+    : localeFromAcceptLanguage(request.headers.get("accept-language"));
+  if (!requestedLocale.explicit && preferredLocale !== DEFAULT_LOCALE) {
     const destination = request.nextUrl.clone();
     destination.pathname = pathnameWithLocale(request.nextUrl.pathname, resolved.tenant, preferredLocale);
     return NextResponse.redirect(destination);
   }
 
-  const siteHomePath = getTenantHomePath(resolved);
+  requestHeaders.set(SITE_LOCALE_HEADER, requestedLocale.explicit ? requestedLocale.locale : preferredLocale);
+
+  const siteHomePath = getTenantHomeRedirectPath(request.nextUrl.pathname, resolved);
   if (siteHomePath) requestHeaders.set(SITE_HOME_HEADER, siteHomePath);
 
   if (resolved.source === "path") return NextResponse.next({ request: { headers: requestHeaders } });

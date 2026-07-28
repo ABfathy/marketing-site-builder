@@ -21,7 +21,7 @@
 
 ## 1.1 Visual fidelity contract
 
-The Atelier reference in `design/figma-design/src/App.tsx` and `design/figma-design/src/index.css` is the source of truth for the Atelier Demo renderer. The host must reproduce the reference composition and measurements before introducing stylistic improvements or alternate layout decisions.
+The Atelier reference in `design/figma-design/src/App.tsx` and `design/figma-design/src/index.css` is the source of truth for the Atelier renderer. The host must reproduce the reference composition and measurements before introducing stylistic improvements or alternate layout decisions.
 
 The current visual acceptance anchors are:
 
@@ -43,24 +43,24 @@ Any deviation from these anchors is a design decision that must be recorded befo
 Local development should use the same host-based shape as production whenever possible:
 
 ```text
-http://atelier-demo.localhost:3000/
-  -> Site: atelier-demo
+http://atelier.localhost:3000/
+  -> Site: atelier
   -> Page path: /
 
-http://atelier-demo.localhost:3000/about
-  -> Site: atelier-demo
+http://atelier.localhost:3000/about
+  -> Site: atelier
   -> Page path: /about
 ```
 
 The `.localhost` hostname is the preferred development shape because it exercises the same tenant-from-host logic as production. A path-based fallback remains available for environments that cannot resolve local wildcard hostnames:
 
 ```text
-http://localhost:3000/atelier-demo
-  -> Site: atelier-demo
+http://localhost:3000/atelier
+  -> Site: atelier
   -> Page path: /
 
-http://localhost:3000/atelier-demo/about
-  -> Site: atelier-demo
+http://localhost:3000/atelier/about
+  -> Site: atelier
   -> Page path: /about
 ```
 
@@ -77,12 +77,12 @@ The frontend must use the same Page path normalization rules as the CMS in both 
 The hostname identifies the Site and the pathname identifies the Page:
 
 ```text
-https://atelier-demo.{ROOT_DOMAIN}/
-  -> Site: atelier-demo
+https://atelier.{ROOT_DOMAIN}/
+  -> Site: atelier
   -> Page path: /
 
-https://atelier-demo.{ROOT_DOMAIN}/about
-  -> Site: atelier-demo
+https://atelier.{ROOT_DOMAIN}/about
+  -> Site: atelier
   -> Page path: /about
 ```
 
@@ -346,8 +346,8 @@ These are the only contract questions that materially affect the first implement
 Recommended and now recorded as the default:
 
 ```text
-atelier-demo.localhost:3000/ -> homepage
-atelier-demo.localhost:3000/about -> /about
+atelier.localhost:3000/ -> homepage
+atelier.localhost:3000/about -> /about
 ```
 
 This exercises the same host-based tenant resolution as production. The path-based form remains a fallback for environments where `.localhost` resolution is unavailable.

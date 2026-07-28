@@ -19,14 +19,14 @@ This starts Strapi on `1337` and Next.js on `3000`. If you need to start them in
 The seeded tenants can be opened with the production-shaped local URL:
 
 ```text
-http://atelier-demo.localhost:3000
-http://meridian-demo.localhost:3000
+http://atelier.localhost:3000
+http://meridian.localhost:3000
 ```
 
 The fallback path shape is also supported:
 
 ```text
-http://localhost:3000/atelier-demo
+http://localhost:3000/atelier
 ```
 
 ## Environment
