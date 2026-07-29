@@ -27,10 +27,12 @@ function joinClasses(...classes: Array<string | false | null | undefined>) {
 }
 
 function renderAccentedHeading(title: string, accentWord?: string | null) {
-  if (!accentWord?.trim()) return title;
-  const escapedWord = accentWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const requestedWord = accentWord?.trim();
+  const fallbackWord = title.trim().split(/\s+/)[0] ?? title;
+  const word = requestedWord || fallbackWord;
+  const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const match = title.match(new RegExp(`(${escapedWord})`, "i"));
-  if (!match || match.index == null) return title;
+  if (!match || match.index == null) return <em>{title}</em>;
   return <>{title.slice(0, match.index)}<em>{match[0]}</em>{title.slice(match.index + match[0].length)}</>;
 }
 

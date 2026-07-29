@@ -1,0 +1,182 @@
+.shell {
+  --editor-canvas-line: rgba(240, 238, 232, .09);
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  background: var(--dashboard-bg);
+}
+
+.toolbar {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--editor-canvas-line);
+  background: color-mix(in srgb, var(--dashboard-surface) 94%, transparent);
+  padding: 8px 14px;
+}
+
+.viewportGroup,
+.zoomGroup {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.viewportGroup {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewportGroup::-webkit-scrollbar {
+  display: none;
+}
+
+.viewportButton,
+.iconButton {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dashboard-muted);
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.viewportButton:hover,
+.iconButton:hover,
+.viewportButtonActive {
+  border-color: var(--dashboard-border-strong);
+  background: var(--dashboard-accent-soft);
+  color: var(--dashboard-fg);
+}
+
+.viewportButton:active,
+.iconButton:active {
+  transform: scale(.96);
+}
+
+.iconButton {
+  width: 36px;
+  padding: 0;
+}
+
+.zoomValue,
+.viewportLabel {
+  min-width: 42px;
+  color: var(--dashboard-muted-strong);
+  font-family: var(--font-dm-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.viewportLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: auto;
+  margin-left: 6px;
+  border-left: 1px solid var(--dashboard-border);
+  padding-left: 12px;
+}
+
+.fitButton {
+  min-height: 36px;
+  margin-left: 3px;
+  color: var(--dashboard-muted-strong);
+}
+
+.viewport {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .025) 25%, transparent 25%) 0 0 / 18px 18px,
+    linear-gradient(315deg, rgba(255, 255, 255, .018) 25%, transparent 25%) 0 0 / 18px 18px,
+    var(--dashboard-bg);
+  padding: 18px 24px 32px;
+  scrollbar-color: var(--dashboard-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.viewport::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.viewport::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--dashboard-border-strong);
+  background-clip: padding-box;
+}
+
+.canvasCaption {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1280px;
+  margin: 0 auto 14px;
+  color: var(--dashboard-muted);
+  font-family: var(--font-dm-mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.canvasCaption span {
+  color: var(--dashboard-muted-strong);
+  letter-spacing: .04em;
+  text-transform: none;
+}
+
+.frameSizer {
+  position: relative;
+  margin: 0 auto;
+}
+
+.frame {
+  transform-origin: top left;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, .28), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .zoomGroup {
+    justify-content: space-between;
+  }
+
+  .viewport {
+    padding: 14px 12px 24px;
+  }
+
+  .canvasCaption {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewportButton,
+  .iconButton {
+    transition-duration: 1ms;
+  }
+}

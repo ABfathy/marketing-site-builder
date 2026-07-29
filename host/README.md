@@ -4,7 +4,7 @@ The host is the public Next.js renderer. Strapi Admin remains the editing surfac
 
 ## Current status
 
-~~The host is still the default Next.js starter.~~ It now renders the CMS-driven Atelier, Meridian, and Signal tenants with their themed Site shells and current Page blocks. The `/organizations` dashboard is browse-only: it lists published Organizations and Sites and links editors to Strapi Admin; it is not yet an authenticated customer dashboard.
+~~The host is still the default Next.js starter.~~ It now renders the CMS-driven Atelier, Meridian, and Signal tenants with their themed Site shells and current Page blocks. The `/` route is a public workspace landing page with links to the Organizations directory and Strapi Admin. Guests can browse `/organizations`, open an organization, and click directly through to a published site without signing in. After signing in, those same organization routes use the authenticated dashboard; private page review, editing, members, and publishing utilities remain protected.
 
 ## Local development
 
@@ -40,10 +40,14 @@ Copy `host/.env.example` to `host/.env.local` for the selected deployment enviro
 | `ROOT_DOMAIN` | unset | Production platform root domain; subdomain routing is enabled when set |
 | `DELIVERY_CACHE_STAGE` | `development` | `development`, `staging`, or `production` cache policy |
 | `DELIVERY_TOKEN_REQUIRED` | `false` | Fail host startup/request validation when no delivery token is configured |
+| `DASHBOARD_SESSION_SECRET` | unset | Required in production to encrypt the dashboard session cookie |
+| `REVALIDATE_SECRET` | unset | Shared secret for CMS-to-host public cache invalidation |
 
 Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. The first newsletter form is intentionally a dummy interaction and does not send email.
 
 When editing an existing Page in Strapi, save the draft first and then publish it from the same document. The Page validation middleware preserves the draft Site relation during both operations; invalid ownership or path data is reported as a validation error.
+
+Dashboard onboarding is invite-only. Owners and admins invite a user from an Organization's People panel; local development logs a one-time invitation URL when Resend is not configured. The dashboard page editor uses structured block fields for page metadata, supported sections, hero slides, and FAQ items while preserving connected CMS relations and media.
 
 ## Fonts and images
 

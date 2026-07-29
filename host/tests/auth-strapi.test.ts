@@ -1,0 +1,51 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getStrapiUser, refreshStrapiSession } from "@/lib/auth/strapi";
+import { STRAPI_REFRESH_COOKIE } from "@/lib/auth/session";
+
+describe("Strapi dashboard auth adapter", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("accepts the direct user object returned by /api/users/me", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: 1,
+      documentId: "owner-document",
+      username: "workspace-owner",
+      email: "owner@example.com",
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getStrapiUser({ accessToken: "access", refreshToken: "refresh", accessExpiresAt: 0 })).resolves.toEqual({
+      id: 1,
+      documentId: "owner-document",
+      username: "workspace-owner",
+      email: "owner@example.com",
+    });
+  });
+
+  it("accepts a successful refresh with a rotated Set-Cookie token", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const rotatedRefresh = "rotated-refresh-token";
+    const accessToken = "header.eyJleHAiOjQwMDAwMDAwMDB9.signature";
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ jwt: accessToken }), {
+      status: 200,
+      headers: {
+        "content-type": "application/json",
+        "set-cookie": `${STRAPI_REFRESH_COOKIE}=${rotatedRefresh}; Path=/; HttpOnly`,
+      },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(refreshStrapiSession({ accessToken: "expired", refreshToken: "previous-refresh-token", accessExpiresAt: 0 })).resolves.toMatchObject({
+      accessToken,
+      refreshToken: rotatedRefresh,
+    });
+    expect(fetchMock).toHaveBeenCalledWith("http://cms.test/api/auth/refresh", expect.objectContaining({
+      method: "POST",
+      headers: expect.objectContaining({ Cookie: `${STRAPI_REFRESH_COOKIE}=previous-refresh-token` }),
+    }));
+  });
+});

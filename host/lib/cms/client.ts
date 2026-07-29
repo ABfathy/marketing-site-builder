@@ -219,7 +219,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
         ? {
             next: {
               revalidate,
-              tags: [`site:${siteSlug}`, `site:${siteSlug}:${locale}`, `site-page:${siteSlug}:${locale}:${normalizedPath}`],
+              tags: getDeliveryCacheTags(siteSlug, normalizedPath, locale),
             },
           }
         : { cache: "no-store" }),
@@ -274,3 +274,8 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
 
   return normalizeMediaUrls(data as DeliveryData, cmsUrl);
 });
+
+export function getDeliveryCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return [`site:${siteSlug}`, `site:${siteSlug}:${locale}`, `site-page:${siteSlug}:${locale}:${normalizedPath}`];
+}

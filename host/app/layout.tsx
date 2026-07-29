@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { DM_Mono, DM_Sans, Inter, Manrope, Outfit, Playfair_Display, Syne } from "next/font/google";
 import { DEFAULT_LOCALE, SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";
 import "./globals.css";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -70,7 +71,7 @@ export default async function RootLayout({
       className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}
     >
       <body>
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
   );

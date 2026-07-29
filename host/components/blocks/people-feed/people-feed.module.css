@@ -185,7 +185,7 @@
 .presentationTechnical {
   --section-heading-color: var(--site-text);
   --section-description-color: var(--site-muted);
-  --image-outline: rgba(255, 255, 255, .1);
+  --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
   background: var(--site-surface);
   color: var(--site-text);
 }
@@ -323,7 +323,7 @@
 }
 
 .presentationAccented {
-  --image-outline: rgba(255, 255, 255, .1);
+  --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
   background: var(--site-text);
 }
 

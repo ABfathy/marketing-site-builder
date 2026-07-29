@@ -1,9 +1,9 @@
 # Marketing Site Builder System Specification
 
-**Status:** Draft for implementation planning  
-**Version:** 0.1  
-**Date:** 2026-07-20  
-**Scope:** Frontend build after the starter CMS foundation  
+**Status:** Implementation plan with customer-platform slice in progress
+**Version:** 0.2
+**Date:** 2026-07-29
+**Scope:** Multi-tenant public renderer plus authenticated customer dashboard
 
 ## 1. Executive summary
 
@@ -21,7 +21,8 @@ One Next.js host application
   - shared page renderer
   - theme and site shell
   - public cache
-  - draft preview
+  - authenticated dashboard BFF
+  - private draft preview and editing
         |
         v
 One Strapi CMS
@@ -52,7 +53,7 @@ The supplied architecture plan is approved as the target direction. It correctly
 - tenant resolution from the hostname for independent-looking websites;
 - page identity scoped to a Site, not globally by page name;
 - Strapi Draft & Publish rather than manually duplicated draft and published entities;
-- Next.js draft mode for editor preview;
+- private authenticated dashboard rendering for editor preview;
 - on-demand cached rendering instead of rebuilding every tenant on each deployment;
 - webhook-driven cache invalidation after publish.
 
@@ -63,10 +64,10 @@ The plan needs the following corrections before implementation:
 | Page identity | Pages use `path`, not `slug`. Custom validation normalizes paths and rejects duplicates per Site. | Keep `path` as the routing contract. `/` is the only homepage path. |
 | Site identity | Site has a globally unique `slug` and one unique `domain` string. | Use `slug` as the platform tenant key for the first frontend milestone. Evolve domain storage before supporting multiple custom domains. |
 | Delivery API | ~~Public CRUD routes exist and are draft-protected, but there is no host-aware delivery endpoint.~~ The dedicated published delivery boundary is implemented; broad public CRUD remains restricted. | Keep public rendering behind the dedicated boundary and out of client-visible secrets. |
-| Tenant security | Content records relate to a Site, and delivery filters cross-Site relations; membership authorization is not implemented. | Treat Site scoping as a mandatory rule in every delivery and dashboard query. Add membership authorization before exposing customer dashboard workflows. |
-| Frontend | ~~`host/` is still the default Next.js starter and has no test runner.~~ The CMS-driven renderer, three seeded themes, current blocks, and browse-only dashboard are implemented. | Continue with preview, revalidation, production hardening, then authenticated dashboard workflows. |
-| Preview | The CMS blocks unauthenticated draft queries, but there is no preview entry route or frontend Draft Mode flow. | Implement a server-only preview boundary with validated destinations. Start with a protected preview secret; upgrade to user/session authorization with the dashboard. |
-| Cache invalidation | No webhook contract or Next.js cache tags exist yet. | Define the event payload and tag policy before implementing publish integration. |
+| Tenant security | Content records relate to a Site, delivery filters cross-Site relations, and dashboard Membership authorization is implemented. | Treat Site scoping as mandatory in every delivery and dashboard query; add hostile cross-Site relation fixtures before production. |
+| Frontend | ~~`host/` is still the default Next.js starter and has no test runner.~~ The CMS-driven renderer, three seeded themes, current blocks, and authenticated customer dashboard are implemented. | Continue with production hardening and richer dashboard editing controls. |
+| Preview | Dashboard editors receive a private draft render through an authenticated, no-store endpoint; viewers are denied. | Keep draft preview behind the dashboard session and do not add a public draft query. |
+| Cache invalidation | The host exposes a signed tag revalidation route and CMS page publish/unpublish calls it. | Add broader Site/related-content event coverage and operational replay before production. |
 | Content model | The PDF and schemas already cover the first marketing page blocks, articles, authors, categories, and events. | Preserve the existing model unless an implementation task identifies a concrete contract gap. |
 
 ## 3. Goals and non-goals
@@ -86,17 +87,17 @@ The plan needs the following corrections before implementation:
 
 ### 3.2 First release content workflow
 
-The first release is CMS-driven and does not include a separate dashboard:
+The public renderer remains CMS-driven, while customer editing happens in the authenticated dashboard:
 
 ```text
-Editor
-  -> Strapi Admin
+Viewer / Editor / Admin / Owner
+  -> Customer dashboard
     -> Site/Page/theme/SEO/CTA/content data
       -> Draft or Publish
         -> Next.js preview or public renderer
 ```
 
-The frontend is responsible for accepting and rendering the data that the CMS already defines. It is not responsible for creating or editing content yet.
+Strapi Admin remains an internal maintenance surface. The customer dashboard is responsible for authenticated organization selection, page editing, draft preview, and publish/unpublish controls; the CMS remains the source of truth for content state and authorization data.
 
 The first public scope is:
 
@@ -115,12 +116,11 @@ When a new body field, section, CTA property, or content type is needed, the wor
 4. add fixture and acceptance tests;
 5. publish through Strapi Admin.
 
-The dashboard, customer-facing mutations, invitations, roles, and billing are later work.
+Media selection, Site-level theme/navigation/footer editing, billing, and richer block controls are later work.
 
 ### 3.3 Deferred goals
 
-- Full customer dashboard and page editing UI.
-- Organization membership, invitations, roles, billing, and usage limits.
+- Billing, usage limits, and richer customer dashboard editing controls.
 - Multiple custom domains per Site and automated domain verification.
 - Full article detail, category, author, and event route experiences if the first release only needs feeds.
 - Template marketplace, reusable page templates, revisions beyond Strapi's document state, scheduled publishing, and localization.
@@ -190,10 +190,10 @@ The root package is an orchestration layer, not an npm workspaces package. `cms/
 - ~~Next.js page routing for tenant pages.~~ Implemented for homepage and nested Page paths.
 - ~~Page block React components.~~ Implemented for the current Hero, Article Feed, Event Feed, People Feed, Image Banner, FAQ, and Newsletter blocks.
 - ~~Site theme application and metadata generation.~~ Implemented for the Atelier, Meridian, Signal, and safe custom fallback themes, plus SEO/canonical metadata.
-- Preview enable/disable route handlers. Still pending.
-- Publish webhook and cache invalidation. Still pending.
+- Preview enable/disable cookie route handlers remain pending; dashboard private preview is implemented.
+- Signed page publish/unpublish revalidation is implemented; broader Site/related-content event coverage remains pending.
 - Custom domain records and verification. Still pending.
-- Customer membership and dashboard authorization. The current dashboard is browse-only; membership and authorization are still pending.
+- Customer membership and dashboard authorization. The first authenticated role-aware dashboard slice is implemented; richer editing and hardening remain.
 - ~~Automated tests. The repository currently has no configured test runner.~~ Vitest and Playwright are configured, with CMS-backed M1/M2 verification scripts.
 
 ## 6. Target architecture
@@ -203,9 +203,9 @@ The root package is an orchestration layer, not an npm workspaces package. `cms/
 ```mermaid
 flowchart TD
   Visitor[Public visitor] --> DNS[DNS / hosting]
-  Editor[Editor] --> Preview[Preview entry]
+  Dashboard[Customer dashboard] --> Host[One Next.js host]
   DNS --> Host[One Next.js host]
-  Preview --> Host
+  Dashboard --> Host
   Host --> Resolve[Normalize host and resolve Site]
   Resolve --> Fetch[Fetch published or draft render data]
   Fetch --> CMS[One Strapi CMS]
@@ -236,9 +236,9 @@ flowchart TD
 - Enforce content validation and Draft & Publish state.
 - Resolve or accept a Site identity for server-side delivery.
 - Enforce Site scope in custom delivery queries.
-- Protect draft delivery behind a server-only credential and/or authenticated user.
-- Emit publish/update events to the host.
-- Manage internal administration until a custom dashboard exists.
+- Protect draft delivery behind authenticated dashboard membership checks.
+- Notify the host revalidation endpoint after dashboard publish/unpublish mutations.
+- Manage internal administration and schema/content maintenance through Strapi Admin.
 
 #### DNS and hosting responsibilities
 
@@ -806,7 +806,7 @@ Site-wide invalidation is acceptable for the first milestone if it is observable
 | --- | --- | --- | --- |
 | Visitor | Published for resolved Site | No | No |
 | Preview editor | Published and authorized draft | Authorized Sites only | Not through public renderer |
-| Dashboard user | Published and authorized private data | According to role | According to Organization membership |
+| Dashboard user | Published and authorized private data | Viewer: published only; Editor/Admin/Owner: authorized drafts | According to Organization membership and role |
 | Strapi administrator | CMS-controlled | CMS-controlled | Internal/admin policy |
 
 ### 13.2 Dashboard authorization target
@@ -821,11 +821,17 @@ User
         -> Page/content
 ```
 
-Recommended initial roles:
+Implemented initial roles:
 
 ```text
 owner | admin | editor | viewer
 ```
+
+The current role contract is:
+
+- Viewer: read published content inside the dashboard only.
+- Editor: read and modify drafts, preview drafts, publish, and unpublish.
+- Admin/Owner: all Editor permissions plus Organization membership management; Owner is the highest membership authority.
 
 Authorization checks must derive the Organization from the requested resource and compare it with the authenticated user's membership. Never trust an `organizationId` supplied by the browser as proof of access.
 
@@ -851,6 +857,10 @@ STRAPI_PREVIEW_TOKEN
 STRAPI_PREVIEW_SECRET
 STRAPI_WEBHOOK_SECRET
 ROOT_DOMAIN
+DASHBOARD_SESSION_SECRET
+RESEND_API_KEY
+HOST_REVALIDATE_URL
+REVALIDATE_SECRET
 ```
 
 Names can change, but the separation of public delivery, preview, and webhook credentials must remain.

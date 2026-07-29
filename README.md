@@ -12,7 +12,8 @@ The root `package.json` is a thin orchestration layer (not an npm-workspaces mon
 - ~~M1 published delivery slice~~ — complete for the three seeded tenants: Site-scoped published delivery, local subdomain/path routing, safe 404s, and CMS/host tests are implemented.
 - ~~M2 renderer implementation~~ — complete for the Atelier, Meridian, and Signal themes, all current Page blocks, Site shell, metadata, responsive layouts, and committed visual baselines.
 - M2 acceptance hardening remains: broader accessibility/security coverage and a clean end-to-end verification run.
-- The dashboard is a browse-only organization/Site directory that links to Strapi Admin; authentication, memberships, page mutations, preview, revalidation webhooks, and custom domains remain future work.
+- The authenticated customer dashboard foundation is implemented: Strapi Users & Permissions login/invitations, Organization memberships, Viewer/Editor/Admin/Owner authorization, published/draft views, draft editing, publish/unpublish, audit events, and signed public-cache revalidation.
+- Production hardening remains for deployment secrets, email delivery, database migration, observability, and custom domains.
 
 ## Getting started
 
@@ -39,6 +40,14 @@ Optionally, seed the CMS with marketing content:
 npm run seed
 ```
 
+For local dashboard smoke users, set a local-only password and run:
+
+```bash
+DASHBOARD_SEED_PASSWORD='change-me-locally' npm run seed:dashboard
+```
+
+The seeded accounts are `owner@example.com`, `admin@example.com`, `editor@example.com`, and `viewer@example.com`. In production, use real invited accounts and configure `DASHBOARD_SESSION_SECRET`, `RESEND_API_KEY`, `HOST_REVALIDATE_URL`, and `REVALIDATE_SECRET` instead of the local seed flow.
+
 ## Scripts
 
 Run these from the repository root:
@@ -53,5 +62,6 @@ Run these from the repository root:
 | `npm run start` | Run both in production mode |
 | `npm run lint` | Lint `host/` |
 | `npm run seed` | Seed the CMS with marketing content |
+| `npm run seed:dashboard` | Seed local owner/editor/viewer dashboard accounts (requires `DASHBOARD_SEED_PASSWORD`) |
 
 > Running `npm install` at the root only installs the orchestration tooling (`concurrently`); use `npm run setup` to install the subprojects. You can also work inside `cms/` or `host/` directly with their own npm scripts.

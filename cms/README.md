@@ -2,7 +2,9 @@
 
 ## Project status
 
-~~This project is only the generated Strapi starter.~~ The CMS now contains the Organization/Site/Page model, Site-scoped Articles/Authors/Categories/Events, marketing fixtures for Atelier/Meridian/Signal, the published delivery boundary, draft/publish validation, and restricted broad public CRUD permissions. Preview and publish-webhook flows are not implemented yet.
+~~This project is only the generated Strapi starter.~~ The CMS now contains the Organization/Site/Page model, Site-scoped Articles/Authors/Categories/Events, marketing fixtures for Atelier/Meridian/Signal, the published delivery boundary, draft/publish validation, restricted broad public CRUD permissions, and the authenticated dashboard API. Users & Permissions provides login and invite acceptance; Membership records provide Organization-scoped Viewer/Editor/Admin/Owner authorization.
+
+For local dashboard accounts, run `DASHBOARD_SEED_PASSWORD='change-me-locally' npm run seed:dashboard` after the marketing seed. Production invitations require `RESEND_API_KEY`, `RESEND_FROM`, and `DASHBOARD_BASE_URL`; production publish invalidation requires `HOST_REVALIDATE_URL` and `REVALIDATE_SECRET`.
 
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 

@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { PublicCatalogShell } from "@/components/dashboard/public-catalog-shell";
+import { getOptionalDashboardUser } from "@/lib/dashboard/client";
+import { EDITOR_ROUTE_HEADER } from "@/lib/dashboard/routing";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell>{children}</DashboardShell>;
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  const requestHeaders = await headers();
+  if (requestHeaders.get(EDITOR_ROUTE_HEADER) === "true") {
+    return <div dir="ltr" data-dashboard-theme="dark" data-editor-shell="true" className="dashboard-theme dashboard-editor-route">{children}</div>;
+  }
+
+  const user = await getOptionalDashboardUser();
+  return user ? <DashboardShell user={user}>{children}</DashboardShell> : <PublicCatalogShell>{children}</PublicCatalogShell>;
 }

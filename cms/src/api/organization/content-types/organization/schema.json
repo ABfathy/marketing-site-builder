@@ -29,6 +29,24 @@
       "relation": "oneToMany",
       "target": "api::site.site",
       "mappedBy": "organization"
+    },
+    "memberships": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::membership.membership",
+      "mappedBy": "organization"
+    },
+    "invitations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::invitation.invitation",
+      "mappedBy": "organization"
+    },
+    "auditEvents": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::audit-event.audit-event",
+      "mappedBy": "organization"
     }
   }
 }

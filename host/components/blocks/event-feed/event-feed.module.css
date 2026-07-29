@@ -139,6 +139,49 @@
   color: var(--site-muted);
 }
 
+.presentationTechnical .row {
+  grid-template-columns: 72px 2px minmax(0, 1fr) auto auto;
+  gap: 24px;
+  padding-block: 24px;
+  border-bottom-width: 2px;
+}
+
+.presentationTechnical .date strong {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -.08em;
+}
+
+.presentationTechnical .divider {
+  width: 2px;
+  height: 56px;
+  background: var(--site-primary);
+}
+
+.presentationTechnical .type,
+.presentationTechnical .register {
+  font-family: var(--site-label-font), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.presentationTechnical .register {
+  padding: 8px 12px;
+  border-radius: var(--site-button-radius, var(--site-radius));
+  background: var(--site-primary);
+  color: var(--site-surface);
+}
+
+.presentationTechnical .register a {
+  color: inherit;
+}
+
+.presentationTechnical .row:hover {
+  background: var(--site-surface-alt);
+}
+
 .presentationAccented .event-list-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

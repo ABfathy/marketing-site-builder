@@ -37,11 +37,11 @@
 }
 
 .light .overlay {
-  background: linear-gradient(to right, color-mix(in srgb, #fff 88%, transparent) 0%, color-mix(in srgb, #fff 52%, transparent) 55%, transparent 100%);
+  background: linear-gradient(to right, color-mix(in srgb, var(--site-surface) 88%, transparent) 0%, color-mix(in srgb, var(--site-surface) 52%, transparent) 55%, transparent 100%);
 }
 
 :global([dir="rtl"]) .light .overlay {
-  background: linear-gradient(to left, color-mix(in srgb, #fff 88%, transparent) 0%, color-mix(in srgb, #fff 52%, transparent) 55%, transparent 100%);
+  background: linear-gradient(to left, color-mix(in srgb, var(--site-surface) 88%, transparent) 0%, color-mix(in srgb, var(--site-surface) 52%, transparent) 55%, transparent 100%);
 }
 
 .light .content h2 {
@@ -85,10 +85,17 @@
 }
 
 .link {
-  padding: 12px 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 18px 28px;
   border-radius: 999px;
   background: var(--site-primary);
   color: var(--site-bg);
+  font-family: var(--site-label-font, var(--font-dm-sans)), Tahoma, "Noto Sans Arabic", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .link:hover {
@@ -98,6 +105,7 @@
 }
 
 .link::after {
+  margin-inline-start: .55em;
   content: "→";
 }
 
@@ -124,6 +132,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  top: 28px;
+  inset-inline-end: 32px;
+  width: 96px;
+  height: 96px;
+  border: 1px solid color-mix(in srgb, var(--site-surface) 55%, transparent);
+  border-radius: var(--site-card-radius, var(--site-radius));
   color: var(--site-bg);
   font-family: var(--site-label-font), monospace;
   font-size: 11px;
@@ -133,14 +147,14 @@
 
 :global(.image-banner-pattern-grid) .pattern {
   opacity: .23;
-  background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--site-surface) 70%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
   mask-image: linear-gradient(90deg, #000, transparent 75%);
 }
 
 :global(.image-banner-pattern-rings) .pattern {
   opacity: .3;
-  background: radial-gradient(circle at 78% 50%, transparent 0 22%, rgba(255, 255, 255, .55) 22.3% 22.6%, transparent 23%), radial-gradient(circle at 78% 50%, transparent 0 38%, rgba(255, 255, 255, .45) 38.3% 38.6%, transparent 39%);
+  background: radial-gradient(circle at 78% 50%, transparent 0 22%, color-mix(in srgb, var(--site-surface) 55%, transparent) 22.3% 22.6%, transparent 23%), radial-gradient(circle at 78% 50%, transparent 0 38%, color-mix(in srgb, var(--site-surface) 45%, transparent) 38.3% 38.6%, transparent 39%);
 }
 
 .presentationTechnical {
@@ -165,9 +179,12 @@
   opacity: .1;
 }
 
-.presentationTechnical .overlay,
 .presentationTechnical .pattern {
-  display: none;
+  opacity: .14;
+}
+
+.presentationTechnical .overlay {
+  opacity: .28;
 }
 
 .presentationTechnical .content {
@@ -215,15 +232,8 @@
   mix-blend-mode: multiply;
 }
 
-.presentationAccented .overlay {
-  display: none;
-}
-
 .presentationAccented .pattern {
   opacity: .23;
-  background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(90deg, #000, transparent 75%);
 }
 
 :global([dir="rtl"]) .presentationAccented .pattern,
@@ -254,13 +264,12 @@
 .presentationAccented .description {
   max-width: 410px;
   margin-bottom: 28px;
-  color: color-mix(in srgb, #fff 72%, transparent);
+  color: color-mix(in srgb, var(--site-surface) 72%, transparent);
   font-size: 14px;
 }
 
 .presentationAccented .link {
   align-self: flex-start;
-  padding: 14px 20px;
   border-radius: 999px;
   background: var(--site-secondary);
   color: var(--site-text);
@@ -270,7 +279,7 @@
 
 .presentationAccented .link:hover {
   background: var(--site-text);
-  color: #fff;
+  color: var(--site-surface);
 }
 
 .presentationAccented .floatingBadge {
@@ -278,9 +287,9 @@
   inset-inline-end: 8%;
   width: 130px;
   height: 130px;
-  border: 1px solid rgba(255, 255, 255, .45);
+  border: 1px solid color-mix(in srgb, var(--site-surface) 45%, transparent);
   border-radius: 50%;
-  color: #fff;
+  color: var(--site-surface);
   transform: rotate(12deg);
   white-space: pre-line;
 }
@@ -299,11 +308,6 @@
 
 .report .image {
   opacity: .1;
-}
-
-.report .overlay,
-.report .pattern {
-  display: none;
 }
 
 .report .content {
@@ -330,15 +334,8 @@
   mix-blend-mode: multiply;
 }
 
-.fieldGuide .overlay {
-  display: none;
-}
-
 .fieldGuide .pattern {
   opacity: .23;
-  background-image: radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(90deg, #000, transparent 75%);
 }
 
 .fieldGuide .content {
@@ -362,9 +359,9 @@
   inset-inline-end: 8%;
   width: 130px;
   height: 130px;
-  border: 1px solid rgba(255, 255, 255, .45);
+  border: 1px solid color-mix(in srgb, var(--site-surface) 45%, transparent);
   border-radius: 50%;
-  color: #fff;
+  color: var(--site-surface);
   transform: rotate(12deg);
   white-space: pre-line;
 }

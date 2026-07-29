@@ -640,3 +640,13 @@
   padding-left: 12px;
   padding-right: 22px;
 }
+
+/* Dashboard previews own their containing card; never pin this nav to the viewport. */
+.preview {
+  position: sticky;
+  top: 0;
+  right: auto;
+  left: auto;
+  width: 100%;
+  transform: none;
+}

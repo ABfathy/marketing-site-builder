@@ -1,6 +1,6 @@
 # Implementation Contract Freeze
 
-**Status:** In progress - product choices confirmed, technical details awaiting final confirmation
+**Status:** In progress - product and dashboard authorization choices confirmed; production hosting details remain open
 **Date:** 2026-07-20
 **Purpose:** Freeze the contracts needed before implementing the first published tenant-rendering slice.
 
@@ -11,8 +11,10 @@
 | Initial tenant URL | Platform subdomains in production-like environments. |
 | Local development | Path-based tenant fallback. |
 | Public content state | Published content only. |
-| Editing surface | Strapi Admin only. |
-| Customer dashboard | Deferred. |
+| Editing surface | Authenticated customer dashboard for customer workflows; Strapi Admin remains internal CMS maintenance. |
+| Customer dashboard | Invite-only dashboard with Organization-scoped memberships, published/draft views, draft editing, preview, and publish/unpublish. |
+| Auth provider | Strapi Users & Permissions with a server-side Next.js session bridge. |
+| Role matrix | Viewer reads published dashboard content; Editor can read/modify/preview drafts and publish/unpublish; Admin/Owner add management permissions. |
 | First content scope | CMS-driven tenant Pages, Site shell, themes, SEO, media, existing blocks, and CTAs. |
 | Newsletter | Dummy/presentation-only CTA. |
 | Test stack | Vitest for unit/integration/component tests and Playwright for browser E2E. |
@@ -416,5 +418,4 @@ design reference
 ```
 
 Design files should be referenced by name from the relevant implementation task or decision when a design requires a new block, field, variant, or interaction.
-
 

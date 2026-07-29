@@ -342,6 +342,49 @@
   text-align: center;
 }
 
+/* Full-width CTAs need more breathing room for the English editorial lockup. */
+.fullWidth .copy {
+  padding-block: clamp(112px, 12vw, 168px);
+  padding-inline: clamp(32px, 8vw, 120px);
+}
+
+.fullWidth .copy h2 {
+  max-width: 860px;
+  letter-spacing: -.045em;
+  line-height: .98;
+}
+
+.fullWidth .description {
+  max-width: 560px;
+  margin-bottom: 40px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.fullWidth .form {
+  max-width: 560px;
+}
+
+.fullWidth .form input,
+.fullWidth .form button {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.fullWidth .form input {
+  padding: 14px 18px;
+}
+
+.fullWidth .form button {
+  padding: 14px 28px;
+}
+
+.fullWidth .note {
+  max-width: 560px;
+  margin-top: 16px;
+  line-height: 1.7;
+}
+
 @media (max-width: 640px) {
   .grid {
     display: block;

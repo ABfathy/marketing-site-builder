@@ -114,6 +114,30 @@
   transform: translateY(0);
 }
 
+.presentationTechnical .question {
+  padding-block: 20px;
+  padding-inline-start: 18px;
+  border-inline-start: 3px solid var(--site-primary);
+  font-family: var(--site-label-font), monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.presentationTechnical .plus {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius-sm);
+  background: var(--site-surface-alt);
+  font-family: var(--site-label-font), monospace;
+  font-size: 18px;
+}
+
+.presentationTechnical .answer {
+  padding-inline-start: 21px;
+}
+
 .presentationAccented .question {
   font-family: var(--site-heading-font), sans-serif;
   font-weight: 700;

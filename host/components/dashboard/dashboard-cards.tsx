@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { getSitePublicUrl } from "@/lib/cms/client";
 import type { CmsDashboardSite, CmsOrganization } from "@/lib/cms/types";
+import type { DashboardOrganization } from "@/lib/dashboard/client";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { Card } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icon";
+import { ChevronRight, Globe2, Layers3 } from "lucide-react";
 
 function initials(name: string) {
   return name
@@ -16,13 +18,13 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function OrganizationCard({ organization }: { organization: CmsOrganization }) {
+export function OrganizationCard({ organization }: { organization: CmsOrganization | DashboardOrganization }) {
   return (
     <Link href={`/organizations/${organization.slug}`} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">
       <Card className="h-full p-6 transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="flex items-start justify-between gap-4">
           <div className="grid size-12 place-items-center rounded-2xl border border-[var(--dashboard-border-strong)] bg-[var(--dashboard-accent-soft)] text-sm font-bold tracking-[-0.04em] text-[var(--dashboard-accent)]">{initials(organization.name)}</div>
-          <Icon name="chevron-right" size={17} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+          <ChevronRight size={17} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
         </div>
         <div className="mt-8">
           <h2 className="text-lg font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{organization.name}</h2>
@@ -30,7 +32,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
         </div>
         <div className="mt-8 flex items-center justify-between border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.16em]">
           <span className="text-[var(--dashboard-muted-strong)]">{organization.siteCount} {organization.siteCount === 1 ? "site" : "sites"}</span>
-          <Icon name="chevron-right" size={14} className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
+          <ChevronRight size={14} className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
         </div>
       </Card>
     </Link>
@@ -66,16 +68,17 @@ function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
         <div>
           <p className="max-w-[14ch] text-2xl font-bold leading-none tracking-[-0.06em] text-[var(--site-text)]">{initials(site.name)}</p>
         </div>
-        <Icon name="globe" size={17} className="text-[var(--site-primary)]" />
+        <Globe2 size={17} className="text-[var(--site-primary)]" />
       </div>
     </div>
   );
 }
 
-export function SiteCard({ site, organizationSlug }: { site: CmsDashboardSite; organizationSlug: string }) {
+export function SiteCard({ site, organizationSlug, publicView = false }: { site: CmsDashboardSite; organizationSlug: string; publicView?: boolean }) {
   const displayTarget = site.domain?.trim() || `/${site.slug}`;
-  return (
-    <Link href={`/organizations/${organizationSlug}/sites/${site.slug}`} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">
+  const href = publicView ? getSitePublicUrl(site) : `/organizations/${organizationSlug}/sites/${site.slug}`;
+  const external = publicView && href.startsWith("http");
+  const content = (
       <Card className="h-full overflow-hidden transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="relative overflow-hidden border-b border-[var(--dashboard-border)]">
           {site.logo?.url ? (
@@ -93,14 +96,14 @@ export function SiteCard({ site, organizationSlug }: { site: CmsDashboardSite; o
               <h2 className="truncate text-base font-bold tracking-[-0.03em] text-[var(--dashboard-fg)]">{site.name}</h2>
               {site.siteDescription ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--dashboard-muted)]">{site.siteDescription}</p> : null}
             </div>
-            <Icon name="chevron-right" size={17} className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+            <ChevronRight size={17} className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted-strong)]">
-            <span className="inline-flex items-center gap-1.5"><Icon name="globe" size={12} />{displayTarget}</span>
-            <span className="inline-flex items-center gap-1.5"><Icon name="layers" size={12} />{site.pageCount} {site.pageCount === 1 ? "page" : "pages"}</span>
+            <span className="inline-flex items-center gap-1.5"><Globe2 size={12} />{displayTarget}</span>
+            <span className="inline-flex items-center gap-1.5"><Layers3 size={12} />{site.pageCount} {site.pageCount === 1 ? "page" : "pages"}</span>
           </div>
         </div>
       </Card>
-    </Link>
   );
+  return external ? <a href={href} target="_blank" rel="noreferrer" className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</a> : <Link href={href} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</Link>;
 }

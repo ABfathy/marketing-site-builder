@@ -38,6 +38,12 @@ describe("tenant request resolution", () => {
     expect(resolveTenantRequest("localhost:3000", "/organizations/marketing-concepts/sites", "example.com")).toBeNull();
   });
 
+  it("keeps authentication paths out of tenant rewrites", () => {
+    expect(resolveTenantRequest("localhost:3000", "/login", "example.com")).toBeNull();
+    expect(resolveTenantRequest("atelier.localhost:3000", "/login", "example.com")).toBeNull();
+    expect(resolveTenantRequest("atelier.example.com", "/invite/accept", "example.com")).toBeNull();
+  });
+
   it("does not rewrite the dashboard production subdomain as a tenant", () => {
     expect(resolveTenantRequest("dashboard.example.com", "/organizations", "example.com")).toBeNull();
     expect(resolveTenantRequest("dashboard.localhost:3000", "/organizations", "example.com")).toBeNull();

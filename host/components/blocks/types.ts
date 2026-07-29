@@ -9,6 +9,7 @@ export type BlockRenderContext = {
   blockIndex: number;
   locale?: SiteLocale;
   siteRootPath?: string;
+  editor?: boolean;
 };
 
 export type BlockRenderProps = {

@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Card } from "@/components/ui/card";
+import { DashboardPageHeader } from "@/components/dashboard/dashboard-shell";
+import { ExternalLink, Layers3, PanelLeft } from "lucide-react";
+import type { DashboardPageRender, DashboardPageSummary } from "@/lib/dashboard/client";
+import { SitePage } from "@/components/site/site-page";
+import { pathnameWithLocale } from "@/lib/site/locale";
+
+export function PageDetailView({ organizationSlug, siteSlug, page, render }: { organizationSlug: string; siteSlug: string; page: DashboardPageSummary; render: DashboardPageRender | null }) {
+  const hasView = page.hasPublished;
+  const canEdit = page.role !== "viewer" && page.hasDraft;
+  return (
+    <div className="flex-1 py-10 sm:py-14">
+      <Breadcrumb items={[{ label: "Overview", href: "/organizations" }, { label: "Organizations", href: "/organizations" }, { label: siteSlug, href: `/organizations/${organizationSlug}/sites/${siteSlug}` }, { label: page.title }]} />
+      <div className="mt-8"><DashboardPageHeader title={page.title} description={`${page.path} · ${page.pageType ?? "landing"}`} /></div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-2"><span className="inline-flex min-h-6 items-center rounded-full border border-[var(--dashboard-success)]/30 bg-[var(--dashboard-success)]/10 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--dashboard-success)]">Published</span><span className="text-xs text-[var(--dashboard-muted)]">This is the public version.</span></div><div className="flex items-center gap-2">{page.hasPublished ? <Link href={pathnameWithLocale(`/${siteSlug}${page.path === "/" ? "" : page.path}`, siteSlug, "en")} target="_blank" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--dashboard-border-strong)] px-4 text-sm font-semibold text-[var(--dashboard-muted-strong)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--dashboard-surface-soft)] hover:text-[var(--dashboard-fg)] active:scale-[0.96]"><ExternalLink size={15} />Open published</Link> : null}{canEdit ? <Link href={`/organizations/${organizationSlug}/sites/${siteSlug}/pages/${page.documentId}/edit`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--dashboard-action)] px-4 text-sm font-semibold text-[var(--dashboard-action-ink)] transition-[background-color,transform] duration-200 hover:bg-[var(--dashboard-action-hover)] active:scale-[0.96]"><PanelLeft size={15} />Edit draft</Link> : null}</div></div>
+      <Card className="mt-6 overflow-hidden p-2 sm:p-3">
+        {hasView && render ? <div className="overflow-hidden rounded-[18px] border border-[var(--dashboard-border)] bg-white"><SitePage data={render} siteRootPath="" preview /></div> : <div className="grid min-h-64 place-items-center p-10 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[var(--dashboard-accent-soft)] text-[var(--dashboard-accent)]"><Layers3 size={20} /></span><p className="mt-4 text-sm font-semibold">This page is not published.</p><p className="mt-2 max-w-sm text-sm leading-6 text-[var(--dashboard-muted)]">Publish this Page when it is ready for visitors.</p></div>}
+      </Card>
+    </div>
+  );
+}

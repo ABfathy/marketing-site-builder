@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "memberships",
+  "info": {
+    "singularName": "membership",
+    "pluralName": "memberships",
+    "displayName": "Membership",
+    "description": "A user's access to an Organization"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "required": true
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization",
+      "inversedBy": "memberships",
+      "required": true
+    },
+    "role": {
+      "type": "enumeration",
+      "enum": ["owner", "admin", "editor", "viewer"],
+      "default": "viewer",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["active", "revoked"],
+      "default": "active",
+      "required": true
+    }
+  }
+}

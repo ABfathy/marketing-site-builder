@@ -22,11 +22,19 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
           {section.eyebrow ? <p className={`${sharedStyles.eyebrow} eyebrow`}>{section.eyebrow}</p> : null}
           <h2>{section.heading}</h2>
           {section.description ? <p className={styles.description}>{section.description}</p> : null}
-          <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`} aria-live="polite">
-            <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>{labels.emailAddress}</label>
-            <input id={`newsletter-email-${context.blockIndex}`} name="email" type="email" required dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
-            <button type="submit">{submitted ? section.successMessage ?? labels.onList : section.buttonLabel ?? labels.subscribe}</button>
-          </form>
+          {context.editor ? (
+            <div className={`${styles.form} newsletter-form`} aria-hidden="true">
+              <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>{labels.emailAddress}</label>
+              <input id={`newsletter-email-${context.blockIndex}`} name="email" type="email" readOnly tabIndex={-1} dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
+              <button type="button" tabIndex={-1} disabled>{section.buttonLabel ?? labels.subscribe}</button>
+            </div>
+          ) : (
+            <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }} className={`${styles.form} newsletter-form`} aria-live="polite">
+              <label className="sr-only" htmlFor={`newsletter-email-${context.blockIndex}`}>{labels.emailAddress}</label>
+              <input id={`newsletter-email-${context.blockIndex}`} name="email" type="email" required dir="ltr" autoComplete="email" placeholder={section.emailPlaceholder ?? labels.emailPlaceholder} />
+              <button type="submit">{submitted ? section.successMessage ?? labels.onList : section.buttonLabel ?? labels.subscribe}</button>
+            </form>
+          )}
           <p className={`${styles.note} newsletter-note`}>{section.privacyText ?? labels.privacy}</p>
         </div>
         {section.quote?.body ? (

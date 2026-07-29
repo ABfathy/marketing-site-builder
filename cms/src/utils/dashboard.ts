@@ -1,0 +1,253 @@
+import { randomBytes, createHash } from 'node:crypto';
+import type { Core } from '@strapi/strapi';
+import {
+  PAGE_POPULATE,
+  SITE_POPULATE,
+  pageResponse,
+  sanitizeDocument,
+  siteResponse,
+} from '../api/page/controllers/page';
+
+export const ORGANIZATION_UID = 'api::organization.organization';
+export const SITE_UID = 'api::site.site';
+export const PAGE_UID = 'api::page.page';
+export const MEMBERSHIP_UID = 'api::membership.membership';
+export const INVITATION_UID = 'api::invitation.invitation';
+export const AUDIT_EVENT_UID = 'api::audit-event.audit-event';
+
+export const DASHBOARD_ROLES = ['owner', 'admin', 'editor', 'viewer'] as const;
+export type DashboardRole = (typeof DASHBOARD_ROLES)[number];
+export type DashboardMutationRole = Exclude<DashboardRole, 'viewer'>;
+
+export function normalizePath(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') return '/';
+  let path = value.trim();
+  if (!path.startsWith('/')) path = `/${path}`;
+  if (path.length > 1) path = path.replace(/\/+$/, '');
+  return path;
+}
+
+export function normalizeLocale(value: unknown): 'en' | 'ar' {
+  return value === 'ar' ? 'ar' : 'en';
+}
+
+export function userId(ctx: any): number | null {
+  const id = ctx.state?.user?.id;
+  return typeof id === 'number' || (typeof id === 'string' && /^\d+$/.test(id)) ? Number(id) : null;
+}
+
+export async function findOrganization(strapi: Core.Strapi, slug: string): Promise<any | null> {
+  return strapi.db.query(ORGANIZATION_UID).findOne({
+    where: { slug: slug.trim() },
+    populate: { memberships: true },
+  });
+}
+
+export async function findMembership(strapi: Core.Strapi, organizationDocumentId: string, currentUserId: number): Promise<any | null> {
+  return strapi.db.query(MEMBERSHIP_UID).findOne({
+    where: {
+      user: { id: currentUserId },
+      organization: { documentId: organizationDocumentId },
+      status: 'active',
+    },
+    populate: { organization: true, user: true },
+  });
+}
+
+export async function authorizeOrganization(strapi: Core.Strapi, ctx: any, organizationSlug: string): Promise<{ organization: any; membership: any } | null> {
+  const currentUserId = userId(ctx);
+  if (!currentUserId) {
+    ctx.unauthorized('Authentication is required.');
+    return null;
+  }
+
+  const organization = await findOrganization(strapi, organizationSlug);
+  if (!organization) {
+    ctx.notFound('Organization not found.');
+    return null;
+  }
+
+  const membership = await findMembership(strapi, organization.documentId, currentUserId);
+  if (!membership) {
+    ctx.notFound('Organization not found.');
+    return null;
+  }
+
+  return { organization, membership };
+}
+
+export function requireRole(ctx: any, role: DashboardRole, allowed: DashboardRole[]): boolean {
+  if (!allowed.includes(role)) {
+    ctx.forbidden('You do not have permission for this action.');
+    return false;
+  }
+  return true;
+}
+
+export function organizationSummary(value: any, siteCount: number, memberCount: number): Record<string, unknown> {
+  return {
+    documentId: value.documentId,
+    name: value.name,
+    slug: value.slug,
+    description: value.description,
+    siteCount,
+    memberCount,
+  };
+}
+
+export function siteSummary(value: any, pageCount: number): Record<string, unknown> {
+  return {
+    documentId: value.documentId,
+    name: value.name,
+    slug: value.slug,
+    domain: value.domain,
+    siteDescription: value.siteDescription,
+    logo: value.logo ?? null,
+    favicon: value.favicon ?? null,
+    brandTheme: value.brandTheme ?? null,
+    pageCount,
+  };
+}
+
+export async function findSite(strapi: Core.Strapi, organizationDocumentId: string, siteSlug: string, status: 'draft' | 'published' = 'draft'): Promise<any | null> {
+  const site = await strapi.documents(SITE_UID).findFirst({
+    status,
+    filters: { slug: siteSlug, organization: { documentId: organizationDocumentId } },
+    populate: SITE_POPULATE,
+  });
+  if (site) return site;
+  if (status === 'draft') {
+    return strapi.documents(SITE_UID).findFirst({
+      status: 'published',
+      filters: { slug: siteSlug, organization: { documentId: organizationDocumentId } },
+      populate: SITE_POPULATE,
+    });
+  }
+  return null;
+}
+
+export async function authorizeSite(strapi: Core.Strapi, ctx: any, organizationSlug: string, siteSlug: string): Promise<{ organization: any; membership: any; site: any } | null> {
+  const authorization = await authorizeOrganization(strapi, ctx, organizationSlug);
+  if (!authorization) return null;
+  const site = await findSite(strapi, authorization.organization.documentId, siteSlug);
+  if (!site) {
+    ctx.notFound('Site not found.');
+    return null;
+  }
+  return { ...authorization, site };
+}
+
+export async function pageCounts(strapi: Core.Strapi, siteDocumentId: string): Promise<{ pageCount: number; publishedCount: number; draftCount: number }> {
+  const [drafts, published] = await Promise.all([
+    strapi.documents(PAGE_UID).findMany({ status: 'draft', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
+    strapi.documents(PAGE_UID).findMany({ status: 'published', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
+  ]);
+  return {
+    pageCount: new Set([...drafts, ...published].map((page: any) => page.documentId)).size,
+    publishedCount: published.length,
+    draftCount: drafts.length,
+  };
+}
+
+export async function renderPage(strapi: Core.Strapi, site: any, pageDocumentId: string, status: 'draft' | 'published', locale: 'en' | 'ar', auth: any): Promise<any | null> {
+  const page = await strapi.documents(PAGE_UID).findFirst({
+    locale,
+    status,
+    filters: { documentId: pageDocumentId, site: { documentId: site.documentId } },
+    populate: PAGE_POPULATE,
+  });
+  if (!page) return null;
+
+  const sanitizedSite = await sanitizeDocument(strapi, SITE_UID, site, auth);
+  const sanitizedPage = await sanitizeDocument(strapi, PAGE_UID, page, auth);
+  return {
+    locale,
+    site: siteResponse(sanitizedSite),
+    page: await pageResponse(sanitizedPage, sanitizedSite.documentId, locale, strapi, auth),
+  };
+}
+
+export function dashboardPageSummary(draft: any | null, published: any | null): Record<string, unknown> {
+  const current = draft ?? published;
+  return {
+    documentId: current?.documentId,
+    title: current?.title,
+    path: current?.path,
+    pageType: current?.pageType,
+    updatedAt: current?.updatedAt ?? null,
+    publishedAt: published?.publishedAt ?? null,
+    status: draft && published ? 'draft-and-published' : draft ? 'draft-only' : 'published',
+    hasDraft: Boolean(draft),
+    hasPublished: Boolean(published),
+  };
+}
+
+export function randomInvitationToken(): { token: string; tokenHash: string } {
+  const token = randomBytes(32).toString('base64url');
+  return { token, tokenHash: createHash('sha256').update(token).digest('hex') };
+}
+
+export function hashInvitationToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+export async function audit(strapi: Core.Strapi, input: { action: string; actor: number; organization: string | number; targetType?: string; targetDocumentId?: string; metadata?: Record<string, unknown>; site?: string | number; page?: string | number }): Promise<void> {
+  await (strapi.documents(AUDIT_EVENT_UID as any) as any).create({
+    data: {
+      action: input.action,
+      actor: input.actor,
+      organization: input.organization,
+      targetType: input.targetType,
+      targetDocumentId: input.targetDocumentId,
+      metadata: input.metadata ?? {},
+      site: input.site,
+      page: input.page,
+    } as any,
+  });
+}
+
+export async function notifyHostRevalidation(strapi: Core.Strapi, input: { siteSlug: string; path: string; locale?: 'en' | 'ar' }): Promise<void> {
+  const endpoint = process.env.HOST_REVALIDATE_URL?.trim();
+  const secret = process.env.REVALIDATE_SECRET?.trim();
+  if (!endpoint || !secret) {
+    if (process.env.NODE_ENV === 'production') strapi.log.warn('[dashboard-revalidation] HOST_REVALIDATE_URL and REVALIDATE_SECRET are not configured.');
+    return;
+  }
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ siteSlug: input.siteSlug, path: normalizePath(input.path), locale: input.locale ?? 'en' }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) strapi.log.warn(`[dashboard-revalidation] Host returned ${response.status}.`);
+  } catch (error) {
+    strapi.log.warn(`[dashboard-revalidation] Host notification failed: ${error instanceof Error ? error.message : 'unknown error'}.`);
+  }
+}
+
+export async function sendInvitationEmail(strapi: Core.Strapi, input: { email: string; organizationName: string; role: string; token: string }): Promise<{ previewUrl?: string }> {
+  const baseUrl = (process.env.DASHBOARD_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const invitationUrl = `${baseUrl}/invite/accept?token=${encodeURIComponent(input.token)}`;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    if (process.env.NODE_ENV === 'production') throw new Error('RESEND_API_KEY is required to send invitations in production.');
+    strapi.log.warn(`[dashboard-invite] Configure RESEND_API_KEY to email ${input.email}; local invitation URL: ${invitationUrl}`);
+    return { previewUrl: invitationUrl };
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || 'Marketing Workspace <onboarding@resend.dev>',
+      to: [input.email],
+      subject: `You have been invited to ${input.organizationName}`,
+      text: `You have been invited as ${input.role} to ${input.organizationName}. Accept your invitation: ${invitationUrl}`,
+      html: `<p>You have been invited as <strong>${input.role}</strong> to <strong>${input.organizationName}</strong>.</p><p><a href="${invitationUrl}">Accept invitation</a></p>`,
+    }),
+  });
+  if (!response.ok) throw new Error('The invitation email could not be sent.');
+  return {};
+}

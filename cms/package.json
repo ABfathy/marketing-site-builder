@@ -12,6 +12,7 @@
     "media:sync": "node ./scripts/sync-marketing-media.js",
     "validate:marketing": "node ./scripts/validate-marketing-fixture.js",
     "seed:marketing": "node ./scripts/seed-marketing.js",
+    "seed:dashboard": "node ./scripts/seed-dashboard.js",
     "permissions:restrict": "node ./scripts/restrict-public-permissions.js",
     "verify:m1": "node ./scripts/verify-m1-delivery.js",
     "verify:m2": "node ./scripts/verify-m2-renderer.js",

@@ -1,10 +1,11 @@
-import { notFound, redirect } from "next/navigation";
-import { getOrganizationSites, getSitePublicUrl } from "@/lib/cms/client";
+import { notFound } from "next/navigation";
+import { SitePagesView } from "@/components/dashboard/site-pages-view";
+import { getDashboardOrganization, getDashboardPages } from "@/lib/dashboard/client";
 
-export default async function SiteRedirectPage({ params }: { params: Promise<{ organizationSlug: string; siteSlug: string }> }) {
+export default async function SitePagesPage({ params }: { params: Promise<{ organizationSlug: string; siteSlug: string }> }) {
   const { organizationSlug, siteSlug } = await params;
-  const data = await getOrganizationSites(organizationSlug);
-  const site = data?.sites.find((entry) => entry.slug === siteSlug);
-  if (!site) notFound();
-  redirect(getSitePublicUrl(site));
+  const [organization, pages] = await Promise.all([getDashboardOrganization(organizationSlug), getDashboardPages(organizationSlug, siteSlug)]);
+  const site = organization?.sites.find((entry) => entry.slug === siteSlug);
+  if (!organization || !site) notFound();
+  return <SitePagesView organizationName={organization.organization.name} organizationSlug={organizationSlug} siteName={site.name} siteSlug={siteSlug} pages={pages} role={organization.organization.role} />;
 }

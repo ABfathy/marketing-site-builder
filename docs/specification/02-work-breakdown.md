@@ -34,7 +34,7 @@ Two Sites + one host + published content + correct Site-scoped Page lookup
 | M3 - Preview | Editors can safely inspect draft Pages | Draft never leaks to public cache or anonymous traffic |
 | M4 - Publish freshness | Publish events invalidate public results | End-to-end publish -> webhook -> fresh page test passes |
 | M5 - Production hardening | Hosting, observability, SEO, performance, and release checks are ready | Release checklist is green |
-| M6 - Customer platform | Dashboard, membership authorization, and mutations | Tenant authorization tests pass for every role |
+| M6 - Customer platform | Dashboard, membership authorization, draft editing, preview, and mutations | Tenant authorization tests pass for every role |
 | M7 - Custom domains | Verified domain aliases route to Sites | DNS/TLS/verification and takeover tests pass |
 
 ## 3. Dependency graph
@@ -204,11 +204,11 @@ flowchart LR
 
 **Tasks:** `M3-01` to `M3-06`
 
-- [ ] `M3-01` Add a private draft render contract that forces `status=draft` internally.
-- [ ] `M3-02` Keep preview credentials server-side.
-- [ ] `M3-03` Ensure draft delivery is Site-scoped and cannot query another Site by changing the URL.
-- [ ] `M3-04` Add `no-store` or equivalent private-cache behavior.
-- [ ] `M3-05` Add preview response metadata that prevents indexing.
+- [x] `M3-01` Add a private draft render contract that forces `status=draft` internally.
+- [x] `M3-02` Keep preview credentials server-side.
+- [x] `M3-03` Ensure draft delivery is Site-scoped and cannot query another Site by changing the URL.
+- [x] `M3-04` Add `no-store` or equivalent private-cache behavior.
+- [x] `M3-05` Add preview response metadata that prevents indexing.
 - [ ] `M3-06` Add draft fixtures that intentionally differ from published content.
 
 ### M3.2 Preview entry and exit
@@ -244,9 +244,9 @@ flowchart LR
 
 **Tasks:** `M4-07` to `M4-13`
 
-- [ ] `M4-07` Implement the revalidation Route Handler.
-- [ ] `M4-08` Validate and map event data to server-known cache tags.
-- [ ] `M4-09` Invalidate Page tags for Page changes.
+- [x] `M4-07` Implement the revalidation Route Handler.
+- [x] `M4-08` Validate and map event data to server-known cache tags.
+- [x] `M4-09` Invalidate Page tags for Page changes.
 - [ ] `M4-10` Invalidate Site shell/site-wide tags for Site changes.
 - [ ] `M4-11` Invalidate the owning Site for related content changes in the first safe version.
 - [ ] `M4-12` Emit metrics/logs for accepted, rejected, duplicate, and failed events.
@@ -290,36 +290,38 @@ flowchart LR
 
 ## 10. M6 - Customer dashboard and authorization
 
-This milestone should start only after M1-M5 are stable unless the product decision explicitly makes the dashboard part of the first launch.
+The first customer-platform slice is now in progress by explicit product decision. Production hardening, automated security coverage, and richer editing controls remain release gates.
 
 ### M6.1 Membership model
 
 **Tasks:** `M6-01` to `M6-09`
 
-- [ ] `M6-01` Define User, Membership, Organization, and role ownership.
-- [ ] `M6-02` Define owner/admin/editor/viewer permissions.
-- [ ] `M6-03` Define invitation, acceptance, revocation, and offboarding behavior.
-- [ ] `M6-04` Add membership storage and migration.
-- [ ] `M6-05` Add authenticated session strategy.
-- [ ] `M6-06` Add service/policy checks at the organization and Site boundaries.
-- [ ] `M6-07` Ensure browser-provided Organization/Site IDs are always re-authorized.
-- [ ] `M6-08` Add audit events for sensitive mutations and publishes.
+- [x] `M6-01` Define User, Membership, Organization, and role ownership.
+- [x] `M6-02` Define owner/admin/editor/viewer permissions.
+- [x] `M6-03` Define invitation, acceptance, revocation, and offboarding behavior.
+- [x] `M6-04` Add membership storage and migration.
+- [x] `M6-05` Add authenticated session strategy.
+- [x] `M6-06` Add service/policy checks at the organization and Site boundaries.
+- [x] `M6-07` Ensure browser-provided Organization/Site IDs are always re-authorized.
+- [x] `M6-08` Add audit events for sensitive mutations and publishes.
 - [ ] `M6-09` Add role matrix tests for every private action.
 
 ### M6.2 Dashboard workflows
 
 **Tasks:** `M6-10` to `M6-19`
 
-- [ ] `M6-10` Build organization and Site selection.
-- [ ] `M6-11` Build Page list with status and path.
-- [ ] `M6-12` Build Page edit workflow or integrate an approved editor.
-- [ ] `M6-13` Build draft preview entry from the dashboard.
-- [ ] `M6-14` Build publish/unpublish controls with permission checks.
+- [x] `M6-10` Build organization and Site selection.
+- [x] `M6-11` Build Page list with status and path.
+- [x] `M6-12` Build Page edit workflow or integrate an approved editor.
+- [x] `M6-13` Build draft preview entry from the dashboard.
+- [x] `M6-14` Build publish/unpublish controls with permission checks.
 - [ ] `M6-15` Build media selection and upload behavior if required.
 - [ ] `M6-16` Build Site theme/navigation/footer management if required.
 - [ ] `M6-17` Add optimistic UI only where mutation rollback is safe.
-- [ ] `M6-18` Add mutation error and stale-data handling.
+- [x] `M6-18` Add mutation error and stale-data handling.
 - [ ] `M6-19` Add dashboard audit and accessibility checks.
+
+**M6 implementation status (2026-07-29):** The first vertical slice is implemented with Strapi Users & Permissions, invite acceptance, encrypted host sessions, Organization/Membership authorization, role-aware dashboard pages, private public/draft views, a structured draft editor, publish/unpublish, audit events, and signed public-cache revalidation. The editor currently exposes a structured Sections JSON control; media selection, Site theme/navigation/footer management, automated role-matrix tests, and dashboard accessibility checks remain follow-up work.
 
 ## 11. M7 - Custom domains
 

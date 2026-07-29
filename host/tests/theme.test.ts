@@ -27,6 +27,20 @@ describe("CMS theme token resolver", () => {
     expect(result.primaryColor).toBe("rgb(10, 20, 30)");
     expect(result.headingFont).toBe("var(--font-outfit)");
     expect(result.cssVars["--site-radius"]).toBe("0px");
+    expect(result.cssVars).toMatchObject({
+      "--site-bg": "#101820",
+      "--site-surface": "#ffffff",
+      "--site-surface-alt": "#eeeeee",
+      "--site-text": "#111111",
+      "--site-muted": "#666666",
+      "--site-border": "#dddddd",
+      "--site-primary": "rgb(10, 20, 30)",
+      "--site-accent": "#ff0000",
+      "--site-secondary": "#00ff00",
+      "--site-heading-font": "var(--font-outfit)",
+      "--site-body-font": "var(--font-inter)",
+      "--site-label-font": "var(--font-dm-mono)",
+    });
     expect(result.diagnostics).toEqual([]);
   });
 

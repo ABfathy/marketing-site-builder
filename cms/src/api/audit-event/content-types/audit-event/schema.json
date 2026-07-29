@@ -1,0 +1,63 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dashboard_audit_events",
+  "info": {
+    "singularName": "audit-event",
+    "pluralName": "audit-events",
+    "displayName": "Audit Event",
+    "description": "A security and content-management audit record"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "action": {
+      "type": "enumeration",
+      "enum": [
+        "page.created",
+        "page.updated",
+        "page.published",
+        "page.unpublished",
+        "membership.invited",
+        "membership.accepted",
+        "membership.revoked",
+        "membership.role_changed",
+        "site.updated"
+      ],
+      "required": true
+    },
+    "targetType": {
+      "type": "string"
+    },
+    "targetDocumentId": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "json"
+    },
+    "actor": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "required": true
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization",
+      "inversedBy": "auditEvents",
+      "required": true
+    },
+    "site": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::site.site"
+    },
+    "page": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::page.page"
+    }
+  }
+}

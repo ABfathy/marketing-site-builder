@@ -2,7 +2,7 @@
 
 import { Warp } from "@paper-design/shaders-react";
 import { useReducedMotion } from "motion/react";
-import { cn } from "@/components/ui/utils";
+import { cn } from "@/lib/utils";
 
 export function DashboardShaderBackground({ className, theme = "dark" }: { className?: string; theme?: "dark" | "light" }) {
   const reducedMotion = useReducedMotion();

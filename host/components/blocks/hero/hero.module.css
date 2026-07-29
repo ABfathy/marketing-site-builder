@@ -1,8 +1,8 @@
 .root {
   position: relative;
   display: flex;
-  min-height: 580px;
-  height: 100svh;
+  min-height: min(580px, calc(100svh - var(--site-nav-offset, 73px)));
+  height: calc(100svh - var(--site-nav-offset, 73px));
   align-items: end;
   overflow: hidden;
   background: var(--site-surface-alt);
@@ -29,12 +29,85 @@
 }
 
 :global(.hero-image-outlined) .imageElement {
-  --image-outline: rgba(255, 255, 255, .1);
+  --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
 }
 
 .presentationTechnical,
 .presentationAccented {
-  --image-outline: rgba(255, 255, 255, .1);
+  --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
+}
+
+.presentationTechnical {
+  background: var(--site-surface);
+  color: var(--site-text);
+}
+
+.presentationTechnical .shade {
+  opacity: .12;
+}
+
+.presentationTechnical .copy h1 {
+  color: var(--site-text);
+  font-weight: 800;
+  letter-spacing: -.06em;
+}
+
+.presentationTechnical .description {
+  color: var(--site-muted);
+}
+
+.presentationTechnical .cta {
+  border-color: var(--site-primary);
+  border-radius: var(--site-button-radius, var(--site-radius));
+  background: var(--site-primary);
+  color: var(--site-surface);
+}
+
+.presentationTechnical.split .cta,
+.presentationTechnical.split .cta:hover {
+  color: var(--site-surface);
+}
+
+.presentationTechnical .secondaryCta {
+  border-bottom: 1px solid var(--site-border);
+  color: var(--site-text);
+}
+
+.presentationTechnical .arrow {
+  border-radius: var(--site-radius-sm);
+  border-color: var(--site-border);
+  color: var(--site-text);
+}
+
+.presentationAccented {
+  background: var(--site-accent);
+  color: var(--site-text);
+}
+
+.presentationAccented .copy h1 {
+  color: var(--site-text);
+  font-weight: 800;
+  letter-spacing: -.075em;
+}
+
+.presentationAccented .copy h1 em,
+:global(.hero-heading-accented) .copy h1 em {
+  color: var(--site-primary);
+  font-style: normal;
+}
+
+.presentationAccented .cta {
+  border-color: var(--site-secondary);
+  border-radius: var(--site-button-radius, var(--site-radius));
+  background: var(--site-secondary);
+  color: var(--site-text);
+}
+
+:global(.hero-heading-accented) .copy h1 {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--site-accent) 65%, transparent);
+  text-decoration-thickness: .08em;
+  text-underline-offset: .08em;
 }
 
 .shade {
@@ -87,7 +160,7 @@
 .cta {
   padding: 12px 24px;
   border: 1px solid color-mix(in srgb, var(--site-bg) 35%, transparent);
-  border-radius: 999px;
+  border-radius: var(--site-button-radius, 999px);
   color: var(--site-bg);
 }
 
@@ -260,7 +333,7 @@
 .orbit {
   display: grid;
   grid-template-columns: minmax(0, .88fr) minmax(430px, 1.12fr);
-  min-height: 770px;
+  min-height: min(770px, calc(100svh - var(--site-nav-offset, 73px)));
   height: auto;
   align-items: center;
   gap: clamp(44px, 7vw, 110px);
@@ -271,8 +344,8 @@
 }
 
 .orbit {
-  min-height: 700px;
-  padding: 96px 0 32px;
+  min-height: min(700px, calc(100svh - var(--site-nav-offset, 73px)));
+  padding: 96px 0 12px;
 }
 
 .orbit .copy {
@@ -396,7 +469,7 @@
 .orbitCard {
   position: relative;
   width: 100%;
-  aspect-ratio: .91;
+  aspect-ratio: 1 / 1;
   padding: 15px;
   border-radius: 42% 42% 34px 34px;
   background: var(--site-primary);
@@ -471,7 +544,7 @@
   inset-inline-start: 35px;
   max-width: 190px;
   margin: 0;
-  color: #fff;
+  color: var(--site-surface);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
@@ -504,8 +577,8 @@
 .split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 100svh;
-  min-height: 580px;
+  height: calc(100svh - var(--site-nav-offset, 73px));
+  min-height: min(580px, calc(100svh - var(--site-nav-offset, 73px)));
   align-items: stretch;
   background: var(--site-surface);
 }
@@ -543,7 +616,10 @@
 }
 
 .split .cta {
-  padding: 0 0 2px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 12px 24px;
   border: 0;
   border-bottom: 1px solid var(--site-primary);
   border-radius: 0;
@@ -619,6 +695,7 @@
 
   .orbitCard {
     width: 100%;
+    aspect-ratio: 1.1 / 1;
   }
 
   .orbitRingOne {
@@ -636,10 +713,52 @@
   }
 }
 
+@media (min-width: 901px) and (max-height: 820px) {
+  .orbit {
+    min-height: 0;
+    height: calc(100svh - var(--site-nav-offset, 73px));
+    padding: 48px 0 12px;
+    overflow: hidden;
+  }
+
+  .orbitCopy,
+  .orbitAside {
+    min-height: 0;
+  }
+
+  .orbitCopy :global(.eyebrow) {
+    margin-bottom: 16px;
+  }
+
+  .orbit .copy h1 {
+    font-size: clamp(3.25rem, 5.8vw, 5.25rem);
+    line-height: .86;
+    margin-bottom: 12px;
+  }
+
+  .orbit .description {
+    margin: 16px 0;
+    line-height: 1.5;
+  }
+
+  .orbit .cta {
+    padding: 12px 20px;
+  }
+
+  .orbit .secondaryCta {
+    padding: 11px 17px;
+  }
+
+  .orbitCard {
+    height: min(520px, calc(100svh - var(--site-nav-offset, 73px) - 150px));
+    aspect-ratio: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .root {
-    min-height: 580px;
-    height: calc(100svh - 68px);
+    min-height: min(580px, calc(100svh - var(--site-nav-offset-mobile, 68px)));
+    height: calc(100svh - var(--site-nav-offset-mobile, 68px));
   }
 
   .content {
@@ -682,6 +801,8 @@
 
   .orbitAside {
     width: 100%;
+    display: flex;
+    flex-direction: column;
   }
 
   .orbitCard {
@@ -702,6 +823,9 @@
     inset-inline-end: auto;
     bottom: auto;
     gap: 9px;
+    order: -1;
+    margin-top: 0;
+    margin-bottom: 22px;
   }
 
   .split {

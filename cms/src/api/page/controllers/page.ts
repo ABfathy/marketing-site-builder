@@ -6,14 +6,14 @@ const ARTICLE_UID = 'api::article.article';
 const DEFAULT_LOCALE = 'en';
 const SUPPORTED_LOCALES = new Set(['en', 'ar']);
 
-const ARTICLE_CARD_POPULATE = {
+export const ARTICLE_CARD_POPULATE = {
   cover: true,
   site: true,
   author: { populate: { avatar: true, site: true } },
   category: { populate: { site: true } },
 };
 
-const SITE_POPULATE = {
+export const SITE_POPULATE = {
   logo: true,
   favicon: true,
   defaultSeo: { populate: { shareImage: true } },
@@ -27,7 +27,7 @@ const SITE_POPULATE = {
   },
 };
 
-const PAGE_POPULATE = {
+export const PAGE_POPULATE = {
   seo: { populate: { shareImage: true } },
   sections: {
     on: {
@@ -298,12 +298,12 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
   return result;
 }
 
-async function sanitizeDocument(strapi: any, uid: string, value: any, auth: any): Promise<any> {
+export async function sanitizeDocument(strapi: any, uid: string, value: any, auth: any): Promise<any> {
   if (!value) return value;
   return strapi.contentAPI.sanitize.output(value, strapi.contentType(uid), { auth });
 }
 
-function siteResponse(value: any): AnyRecord {
+export function siteResponse(value: any): AnyRecord {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,
@@ -383,7 +383,7 @@ async function resolveArticleFeedSections(value: any, siteDocumentId: string, lo
   );
 }
 
-async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any, auth: any): Promise<AnyRecord> {
+export async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any, auth: any): Promise<AnyRecord> {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,

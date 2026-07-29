@@ -29,7 +29,7 @@ const THEME_FIELDS = [
 
 const SECTION_FIELDS = {
   'blocks.hero': ['presentation', 'variant', 'headingTreatment', 'imageTreatment', 'controlsTreatment'],
-  'blocks.article-feed': ['presentation', 'layout', 'cardTreatment', 'metadataTreatment', 'featuredTreatment'],
+  'blocks.article-feed': ['presentation', 'source', 'layout', 'cardTreatment', 'metadataTreatment', 'featuredTreatment'],
   'blocks.event-feed': ['presentation', 'layout', 'rowTreatment'],
   'blocks.people-feed': ['presentation', 'layout', 'cardTreatment', 'metricTreatment'],
   'blocks.image-banner': ['presentation', 'variant', 'width', 'overlay', 'patternTreatment', 'badgeTreatment'],
@@ -45,7 +45,7 @@ function assertThemeAndSectionConfiguration(data, siteSlug, locale) {
   });
 
   assert(data.site.navigation, `${siteSlug}/${locale} must deliver navigation configuration`);
-  ['variant', 'presentation', 'brandMark', 'accentRule'].forEach((field) => {
+  ['variant', 'presentation', 'brandMark', 'accentRule', 'linksAlignment'].forEach((field) => {
     assert.notEqual(data.site.navigation[field], undefined, `${siteSlug}/${locale} navigation is missing ${field}`);
   });
   assert(data.site.footer, `${siteSlug}/${locale} must deliver footer configuration`);

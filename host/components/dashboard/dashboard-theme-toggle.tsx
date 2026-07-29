@@ -1,7 +1,8 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
+import { Moon, Sun } from "lucide-react";
 
 export type DashboardThemeMode = "dark" | "light";
 
@@ -37,8 +38,10 @@ export function DashboardThemeToggle({
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="icon-lg"
       aria-label={`Switch to ${nextTheme} mode`}
       aria-pressed={theme === "light"}
       onClick={toggleTheme}
@@ -46,8 +49,8 @@ export function DashboardThemeToggle({
     >
       <span className="sr-only">Dashboard theme: {theme}</span>
       <span className="transition-[transform,opacity] duration-200" aria-hidden="true">
-        <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+        {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
       </span>
-    </button>
+    </Button>
   );
 }

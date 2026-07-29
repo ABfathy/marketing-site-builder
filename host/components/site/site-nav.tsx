@@ -30,7 +30,7 @@ const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
   right: styles.linksRight,
 };
 
-export function SiteNav({ site, locale = "en", siteRootPath = "" }: { site: CmsSite; locale?: SiteLocale; siteRootPath?: string }) {
+export function SiteNav({ site, locale = "en", siteRootPath = "", preview = false }: { site: CmsSite; locale?: SiteLocale; siteRootPath?: string; preview?: boolean }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigation = site.navigation;
@@ -60,7 +60,7 @@ export function SiteNav({ site, locale = "en", siteRootPath = "" }: { site: CmsS
   const brandMark = navigation?.brandMark === "accent-dots" ? "accent-dots" : "plain";
 
   return (
-    <header className={`${styles.root} ${presentationClasses[presentation]} ${variantClasses[variant]} ${brandMark === "accent-dots" ? styles.brandMarkAccentDots : ""} ${navigation?.accentRule ? styles.hasAccentRule : ""} site-nav site-nav-presentation-${presentation} site-nav-variant-${variant}`}>
+    <header className={`${styles.root} ${preview ? styles.preview : ""} ${presentationClasses[presentation]} ${variantClasses[variant]} ${brandMark === "accent-dots" ? styles.brandMarkAccentDots : ""} ${navigation?.accentRule ? styles.hasAccentRule : ""} site-nav site-nav-presentation-${presentation} site-nav-variant-${variant} site-nav-brand-mark-${brandMark} site-nav-accent-rule-${navigation?.accentRule ? "on" : "off"}`}>
       <div className={`${styles.inner} site-nav-inner`}>
         <Link className={`${styles.brand} site-brand`} href="#top" aria-label={`${site.name} ${labels.home}`} onClick={closeMenu}>
           {site.logo?.url ? (

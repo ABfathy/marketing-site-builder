@@ -17,6 +17,24 @@ test("renders the same tenant through the localhost path fallback", async ({ pag
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
 });
 
+test("keeps the sign-in route available from a tenant subdomain", async ({ page }) => {
+  await page.goto(`${tenantUrl("atelier")}login`);
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+});
+
+test("keeps dashboard surfaces LTR after visiting an Arabic site", async ({ page }) => {
+  await page.goto("/atelier/ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+  await page.goto("/organizations");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+
+  await page.goto("/organizations/not-a-real-organization");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
 test("renders a second tenant from the same host process", async ({ page }) => {
   await page.goto(tenantUrl("meridian"));
   await expect(page).toHaveTitle("Meridian");

@@ -7,10 +7,18 @@ import { DashboardShaderBackground } from "@/components/dashboard/shader-backgro
 import { applyDashboardTheme, DASHBOARD_THEME_EVENT, THEME_STORAGE_KEY, useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import { DashboardThemeToggle, type DashboardThemeMode } from "@/components/dashboard/dashboard-theme-toggle";
 import { TextReveal } from "@/components/motion/text-reveal";
-import { Icon } from "@/components/ui/icon";
+import { AccountMenu } from "@/components/dashboard/account-menu";
+import { Building2, ChevronRight, ExternalLink, PanelLeft } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { isEditorRoutePath } from "@/lib/dashboard/routing";
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+type DashboardShellUser = { email: string; username: string };
+
+export function DashboardShell({ children, user }: { children: ReactNode; user: DashboardShellUser }) {
   const theme = useDashboardTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isEditorRoute = Boolean(pathname && isEditorRoutePath(pathname));
 
   function handleThemeChange(nextTheme: DashboardThemeMode) {
     applyDashboardTheme(nextTheme);
@@ -18,15 +26,22 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(DASHBOARD_THEME_EVENT));
   }
 
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
+
   return (
     <DashboardShellProvider>
-      <div data-dashboard-theme={theme} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
-        <DashboardShaderBackground theme={theme} />
-        <div className="fixed right-5 top-5 z-30 sm:right-8 lg:right-12">
+      <div dir="ltr" data-dashboard-theme={theme} data-editor-shell={isEditorRoute ? "true" : undefined} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
+        {isEditorRoute ? null : <DashboardShaderBackground theme={theme} />}
+        {isEditorRoute ? null : <div className="fixed right-5 top-5 z-30 flex items-center gap-2 sm:right-8 lg:right-12">
+          <AccountMenu email={user.email} username={user.username} context="Dashboard workspace" onSignOut={signOut} />
           <DashboardThemeToggle theme={theme} onThemeChange={handleThemeChange} />
-        </div>
-        <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <main className="flex min-h-[100dvh] w-full flex-1 flex-col">{children}</main>
+        </div>}
+        <div className={isEditorRoute ? "relative flex h-[100dvh] w-full overflow-hidden" : "relative mx-auto flex min-h-[100dvh] w-full max-w-[1440px] px-5 sm:px-8 lg:px-12"}>
+          <main className={isEditorRoute ? "flex h-full w-full flex-1" : "flex min-h-[100dvh] w-full flex-1 flex-col"}>{children}</main>
         </div>
       </div>
     </DashboardShellProvider>
@@ -71,8 +86,10 @@ export function DashboardActionCard({
   const content = (
     <div className="h-full rounded-[18px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-[18px] shadow-[var(--dashboard-shadow)] transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
       <div className="mb-7 flex items-start justify-between">
-        <span className="grid size-9 place-items-center rounded-[10px] bg-[var(--dashboard-accent-soft)] text-[var(--dashboard-accent)]"><Icon name={icon} size={18} /></span>
-        <Icon name={external ? "external" : "chevron-right"} size={16} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+        <span className="grid size-9 place-items-center rounded-[10px] bg-[var(--dashboard-accent-soft)] text-[var(--dashboard-accent)]">
+          {icon === "building" ? <Building2 size={18} /> : <PanelLeft size={18} />}
+        </span>
+        {external ? <ExternalLink size={16} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" /> : <ChevronRight size={16} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />}
       </div>
       <p className="text-sm font-bold tracking-[-0.02em] text-[var(--dashboard-fg)]">{label}</p>
       <p className="mt-2 max-w-[28ch] text-xs leading-5 text-[var(--dashboard-muted-strong)]">{description}</p>

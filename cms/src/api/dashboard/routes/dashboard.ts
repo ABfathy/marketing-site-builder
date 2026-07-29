@@ -1,0 +1,100 @@
+export default {
+  routes: [
+    {
+      method: 'GET',
+      path: '/dashboard/me',
+      handler: 'api::dashboard.dashboard.me',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations',
+      handler: 'api::dashboard.dashboard.organizations',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug',
+      handler: 'api::dashboard.dashboard.organization',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/members',
+      handler: 'api::dashboard.dashboard.members',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/invitations',
+      handler: 'api::dashboard.dashboard.invite',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/members/:memberDocumentId/revoke',
+      handler: 'api::dashboard.dashboard.revokeMember',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PUT',
+      path: '/dashboard/organizations/:organizationSlug/members/:memberDocumentId',
+      handler: 'api::dashboard.dashboard.updateMemberRole',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages',
+      handler: 'api::dashboard.dashboard.pages',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages',
+      handler: 'api::dashboard.dashboard.createPage',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId',
+      handler: 'api::dashboard.dashboard.page',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/render',
+      handler: 'api::dashboard.dashboard.render',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/editor',
+      handler: 'api::dashboard.dashboard.editor',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PUT',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/draft',
+      handler: 'api::dashboard.dashboard.saveDraft',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/publish',
+      handler: 'api::dashboard.dashboard.publish',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/unpublish',
+      handler: 'api::dashboard.dashboard.unpublish',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/invitations/accept',
+      handler: 'api::dashboard.dashboard.acceptInvite',
+      config: { auth: false },
+    },
+  ],
+};
