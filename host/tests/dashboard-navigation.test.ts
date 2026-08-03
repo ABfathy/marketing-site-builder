@@ -49,4 +49,16 @@ describe("dashboard navigation and editor density", () => {
     expect(editorStyles).toContain("color: var(--dashboard-fg);");
     expect(editorStyles).toContain("font-family: var(--font-manrope);");
   });
+
+  it("keeps editor mode inside the route-aware dashboard shell", () => {
+    const dashboardLayout = source("app/(dashboard)/layout.tsx");
+    const dashboardShell = source("components/dashboard/dashboard-shell.tsx");
+    const proxy = source("proxy.ts");
+
+    expect(dashboardLayout).not.toContain("EDITOR_ROUTE_HEADER");
+    expect(proxy).not.toContain("EDITOR_ROUTE_HEADER");
+    expect(dashboardLayout).toContain("<DashboardShell user={user}>{children}</DashboardShell>");
+    expect(dashboardShell).toContain("dashboard-editor-route");
+    expect(dashboardShell).toContain("isEditorRoute");
+  });
 });

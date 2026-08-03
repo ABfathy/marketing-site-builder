@@ -14,6 +14,10 @@ import { isEditorRoutePath } from "@/lib/dashboard/routing";
 
 type DashboardShellUser = { email: string; username: string };
 
+const DASHBOARD_SHELL_LAYOUT = "relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300";
+const DASHBOARD_SHELL_CLASS = `dashboard-theme ${DASHBOARD_SHELL_LAYOUT}`;
+const EDITOR_SHELL_CLASS = `dashboard-theme dashboard-editor-route ${DASHBOARD_SHELL_LAYOUT}`;
+
 export function DashboardShell({ children, user }: { children: ReactNode; user: DashboardShellUser }) {
   const theme = useDashboardTheme();
   const router = useRouter();
@@ -34,7 +38,7 @@ export function DashboardShell({ children, user }: { children: ReactNode; user: 
 
   return (
     <DashboardShellProvider>
-      <div dir="ltr" data-dashboard-theme={theme} data-editor-shell={isEditorRoute ? "true" : undefined} className="dashboard-theme relative min-h-[100dvh] overflow-x-hidden bg-[var(--dashboard-bg)] font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased transition-[background-color,color] duration-300">
+      <div dir="ltr" data-dashboard-theme={theme} data-editor-shell={isEditorRoute ? "true" : undefined} className={isEditorRoute ? EDITOR_SHELL_CLASS : DASHBOARD_SHELL_CLASS}>
         {isEditorRoute ? null : <DashboardShaderBackground theme={theme} />}
         {isEditorRoute ? null : <div className="fixed right-5 top-5 z-30 flex items-center gap-2 sm:right-8 lg:right-12">
           <AccountMenu email={user.email} username={user.username} context="Dashboard workspace" onSignOut={signOut} />

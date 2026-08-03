@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getHostEnvironment } from "@/lib/env";
-import { EDITOR_ROUTE_HEADER, isEditorRoutePath } from "@/lib/dashboard/routing";
 import {
   DEFAULT_LOCALE,
   LOCALE_PREFERENCE_COOKIE,
@@ -16,7 +15,6 @@ import { getTenantHomeRedirectPath, resolveTenantRequest, SITE_HOME_HEADER } fro
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(SITE_HOME_HEADER);
-  if (isEditorRoutePath(request.nextUrl.pathname)) requestHeaders.set(EDITOR_ROUTE_HEADER, "true");
 
   const resolved = resolveTenantRequest(
     request.headers.get("host") ?? "",

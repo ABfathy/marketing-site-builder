@@ -297,6 +297,22 @@ test.describe("authenticated editor workbench", () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 
+  test("restores the normal dashboard shell after leaving a responsive editor preview", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signInAndOpenEditor(page);
+
+    await page.getByRole("button", { name: "Tablet", exact: true }).click();
+    await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+    await page.goBack();
+
+    await expect(page).toHaveURL(new RegExp(`/organizations/${organizationSlug}/sites/${siteSlug}$`));
+    await expect(page.locator("[data-editor-workbench]")).toHaveCount(0);
+    await expect(page.locator('[data-editor-shell="true"]')).toHaveCount(0);
+    await expect(page.locator("[data-dashboard-shader]")).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+
   test("guards unsaved changes while switching editing locale", async ({ page }) => {
     await signInAndOpenEditor(page);
     const titleField = page.getByLabel("Title");
