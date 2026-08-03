@@ -34,6 +34,7 @@ import { DesktopPreviewCanvas, type PreviewViewport } from "@/components/dashboa
 import styles from "@/components/dashboard/editor/page-editor.module.css";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
 import { validateEditorDraft, type EditableSection, type ValidationIssue } from "@/lib/dashboard/editor-validation";
+import { normalizeSectionsForSave } from "@/lib/dashboard/editor-save";
 
 const SECTION_TYPES = [
   { value: "blocks.hero", label: "Hero" },
@@ -44,6 +45,14 @@ const SECTION_TYPES = [
   { value: "blocks.faq-section", label: "FAQ section" },
   { value: "blocks.newsletter-cta", label: "Newsletter CTA" },
 ] as const;
+
+const RELATION_BACKED_SECTION_TYPES = new Set([
+  "blocks.article-feed",
+  "blocks.event-feed",
+  "blocks.people-feed",
+]);
+
+const ADDABLE_SECTION_TYPES = SECTION_TYPES.filter((option) => !RELATION_BACKED_SECTION_TYPES.has(option.value));
 
 const PRESENTATION_OPTIONS = [
   { value: "standard", label: "Standard" },
@@ -379,6 +388,10 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
   }
 
   function addSection() {
+    if (RELATION_BACKED_SECTION_TYPES.has(newSectionType)) {
+      setError("Feed blocks must be created in the CMS until relation selectors are available.");
+      return;
+    }
     markDirty();
     const nextIndex = sections.length;
     setSections([...sections, createSection(newSectionType)]);
@@ -405,10 +418,11 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
         });
         return false;
       }
+      const normalizedSections = normalizeSectionsForSave(sections);
       const pageResponse = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: { title, path, pageType, seo, sections, locale } }),
+        body: JSON.stringify({ data: { title, path, pageType, seo, sections: normalizedSections, locale } }),
       });
       const pagePayload = await pageResponse.json();
       if (!pageResponse.ok) throw new Error(pagePayload?.error?.message || pagePayload?.error || "Unable to save draft.");
@@ -562,7 +576,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
             <SelectTrigger aria-label="Editing language" className={styles.localeSelect}><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="en">EN · English</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
           </Select>
-          <Link href={publicPath} target="_blank" rel="noreferrer" className={styles.previewLink}><ExternalLink size={14} aria-hidden="true" />Preview</Link>
+          <Link href={publicPath} target="_blank" rel="noreferrer" className={styles.previewLink}><ExternalLink size={14} aria-hidden="true" />Open published</Link>
           <Button type="button" variant={selectedRegion ? "ghost" : "secondary"} className={styles.pageSettingsButton} onClick={() => { setSelectedRegion(null); setSelectedIndex(null); setMobileMode("edit"); setRightOpen(true); }}><Settings2 size={15} aria-hidden="true" /><span className="hidden sm:inline">Page</span></Button>
           <Button type="button" variant="outline" disabled={Boolean(pendingAction)} className={styles.saveButton} onClick={() => void save()}><Save size={14} aria-hidden="true" />{pendingAction === "save" ? "Saving…" : "Save"}</Button>
           <Button type="button" disabled={Boolean(pendingAction)} className={styles.publishButton} onClick={() => void publishDraft()}><Check size={14} aria-hidden="true" />{pendingAction === "publish" ? "Publishing…" : "Publish"}</Button>
@@ -600,10 +614,11 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
             <div className={styles.addBlock}>
               <Select value={newSectionType} onValueChange={setNewSectionType}>
                 <SelectTrigger aria-label="Block type" className="h-9 min-w-0 flex-1 border-0 bg-transparent shadow-none"><SelectValue /></SelectTrigger>
-                <SelectContent>{SECTION_TYPES.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                <SelectContent>{ADDABLE_SECTION_TYPES.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
               </Select>
               <Button type="button" variant="outline" onClick={addSection} className="min-h-9 shrink-0 px-3 text-xs"><Plus size={14} aria-hidden="true" />Add</Button>
             </div>
+            <p className={styles.layerMeta}>Existing feed blocks remain editable. Create new feeds in the CMS until relation selectors are available.</p>
             <div className={styles.layerSectionLabel}><span>Site shell</span><span aria-hidden="true">•••</span></div>
             <Button type="button" variant={selectedRegion?.kind === "site-header" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-header" })}><span className={styles.layerIcon}><PanelLeft size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site header</span><ChevronRight size={14} aria-hidden="true" /></Button>
             <Button type="button" variant={selectedRegion?.kind === "site-footer" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-footer" })}><span className={styles.layerIcon}><PanelRight size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site footer</span><ChevronRight size={14} aria-hidden="true" /></Button>

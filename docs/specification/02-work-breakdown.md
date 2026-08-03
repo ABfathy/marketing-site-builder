@@ -74,7 +74,7 @@ flowchart LR
 
 - [x] `M0-08` Define the normalized hostname and Page path rules with examples, preferring `{siteSlug}.localhost` locally and `{siteSlug}.{ROOT_DOMAIN}` in production.
 - [x] `M0-09` Define the published delivery response shape, error semantics, and complete Site/Page population allowlist.
-- [ ] `M0-10` Define the preview entry inputs, authorization rule for the first release, and redirect policy.
+- [x] ~~`M0-10` Define the preview entry inputs, authorization rule for the first release, and redirect policy.~~ Superseded by the authenticated dashboard canvas decision; the public renderer remains published-only.
 - [ ] `M0-11` Define the publish event payload and tag invalidation mapping.
 - [x] `M0-12` Choose Vitest for unit/integration/component tests and Playwright for browser E2E.
 
@@ -209,23 +209,23 @@ flowchart LR
 - [x] `M3-03` Ensure draft delivery is Site-scoped and cannot query another Site by changing the URL.
 - [x] `M3-04` Add `no-store` or equivalent private-cache behavior.
 - [x] `M3-05` Add preview response metadata that prevents indexing.
-- [ ] `M3-06` Add draft fixtures that intentionally differ from published content.
+- [x] `M3-06` Add a deterministic dashboard fixture whose draft homepage title differs from its published title.
 
-### M3.2 Preview entry and exit
+### M3.2 Public preview flow decision
 
 **Tasks:** `M3-07` to `M3-13`
 
-- [ ] `M3-07` Implement preview entry route with secret/session validation.
-- [ ] `M3-08` Validate Site and Page before enabling preview.
-- [ ] `M3-09` Derive the redirect destination from trusted Site/Page records.
-- [ ] `M3-10` Enable the preview/Draft Mode cookie.
-- [ ] `M3-11` Implement preview disable/exit route.
-- [ ] `M3-12` Decide how preview URLs behave for platform subdomains and future custom domains.
-- [ ] `M3-13` Add rate limiting and structured denial diagnostics.
+- [x] ~~`M3-07` Implement preview entry route with secret/session validation.~~ Superseded by the authenticated dashboard canvas decision; no public preview entry route is exposed.
+- [x] ~~`M3-08` Validate Site and Page before enabling preview.~~ Superseded; dashboard render requests already authorize the Organization/Site/Page boundary.
+- [x] ~~`M3-09` Derive the redirect destination from trusted Site/Page records.~~ Superseded; the editor stays on the dashboard route and the published link is explicitly labeled `Open published`.
+- [x] ~~`M3-10` Enable the preview/Draft Mode cookie.~~ Superseded; draft state is carried by the private dashboard render request, not a public cookie.
+- [x] ~~`M3-11` Implement preview disable/exit route.~~ Superseded; leaving the editor ends draft access and public delivery is always published-only.
+- [x] ~~`M3-12` Decide how preview URLs behave for platform subdomains and future custom domains.~~ Superseded; there are no public draft preview URLs.
+- [x] ~~`M3-13` Add rate limiting and structured denial diagnostics.~~ Superseded for preview; retain abuse controls for authentication, webhooks, and future public preview contracts.
 
-**Tests:** invalid secret, missing Site/Page, open redirect attempt, draft-only difference, preview cache isolation, exit behavior, noindex behavior, cross-Site denial.
+**Tests:** draft-only difference, private dashboard cache/noindex headers, editor/viewer role isolation, cross-Organization denial, public published-only delivery, populated relation save round-trip.
 
-**Milestone M3 exit criteria:** An authorized preview request sees draft data, anonymous traffic continues to see published data, and no preview content is stored in the public cache.
+**Milestone M3 exit criteria:** An authorized dashboard editor sees draft data in the Live draft preview canvas, viewers and other Organizations are denied, anonymous delivery continues to return published data, and dashboard responses cannot be publicly cached or indexed.
 
 ## 8. M4 - Publish revalidation
 
@@ -313,15 +313,17 @@ The first customer-platform slice is now in progress by explicit product decisio
 - [x] `M6-10` Build organization and Site selection.
 - [x] `M6-11` Build Page list with status and path.
 - [x] `M6-12` Build Page edit workflow or integrate an approved editor.
-- [x] `M6-13` Build draft preview entry from the dashboard.
+- [x] `M6-13` Build the authenticated draft canvas entry from the dashboard.
 - [x] `M6-14` Build publish/unpublish controls with permission checks.
-- [ ] `M6-15` Build media selection and upload behavior if required.
-- [ ] `M6-16` Build Site theme/navigation/footer management if required.
+- [x] `M6-15` Build media selection and upload behavior.
+- [ ] `M6-16` Complete Site theme/navigation/footer management; the current slice covers header presentation/logo/favicon and footer presentation fields, while full links/copy management remains.
 - [ ] `M6-17` Add optimistic UI only where mutation rollback is safe.
 - [x] `M6-18` Add mutation error and stale-data handling.
 - [ ] `M6-19` Add dashboard audit and accessibility checks.
 
-**M6 implementation status (2026-07-29):** The first vertical slice is implemented with Strapi Users & Permissions, invite acceptance, encrypted host sessions, Organization/Membership authorization, role-aware dashboard pages, private public/draft views, a structured draft editor, publish/unpublish, audit events, and signed public-cache revalidation. The editor currently exposes a structured Sections JSON control; media selection, Site theme/navigation/footer management, automated role-matrix tests, and dashboard accessibility checks remain follow-up work.
+**M6 implementation status (2026-08-03):** The first vertical slice is implemented with Strapi Users & Permissions, invite acceptance, encrypted host sessions, Organization/Membership authorization, role-aware dashboard pages, private public/draft views, structured block fields, media selection/upload, partial Site-shell controls, publish/unpublish, audit events, and signed public-cache revalidation. The editor normalizes populated content relations on save, but relation selectors for new Article/Event/People feeds and complete navigation/footer management remain follow-up work, along with automated role-matrix and dashboard accessibility coverage.
+
+**Scope note (2026-08-03):** Responsive canvas sizing, visual presentation polish, shader/motion treatment, media controls, and partial Site-shell controls are ahead of the core M3 contract. They remain parallel work and are not expanded or refactored here; the remaining product gaps are tracked as relation-selector, full-shell, revalidation, and release-hardening tasks.
 
 ## 11. M7 - Custom domains
 

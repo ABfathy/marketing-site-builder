@@ -23,6 +23,23 @@ import {
 } from '../../../utils/dashboard';
 
 const ORGANIZATION_UID = 'api::organization.organization';
+const ARTICLE_UID = 'api::article.article';
+const AUTHOR_UID = 'api::author.author';
+const CATEGORY_UID = 'api::category.category';
+const EVENT_UID = 'api::event.event';
+
+type RelationKind = 'single' | 'many';
+type RelationSpec = { uid: string; kind: RelationKind };
+type RelationPlan = { path: string; spec: RelationSpec; references: Array<string | number> };
+
+const RELATION_SPECS = {
+  heroArticle: { uid: ARTICLE_UID, kind: 'single' },
+  articleFeedArticles: { uid: ARTICLE_UID, kind: 'many' },
+  articleFeedFeaturedArticle: { uid: ARTICLE_UID, kind: 'single' },
+  articleFeedCategory: { uid: CATEGORY_UID, kind: 'single' },
+  eventFeedEvents: { uid: EVENT_UID, kind: 'many' },
+  peopleFeedPeople: { uid: AUTHOR_UID, kind: 'many' },
+} satisfies Record<string, RelationSpec>;
 
 const pickPageData = (input: any, includeSite = false): Record<string, unknown> => {
   const data: Record<string, unknown> = {};
@@ -134,6 +151,181 @@ function normalizePageMedia(data: Record<string, any>, assets: Map<string, any>)
     });
   }
   return normalized;
+}
+
+function unwrapRelation(value: any): any {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  if (Object.prototype.hasOwnProperty.call(value, 'data')) return unwrapRelation(value.data);
+  if (value.attributes && typeof value.attributes === 'object') return { ...value.attributes, id: value.id, documentId: value.documentId };
+  return value;
+}
+
+function relationReference(value: any, path: string): string | number | null {
+  if (value == null) return null;
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  const relation = unwrapRelation(value);
+  const reference = relation?.documentId ?? relation?.id;
+  if (typeof reference !== 'string' && typeof reference !== 'number') throw new Error(`${path} must contain a relation ID.`);
+  return reference;
+}
+
+function addRelationPlan(
+  plans: Map<string, RelationPlan>,
+  pending: Array<{ spec: RelationSpec; reference: string | number; path: string }>,
+  value: any,
+  spec: RelationSpec,
+  path: string,
+) {
+  if (value === undefined) return;
+  if (spec.kind === 'single' && value === null) {
+    plans.set(path, { path, spec, references: [] });
+    return;
+  }
+  const values = spec.kind === 'many'
+    ? (Array.isArray(value) ? value : (() => { throw new Error(`${path} must be an array of relation IDs.`); })())
+    : [value];
+  const references = values.map((entry: any, index: number) => {
+    const reference = relationReference(entry, `${path}${spec.kind === 'many' ? `[${index}]` : ''}`);
+    if (reference == null) throw new Error(`${path}${spec.kind === 'many' ? `[${index}]` : ''} must contain a relation ID.`);
+    pending.push({ spec, reference, path });
+    return reference;
+  });
+  plans.set(path, { path, spec, references });
+}
+
+function collectRelationPlans(data: Record<string, any>): {
+  plans: Map<string, RelationPlan>;
+  pending: Array<{ spec: RelationSpec; reference: string | number; path: string }>;
+} {
+  const plans = new Map<string, RelationPlan>();
+  const pending: Array<{ spec: RelationSpec; reference: string | number; path: string }> = [];
+  if (!Array.isArray(data.sections)) return { plans, pending };
+
+  data.sections.forEach((section: any, sectionIndex: number) => {
+    const sectionPath = `sections[${sectionIndex}]`;
+    if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
+      section.slides.forEach((slide: any, slideIndex: number) => {
+        addRelationPlan(plans, pending, slide?.article, RELATION_SPECS.heroArticle, `${sectionPath}.slides[${slideIndex}].article`);
+      });
+    }
+    if (section?.__component === 'blocks.article-feed') {
+      addRelationPlan(plans, pending, section.articles, RELATION_SPECS.articleFeedArticles, `${sectionPath}.articles`);
+      addRelationPlan(plans, pending, section.featuredArticle, RELATION_SPECS.articleFeedFeaturedArticle, `${sectionPath}.featuredArticle`);
+      addRelationPlan(plans, pending, section.category, RELATION_SPECS.articleFeedCategory, `${sectionPath}.category`);
+    }
+    if (section?.__component === 'blocks.event-feed') {
+      addRelationPlan(plans, pending, section.events, RELATION_SPECS.eventFeedEvents, `${sectionPath}.events`);
+    }
+    if (section?.__component === 'blocks.people-feed') {
+      addRelationPlan(plans, pending, section.people, RELATION_SPECS.peopleFeedPeople, `${sectionPath}.people`);
+    }
+  });
+  return { plans, pending };
+}
+
+async function scopedRelationMap(
+  strapi: any,
+  siteDocumentId: string,
+  pending: Array<{ spec: RelationSpec; reference: string | number; path: string }>,
+): Promise<Map<string, string>> {
+  const grouped = new Map<string, { spec: RelationSpec; references: Set<string> }>();
+  for (const entry of pending) {
+    const key = entry.spec.uid;
+    const group = grouped.get(key) ?? { spec: entry.spec, references: new Set<string>() };
+    group.references.add(String(entry.reference));
+    grouped.set(key, group);
+  }
+
+  const maps = await Promise.all([...grouped.entries()].map(async ([uid, group]) => {
+    const references = [...group.references];
+    const documentReferences = references;
+    const numericReferences = references
+      .filter((reference) => /^\d+$/.test(reference))
+      .map((reference) => Number(reference));
+    const records = await Promise.all(['draft', 'published'].flatMap((status) => {
+      const queries = [];
+      if (documentReferences.length) {
+        queries.push(strapi.documents(uid).findMany({
+          status,
+          filters: { documentId: { $in: documentReferences }, site: { documentId: siteDocumentId } },
+          fields: ['id', 'documentId'],
+          limit: 1000,
+        }));
+      }
+      if (numericReferences.length) {
+        queries.push(strapi.documents(uid).findMany({
+          status,
+          filters: { id: { $in: numericReferences }, site: { documentId: siteDocumentId } },
+          fields: ['id', 'documentId'],
+          limit: 1000,
+        }));
+      }
+      return queries;
+    }));
+    const allowed = new Map<string, string>();
+    for (const record of records.flat()) {
+      const canonical = String(record.documentId ?? record.id);
+      if (record.documentId != null) allowed.set(String(record.documentId), canonical);
+      if (record.id != null) allowed.set(String(record.id), canonical);
+    }
+    return [uid, allowed] as const;
+  }));
+
+  const allowedByUid = new Map(maps);
+  for (const entry of pending) {
+    if (!allowedByUid.get(entry.spec.uid)?.has(String(entry.reference))) {
+      throw new Error(`${entry.path} references a record outside the current Site or an unknown record.`);
+    }
+  }
+
+  const resolved = new Map<string, string>();
+  for (const entry of pending) {
+    const canonical = allowedByUid.get(entry.spec.uid)?.get(String(entry.reference));
+    if (canonical) resolved.set(`${entry.spec.uid}:${entry.reference}`, canonical);
+  }
+  return resolved;
+}
+
+function writeRelationPlan(plan: RelationPlan | undefined, resolved: Map<string, string>): any {
+  if (!plan) return undefined;
+  const references = plan.references.map((reference) => {
+    const canonical = resolved.get(`${plan.spec.uid}:${reference}`);
+    if (!canonical) throw new Error(`${plan.path} references an unavailable relation.`);
+    return canonical;
+  });
+  return plan.spec.kind === 'many' ? { set: references } : { connect: references };
+}
+
+export async function normalizePageRelations(data: Record<string, any>, strapi: any, siteDocumentId: string): Promise<Record<string, any>> {
+  const { plans, pending } = collectRelationPlans(data);
+  const resolved = await scopedRelationMap(strapi, siteDocumentId, pending);
+  if (!Array.isArray(data.sections)) return { ...data };
+
+  const sections = data.sections.map((section: any, sectionIndex: number) => {
+    const next = { ...section };
+    const sectionPath = `sections[${sectionIndex}]`;
+    if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
+      next.slides = section.slides.map((slide: any, slideIndex: number) => {
+        const slideNext = { ...slide };
+        const plan = plans.get(`${sectionPath}.slides[${slideIndex}].article`);
+        if (plan) slideNext.article = slide?.article == null ? null : writeRelationPlan(plan, resolved);
+        return slideNext;
+      });
+    }
+    const fields: Array<[string, RelationSpec]> = section?.__component === 'blocks.article-feed'
+      ? [['articles', RELATION_SPECS.articleFeedArticles], ['featuredArticle', RELATION_SPECS.articleFeedFeaturedArticle], ['category', RELATION_SPECS.articleFeedCategory]]
+      : section?.__component === 'blocks.event-feed'
+        ? [['events', RELATION_SPECS.eventFeedEvents]]
+        : section?.__component === 'blocks.people-feed'
+          ? [['people', RELATION_SPECS.peopleFeedPeople]]
+          : [];
+    for (const [field] of fields) {
+      const plan = plans.get(`${sectionPath}.${field}`);
+      if (plan) next[field] = section[field] == null ? null : writeRelationPlan(plan, resolved);
+    }
+    return next;
+  });
+  return { ...data, sections };
 }
 
 function normalizeSiteMedia(data: Record<string, any>, assets: Map<string, any>): Record<string, any> {
@@ -545,10 +737,16 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const currentUserId = userId(ctx);
     if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const input = ctx.request.body?.data ?? ctx.request.body ?? {};
+    let pageData: Record<string, any>;
+    try {
+      pageData = await normalizePageRelations(pickPageData(input), strapi, authorization.site.documentId);
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'The selected relation is not available in this site.');
+    }
     const page = await strapi.documents(PAGE_UID).create({
       locale: input.locale === 'ar' ? 'ar' : 'en',
       status: 'draft',
-      data: { ...pickPageData(input), site: authorization.site.documentId } as any,
+      data: { ...pageData, site: authorization.site.documentId } as any,
     });
     await audit(strapi, { action: 'page.created', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: page.documentId, site: authorization.site.documentId, page: page.documentId });
     ctx.created({ data: dashboardPageSummary(page, null), meta: { resource: 'dashboard-page' } });
@@ -570,9 +768,10 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const input = ctx.request.body?.data ?? ctx.request.body ?? {};
     let pageData: Record<string, any>;
     try {
-      pageData = normalizePageMedia(pickPageData(input), await scopedMedia(strapi, authorization.site));
+      const mediaNormalized = normalizePageMedia(pickPageData(input), await scopedMedia(strapi, authorization.site));
+      pageData = await normalizePageRelations(mediaNormalized, strapi, authorization.site.documentId);
     } catch (error) {
-      return ctx.badRequest(error instanceof Error ? error.message : 'The selected media is not available.');
+      return ctx.badRequest(error instanceof Error ? error.message : 'The selected media or relation is not available in this site.');
     }
     const page = await strapi.documents(PAGE_UID).update({
       documentId,

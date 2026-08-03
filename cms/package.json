@@ -16,7 +16,9 @@
     "permissions:restrict": "node ./scripts/restrict-public-permissions.js",
     "verify:m1": "node ./scripts/verify-m1-delivery.js",
     "verify:m2": "node ./scripts/verify-m2-renderer.js",
+    "verify:m3": "node ./scripts/verify-m3-dashboard.js",
     "start": "strapi start",
+    "typecheck": "tsc --noEmit",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry"

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getHostEnvironment } from "@/lib/env";
 import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
+import { dashboardResponseHeaders } from "@/lib/dashboard/response";
 
 function originAllowed(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -30,9 +31,8 @@ function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
 }
 
 async function responseFromUpstream(response: Response, cmsUrl: string): Promise<NextResponse> {
-  const headers = new Headers();
   const contentType = response.headers.get("content-type");
-  if (contentType) headers.set("content-type", contentType);
+  const headers = dashboardResponseHeaders(contentType);
 
   if (contentType?.includes("application/json")) {
     const payload = await response.json().catch(() => null);
@@ -43,9 +43,19 @@ async function responseFromUpstream(response: Response, cmsUrl: string): Promise
 }
 
 async function handle(request: Request, context: { params: Promise<{ path: string[] }> }) {
-  if (request.method !== "GET" && !originAllowed(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  if (request.method !== "GET" && !originAllowed(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403, headers: dashboardResponseHeaders() },
+    );
+  }
   const session = await readDashboardSession();
-  if (!session) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!session) {
+    return NextResponse.json(
+      { error: "Authentication required." },
+      { status: 401, headers: dashboardResponseHeaders() },
+    );
+  }
 
   const { path } = await context.params;
   const query = new URL(request.url).search;
@@ -61,7 +71,10 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
     const refreshed = await refreshStrapiSession(session);
     if (!refreshed) {
       await clearDashboardSession();
-      return NextResponse.json({ error: "Session expired." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Session expired." },
+        { status: 401, headers: dashboardResponseHeaders() },
+      );
     }
     await writeDashboardSession(refreshed);
     upstream = await fetch(`${environment.cmsUrl}${endpoint}`, {

@@ -1,6 +1,6 @@
 # Marketing Site Builder host
 
-The host is the public Next.js renderer. Strapi Admin remains the editing surface for the first milestone; the browser never calls the Strapi delivery API directly for page content.
+The host is the public Next.js renderer and authenticated customer dashboard. Public tenant delivery remains published-only; editors receive draft data through a private dashboard endpoint and the in-editor Live draft preview canvas. The browser never receives a Strapi delivery credential.
 
 ## Current status
 
@@ -45,7 +45,7 @@ Copy `host/.env.example` to `host/.env.local` for the selected deployment enviro
 
 Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. The first newsletter form is intentionally a dummy interaction and does not send email.
 
-When editing an existing Page in Strapi, save the draft first and then publish it from the same document. The Page validation middleware preserves the draft Site relation during both operations; invalid ownership or path data is reported as a validation error.
+When editing an existing Page in the dashboard, save the draft first and then publish it from the same document. Populated Article/Event/People relations are reduced to IDs before save and revalidated against the owning Site. New relation-backed feed blocks must currently be created in the CMS; existing feed blocks remain editable in the dashboard.
 
 Dashboard onboarding is invite-only. Owners and admins invite a user from an Organization's People panel; local development logs a one-time invitation URL when Resend is not configured. The dashboard page editor uses structured block fields for page metadata, supported sections, hero slides, and FAQ items while preserving connected CMS relations and media.
 
@@ -58,6 +58,7 @@ During development, Strapi media uses `next/image` with `unoptimized` so the bro
 ## Checks
 
 ```bash
+npm run typecheck
 npm run lint
 npm test
 npm run build
@@ -68,6 +69,12 @@ With Strapi running, the CMS-backed M1 contract check is:
 
 ```bash
 npm --prefix cms run verify:m1
+```
+
+With the dashboard users seeded and both local services running, the M3 draft-isolation and relation round-trip check is:
+
+```bash
+DASHBOARD_SEED_PASSWORD='change-me-locally' npm --prefix cms run verify:m3
 ```
 
 The Playwright suite expects the local Strapi fixture to be running and covers both local URL shapes plus two seeded tenants. Install the browser once with `npx playwright install chromium chromium-headless-shell` if Playwright reports a missing runtime.

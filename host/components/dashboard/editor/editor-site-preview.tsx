@@ -61,7 +61,7 @@ export function EditorSitePreview({ data, siteRootPath = "", selectedRegion, onS
   const style = useMemo(() => ({ ...theme.cssVars, "--site-nav-offset": "0px", "--site-nav-offset-mobile": "0px" }) as CSSProperties, [theme.cssVars]);
 
   return (
-    <div className={`${siteStyles.root} ${styles.root} site`} data-site={data.site.slug} data-site-preview="true" data-navigation-variant={navigationVariant} lang={data.locale} dir={data.locale === "ar" ? "rtl" : "ltr"} style={style}>
+    <div className={`${siteStyles.root} ${styles.root} site`} data-site={data.site.slug} data-site-preview="true" data-editor-page-title={data.page.title} data-navigation-variant={navigationVariant} lang={data.locale} dir={data.locale === "ar" ? "rtl" : "ltr"} style={style}>
       <SiteDocumentAttributes locale={data.locale} updateDocument={false} />
       <EditorRegion region={{ kind: "site-header" }} selectedRegion={selectedRegion} onSelect={onSelect}>
         <SiteNav site={data.site} locale={data.locale} siteRootPath={siteRootPath} preview />

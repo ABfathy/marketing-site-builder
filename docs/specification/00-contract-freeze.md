@@ -237,19 +237,19 @@ The host may adapt Strapi's REST envelope internally, but block components shoul
 
 ```text
 anonymous request -> published Site/Page/content only
-preview request  -> draft content through a separate private contract later
+dashboard request -> authorized draft content through the private dashboard contract
 ```
 
-Preview is not part of the first contract freeze beyond keeping the public boundary published-only.
+The public boundary remains published-only. Draft rendering is an authenticated dashboard concern and is displayed in the editor canvas; no public Draft Mode cookie or preview URL is part of the contract.
 
 ## 5. Editing contract
 
 For the initial release:
 
 ```text
-Strapi Admin
+Customer dashboard / Strapi Admin
   -> create/update Site, Page, blocks, CTAs, theme, SEO, and content
-  -> preview later
+  -> private dashboard canvas
   -> publish
   -> webhook to host
   -> public cache revalidation
@@ -259,7 +259,7 @@ The host is read-only with respect to Strapi. If the CMS gains a new field, the 
 
 ### 5.1 Draft and publish behavior
 
-Strapi Admin remains the only editing surface in this phase. Updating an existing draft must preserve its Site relation; publishing a valid Page must succeed without requiring the editor to reselect the Site. Invalid Page data must return a Strapi validation response with an actionable message, not a generic server error. Public delivery continues to return the previously published version until the editor publishes.
+The customer dashboard is the primary editing surface for the current slice, with Strapi Admin retained for internal maintenance. Updating an existing draft must preserve its Site relation and normalize populated content relations to Site-scoped IDs; publishing a valid Page must succeed without requiring the editor to reselect the Site. Invalid Page data must return a Strapi validation response with an actionable message, not a generic server error. Public delivery continues to return the previously published version until the editor publishes.
 
 ## 6. Test contract
 
@@ -418,4 +418,3 @@ design reference
 ```
 
 Design files should be referenced by name from the relevant implementation task or decision when a design requires a new block, field, variant, or interaction.
-

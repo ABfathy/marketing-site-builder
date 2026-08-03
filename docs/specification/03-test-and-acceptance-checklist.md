@@ -28,7 +28,8 @@ The first host slice now has executable Vitest and Playwright coverage:
 - Playwright: Atelier subdomain delivery, Atelier localhost path fallback, and Meridian subdomain delivery.
 - CMS-backed M1 verification now covers published-only behavior, draft-query ignoring, Site-scoped same-path delivery, safe 404s, response correlation, and broad public CRUD restriction through `cms/scripts/verify-m1-delivery.js`.
 - CMS-backed M2 verification covers the three registered presets, authoritative section order, all current blocks, section treatments, banner widths, and newsletter layouts through `cms/scripts/verify-m2-renderer.js`. A temporary Atelier hero mismatch was corrected as local CMS database drift; it did not require a repository or contract change.
-- Remaining broader security follow-up: add a hostile cross-Site relation fixture that intentionally points a Page block at another Site's record and asserts omission/rejection.
+- CMS-backed M3 verification covers the deterministic draft marker, editor/viewer and cross-Organization denial, private draft cache behavior, populated relation round-trips, cross-Site relation rejection, and published-only delivery through `cms/scripts/verify-m3-dashboard.js`.
+- M3 verification now includes a hostile cross-Site relation payload that asserts rejection; broader fixture expansion remains a security follow-up.
 - The Atelier visual pass now follows the root `design/figma-design` reference for header translucency, content width, full-bleed banner, hero controls, section composition, newsletter CTA, and footer. Committed screenshot baselines exist for all three seeded themes at desktop, tablet, and mobile viewports.
 
 ## 2. Required test fixtures
@@ -56,6 +57,7 @@ The fixture set must also include:
 
 - two Sites that both have `/about`;
 - one draft Page with an unchanged published version;
+- one seeded homepage whose draft title contains `[DRAFT FIXTURE]` while the published title does not;
 - one Page with missing optional SEO fields where fallback applies;
 - one Site with a missing logo or favicon;
 - empty Article, Event, People, FAQ, and Newsletter data states;
@@ -116,7 +118,7 @@ The fixture set must also include:
 | CMS-08 | Publish Page without a valid draft | Rejected according to current validation contract. |
 | CMS-09 | Public delivery with no status parameter | Returns published content only. |
 | CMS-10 | Public delivery with `status=draft` | Draft is not returned; request is rejected or ignored by the public boundary. |
-| CMS-11 | Preview delivery | Returns draft content only with private authorization. |
+| CMS-11 | Dashboard draft delivery | Returns draft content only with private authorization. |
 | CMS-12 | Page path lookup without Site scope | No delivery route permits this query. |
 | CMS-13 | Site A Page references Site B Article | Rejected or omitted safely; never delivered as valid Site A content. |
 | CMS-14 | Unknown Page | Stable 404 contract. |
@@ -134,8 +136,8 @@ The fixture set must also include:
 | --- | --- | --- |
 | CACHE-01 | First public request | Fetches published render data and establishes documented tags. |
 | CACHE-02 | Repeated public request | Uses cached data/result according to configured policy. |
-| CACHE-03 | Preview request | Bypasses shared public cache. |
-| CACHE-04 | Preview response cached then public request | Public request still returns published content. |
+| CACHE-03 | Dashboard draft request | Returns `Cache-Control: private, no-store` and bypasses shared public cache. |
+| CACHE-04 | Dashboard draft response then public request | Public request still returns published content. |
 | CACHE-05 | Page publish event | Invalidates the affected Page tag. |
 | CACHE-06 | Site publish/update event | Invalidates Site shell and affected Page results. |
 | CACHE-07 | Article/Event/Author/Category change | Invalidates owning Site or documented reverse dependencies. |
@@ -230,24 +232,23 @@ For every block, test the happy path, missing optional fields, empty relation, i
 - [ ] Missing Open Graph image does not produce an invalid URL.
 - [ ] Canonical URL uses the normalized canonical host and path.
 - [ ] Trailing slash policy is consistent in canonical URLs.
-- [ ] Preview responses have `noindex` behavior.
+- [ ] Dashboard draft responses and dashboard HTML have `noindex` behavior; published tenant pages remain indexable.
 - [ ] Public 404 responses return the correct status and do not publish Page metadata.
 - [ ] Favicon uses the configured Site media.
 
-## 9. Preview security tests
+## 9. Dashboard draft-isolation tests
 
 | ID | Scenario | Expected result |
 | --- | --- | --- |
-| PREVIEW-01 | Valid preview secret and Page | Preview cookie enabled and trusted Site/Page redirect issued. |
-| PREVIEW-02 | Invalid secret | 401/403; no cookie; no content. |
-| PREVIEW-03 | Missing Site or path | 400/404; no cookie. |
-| PREVIEW-04 | Unknown Site | Safe 404; no cookie. |
-| PREVIEW-05 | Open redirect parameter | External redirect rejected. |
-| PREVIEW-06 | Preview of another Site by changing identifier | Denied unless editor is authorized for that Site. |
-| PREVIEW-07 | Public request while preview cookie exists | Draft behavior is explicit and scoped; no public shared cache pollution. |
-| PREVIEW-08 | Preview exit | Cookie disabled and public content returns. |
-| PREVIEW-09 | Preview metadata | Page is not indexable. |
-| PREVIEW-10 | Preview secret in browser bundle | Secret is absent from client build output. |
+| DRAFT-01 | Authorized editor dashboard render | Draft fixture marker is returned. |
+| DRAFT-02 | Viewer dashboard draft render | Request is denied with a stable forbidden response. |
+| DRAFT-03 | Cross-Organization identifier change | Request is denied and does not reveal another Organization. |
+| DRAFT-04 | Dashboard draft response headers | `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow` are present. |
+| DRAFT-05 | Dashboard HTML metadata | Dashboard route emits `robots: noindex, nofollow`. |
+| DRAFT-06 | Draft render followed by anonymous delivery | Anonymous delivery returns the published fixture marker, never the draft marker. |
+| DRAFT-07 | Populated relation save round-trip | Article/Event/People relations remain present and Site-scoped after save. |
+| DRAFT-08 | Editor toolbar | Published external link is labeled `Open published`; draft preview remains in-canvas. |
+| DRAFT-09 | Cross-Site relation in a draft payload | Save is rejected with an actionable Site-scope error and the existing draft remains unchanged. |
 
 ## 10. Tenant isolation tests
 
@@ -273,14 +274,14 @@ For every block, test the happy path, missing optional fields, empty relation, i
 - [ ] Open unknown host and verify safe response.
 - [ ] Reload after cache warm-up and verify public content remains stable.
 
-### Preview editor
+### Dashboard draft editor
 
-- [ ] Create a draft difference in the CMS fixture.
-- [ ] Enter preview with valid authorization.
-- [ ] Verify draft difference is visible.
+- [ ] Seed a draft difference in the CMS fixture.
+- [ ] Open the authenticated editor and verify the draft difference is visible in the Live draft preview canvas.
+- [ ] Verify the dashboard draft response is private and non-indexable.
 - [ ] Open the same public URL in a clean browser context.
 - [ ] Verify anonymous visitor sees published content.
-- [ ] Exit preview and verify published content returns.
+- [ ] Verify the toolbar action is labeled Open published.
 
 ### Publish freshness
 
@@ -311,13 +312,13 @@ For every block, test the happy path, missing optional fields, empty relation, i
 - [ ] Below-the-fold images are lazy loaded.
 - [ ] Fonts are limited to approved mappings and do not block rendering unexpectedly.
 - [ ] Client JavaScript remains proportional to the Page blocks present.
-- [ ] Preview bypasses public cache without affecting public cache warm-up.
+- [ ] Dashboard draft delivery bypasses public cache without affecting public cache warm-up.
 - [ ] Related content invalidation is correct before it is optimized.
 
 ## 14. Security release checklist
 
 - [ ] Public routes cannot request draft state.
-- [ ] Preview secret/token is server-only.
+- [ ] Dashboard draft delivery requires the encrypted dashboard session and never accepts a public draft query.
 - [ ] Webhook secret/signature is validated.
 - [ ] Host allowlist is enforced.
 - [ ] Custom domains, once enabled, require verification.
@@ -327,7 +328,7 @@ For every block, test the happy path, missing optional fields, empty relation, i
 - [ ] Rich text and links are sanitized/validated.
 - [ ] CMS-provided CSS values are constrained.
 - [ ] Logs exclude secrets, cookies, and raw draft content.
-- [ ] Rate limits or abuse controls exist for preview and webhook routes.
+- [ ] Rate limits or abuse controls exist for authentication and webhook routes; future public preview contracts inherit the same requirement.
 
 ## 15. Release gates
 
@@ -349,12 +350,12 @@ For every block, test the happy path, missing optional fields, empty relation, i
 - [ ] Metadata and canonical checks pass.
 - [ ] Visual snapshots are reviewed.
 
-### M3 preview gate
+### M3 dashboard draft gate
 
-- [ ] Draft is visible only through authorized preview.
-- [ ] Public cache cannot be poisoned by preview.
-- [ ] Open redirect and cross-tenant tests pass.
-- [ ] Exit preview works.
+- [ ] Draft is visible only through an authorized dashboard render and the Live draft preview canvas.
+- [ ] Dashboard responses cannot poison the public cache and are marked noindex.
+- [ ] Viewer and cross-Organization denial tests pass.
+- [ ] Anonymous delivery remains published-only.
 
 ### M4 revalidation gate
 

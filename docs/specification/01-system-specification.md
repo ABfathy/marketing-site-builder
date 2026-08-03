@@ -1,8 +1,8 @@
 # Marketing Site Builder System Specification
 
 **Status:** Implementation plan with customer-platform slice in progress
-**Version:** 0.2
-**Date:** 2026-07-29
+**Version:** 0.3
+**Date:** 2026-08-03
 **Scope:** Multi-tenant public renderer plus authenticated customer dashboard
 
 ## 1. Executive summary
@@ -22,7 +22,7 @@ One Next.js host application
   - theme and site shell
   - public cache
   - authenticated dashboard BFF
-  - private draft preview and editing
+  - private dashboard draft canvas and editing
         |
         v
 One Strapi CMS
@@ -81,7 +81,7 @@ The plan needs the following corrections before implementation:
 5. Apply each Site's brand theme, header, footer, logo, favicon, and SEO metadata.
 6. Return safe 404 responses for unknown hosts, unknown Sites, and missing pages.
 7. Keep public requests restricted to published content.
-8. Provide a secure editor preview path for draft content.
+8. Provide a secure authenticated dashboard canvas for draft content.
 9. Revalidate only the affected cached Site/Page data after publishing.
 10. Establish automated tests before expanding the content model or dashboard.
 
@@ -94,7 +94,7 @@ Viewer / Editor / Admin / Owner
   -> Customer dashboard
     -> Site/Page/theme/SEO/CTA/content data
       -> Draft or Publish
-        -> Next.js preview or public renderer
+        -> Next.js dashboard canvas or public renderer
 ```
 
 Strapi Admin remains an internal maintenance surface. The customer dashboard is responsible for authenticated organization selection, page editing, draft preview, and publish/unpublish controls; the CMS remains the source of truth for content state and authorization data.
@@ -145,7 +145,7 @@ Media selection, Site-level theme/navigation/footer editing, billing, and richer
 | Hostname | The normalized request host without a port, for example `atelier.platform.test`. |
 | Page path | The normalized route stored on a Page, for example `/`, `/about`, or `/stories/first-story`. |
 | Delivery | Server-side retrieval of public published content for rendering. |
-| Preview | Authenticated or secret-protected retrieval of draft content for an editor. |
+| Dashboard draft | Authenticated retrieval of draft content for an authorized editor. |
 | Site shell | Site-level header, footer, theme, logo, favicon, and default SEO. |
 | Page renderer | The shared component that maps each Strapi dynamic-zone component to a React block. |
 | Public cache | Next.js cached output/data used by anonymous visitors. |
@@ -190,7 +190,7 @@ The root package is an orchestration layer, not an npm workspaces package. `cms/
 - ~~Next.js page routing for tenant pages.~~ Implemented for homepage and nested Page paths.
 - ~~Page block React components.~~ Implemented for the current Hero, Article Feed, Event Feed, People Feed, Image Banner, FAQ, and Newsletter blocks.
 - ~~Site theme application and metadata generation.~~ Implemented for the Atelier, Meridian, Signal, and safe custom fallback themes, plus SEO/canonical metadata.
-- Preview enable/disable cookie route handlers remain pending; dashboard private preview is implemented.
+- Public preview enable/disable cookie route handlers are intentionally not planned; private dashboard draft rendering is implemented.
 - Signed page publish/unpublish revalidation is implemented; broader Site/related-content event coverage remains pending.
 - Custom domain records and verification. Still pending.
 - Customer membership and dashboard authorization. The first authenticated role-aware dashboard slice is implemented; richer editing and hardening remain.
@@ -223,11 +223,11 @@ flowchart TD
 - Normalize the hostname and path.
 - Reject unknown or unsafe hostnames before any tenant lookup.
 - Resolve the request to one Site.
-- Select published or draft delivery based on preview state.
+- Select published delivery for public requests and authorized draft delivery for dashboard requests.
 - Render Site shell and Page blocks.
 - Generate metadata and canonical URLs.
 - Cache public content and invalidate by tags.
-- Expose preview and revalidation route handlers.
+- Expose the authenticated dashboard BFF and signed revalidation route.
 - Emit structured request, cache, and rendering diagnostics.
 
 #### Strapi responsibilities
@@ -503,7 +503,7 @@ Each block has a stable `__component` discriminator. The host maps that discrimi
 
 - Separate delivery from authoring CRUD.
 - Public delivery always forces `published` status.
-- Preview delivery always forces `draft` status and requires a server-only credential or authenticated editor context.
+- Dashboard draft delivery always forces `draft` status and requires the authenticated editor context.
 - Every Page query includes a concrete Site scope.
 - The host receives only the populated data required to render the page.
 - Privileged tokens are used only in server-side Next.js or trusted service-to-service calls.
@@ -520,11 +520,11 @@ GET /api/delivery/render
   Auth: server-side public delivery token, or tightly scoped public permission
   Output: Site shell + Page + required related content + cache metadata
 
-GET /api/preview/render
-  Input: trusted Site document identity, normalized path
-  State: draft only
-  Auth: private preview credential and/or authenticated editor authorization
-  Output: Site shell + draft Page + draft related content
+GET /api/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/render?status=draft
+  Input: authorized Organization/Site/Page identity
+  State: draft only when requested by an editor/admin/owner
+  Auth: encrypted dashboard session bridged to CMS authorization
+  Output: Site shell + draft Page + draft related content; private/no-store/noindex
 
 POST /api/revalidation (Next.js)
   Input: signed/secret-protected publish event
@@ -600,8 +600,7 @@ host/
 │   ├── (sites)/[tenant]/       route group for the internal tenant route
 │   │   └── [[...path]]/page.tsx
 │   └── api/
-│       ├── preview/route.ts
-│       ├── preview/disable/route.ts
+│       ├── dashboard/[...path]/route.ts
 │       └── revalidation/route.ts
 ├── components/
 │   ├── site-shell/
@@ -610,7 +609,7 @@ host/
 ├── lib/
 │   ├── tenants/
 │   ├── delivery/
-│   ├── preview/
+│   ├── dashboard/
 │   ├── cache/
 │   └── theme/
 └── proxy.ts                    if request rewriting is needed
@@ -682,7 +681,7 @@ For each Site Page, generate:
 - canonical URL using the verified/canonical Site host and normalized path;
 - favicon when configured;
 - robots behavior appropriate to published public pages;
-- `noindex` for preview responses and non-public platform routes.
+- `noindex` for dashboard HTML/API responses and other non-public platform routes.
 
 Do not allow preview URLs or draft content to become publicly indexable.
 
@@ -698,25 +697,21 @@ Do not allow preview URLs or draft content to become publicly indexable.
 | Platform dashboard request | Draft or published by permission | Session/private | No |
 | Strapi Admin request | CMS-managed | Not rendered by host | No |
 
-### 11.2 Preview entry flow
+### 11.2 Dashboard draft flow
 
-The preview entry endpoint must:
+The dashboard draft flow must:
 
-1. validate the preview secret or authenticated editor session;
-2. validate the requested Site and Page exist;
-3. validate the editor is allowed to preview that Site once dashboard auth exists;
-4. normalize the requested path;
-5. enable the Next.js draft/preview cookie;
-6. redirect only to a server-derived, allowlisted Site URL;
-7. prevent open redirects and arbitrary external destinations;
-8. make the response non-indexable;
-9. provide an explicit disable/exit route.
-
-The initial frontend milestone may use a server-side preview secret because the custom dashboard and membership model do not exist yet. That secret must not be embedded in client code or exposed in a public link beyond the protected entry request.
+1. require the encrypted dashboard session;
+2. authorize the requested Organization, Site, Page, and role on the CMS side;
+3. force `status=draft` inside the private dashboard render contract;
+4. return `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow` through the host dashboard proxy;
+5. render the response in the editor's Live draft preview canvas;
+6. keep the public tenant route published-only and label its separate toolbar link `Open published`;
+7. avoid public Draft Mode cookies, public preview redirects, and public draft URLs.
 
 ### 11.3 Preview content
 
-Preview must use a private delivery path that forces draft state. It must not simply pass `?status=draft` through the public rendering route. Preview requests must use `cache: no-store` or an equivalent private cache strategy so one editor's draft cannot leak into the anonymous public cache.
+Dashboard draft delivery uses a private path that forces draft state. It must not pass `?status=draft` through the public rendering route. Dashboard requests use `cache: no-store` or an equivalent private cache strategy so one editor's draft cannot leak into the anonymous public cache.
 
 ### 11.4 Publish flow
 
@@ -729,10 +724,10 @@ sequenceDiagram
   participant V as Visitor
 
   E->>S: Edit draft
-  E->>H: Enter preview
-  H->>S: Fetch draft render data
+  E->>H: Open editor
+  H->>S: Fetch authorized draft render data
   S-->>H: Draft Site/Page
-  H-->>E: Dynamic preview
+  H-->>E: Live draft canvas
   E->>S: Publish Page or related content
   S->>H: Signed publish event
   H->>K: Invalidate affected tags
@@ -805,7 +800,7 @@ Site-wide invalidation is acceptable for the first milestone if it is observable
 | Class | Can view public content | Can view drafts | Can manage content |
 | --- | --- | --- | --- |
 | Visitor | Published for resolved Site | No | No |
-| Preview editor | Published and authorized draft | Authorized Sites only | Not through public renderer |
+| Dashboard editor | Published and authorized draft | Authorized Sites only | Not through public renderer |
 | Dashboard user | Published and authorized private data | Viewer: published only; Editor/Admin/Owner: authorized drafts | According to Organization membership and role |
 | Strapi administrator | CMS-controlled | CMS-controlled | Internal/admin policy |
 
@@ -830,7 +825,7 @@ owner | admin | editor | viewer
 The current role contract is:
 
 - Viewer: read published content inside the dashboard only.
-- Editor: read and modify drafts, preview drafts, publish, and unpublish.
+- Editor: read and modify drafts, view the private draft canvas, publish, and unpublish.
 - Admin/Owner: all Editor permissions plus Organization membership management; Owner is the highest membership authority.
 
 Authorization checks must derive the Organization from the requested resource and compare it with the authenticated user's membership. Never trust an `organizationId` supplied by the browser as proof of access.
@@ -853,8 +848,6 @@ Server-only environment values should include equivalents of:
 ```text
 STRAPI_URL
 STRAPI_PUBLIC_READ_TOKEN
-STRAPI_PREVIEW_TOKEN
-STRAPI_PREVIEW_SECRET
 STRAPI_WEBHOOK_SECRET
 ROOT_DOMAIN
 DASHBOARD_SESSION_SECRET
@@ -888,7 +881,7 @@ Never expose Strapi tokens through rendered props, client bundles, public JSON, 
 - Authenticate every revalidation webhook.
 - Prefer signed payloads or a high-entropy secret over obscurity.
 - Add replay protection if the provider supplies event IDs/timestamps.
-- Rate-limit or otherwise protect preview and webhook endpoints.
+- Rate-limit or otherwise protect authentication and webhook endpoints; apply equivalent controls if a public preview contract is introduced later.
 - Do not include secrets in query strings when headers or signed bodies are available.
 
 ## 15. Error handling and observability
@@ -904,7 +897,7 @@ Never expose Strapi tokens through rendered props, client bundles, public JSON, 
 | CMS unavailable | Safe error page or 503 policy | `delivery_unavailable` |
 | Invalid CMS payload | Safe error boundary | `invalid_render_data` |
 | Unsupported block | Omit/fallback according to policy | `unsupported_block` |
-| Preview unauthorized | 401/403 without content | `preview_denied` |
+| Dashboard draft unauthorized | 401/403 without content | `dashboard_draft_denied` |
 
 ### 15.2 Structured diagnostics
 
@@ -915,7 +908,7 @@ requestId
 hostname
 resolvedSiteDocumentId
 normalizedPath
-mode: public | preview
+mode: public | dashboard-draft
 cache: hit | miss | bypass
 cmsStatus
 renderDurationMs
@@ -960,7 +953,7 @@ The production deployment should have:
 ### 16.3 SEO
 
 - Stable canonical URLs.
-- No preview indexing.
+- No dashboard draft indexing.
 - Metadata fallback behavior tested when Page SEO is absent.
 - Open Graph image handling tested with and without media.
 - Public 404 responses must not look like successful Pages to crawlers.
@@ -984,7 +977,7 @@ Staging should include:
 - a non-production root domain;
 - at least two seeded Sites;
 - a wildcard subdomain;
-- a separate preview secret and webhook secret;
+- separate dashboard session and webhook secrets;
 - representative draft and published records;
 - test custom domain mapping once that feature exists.
 
@@ -1047,7 +1040,7 @@ The public renderer foundation is complete when all of the following are true:
 - `/` resolves to each Site's homepage.
 - A nested Page resolves only under its owning Site.
 - An anonymous request cannot receive draft content.
-- Preview renders draft content without poisoning public cache.
+- The authenticated dashboard canvas renders draft content without poisoning public cache.
 - Publishing a Page invalidates the affected public result.
 - Site-level changes invalidate the shell on all affected Pages.
 - Every current CMS block either renders or is explicitly marked unsupported with a tracked task.

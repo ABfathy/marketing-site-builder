@@ -12,6 +12,8 @@ type DashboardStateProps = {
   standalone?: boolean;
 };
 
+const dashboardStateActionClass = "inline-flex h-11 min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold leading-none whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]";
+
 export function DashboardErrorState({ reset, standalone = false }: { reset: () => void } & DashboardStateProps) {
   return (
     <DashboardStateFrame standalone={standalone}>
@@ -20,7 +22,10 @@ export function DashboardErrorState({ reset, standalone = false }: { reset: () =
         <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--dashboard-danger)]">Error</p>
         <h1 className="mt-3 text-2xl font-bold tracking-[-0.04em] text-[var(--dashboard-fg)]">We couldn’t load this view.</h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[var(--dashboard-muted-strong)]">Try again, or return to the dashboard.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3"><Button onClick={reset}><RefreshCw size={16} />Try again</Button><Link href="/organizations" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--dashboard-border-strong)] px-4 text-sm font-semibold text-[var(--dashboard-muted-strong)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--dashboard-surface-soft)] hover:text-[var(--dashboard-fg)] active:scale-[0.96]">Workspace</Link></div>
+        <div className="mx-auto mt-7 grid w-full max-w-sm grid-cols-2 gap-3">
+          <Button onClick={reset} className={`${dashboardStateActionClass} bg-[var(--dashboard-action)] text-[var(--dashboard-action-ink)] hover:bg-[var(--dashboard-action-hover)]`}><RefreshCw size={16} />Try again</Button>
+          <Link href="/organizations" className={`${dashboardStateActionClass} border border-[var(--dashboard-border-strong)] text-[var(--dashboard-muted-strong)] hover:bg-[var(--dashboard-surface-soft)] hover:text-[var(--dashboard-fg)]`}>Workspace</Link>
+        </div>
       </div>
     </DashboardStateFrame>
   );

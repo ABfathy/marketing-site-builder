@@ -17,11 +17,15 @@ async function signInAndOpenEditor(page: Page) {
   await expect(page.locator("[data-editor-workbench]")).toBeVisible();
 }
 
-async function signIn(page: Page, returnTo: string) {
+async function signIn(page: Page, returnTo: string, email = process.env.DASHBOARD_E2E_EMAIL ?? "editor@example.com") {
   await page.goto(`/login?returnTo=${encodeURIComponent(returnTo)}`);
-  await page.getByLabel("Email").fill(process.env.DASHBOARD_E2E_EMAIL ?? "editor@example.com");
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password ?? "");
   await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 test.describe("authenticated editor workbench", () => {
@@ -112,6 +116,102 @@ test.describe("authenticated editor workbench", () => {
         await page.getByRole("button", { name: "Publish" }).click().catch(() => undefined);
       }
     }
+  });
+
+  test("isolates the private draft canvas from published delivery", async ({ page, browser, request }) => {
+    test.setTimeout(60_000);
+    await signInAndOpenEditor(page);
+
+    const marker = process.env.DASHBOARD_DRAFT_MARKER ?? "[DRAFT FIXTURE]";
+    const markerPattern = new RegExp(escapeRegExp(marker));
+    await expect(page.getByLabel("Title").first()).toHaveValue(markerPattern);
+    await expect(page.locator('[data-site-preview="true"]')).toHaveAttribute("data-editor-page-title", markerPattern);
+    await expect(page.getByRole("link", { name: "Open published", exact: true })).toBeVisible();
+
+    const documentMatch = page.url().match(/\/pages\/([^/]+)\/edit(?:\/)?$/);
+    expect(documentMatch?.[1]).toBeTruthy();
+    const documentId = documentMatch?.[1] ?? "";
+    const renderPath = `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/render?status=draft&locale=en`;
+    const draftResult = await page.evaluate(async (url) => {
+      const response = await fetch(url);
+      return {
+        status: response.status,
+        cacheControl: response.headers.get("cache-control"),
+        robots: response.headers.get("x-robots-tag"),
+        payload: await response.json(),
+      };
+    }, renderPath);
+    expect(draftResult.status).toBe(200);
+    expect(draftResult.cacheControl).toBe("private, no-store");
+    expect(draftResult.robots).toBe("noindex, nofollow");
+    expect(draftResult.payload.data.page.title).toContain(marker);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+    const relationSections = draftResult.payload.data.page.sections.filter((section: { __component?: string }) => [
+      "blocks.article-feed",
+      "blocks.event-feed",
+      "blocks.people-feed",
+    ].includes(section.__component ?? ""));
+    expect(relationSections.length).toBeGreaterThan(0);
+
+    const editorResult = await page.evaluate(async (url) => {
+      const response = await fetch(url);
+      return { status: response.status, payload: await response.json() };
+    }, `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/editor?locale=en`);
+    expect(editorResult.status).toBe(200);
+    const editorData = editorResult.payload.data;
+    const roundTrip = await page.evaluate(async ({ url, data }) => {
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data }),
+      });
+      return { status: response.status, payload: await response.json() };
+    }, {
+      url: `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/draft`,
+      data: {
+        title: editorData.title,
+        path: editorData.path,
+        pageType: editorData.pageType,
+        seo: editorData.seo,
+        sections: editorData.sections,
+        locale: "en",
+      },
+    });
+    expect(roundTrip.status).toBe(200);
+
+    const roundTripDraft = await page.evaluate(async (url) => (await fetch(url)).json(), renderPath);
+    const populatedRelationCount = roundTripDraft.data.page.sections.reduce((count: number, section: { articles?: unknown[]; events?: unknown[]; people?: unknown[] }) => (
+      count + (section.articles?.length ?? 0) + (section.events?.length ?? 0) + (section.people?.length ?? 0)
+    ), 0);
+    expect(populatedRelationCount).toBeGreaterThan(0);
+
+    const viewerContext = await browser.newContext();
+    const viewerPage = await viewerContext.newPage();
+    try {
+      await signIn(viewerPage, `/organizations/${organizationSlug}`, process.env.DASHBOARD_VIEWER_EMAIL ?? "viewer@example.com");
+      await viewerPage.waitForURL(new RegExp(`/organizations/${organizationSlug}`));
+      const viewerResult = await viewerPage.evaluate(async (url) => {
+        const response = await fetch(url);
+        return { status: response.status, payload: await response.json() };
+      }, renderPath);
+      expect(viewerResult.status).toBe(403);
+      expect(viewerResult.payload.error?.message ?? viewerResult.payload.error).toContain("cannot preview draft");
+
+      const crossTenantResult = await viewerPage.evaluate(async (url) => {
+        const response = await fetch(url);
+        return { status: response.status };
+      }, `/api/dashboard/organizations/not-a-member/sites/${siteSlug}/pages/${documentId}/render?status=draft&locale=en`);
+      expect(crossTenantResult.status).toBe(404);
+    } finally {
+      await viewerContext.close();
+    }
+
+    const cmsUrl = process.env.STRAPI_URL ?? "http://localhost:1337";
+    const publicResponse = await request.get(`${cmsUrl}/api/delivery/sites/${siteSlug}/page?path=%2F`);
+    expect(publicResponse.ok()).toBe(true);
+    const publicPayload = await publicResponse.json();
+    expect(publicPayload.data.page.title).not.toContain(marker);
   });
 
   test("opens an authenticated organization on its sites and access view", async ({ page }) => {

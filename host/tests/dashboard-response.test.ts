@@ -1,0 +1,12 @@
+import { describe, expect, it } from "vitest";
+import { DASHBOARD_CACHE_CONTROL, DASHBOARD_ROBOTS, dashboardResponseHeaders } from "@/lib/dashboard/response";
+
+describe("dashboard response privacy", () => {
+  it("marks dashboard responses private and non-indexable", () => {
+    const headers = dashboardResponseHeaders("application/json; charset=utf-8");
+
+    expect(headers.get("Cache-Control")).toBe(DASHBOARD_CACHE_CONTROL);
+    expect(headers.get("X-Robots-Tag")).toBe(DASHBOARD_ROBOTS);
+    expect(headers.get("content-type")).toBe("application/json; charset=utf-8");
+  });
+});

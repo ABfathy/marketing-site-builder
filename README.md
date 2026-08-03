@@ -13,6 +13,7 @@ The root `package.json` is a thin orchestration layer (not an npm-workspaces mon
 - ~~M2 renderer implementation~~ — complete for the Atelier, Meridian, and Signal themes, all current Page blocks, Site shell, metadata, responsive layouts, and committed visual baselines.
 - M2 acceptance hardening remains: broader accessibility/security coverage and a clean end-to-end verification run.
 - The authenticated customer dashboard foundation is implemented: Strapi Users & Permissions login/invitations, Organization memberships, Viewer/Editor/Admin/Owner authorization, published/draft views, draft editing, publish/unpublish, audit events, and signed public-cache revalidation.
+- The editor's draft preview is intentionally private and in-canvas. The toolbar opens the published site separately; new Article/Event/People feed blocks remain CMS-created until relation selectors are added.
 - Production hardening remains for deployment secrets, email delivery, database migration, observability, and custom domains.
 
 ## Getting started
@@ -61,6 +62,9 @@ Run these from the repository root:
 | `npm run build` | Build both projects (cms, then host) |
 | `npm run start` | Run both in production mode |
 | `npm run lint` | Lint `host/` |
+| `npm run typecheck` | Typecheck `cms/` and `host/` |
+| `npm test` | Run the host Vitest suite |
+| `npm run test:e2e` | Run the host Playwright suite; local CMS data must be running |
 | `npm run seed` | Seed the CMS with marketing content |
 | `npm run seed:dashboard` | Seed local owner/editor/viewer dashboard accounts (requires `DASHBOARD_SEED_PASSWORD`) |
 

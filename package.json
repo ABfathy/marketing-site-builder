@@ -12,6 +12,9 @@
     "build:host": "npm --prefix host run build",
     "start": "concurrently -n cms,host -c blue,green \"npm --prefix cms run start\" \"npm --prefix host run start\"",
     "lint": "npm --prefix host run lint",
+    "typecheck": "npm --prefix cms run typecheck && npm --prefix host run typecheck",
+    "test": "npm --prefix host run test",
+    "test:e2e": "npm --prefix host run test:e2e --",
     "seed": "npm --prefix cms run seed:marketing",
     "seed:dashboard": "npm --prefix cms run seed:dashboard",
     "setup": "npm --prefix cms install && npm --prefix host install"
