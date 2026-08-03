@@ -1,5 +1,6 @@
 .root {
   min-height: 100vh;
+  container-type: inline-size;
   padding-top: var(--site-nav-offset, 73px);
   overflow: hidden;
   background: var(--site-bg);

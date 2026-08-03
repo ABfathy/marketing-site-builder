@@ -104,9 +104,9 @@ describe("CMS presentation propagation", () => {
   it("sizes viewport heroes below the fixed navigation", () => {
     const css = readFileSync(path.join(process.cwd(), "components", "blocks", "hero", "hero.module.css"), "utf8");
 
-    expect(css).toContain("height: calc(100svh - var(--site-nav-offset, 73px));");
-    expect(css).toContain("height: calc(100svh - var(--site-nav-offset-mobile, 68px));");
-    expect(css).toContain("min-height: min(580px, calc(100svh - var(--site-nav-offset, 73px)));");
+    expect(css).toContain("height: calc(var(--site-viewport-height, 100svh) - var(--site-nav-offset, 73px));");
+    expect(css).toContain("height: calc(var(--site-viewport-height, 100svh) - var(--site-nav-offset-mobile, 68px));");
+    expect(css).toContain("min-height: min(580px, calc(var(--site-viewport-height, 100svh) - var(--site-nav-offset, 73px)));");
     expect(css).toContain("padding: 96px 0 12px;");
     expect(css).toContain("@media (min-width: 901px) and (max-height: 820px)");
     expect(css).toMatch(/\.split \.cta\s*\{[\s\S]*min-height:\s*44px;[\s\S]*padding:\s*12px 24px;/);

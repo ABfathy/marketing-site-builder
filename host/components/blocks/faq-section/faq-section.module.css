@@ -10,7 +10,7 @@
 
 .intro h2 {
   margin: 0 0 16px;
-  font-size: clamp(30px, 3vw, 36px);
+  font-size: clamp(30px, 3cqw, 36px);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -154,13 +154,13 @@
   color: var(--site-surface);
 }
 
-@media (max-width: 900px) {
+@container (max-width: 900px) {
   .layout {
     gap: 48px;
   }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .layout {
     display: block;
   }

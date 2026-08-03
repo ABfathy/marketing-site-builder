@@ -1,6 +1,6 @@
 "use client";
 
-import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Monitor, Ruler, Smartphone, Tablet, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,10 @@ import styles from "./desktop-preview-canvas.module.css";
 
 export type PreviewViewport = "desktop" | "tablet" | "mobile";
 
-const VIEWPORTS: Record<PreviewViewport, { label: string; width: number }> = {
-  desktop: { label: "Desktop", width: 1280 },
-  tablet: { label: "Tablet", width: 768 },
-  mobile: { label: "Mobile", width: 390 },
+const VIEWPORTS: Record<PreviewViewport, { label: string; width: number; height: number }> = {
+  desktop: { label: "Desktop", width: 1280, height: 900 },
+  tablet: { label: "Tablet", width: 768, height: 1024 },
+  mobile: { label: "Mobile", width: 390, height: 844 },
 };
 
 type DesktopPreviewCanvasProps = {
@@ -120,7 +120,14 @@ export function DesktopPreviewCanvas({ children, viewport, onViewportChange }: D
       <div ref={viewportRef} className={styles.viewport}>
         <div className={styles.canvasCaption}>Live draft canvas <span>Click a section to edit it</span></div>
         <div className={styles.frameSizer} style={{ width: frameWidth * scale, height }}>
-          <div ref={contentRef} className={styles.frame} data-editor-frame-width={frameWidth} data-editor-frame-viewport={customWidth ? "custom" : viewport} style={{ width: frameWidth, transform: `scale(${scale})` }}>
+          <div
+            ref={contentRef}
+            className={styles.frame}
+            data-editor-frame-width={frameWidth}
+            data-editor-frame-height={VIEWPORTS[viewport].height}
+            data-editor-frame-viewport={customWidth ? "custom" : viewport}
+            style={{ width: frameWidth, transform: `scale(${scale})`, "--site-viewport-height": `${VIEWPORTS[viewport].height}px` } as CSSProperties}
+          >
             {children}
           </div>
           <button

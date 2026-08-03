@@ -9,7 +9,7 @@
   font-size: 12px;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .unsupported {
     width: calc(100% - 36px);
   }

@@ -226,7 +226,7 @@
   bottom: 22px;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .row {
     grid-template-columns: 48px 1px minmax(0, 1fr);
     gap: 14px;

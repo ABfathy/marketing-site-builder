@@ -57,7 +57,7 @@
   max-width: 520px;
   margin: 0 0 20px;
   color: var(--site-bg);
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: clamp(28px, 3cqw, 40px);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -149,7 +149,7 @@
   margin: 0 0 24px;
   color: var(--site-bg);
   font-family: var(--site-heading-font, var(--font-playfair)), Georgia, serif;
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: clamp(24px, 3cqw, 36px);
   font-style: italic;
   line-height: 1.35;
 }
@@ -197,7 +197,7 @@
   max-width: 800px;
   color: var(--site-text);
   font-weight: 800;
-  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-size: clamp(2.8rem, 6cqw, 5.5rem);
   line-height: 1;
 }
 
@@ -260,7 +260,7 @@
   font-weight: 700;
   letter-spacing: -.08em;
   line-height: .87;
-  font-size: clamp(2.7rem, 6vw, 6.3rem);
+  font-size: clamp(2.7rem, 6cqw, 6.3rem);
 }
 
 .presentationAccented .description {
@@ -344,8 +344,8 @@
 
 /* Full-width CTAs need more breathing room for the English editorial lockup. */
 .fullWidth .copy {
-  padding-block: clamp(112px, 12vw, 168px);
-  padding-inline: clamp(32px, 8vw, 120px);
+  padding-block: clamp(112px, 12cqw, 168px);
+  padding-inline: clamp(32px, 8cqw, 120px);
 }
 
 .fullWidth .copy h2 {
@@ -385,7 +385,7 @@
   line-height: 1.7;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .grid {
     display: block;
   }

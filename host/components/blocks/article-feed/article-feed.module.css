@@ -18,7 +18,7 @@
 }
 
 .root :global(.article-grid-carousel) > * {
-  min-width: min(330px, 82vw);
+  min-width: min(330px, 82cqw);
   scroll-snap-align: start;
 }
 
@@ -184,7 +184,7 @@
 
 .presentationTechnical {
   --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
-  --article-list-number-width: clamp(96px, 10vw, 120px);
+  --article-list-number-width: clamp(96px, 10cqw, 120px);
 }
 
 .presentationTechnical :global(.article-image-wrap) {
@@ -231,7 +231,7 @@
   overflow: hidden;
   color: var(--site-muted);
   font-family: var(--site-heading-font), sans-serif;
-  font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+  font-size: clamp(2.5rem, 3.5cqw, 3.5rem);
   font-weight: 800;
   letter-spacing: -.04em;
   line-height: 1;
@@ -419,7 +419,7 @@
   font-size: 10px;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 900px) {
   .root :global(.article-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -442,7 +442,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .root :global(.article-grid) {
     grid-template-columns: 1fr;
     gap: 40px;
@@ -491,7 +491,7 @@
   }
 
   .presentationTechnical :global(.article-list-number) {
-    font-size: clamp(2.25rem, 12vw, 2.5rem);
+    font-size: clamp(2.25rem, 12cqw, 2.5rem);
   }
 
   .presentationTechnical :global(.article-list-date),

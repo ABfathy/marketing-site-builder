@@ -345,7 +345,7 @@
   font-weight: 800;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 900px) {
   .presentationAccented.variantPill .inner {
     display: flex;
   }
@@ -484,7 +484,7 @@
   .presentationAccented.variantPill .toggle { display: flex; }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .root,
   .presentationTechnical {
     min-height: 68px;
