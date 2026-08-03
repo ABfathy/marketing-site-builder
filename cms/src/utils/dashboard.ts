@@ -18,6 +18,16 @@ export const AUDIT_EVENT_UID = 'api::audit-event.audit-event';
 export const DASHBOARD_ROLES = ['owner', 'admin', 'editor', 'viewer'] as const;
 export type DashboardRole = (typeof DASHBOARD_ROLES)[number];
 export type DashboardMutationRole = Exclude<DashboardRole, 'viewer'>;
+export type AuditAction =
+  | 'page.created'
+  | 'page.updated'
+  | 'page.published'
+  | 'page.unpublished'
+  | 'membership.invited'
+  | 'membership.accepted'
+  | 'membership.revoked'
+  | 'membership.role_changed'
+  | 'site.updated';
 
 export function normalizePath(value: unknown): string {
   if (typeof value !== 'string' || value.trim() === '') return '/';
@@ -109,8 +119,15 @@ export function siteSummary(value: any, pageCount: number): Record<string, unkno
   };
 }
 
-export async function findSite(strapi: Core.Strapi, organizationDocumentId: string, siteSlug: string, status: 'draft' | 'published' = 'draft'): Promise<any | null> {
+export async function findSite(
+  strapi: Core.Strapi,
+  organizationDocumentId: string,
+  siteSlug: string,
+  status: 'draft' | 'published' = 'draft',
+  locale = 'en',
+): Promise<any | null> {
   const site = await strapi.documents(SITE_UID).findFirst({
+    locale,
     status,
     filters: { slug: siteSlug, organization: { documentId: organizationDocumentId } },
     populate: SITE_POPULATE,
@@ -118,6 +135,7 @@ export async function findSite(strapi: Core.Strapi, organizationDocumentId: stri
   if (site) return site;
   if (status === 'draft') {
     return strapi.documents(SITE_UID).findFirst({
+      locale,
       status: 'published',
       filters: { slug: siteSlug, organization: { documentId: organizationDocumentId } },
       populate: SITE_POPULATE,
@@ -191,7 +209,7 @@ export function hashInvitationToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export async function audit(strapi: Core.Strapi, input: { action: string; actor: number; organization: string | number; targetType?: string; targetDocumentId?: string; metadata?: Record<string, unknown>; site?: string | number; page?: string | number }): Promise<void> {
+export async function audit(strapi: Core.Strapi, input: { action: AuditAction; actor: number; organization: string | number; targetType?: string; targetDocumentId?: string; metadata?: Record<string, unknown>; site?: string | number; page?: string | number }): Promise<void> {
   await (strapi.documents(AUDIT_EVENT_UID as any) as any).create({
     data: {
       action: input.action,

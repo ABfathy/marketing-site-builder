@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getHostEnvironment } from "@/lib/env";
 import { readDashboardSession } from "@/lib/auth/session";
 import { getStrapiUser } from "@/lib/auth/strapi";
-import type { CmsDashboardSite, CmsOrganization, DeliveryData } from "@/lib/cms/types";
+import type { CmsDashboardSite, CmsImage, CmsOrganization, CmsSite, DeliveryData } from "@/lib/cms/types";
 import type { SiteLocale } from "@/lib/site/locale";
 
 export type DashboardRole = "owner" | "admin" | "editor" | "viewer";
@@ -46,7 +46,12 @@ export type DashboardPageEditor = {
   locale?: SiteLocale;
   seo?: Record<string, unknown> | null;
   sections: unknown[];
+  site?: CmsSite | null;
 };
+
+export type DashboardSiteEditor = CmsSite & { locale: SiteLocale };
+
+export type DashboardMediaAsset = CmsImage;
 
 export type DashboardMember = {
   documentId: string;
@@ -61,14 +66,14 @@ export type DashboardPageRender = DeliveryData;
 
 type DashboardResponse<T> = { data: T; meta?: Record<string, unknown> };
 
-function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
-  if (Array.isArray(value)) return value.map((entry) => normalizeMediaUrls(entry, baseUrl)) as T;
+export function normalizeDashboardMediaUrls<T>(value: T, baseUrl: string): T {
+  if (Array.isArray(value)) return value.map((entry) => normalizeDashboardMediaUrls(entry, baseUrl)) as T;
   if (!value || typeof value !== "object") return value;
   const record = value as Record<string, unknown>;
   return Object.fromEntries(
     Object.entries(record).map(([key, entry]) => {
       if (key === "url" && typeof entry === "string" && entry.startsWith("/")) return [key, `${baseUrl}${entry}`];
-      return [key, normalizeMediaUrls(entry, baseUrl)];
+      return [key, normalizeDashboardMediaUrls(entry, baseUrl)];
     }),
   ) as T;
 }
@@ -87,7 +92,7 @@ async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T 
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("Dashboard data is unavailable.");
   const payload = (await response.json()) as DashboardResponse<T>;
-  return normalizeMediaUrls(payload.data, environment.cmsUrl);
+  return normalizeDashboardMediaUrls(payload.data, environment.cmsUrl);
 }
 
 export async function requireDashboardUser(returnTo = "/organizations"): Promise<DashboardUser> {
@@ -147,6 +152,13 @@ export async function getDashboardPageEditor(organizationSlug: string, siteSlug:
   return dashboardFetch<DashboardPageEditor>(
     `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(pageDocumentId)}/editor?locale=${locale}`,
     `/organizations/${organizationSlug}/sites/${siteSlug}/pages/${pageDocumentId}/edit?locale=${locale}`,
+  );
+}
+
+export async function getDashboardSiteEditor(organizationSlug: string, siteSlug: string, locale: SiteLocale = "en"): Promise<DashboardSiteEditor | null> {
+  return dashboardFetch<DashboardSiteEditor>(
+    `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/editor?locale=${locale}`,
+    `/organizations/${organizationSlug}/sites/${siteSlug}`,
   );
 }
 

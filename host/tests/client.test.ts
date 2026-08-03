@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDeliveryPage, getOrganizationSites, getOrganizations } from "@/lib/cms/client";
+import { normalizeDashboardMediaUrls } from "@/lib/dashboard/client";
 
 describe("CMS delivery client", () => {
   afterEach(() => {
@@ -153,5 +154,17 @@ describe("CMS delivery client", () => {
     });
     expect(String(fetchMock.mock.calls[0][0])).toBe("http://cms.test/api/delivery/organizations");
     expect(String(fetchMock.mock.calls[1][0])).toBe("http://cms.test/api/delivery/organizations/marketing-concepts");
+  });
+
+  it("normalizes nested relative media URLs returned by the dashboard proxy", () => {
+    expect(normalizeDashboardMediaUrls({
+      locale: "ar",
+      site: { logo: { url: "/uploads/atelier-logo.png" } },
+      page: { seo: { shareImage: { url: "/uploads/atelier-share.png" } }, sections: [{ image: { url: "/uploads/hero.png" } }] },
+    }, "http://cms.test")).toEqual({
+      locale: "ar",
+      site: { logo: { url: "http://cms.test/uploads/atelier-logo.png" } },
+      page: { seo: { shareImage: { url: "http://cms.test/uploads/atelier-share.png" } }, sections: [{ image: { url: "http://cms.test/uploads/hero.png" } }] },
+    });
   });
 });

@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -26,13 +27,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { EditorSitePreview } from "@/components/dashboard/editor/editor-site-preview";
-import type { DashboardPageEditor, DashboardPageRender } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset, DashboardPageEditor, DashboardPageRender } from "@/lib/dashboard/client";
 import { pathnameWithLocale, type SiteLocale } from "@/lib/site/locale";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import { DesktopPreviewCanvas, type PreviewViewport } from "@/components/dashboard/editor/desktop-preview-canvas";
 import styles from "@/components/dashboard/editor/page-editor.module.css";
-
-type EditableSection = Record<string, unknown> & { __component: string };
+import type { CmsImage, CmsSite } from "@/lib/cms/types";
+import { validateEditorDraft, type EditableSection, type ValidationIssue } from "@/lib/dashboard/editor-validation";
 
 const SECTION_TYPES = [
   { value: "blocks.hero", label: "Hero" },
@@ -86,7 +87,7 @@ function sectionLabel(component: string): string {
 
 function createSection(component: string): EditableSection {
   const base: EditableSection = { __component: component, anchorId: "", presentation: "standard" };
-  if (component === "blocks.hero") return { ...base, headingTreatment: "standard", imageTreatment: "standard", controlsTreatment: "standard", variant: "split", eyebrow: "", heading: "", description: "", slides: [{ tag: "", title: "", description: "" }], primaryCta: null, secondaryCta: null };
+  if (component === "blocks.hero") return { ...base, headingTreatment: "standard", imageTreatment: "standard", controlsTreatment: "standard", variant: "split", eyebrow: "", heading: "", description: "", slides: [{ tag: "", title: "", description: "", image: null }], primaryCta: null, secondaryCta: null };
   if (component === "blocks.article-feed") return { ...base, cardTreatment: "standard", metadataTreatment: "standard", featuredTreatment: "standard", eyebrow: "", heading: "Articles", description: "", source: "manual", layout: "grid", limit: 6, articles: [] };
   if (component === "blocks.event-feed") return { ...base, rowTreatment: "standard", eyebrow: "", heading: "Events", description: "", layout: "tiles", limit: 4, events: [] };
   if (component === "blocks.people-feed") return { ...base, cardTreatment: "standard", metricTreatment: "standard", eyebrow: "", heading: "People", description: "", layout: "cards", limit: 6, people: [] };
@@ -99,28 +100,57 @@ function fieldId(label: string) {
   return `editor-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 }
 
-function TextField({ label, value, onChange, placeholder, hint }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; hint?: string }) {
-  const id = fieldId(label);
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label>{hint ? <p id={`${id}-hint`} className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}<Input id={id} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-describedby={hint ? `${id}-hint` : undefined} /></div>;
+function FieldLabel({ label, required = false }: { label: string; required?: boolean }) {
+  return <span className="inline-flex min-w-0 flex-wrap items-center gap-1"><span>{label}</span>{required ? <span className="text-[var(--dashboard-accent)]" aria-label="required">*</span> : null}</span>;
 }
 
-function TextAreaField({ label, value, onChange, placeholder, hint }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; hint?: string }) {
-  const id = fieldId(label);
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label>{hint ? <p id={`${id}-hint`} className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}<Textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} rows={3} aria-describedby={hint ? `${id}-hint` : undefined} /></div>;
+function FieldError({ message }: { message?: string }) {
+  return message ? <p className="text-xs leading-5 text-[var(--dashboard-danger)]" role="alert">{message}</p> : null;
 }
 
-function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }> }) {
+function TextField({ label, value, onChange, placeholder, hint, required = false, error }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; hint?: string; required?: boolean; error?: string }) {
   const id = fieldId(label);
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label><Select value={value} onValueChange={onChange}><SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger><SelectContent>{options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></div>;
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}><FieldLabel label={label} required={required} /></Label>{hint ? <p id={`${id}-hint`} className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}<Input id={id} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-describedby={hint ? `${id}-hint` : undefined} aria-invalid={Boolean(error)} required={required} /><FieldError message={error} /></div>;
 }
 
-function NumberField({ label, value, onChange, min = 1, max = 24 }: { label: string; value: number; onChange: (value: number) => void; min?: number; max?: number }) {
+function TextAreaField({ label, value, onChange, placeholder, hint, required = false, error }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; hint?: string; required?: boolean; error?: string }) {
   const id = fieldId(label);
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label><Input id={id} type="number" min={min} max={max} value={value} onChange={(event) => onChange(Math.min(max, Math.max(min, Number(event.target.value) || min)))} className="font-[var(--font-dm-mono)] tabular-nums" /></div>;
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}><FieldLabel label={label} required={required} /></Label>{hint ? <p id={`${id}-hint`} className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}<Textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} rows={3} aria-describedby={hint ? `${id}-hint` : undefined} aria-invalid={Boolean(error)} required={required} /><FieldError message={error} /></div>;
+}
+
+function SelectField({ label, value, onChange, options, required = false, error }: { label: string; value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; required?: boolean; error?: string }) {
+  const id = fieldId(label);
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}><FieldLabel label={label} required={required} /></Label><Select value={value} onValueChange={onChange}><SelectTrigger id={id} className="w-full" aria-invalid={Boolean(error)}><SelectValue /></SelectTrigger><SelectContent>{options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select><FieldError message={error} /></div>;
+}
+
+function NumberField({ label, value, onChange, min = 1, max = 24, required = false, error }: { label: string; value: number; onChange: (value: number) => void; min?: number; max?: number; required?: boolean; error?: string }) {
+  const id = fieldId(label);
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}><FieldLabel label={label} required={required} /></Label><Input id={id} type="number" min={min} max={max} value={value} onChange={(event) => onChange(Math.min(max, Math.max(min, Number(event.target.value) || min)))} className="font-[var(--font-dm-mono)] tabular-nums" aria-invalid={Boolean(error)} required={required} /><FieldError message={error} /></div>;
 }
 
 function ToggleField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return <div className="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 px-3.5 text-sm font-semibold"><Label>{label}</Label><Switch checked={checked} onCheckedChange={onChange} aria-label={label} /></div>;
+  return <div className="flex min-h-11 min-w-0 items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 px-3.5 text-sm font-semibold"><Label className="min-w-0 text-pretty"><FieldLabel label={label} /></Label><Switch checked={checked} onCheckedChange={onChange} aria-label={label} /></div>;
+}
+
+function MediaField({ label, value, assets, required = false, onChange, onUpload, onRefresh }: { label: string; value: unknown; assets: DashboardMediaAsset[]; required?: boolean; onChange: (value: CmsImage | null) => void; onUpload: (file: File) => Promise<CmsImage | null>; onRefresh: () => Promise<void> }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const image = asRecord(value) as CmsImage;
+  const selectedId = String(image.documentId ?? image.id ?? "");
+  const [uploading, setUploading] = useState(false);
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const uploaded = await onUpload(file);
+      if (uploaded) onChange(uploaded);
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  return <div className="min-w-0 space-y-2"><Label htmlFor={fieldId(label)}><FieldLabel label={label} required={required} /></Label><div className={styles.mediaField}><div className={styles.mediaPreview}>{image.url ? <Image src={image.url} alt={image.alternativeText || label} width={320} height={180} unoptimized /> : <span>No image selected</span>}</div><div className={styles.mediaControls}><select id={fieldId(label)} value={selectedId} onChange={(event) => onChange(assets.find((asset) => String(asset.documentId ?? asset.id) === event.target.value) ?? null)} aria-label={label} required={required}><option value="">Choose an image</option>{assets.map((asset) => <option key={String(asset.documentId ?? asset.id)} value={String(asset.documentId ?? asset.id)}>{asset.name || `Image ${asset.id}`}</option>)}</select><input ref={inputRef} type="file" accept="image/*" className="sr-only" onChange={(event) => void handleFile(event.target.files?.[0])} /><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</Button>{image.url && !required ? <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>Clear</Button> : null}<Button type="button" variant="ghost" size="sm" onClick={() => void onRefresh()}>Refresh</Button></div></div></div></div>;
 }
 
 function isSelectedItem(region: EditorRegionId | null, collection: "slides" | "faq-items", itemIndex: number) {
@@ -145,13 +175,13 @@ function LinkFields({ label, value, onChange }: { label: string; value: unknown;
   return <fieldset className="rounded-2xl border border-[var(--dashboard-border)] bg-[var(--dashboard-surface-soft)] p-4"><legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted-strong)]">{label}</legend><div className="mt-2 grid gap-4 sm:grid-cols-2"><TextField label="Label" value={stringValue(link.label)} onChange={(next) => onChange({ ...link, label: next })} /><TextField label="URL" value={stringValue(link.href)} onChange={(next) => onChange({ ...link, href: next })} placeholder="/about" /><SelectField label="Style" value={stringValue(link.variant) || "default"} onChange={(next) => onChange({ ...link, variant: next })} options={[{ value: "default", label: "Default" }, { value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} /><ToggleField label="Open in new tab" checked={booleanValue(link.openInNewTab)} onChange={(next) => onChange({ ...link, openInNewTab: next })} /></div></fieldset>;
 }
 
-function HeroFields({ section, selectedRegion, onChange, onItemChange, onItemAdd, onItemRemove }: SectionFieldsProps) {
+function HeroFields({ section, selectedRegion, onChange, onItemChange, onItemAdd, onItemRemove, mediaAssets, onMediaUpload, onMediaRefresh }: SectionFieldsProps) {
   const slides = recordArray(section.slides);
   return <>
-    <div className="grid gap-4 sm:grid-cols-2"><TextField label="Eyebrow" value={stringValue(section.eyebrow)} onChange={(value) => onChange("eyebrow", value)} /><TextField label="Heading accent" value={stringValue(section.headingAccentWord)} onChange={(value) => onChange("headingAccentWord", value)} /><TextField label="Heading" value={stringValue(section.heading)} onChange={(value) => onChange("heading", value)} /><SelectField label="Layout" value={stringValue(section.variant) || "split"} onChange={(value) => onChange("variant", value)} options={[{ value: "full-bleed", label: "Full bleed" }, { value: "split", label: "Split" }, { value: "orbit", label: "Orbit" }]} /></div>
+    <div className="grid gap-4 sm:grid-cols-2"><TextField label="Eyebrow" value={stringValue(section.eyebrow)} onChange={(value) => onChange("eyebrow", value)} /><TextField label="Heading accent" value={stringValue(section.headingAccentWord)} onChange={(value) => onChange("headingAccentWord", value)} /><TextField label="Heading" value={stringValue(section.heading)} onChange={(value) => onChange("heading", value)} /><SelectField label="Layout" value={stringValue(section.variant) || "split"} onChange={(value) => onChange("variant", value)} options={[{ value: "full-bleed", label: "Full bleed" }, { value: "split", label: "Split" }, { value: "orbit", label: "Orbit" }]} required /></div>
     <TextAreaField label="Description" value={stringValue(section.description)} onChange={(value) => onChange("description", value)} />
     <div className="grid gap-4 sm:grid-cols-3"><SelectField label="Heading treatment" value={stringValue(section.headingTreatment) || "standard"} onChange={(value) => onChange("headingTreatment", value)} options={[{ value: "standard", label: "Standard" }, { value: "accented", label: "Accented" }]} /><SelectField label="Image treatment" value={stringValue(section.imageTreatment) || "standard"} onChange={(value) => onChange("imageTreatment", value)} options={[{ value: "standard", label: "Standard" }, { value: "outlined", label: "Outlined" }]} /><SelectField label="Controls" value={stringValue(section.controlsTreatment) || "standard"} onChange={(value) => onChange("controlsTreatment", value)} options={[{ value: "standard", label: "Standard" }, { value: "framed", label: "Framed" }]} /></div>
-    <div className="rounded-2xl border border-[var(--dashboard-border)] p-4"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted-strong)]">Hero slides</p><p className="mt-1 text-xs text-[var(--dashboard-muted)]">Edit the copy while keeping connected images and articles intact.</p></div><Button type="button" variant="outline" onClick={() => onItemAdd("slides", { tag: "", title: "", description: "" })}>+ Add slide</Button></div><div className="mt-4 space-y-4">{slides.map((slide, index) => <EditorItem key={`slide-${index}`} label={`Slide ${index + 1}`} selected={isSelectedItem(selectedRegion, "slides", index)}><div className="flex justify-end">{slides.length > 1 ? <Button type="button" variant="ghost" size="sm" onClick={() => onItemRemove("slides", index)} className="text-[10px] uppercase tracking-[0.12em] text-[var(--dashboard-danger)] hover:bg-[var(--dashboard-danger-soft)] hover:text-[var(--dashboard-danger)]">Remove</Button> : null}</div><div className="grid gap-4 sm:grid-cols-2"><TextField label="Tag" value={stringValue(slide.tag)} onChange={(value) => onItemChange("slides", index, "tag", value)} /><TextField label="Title" value={stringValue(slide.title)} onChange={(value) => onItemChange("slides", index, "title", value)} /></div><TextAreaField label="Description" value={stringValue(slide.description)} onChange={(value) => onItemChange("slides", index, "description", value)} /><div className="grid gap-4 sm:grid-cols-2"><TextField label="Metric" value={stringValue(slide.metric)} onChange={(value) => onItemChange("slides", index, "metric", value)} /><TextField label="Metric label" value={stringValue(slide.metricLabel)} onChange={(value) => onItemChange("slides", index, "metricLabel", value)} /></div></EditorItem>)}</div></div>
+    <div className="rounded-2xl border border-[var(--dashboard-border)] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted-strong)]">Hero slides</p><p className="mt-1 text-xs text-[var(--dashboard-muted)]">Copy, image, and metrics stay attached to each slide.</p></div><Button type="button" variant="outline" onClick={() => onItemAdd("slides", { tag: "", title: "", description: "", image: null })}>+ Add slide</Button></div><div className="mt-4 space-y-4">{slides.map((slide, index) => <EditorItem key={`slide-${index}`} label={`Slide ${index + 1}`} selected={isSelectedItem(selectedRegion, "slides", index)}><div className="flex justify-end">{slides.length > 1 ? <Button type="button" variant="ghost" size="sm" onClick={() => onItemRemove("slides", index)} className="text-[10px] uppercase tracking-[0.12em] text-[var(--dashboard-danger)] hover:bg-[var(--dashboard-danger-soft)] hover:text-[var(--dashboard-danger)]">Remove</Button> : null}</div><div className="grid gap-4 sm:grid-cols-2"><TextField label="Tag" value={stringValue(slide.tag)} onChange={(value) => onItemChange("slides", index, "tag", value)} required /><TextField label="Title" value={stringValue(slide.title)} onChange={(value) => onItemChange("slides", index, "title", value)} required /></div><TextAreaField label="Description" value={stringValue(slide.description)} onChange={(value) => onItemChange("slides", index, "description", value)} required /><MediaField label="Slide image" value={slide.image} assets={mediaAssets} required onChange={(value) => onItemChange("slides", index, "image", value)} onUpload={onMediaUpload} onRefresh={onMediaRefresh} /><div className="grid gap-4 sm:grid-cols-2"><TextField label="Metric" value={stringValue(slide.metric)} onChange={(value) => onItemChange("slides", index, "metric", value)} /><TextField label="Metric label" value={stringValue(slide.metricLabel)} onChange={(value) => onItemChange("slides", index, "metricLabel", value)} /></div></EditorItem>)}</div></div>
     <div className="grid gap-4 sm:grid-cols-2"><LinkFields label="Primary action" value={section.primaryCta} onChange={(value) => onChange("primaryCta", value)} /><LinkFields label="Secondary action" value={section.secondaryCta} onChange={(value) => onChange("secondaryCta", value)} /></div>
   </>;
 }
@@ -163,11 +193,14 @@ type SectionFieldsProps = {
   onItemChange: (field: string, index: number, itemField: string, value: unknown) => void;
   onItemAdd: (field: string, value: Record<string, unknown>) => void;
   onItemRemove: (field: string, index: number) => void;
+  mediaAssets: DashboardMediaAsset[];
+  onMediaUpload: (file: File) => Promise<CmsImage | null>;
+  onMediaRefresh: () => Promise<void>;
 };
 
-function SectionFields({ section, selectedRegion, onChange, onItemChange, onItemAdd, onItemRemove }: SectionFieldsProps) {
+function SectionFields({ section, selectedRegion, onChange, onItemChange, onItemAdd, onItemRemove, mediaAssets, onMediaUpload, onMediaRefresh }: SectionFieldsProps) {
   const component = section.__component;
-  if (component === "blocks.hero") return <HeroFields section={section} selectedRegion={selectedRegion} onChange={onChange} onItemChange={onItemChange} onItemAdd={onItemAdd} onItemRemove={onItemRemove} />;
+  if (component === "blocks.hero") return <HeroFields section={section} selectedRegion={selectedRegion} onChange={onChange} onItemChange={onItemChange} onItemAdd={onItemAdd} onItemRemove={onItemRemove} mediaAssets={mediaAssets} onMediaUpload={onMediaUpload} onMediaRefresh={onMediaRefresh} />;
 
   if (component === "blocks.article-feed" || component === "blocks.event-feed" || component === "blocks.people-feed") {
     const isArticle = component === "blocks.article-feed";
@@ -180,7 +213,7 @@ function SectionFields({ section, selectedRegion, onChange, onItemChange, onItem
     </>;
   }
 
-  if (component === "blocks.image-banner") return <><div className="grid gap-4 sm:grid-cols-2"><TextField label="Eyebrow" value={stringValue(section.eyebrow)} onChange={(value) => onChange("eyebrow", value)} /><TextField label="Badge label" value={stringValue(section.badgeLabel)} onChange={(value) => onChange("badgeLabel", value)} /><TextField label="Heading" value={stringValue(section.heading)} onChange={(value) => onChange("heading", value)} /><SelectField label="Variant" value={stringValue(section.variant) || "editorial"} onChange={(value) => onChange("variant", value)} options={[{ value: "editorial", label: "Editorial" }, { value: "report", label: "Report" }, { value: "field-guide", label: "Field guide" }]} /><SelectField label="Width" value={stringValue(section.width) || "full-width"} onChange={(value) => onChange("width", value)} options={[{ value: "full-width", label: "Full width" }, { value: "inset", label: "Inset" }]} /><SelectField label="Overlay" value={stringValue(section.overlay) || "dark"} onChange={(value) => onChange("overlay", value)} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]} /><SelectField label="Pattern" value={stringValue(section.patternTreatment) || "none"} onChange={(value) => onChange("patternTreatment", value)} options={[{ value: "none", label: "None" }, { value: "grid", label: "Grid" }, { value: "rings", label: "Rings" }]} /><SelectField label="Badge treatment" value={stringValue(section.badgeTreatment) || "inline"} onChange={(value) => onChange("badgeTreatment", value)} options={[{ value: "inline", label: "Inline" }, { value: "floating", label: "Floating" }, { value: "inline-floating", label: "Inline + floating" }]} /></div><TextAreaField label="Description" value={stringValue(section.description)} onChange={(value) => onChange("description", value)} /><p className="rounded-xl border border-dashed border-[var(--dashboard-border-strong)] px-3.5 py-3 text-xs leading-5 text-[var(--dashboard-muted)]">The existing image stays attached to this section. Replace media from the CMS asset field when you need a different image.</p></>;
+  if (component === "blocks.image-banner") return <><div className="grid gap-4 sm:grid-cols-2"><TextField label="Eyebrow" value={stringValue(section.eyebrow)} onChange={(value) => onChange("eyebrow", value)} /><TextField label="Badge label" value={stringValue(section.badgeLabel)} onChange={(value) => onChange("badgeLabel", value)} /><TextField label="Heading" value={stringValue(section.heading)} onChange={(value) => onChange("heading", value)} required /><SelectField label="Variant" value={stringValue(section.variant) || "editorial"} onChange={(value) => onChange("variant", value)} options={[{ value: "editorial", label: "Editorial" }, { value: "report", label: "Report" }, { value: "field-guide", label: "Field guide" }]} required /><SelectField label="Width" value={stringValue(section.width) || "full-width"} onChange={(value) => onChange("width", value)} options={[{ value: "full-width", label: "Full width" }, { value: "inset", label: "Inset" }]} required /><SelectField label="Overlay" value={stringValue(section.overlay) || "dark"} onChange={(value) => onChange("overlay", value)} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]} /><SelectField label="Pattern" value={stringValue(section.patternTreatment) || "none"} onChange={(value) => onChange("patternTreatment", value)} options={[{ value: "none", label: "None" }, { value: "grid", label: "Grid" }, { value: "rings", label: "Rings" }]} required /><SelectField label="Badge treatment" value={stringValue(section.badgeTreatment) || "inline"} onChange={(value) => onChange("badgeTreatment", value)} options={[{ value: "inline", label: "Inline" }, { value: "floating", label: "Floating" }, { value: "inline-floating", label: "Inline + floating" }]} required /></div><TextAreaField label="Description" value={stringValue(section.description)} onChange={(value) => onChange("description", value)} /><MediaField label="Banner image" value={section.image} assets={mediaAssets} required onChange={(value) => onChange("image", value)} onUpload={onMediaUpload} onRefresh={onMediaRefresh} /></>;
 
   if (component === "blocks.faq-section") {
     const items = recordArray(section.items);
@@ -190,20 +223,16 @@ function SectionFields({ section, selectedRegion, onChange, onItemChange, onItem
   return <><div className="grid gap-4 sm:grid-cols-2"><TextField label="Eyebrow" value={stringValue(section.eyebrow)} onChange={(value) => onChange("eyebrow", value)} /><TextField label="Heading" value={stringValue(section.heading)} onChange={(value) => onChange("heading", value)} /><SelectField label="Layout" value={stringValue(section.layout) || "full-width"} onChange={(value) => onChange("layout", value)} options={[{ value: "split", label: "Split" }, { value: "centered", label: "Centered" }, { value: "full-width", label: "Full width" }]} /><SelectField label="Form treatment" value={stringValue(section.formTreatment) || "standard"} onChange={(value) => onChange("formTreatment", value)} options={PRESENTATION_OPTIONS} /><SelectField label="Quote treatment" value={stringValue(section.quoteTreatment) || "standard"} onChange={(value) => onChange("quoteTreatment", value)} options={[{ value: "standard", label: "Standard" }, { value: "editorial", label: "Editorial" }]} /><TextField label="Email placeholder" value={stringValue(section.emailPlaceholder)} onChange={(value) => onChange("emailPlaceholder", value)} /></div><TextAreaField label="Description" value={stringValue(section.description)} onChange={(value) => onChange("description", value)} /><div className="grid gap-4 sm:grid-cols-2"><TextField label="Button label" value={stringValue(section.buttonLabel)} onChange={(value) => onChange("buttonLabel", value)} /><TextField label="Success message" value={stringValue(section.successMessage)} onChange={(value) => onChange("successMessage", value)} /><TextField label="Privacy text" value={stringValue(section.privacyText)} onChange={(value) => onChange("privacyText", value)} /></div></>;
 }
 
-function SectionEditor({ section, selectedRegion, index, total, onChange, onMove, onRemove, onItemChange, onItemAdd, onItemRemove }: { section: EditableSection; selectedRegion: EditorRegionId | null; index: number; total: number; onChange: (field: string, value: unknown) => void; onMove: (direction: -1 | 1) => void; onRemove: () => void; onItemChange: SectionFieldsProps["onItemChange"]; onItemAdd: SectionFieldsProps["onItemAdd"]; onItemRemove: SectionFieldsProps["onItemRemove"] }) {
-  return <Card className="overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--dashboard-border)] px-4 py-4"><div className="flex min-w-0 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--dashboard-accent-soft)] font-[var(--font-dm-mono)] text-xs text-[var(--dashboard-accent)]">{String(index + 1).padStart(2, "0")}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-[var(--dashboard-fg)]">{sectionLabel(section.__component)}</p><p className="mt-0.5 truncate font-[var(--font-dm-mono)] text-[10px] text-[var(--dashboard-muted)]">{section.__component}</p></div></div><div className="flex items-center gap-1"><Button type="button" variant="ghost" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move section up" className="size-9 px-0"><ChevronUp size={16} /></Button><Button type="button" variant="ghost" onClick={() => onMove(1)} disabled={index === total - 1} aria-label="Move section down" className="size-9 px-0"><ChevronDown size={16} /></Button><Button type="button" variant="ghost" onClick={onRemove} aria-label={`Remove ${sectionLabel(section.__component)} section`} className="ml-1 min-h-9 px-2 text-[10px] uppercase tracking-[0.12em] text-[var(--dashboard-danger)] hover:bg-[var(--dashboard-danger-soft)] hover:text-[var(--dashboard-danger)]">Remove</Button></div></div>{selectedRegion?.kind === "content-item" && selectedRegion.sectionIndex === index ? <p className="border-b border-[var(--dashboard-border)] bg-[var(--dashboard-accent-soft)] px-4 py-3 text-xs leading-5 text-[var(--dashboard-fg)]">Selected {selectedRegion.collection.replace("-items", "")} item {selectedRegion.itemIndex + 1}. Editable item fields are expanded when this block supports them; connected collection content remains managed by the CMS.</p> : null}<Collapsible defaultOpen><CollapsibleTrigger className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-[var(--dashboard-border)] px-4 text-left text-xs font-bold text-foreground hover:bg-muted/50 sm:px-5"><span>Block content</span><ChevronDown size={16} className="text-muted-foreground" /></CollapsibleTrigger><CollapsibleContent className="space-y-5 p-4 sm:p-5"><div className="grid gap-4 sm:grid-cols-2"><TextField label="Section anchor" value={stringValue(section.anchorId)} onChange={(value) => onChange("anchorId", value)} placeholder="about" hint="Optional. Use a short ID for navigation links." /><SelectField label="Presentation" value={stringValue(section.presentation) || "standard"} onChange={(value) => onChange("presentation", value)} options={PRESENTATION_OPTIONS} /></div><SectionFields section={section} selectedRegion={selectedRegion} onChange={onChange} onItemChange={onItemChange} onItemAdd={onItemAdd} onItemRemove={onItemRemove} /></CollapsibleContent></Collapsible></Card>;
+function SectionEditor({ section, selectedRegion, index, total, onChange, onMove, onRemove, onItemChange, onItemAdd, onItemRemove, mediaAssets, onMediaUpload, onMediaRefresh, validationIssues }: { section: EditableSection; selectedRegion: EditorRegionId | null; index: number; total: number; onChange: (field: string, value: unknown) => void; onMove: (direction: -1 | 1) => void; onRemove: () => void; onItemChange: SectionFieldsProps["onItemChange"]; onItemAdd: SectionFieldsProps["onItemAdd"]; onItemRemove: SectionFieldsProps["onItemRemove"]; mediaAssets: DashboardMediaAsset[]; onMediaUpload: (file: File) => Promise<CmsImage | null>; onMediaRefresh: () => Promise<void>; validationIssues: ValidationIssue[] }) {
+  const sectionIssues = validationIssues.filter((issue) => issue.path === `section-${index}`);
+  return <Card className="overflow-hidden" data-validation-path={`section-${index}`} tabIndex={sectionIssues.length ? -1 : undefined}><div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--dashboard-border)] px-4 py-4"><div className="flex min-w-0 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--dashboard-accent-soft)] font-[var(--font-dm-mono)] text-xs text-[var(--dashboard-accent)]">{String(index + 1).padStart(2, "0")}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-[var(--dashboard-fg)]">{sectionLabel(section.__component)}</p><p className="mt-0.5 truncate font-[var(--font-dm-mono)] text-[10px] text-[var(--dashboard-muted)]">{section.__component}</p></div></div><div className="flex items-center gap-1"><Button type="button" variant="ghost" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move section up" className="size-9 px-0"><ChevronUp size={16} /></Button><Button type="button" variant="ghost" onClick={() => onMove(1)} disabled={index === total - 1} aria-label="Move section down" className="size-9 px-0"><ChevronDown size={16} /></Button><Button type="button" variant="ghost" onClick={onRemove} aria-label={`Remove ${sectionLabel(section.__component)} section`} className="ml-1 min-h-9 px-2 text-[10px] uppercase tracking-[0.12em] text-[var(--dashboard-danger)] hover:bg-[var(--dashboard-danger-soft)] hover:text-[var(--dashboard-danger)]">Remove</Button></div></div>{sectionIssues.length ? <div className="border-b border-[var(--dashboard-danger)]/30 bg-[var(--dashboard-danger-soft)] px-4 py-3 text-xs leading-5 text-[var(--dashboard-danger)]" role="alert"><strong>Required fields</strong><ul className="mt-1 list-disc pl-4">{sectionIssues.map((issue, issueIndex) => <li key={`${issue.message}-${issueIndex}`}>{issue.message}</li>)}</ul></div> : null}{selectedRegion?.kind === "content-item" && selectedRegion.sectionIndex === index ? <p className="border-b border-[var(--dashboard-border)] bg-[var(--dashboard-accent-soft)] px-4 py-3 text-xs leading-5 text-[var(--dashboard-fg)]">Selected {selectedRegion.collection.replace("-items", "")} item {selectedRegion.itemIndex + 1}. Editable item fields are expanded when this block supports them; connected collection content remains managed by the CMS.</p> : null}<Collapsible defaultOpen><CollapsibleTrigger className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-[var(--dashboard-border)] px-4 text-left text-xs font-bold text-foreground hover:bg-muted/50 sm:px-5"><span>Block content</span><ChevronDown size={16} className="text-muted-foreground" /></CollapsibleTrigger><CollapsibleContent className="min-w-0 space-y-5 p-4 sm:p-5"><div className="grid gap-4 sm:grid-cols-2"><TextField label="Section anchor" value={stringValue(section.anchorId)} onChange={(value) => onChange("anchorId", value)} placeholder="about" hint="Optional. Use a short ID for navigation links." /><SelectField label="Presentation" value={stringValue(section.presentation) || "standard"} onChange={(value) => onChange("presentation", value)} options={PRESENTATION_OPTIONS} required /></div><SectionFields section={section} selectedRegion={selectedRegion} onChange={onChange} onItemChange={onItemChange} onItemAdd={onItemAdd} onItemRemove={onItemRemove} mediaAssets={mediaAssets} onMediaUpload={onMediaUpload} onMediaRefresh={onMediaRefresh} /></CollapsibleContent></Collapsible></Card>;
 }
 
-function SiteRegionInspector({ kind }: { kind: "site-header" | "site-footer" }) {
+function SiteRegionInspector({ kind, site, onChange, mediaAssets, onMediaUpload, onMediaRefresh }: { kind: "site-header" | "site-footer"; site: CmsSite | null; onChange: (scope: "navigation" | "footer" | "site", field: string, value: unknown) => void; mediaAssets: DashboardMediaAsset[]; onMediaUpload: (file: File) => Promise<CmsImage | null>; onMediaRefresh: () => Promise<void> }) {
   const title = kind === "site-header" ? "Site header" : "Site footer";
-  return <Card className="p-5"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-accent)]">Site-wide region</p><h3 className="mt-2 text-lg font-bold tracking-[-0.03em] text-[var(--dashboard-fg)]">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted-strong)]">This region is selected in the draft preview. Site-wide navigation and footer content are managed separately from page blocks.</p></Card>;
-}
-
-function sectionSummary(section: EditableSection): string {
-  const heading = stringValue(section.heading).trim();
-  if (heading) return heading;
-  const slides = recordArray(section.slides);
-  return stringValue(slides[0]?.title).trim() || "Untitled block";
+  const navigation = asRecord(site?.navigation);
+  const footer = asRecord(site?.footer);
+  return <Card className="min-w-0 overflow-hidden"><div className="border-b border-[var(--dashboard-border)] p-5"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-accent)]">Site shell</p><h3 className="mt-2 text-lg font-bold tracking-[-0.03em] text-[var(--dashboard-fg)]">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted-strong)]">These visual settings are saved with the site draft and appear in the live preview immediately.</p></div><div className="min-w-0 space-y-5 p-5">{kind === "site-header" ? <><div className="grid gap-4 sm:grid-cols-2"><SelectField label="Header layout" value={stringValue(navigation.variant) || "standard"} onChange={(value) => onChange("navigation", "variant", value)} options={[{ value: "standard", label: "Standard" }, { value: "pill", label: "Pill" }, { value: "compact", label: "Compact" }]} required /><SelectField label="Presentation" value={stringValue(navigation.presentation) || "standard"} onChange={(value) => onChange("navigation", "presentation", value)} options={PRESENTATION_OPTIONS} required /><SelectField label="Brand mark" value={stringValue(navigation.brandMark) || "plain"} onChange={(value) => onChange("navigation", "brandMark", value)} options={[{ value: "plain", label: "Plain" }, { value: "accent-dots", label: "Accent dots" }]} required /><SelectField label="Link alignment" value={stringValue(navigation.linksAlignment) || "center"} onChange={(value) => onChange("navigation", "linksAlignment", value)} options={[{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]} required /></div><ToggleField label="Accent rule" checked={booleanValue(navigation.accentRule)} onChange={(value) => onChange("navigation", "accentRule", value)} /><MediaField label="Site logo" value={site?.logo} assets={mediaAssets} onChange={(value) => onChange("site", "logo", value)} onUpload={onMediaUpload} onRefresh={onMediaRefresh} /><MediaField label="Favicon" value={site?.favicon} assets={mediaAssets} onChange={(value) => onChange("site", "favicon", value)} onUpload={onMediaUpload} onRefresh={onMediaRefresh} /></> : <div className="grid gap-4 sm:grid-cols-2"><SelectField label="Presentation" value={stringValue(footer.presentation) || "standard"} onChange={(value) => onChange("footer", "presentation", value)} options={PRESENTATION_OPTIONS} required /><SelectField label="Brand mark" value={stringValue(footer.brandMark) || "plain"} onChange={(value) => onChange("footer", "brandMark", value)} options={[{ value: "plain", label: "Plain" }, { value: "accent-dot", label: "Accent dot" }]} required /><SelectField label="Note placement" value={stringValue(footer.notePlacement) || "intro"} onChange={(value) => onChange("footer", "notePlacement", value)} options={[{ value: "intro", label: "Intro" }, { value: "bottom", label: "Bottom" }]} required /></div>}</div></Card>;
 }
 
 type EditorAction = "save" | "publish" | "locale";
@@ -212,18 +241,24 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
   const [title, setTitle] = useState(editor.title);
   const [path, setPath] = useState(editor.path);
   const [pageType, setPageType] = useState(editor.pageType ?? "landing");
+  const [seo, setSeo] = useState<Record<string, unknown> | null>(editor.seo ? asRecord(editor.seo) : null);
   const [sections, setSections] = useState<EditableSection[]>(() => asSections(editor.sections));
+  const [site, setSite] = useState<CmsSite | null>(editor.site ?? draftRender?.site ?? null);
+  const [mediaAssets, setMediaAssets] = useState<DashboardMediaAsset[]>([]);
   const [newSectionType, setNewSectionType] = useState<string>(SECTION_TYPES[0].value);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<EditorRegionId | null>(null);
   const [locale, setLocale] = useState<SiteLocale>(editor.locale ?? "en");
   const [previewData, setPreviewData] = useState<DashboardPageRender | null>(draftRender);
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
+  const [mobileMode, setMobileMode] = useState<"edit" | "preview">("preview");
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
+  const [siteDirty, setSiteDirty] = useState(false);
   const [pendingAction, setPendingAction] = useState<EditorAction | null>(null);
 
   const livePreview = useMemo(() => {
@@ -231,29 +266,81 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
     return {
       ...previewData,
       locale,
+      site: site ?? previewData.site,
       page: {
         ...previewData.page,
         title,
         path,
         pageType,
+        seo,
         sections: sections as unknown as DashboardPageRender["page"]["sections"],
       },
     };
-  }, [locale, pageType, path, previewData, sections, title]);
+  }, [locale, pageType, path, previewData, sections, seo, site, title]);
 
   const selectedSection = selectedIndex == null ? null : sections[selectedIndex] ?? null;
   const publicPath = pathnameWithLocale(`/${siteSlug}${path === "/" ? "" : path}`, siteSlug, locale);
+
+  const mediaEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/media`;
+
+  const refreshMedia = useCallback(async () => {
+    const response = await fetch(mediaEndpoint);
+    const payload = await response.json();
+    if (response.ok && Array.isArray(payload?.data)) setMediaAssets(payload.data as DashboardMediaAsset[]);
+  }, [mediaEndpoint]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(mediaEndpoint, { signal: controller.signal })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (response.ok && Array.isArray(payload?.data)) setMediaAssets(payload.data as DashboardMediaAsset[]);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [mediaEndpoint]);
+
+  async function uploadMedia(file: File): Promise<CmsImage | null> {
+    const formData = new FormData();
+    formData.append("files", file);
+    const response = await fetch(mediaEndpoint, { method: "POST", body: formData });
+    const payload = await response.json();
+    if (!response.ok) {
+      setError(payload?.error?.message || payload?.error || "Unable to upload image.");
+      return null;
+    }
+    const uploaded = payload?.data as CmsImage | undefined;
+    if (uploaded) setMediaAssets((current) => [uploaded, ...current.filter((asset) => String(asset.documentId ?? asset.id) !== String(uploaded.documentId ?? uploaded.id))]);
+    return uploaded ?? null;
+  }
 
   function selectRegion(region: EditorRegionId) {
     setSelectedRegion(region);
     if (region.kind === "page-section" || region.kind === "content-item") setSelectedIndex(region.sectionIndex);
     else setSelectedIndex(null);
     setRightOpen(true);
+    setMobileMode("edit");
   }
 
   function markDirty() {
     setDirty(true);
     setMessage(null);
+    setValidationIssues([]);
+  }
+
+  function markSiteDirty() {
+    setSiteDirty(true);
+    setMessage(null);
+    setValidationIssues([]);
+  }
+
+  function updateSiteField(scope: "navigation" | "footer" | "site", field: string, value: unknown) {
+    markSiteDirty();
+    setSite((current) => {
+      if (!current) return current;
+      if (scope === "site") return { ...current, [field]: value };
+      return { ...current, [scope]: { ...asRecord(current[scope]), [field]: value } } as CmsSite;
+    });
   }
 
   function updateSection(index: number, field: string, value: unknown) {
@@ -305,14 +392,37 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
     setError(null);
     if (!options?.silent) setMessage(null);
     try {
-      const response = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/draft`, {
+      const issues = validateEditorDraft({ title, path, pageType, seo, sections, site });
+      if (issues.length) {
+        setValidationIssues(issues);
+        setError("Fix the required fields before saving.");
+        requestAnimationFrame(() => {
+          const target = document.getElementById(issues[0].path) ?? document.querySelector(`[data-validation-path="${issues[0].path}"]`);
+          if (target instanceof HTMLElement) {
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
+        });
+        return false;
+      }
+      const pageResponse = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: { title, path, pageType, sections, locale } }),
+        body: JSON.stringify({ data: { title, path, pageType, seo, sections, locale } }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload?.error?.message || payload?.error || "Unable to save draft.");
+      const pagePayload = await pageResponse.json();
+      if (!pageResponse.ok) throw new Error(pagePayload?.error?.message || pagePayload?.error || "Unable to save draft.");
+      if (siteDirty && site) {
+        const siteResponse = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/draft`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: { locale, navigation: site.navigation, footer: site.footer, logo: site.logo, favicon: site.favicon } }),
+        });
+        const sitePayload = await siteResponse.json();
+        if (!siteResponse.ok) throw new Error(sitePayload?.error?.message || sitePayload?.error || "Unable to save site shell.");
+      }
       setDirty(false);
+      setSiteDirty(false);
       if (!options?.silent) setMessage("Draft saved.");
       return true;
     } catch (cause) {
@@ -321,17 +431,23 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
     } finally {
       setPendingAction(null);
     }
-  }, [editor.documentId, locale, pageType, path, sections, siteSlug, title, organizationSlug]);
+  }, [editor.documentId, locale, pageType, path, sections, seo, site, siteDirty, siteSlug, title, organizationSlug]);
 
   async function publishDraft() {
+    const shouldPublishSite = siteDirty;
     setPendingAction("publish");
     setError(null);
     setMessage(null);
     try {
-      if (dirty && !(await save({ silent: true }))) return;
+      if ((dirty || siteDirty) && !(await save({ silent: true }))) return;
       const response = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.error?.message || payload?.error || "Unable to publish page.");
+      if (shouldPublishSite) {
+        const siteResponse = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) });
+        const sitePayload = await siteResponse.json();
+        if (!siteResponse.ok) throw new Error(sitePayload?.error?.message || sitePayload?.error || "Unable to publish site shell.");
+      }
       setMessage("Draft published.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to publish page.");
@@ -342,7 +458,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
 
   async function changeLocale(nextLocale: SiteLocale) {
     if (nextLocale === locale || pendingAction) return;
-    if (dirty && !(await save({ silent: true }))) return;
+    if ((dirty || siteDirty) && !(await save({ silent: true }))) return;
     setPendingAction("locale");
     setError(null);
     setMessage(null);
@@ -358,12 +474,17 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
       setTitle(nextEditor.data.title);
       setPath(nextEditor.data.path);
       setPageType(nextEditor.data.pageType ?? "landing");
+      setSeo(nextEditor.data.seo ? asRecord(nextEditor.data.seo) : null);
       setSections(asSections(nextEditor.data.sections));
       setPreviewData(nextRender.data as DashboardPageRender);
+      setSite(nextEditor.data.site ?? nextRender.data.site ?? null);
       setLocale(nextLocale);
       setSelectedIndex(null);
       setSelectedRegion(null);
       setDirty(false);
+      setSiteDirty(false);
+      setValidationIssues([]);
+      await refreshMedia();
       setMessage(nextLocale === "ar" ? "Arabic draft loaded." : "English draft loaded.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to switch language.");
@@ -398,7 +519,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
     }
     window.addEventListener("beforeunload", warnBeforeUnload);
     return () => window.removeEventListener("beforeunload", warnBeforeUnload);
-  }, [dirty]);
+  }, [dirty, siteDirty]);
 
   useEffect(() => {
     function handleEditorShortcut(event: KeyboardEvent) {
@@ -417,7 +538,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
 
 
   return (
-    <div dir="ltr" className={styles.root} data-editor-workbench>
+    <div dir="ltr" className={styles.root} data-editor-workbench data-mobile-mode={mobileMode}>
       <header className={styles.toolbar}>
         <div className={styles.toolbarMain}>
           <Link href={`/organizations/${organizationSlug}/sites/${siteSlug}`} className={styles.backLink} aria-label="Back to site pages">
@@ -436,12 +557,13 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
         </div>
         <div className={styles.toolbarActions}>
           <Button type="button" variant="ghost" size="icon-lg" className={styles.mobilePanelButton} aria-label="Open layers panel" onClick={() => setLeftOpen(true)}><PanelLeft size={17} /></Button>
+          <div className={styles.mobileModeToggle} role="group" aria-label="Mobile editor mode"><Button type="button" size="sm" variant={mobileMode === "edit" ? "secondary" : "ghost"} onClick={() => { setMobileMode("edit"); setRightOpen(true); }}>Edit</Button><Button type="button" size="sm" variant={mobileMode === "preview" ? "secondary" : "ghost"} onClick={() => { setMobileMode("preview"); setRightOpen(false); setLeftOpen(false); }}>Preview</Button></div>
           <Select value={locale} onValueChange={(value) => void changeLocale(value as SiteLocale)} disabled={Boolean(pendingAction)}>
             <SelectTrigger aria-label="Editing language" className={styles.localeSelect}><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="en">EN · English</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
           </Select>
           <Link href={publicPath} target="_blank" rel="noreferrer" className={styles.previewLink}><ExternalLink size={14} aria-hidden="true" />Preview</Link>
-          <Button type="button" variant={selectedRegion ? "ghost" : "secondary"} className={styles.pageSettingsButton} onClick={() => { setSelectedRegion(null); setSelectedIndex(null); setRightOpen(true); }}><Settings2 size={15} aria-hidden="true" /><span className="hidden sm:inline">Page</span></Button>
+          <Button type="button" variant={selectedRegion ? "ghost" : "secondary"} className={styles.pageSettingsButton} onClick={() => { setSelectedRegion(null); setSelectedIndex(null); setMobileMode("edit"); setRightOpen(true); }}><Settings2 size={15} aria-hidden="true" /><span className="hidden sm:inline">Page</span></Button>
           <Button type="button" variant="outline" disabled={Boolean(pendingAction)} className={styles.saveButton} onClick={() => void save()}><Save size={14} aria-hidden="true" />{pendingAction === "save" ? "Saving…" : "Save"}</Button>
           <Button type="button" disabled={Boolean(pendingAction)} className={styles.publishButton} onClick={() => void publishDraft()}><Check size={14} aria-hidden="true" />{pendingAction === "publish" ? "Publishing…" : "Publish"}</Button>
           <Button type="button" variant="ghost" size="icon-lg" className={styles.mobilePanelButton} aria-label="Open inspector panel" onClick={() => setRightOpen(true)}><PanelRight size={17} /></Button>
@@ -449,17 +571,13 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
       </header>
 
       {message || error ? <p role={error ? "alert" : "status"} aria-live="polite" className={error ? styles.editorError : styles.editorMessage}>{error ?? message}</p> : null}
+      {validationIssues.length ? <div className={styles.validationSummary} role="alert"><strong>Required fields to fix</strong><ul>{validationIssues.slice(0, 5).map((issue, index) => <li key={`${issue.path}-${index}`}>{issue.message}</li>)}</ul>{validationIssues.length > 5 ? <span>+ {validationIssues.length - 5} more</span> : null}</div> : null}
 
       {leftOpen || rightOpen ? <button type="button" className={styles.mobileBackdrop} aria-label="Close editor panels" onClick={() => { setLeftOpen(false); setRightOpen(false); }} /> : null}
 
       <div className={styles.workbench}>
         <aside className={`${styles.panel} ${styles.layersPanel} ${leftOpen ? styles.panelOpen : ""}`} data-panel-state={leftOpen ? "open" : "closed"} aria-label="Page layers">
-          <div className={styles.panelHeader}>
-            <div>
-              <p className={styles.panelEyebrow}>Structure</p>
-              <h2 className={styles.panelTitle}>Page layers</h2>
-              <p className={styles.panelHint}>Select a layer to open its inspector.</p>
-            </div>
+          <div className={`${styles.panelHeader} ${styles.layersPanelHeader}`}>
             <Button type="button" variant="ghost" size="icon" className={styles.panelClose} aria-label="Close layers panel" onClick={() => setLeftOpen(false)}><X size={16} /></Button>
           </div>
           <div className={styles.panelScroll}>
@@ -473,7 +591,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
               {sections.map((section, index) => (
                 <Button key={`${section.__component}-${index}`} type="button" variant="ghost" onClick={() => selectRegion({ kind: "page-section", sectionIndex: index })} aria-current={selectedIndex === index ? "true" : undefined} className={`${styles.layerButton} ${selectedIndex === index ? styles.layerButtonSelected : ""}`}>
                   <span className={styles.layerNumber}>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1 text-left"><span className="block truncate text-xs font-bold">{sectionLabel(section.__component)}</span><span className={styles.layerMeta}>{sectionSummary(section)}</span></span>
+                  <span className="min-w-0 flex-1 text-left"><span className="block truncate text-xs font-bold">{sectionLabel(section.__component)}</span></span>
                   <ChevronRight size={14} aria-hidden="true" />
                 </Button>
               ))}
@@ -486,13 +604,13 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
               </Select>
               <Button type="button" variant="outline" onClick={addSection} className="min-h-9 shrink-0 px-3 text-xs"><Plus size={14} aria-hidden="true" />Add</Button>
             </div>
-            <div className={styles.layerSectionLabel}><span>Site chrome</span><span aria-hidden="true">•••</span></div>
+            <div className={styles.layerSectionLabel}><span>Site shell</span><span aria-hidden="true">•••</span></div>
             <Button type="button" variant={selectedRegion?.kind === "site-header" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-header" })}><span className={styles.layerIcon}><PanelLeft size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site header</span><ChevronRight size={14} aria-hidden="true" /></Button>
             <Button type="button" variant={selectedRegion?.kind === "site-footer" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-footer" })}><span className={styles.layerIcon}><PanelRight size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site footer</span><ChevronRight size={14} aria-hidden="true" /></Button>
           </div>
         </aside>
 
-        <main className={styles.canvasPane} aria-label="Live draft preview">
+        <main className={`${styles.canvasPane} ${mobileMode === "edit" ? styles.canvasPreviewHidden : ""}`} aria-label="Live draft preview">
           <div className={styles.canvasHeader}>
             <div>
               <p className={styles.panelEyebrow}>Canvas</p>
@@ -520,9 +638,9 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
           </div>
           <div className={styles.panelScroll}>
             {selectedSection ? (
-              <SectionEditor section={selectedSection} selectedRegion={selectedRegion} index={selectedIndex ?? 0} total={sections.length} onChange={(field, value) => updateSection(selectedIndex ?? 0, field, value)} onMove={moveSelectedSection} onRemove={removeSelectedSection} onItemChange={(field, itemIndex, itemField, value) => updateSectionItem(selectedIndex ?? 0, field, itemIndex, itemField, value)} onItemAdd={(field, value) => addSectionItem(selectedIndex ?? 0, field, value)} onItemRemove={(field, itemIndex) => removeSectionItem(selectedIndex ?? 0, field, itemIndex)} />
+              <SectionEditor section={selectedSection} selectedRegion={selectedRegion} index={selectedIndex ?? 0} total={sections.length} onChange={(field, value) => updateSection(selectedIndex ?? 0, field, value)} onMove={moveSelectedSection} onRemove={removeSelectedSection} onItemChange={(field, itemIndex, itemField, value) => updateSectionItem(selectedIndex ?? 0, field, itemIndex, itemField, value)} onItemAdd={(field, value) => addSectionItem(selectedIndex ?? 0, field, value)} onItemRemove={(field, itemIndex) => removeSectionItem(selectedIndex ?? 0, field, itemIndex)} mediaAssets={mediaAssets} onMediaUpload={uploadMedia} onMediaRefresh={refreshMedia} validationIssues={validationIssues} />
             ) : selectedRegion?.kind === "site-header" || selectedRegion?.kind === "site-footer" ? (
-              <SiteRegionInspector kind={selectedRegion.kind} />
+              <SiteRegionInspector kind={selectedRegion.kind} site={site} onChange={updateSiteField} mediaAssets={mediaAssets} onMediaUpload={uploadMedia} onMediaRefresh={refreshMedia} />
             ) : (
               <Card className="p-5">
                 <div className="mb-5 flex items-center gap-3">
@@ -530,9 +648,10 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
                   <div><p className="text-sm font-bold text-[var(--dashboard-fg)]">Page identity</p><p className="mt-1 text-xs text-[var(--dashboard-muted)]">These changes update the draft immediately.</p></div>
                 </div>
                 <div className="space-y-4">
-                  <TextField label="Title" value={title} onChange={(value) => { markDirty(); setTitle(value); }} />
-                  <TextField label="Path" value={path} onChange={(value) => { markDirty(); setPath(value); }} hint="Use / for the homepage." />
-                  <SelectField label="Page type" value={pageType} onChange={(value) => { markDirty(); setPageType(value); }} options={[{ value: "home", label: "Home" }, { value: "landing", label: "Landing" }, { value: "listing", label: "Listing" }, { value: "about", label: "About" }, { value: "contact", label: "Contact" }]} />
+                  <TextField label="Title" value={title} onChange={(value) => { markDirty(); setTitle(value); }} required error={validationIssues.find((issue) => issue.path === "editor-title")?.message} />
+                  <TextField label="Path" value={path} onChange={(value) => { markDirty(); setPath(value); }} hint="Use / for the homepage." required error={validationIssues.find((issue) => issue.path === "editor-path")?.message} />
+                  <SelectField label="Page type" value={pageType} onChange={(value) => { markDirty(); setPageType(value); }} options={[{ value: "home", label: "Home" }, { value: "landing", label: "Landing" }, { value: "listing", label: "Listing" }, { value: "about", label: "About" }, { value: "contact", label: "Contact" }]} required error={validationIssues.find((issue) => issue.path === "editor-page-type")?.message} />
+                  <div className="border-t border-[var(--dashboard-border)] pt-5"><div className="mb-4"><p className="text-sm font-bold text-[var(--dashboard-fg)]">Search preview</p><p className="mt-1 text-xs leading-5 text-[var(--dashboard-muted)]">Optional component; both text fields are required when enabled.</p></div><ToggleField label="Enable SEO" checked={Boolean(seo)} onChange={(enabled) => { markDirty(); setSeo(enabled ? seo ?? { metaTitle: "", metaDescription: "", shareImage: null } : null); }} />{seo ? <div className="mt-4 space-y-4"><TextField label="Meta title" value={stringValue(seo.metaTitle)} onChange={(value) => { markDirty(); setSeo({ ...seo, metaTitle: value }); }} required error={validationIssues.find((issue) => issue.path === "editor-meta-title")?.message} /><TextAreaField label="Meta description" value={stringValue(seo.metaDescription)} onChange={(value) => { markDirty(); setSeo({ ...seo, metaDescription: value }); }} required error={validationIssues.find((issue) => issue.path === "editor-meta-description")?.message} /><MediaField label="Share image" value={seo.shareImage} assets={mediaAssets} onChange={(value) => { markDirty(); setSeo({ ...seo, shareImage: value }); }} onUpload={uploadMedia} onRefresh={refreshMedia} /></div> : null}</div>
                 </div>
               </Card>
             )}

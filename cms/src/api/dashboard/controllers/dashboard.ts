@@ -1,5 +1,5 @@
 import { factories } from '@strapi/strapi';
-import { PAGE_POPULATE } from '../../page/controllers/page';
+import { PAGE_POPULATE, media, sanitizeDocument, siteResponse } from '../../page/controllers/page';
 import {
   DASHBOARD_ROLES,
   PAGE_UID,
@@ -9,6 +9,7 @@ import {
   audit,
   dashboardPageSummary,
   findMembership,
+  findSite,
   hashInvitationToken,
   notifyHostRevalidation,
   randomInvitationToken,
@@ -31,6 +32,116 @@ const pickPageData = (input: any, includeSite = false): Record<string, unknown> 
   if (includeSite && input?.site !== undefined) data.site = input.site;
   return data;
 };
+
+function pickSiteShellData(input: any): Record<string, unknown> {
+  const navigation = input?.navigation && typeof input.navigation === 'object' ? input.navigation : null;
+  const footer = input?.footer && typeof input.footer === 'object' ? input.footer : null;
+  const pick = (value: any, fields: string[]) => Object.fromEntries(fields.filter((field) => value?.[field] !== undefined).map((field) => [field, value[field]]));
+  return {
+    ...(input?.logo !== undefined ? { logo: input.logo } : {}),
+    ...(input?.favicon !== undefined ? { favicon: input.favicon } : {}),
+    ...(navigation ? { navigation: pick(navigation, ['variant', 'presentation', 'brandMark', 'accentRule', 'linksAlignment']) } : {}),
+    ...(footer ? { footer: pick(footer, ['presentation', 'brandMark', 'notePlacement']) } : {}),
+  };
+}
+
+function mediaFolderName(site: any): string {
+  return `marketing/${String(site.slug).trim()}`;
+}
+
+async function ensureMediaFolder(strapi: any, site: any): Promise<any> {
+  const name = mediaFolderName(site);
+  const existing = await strapi.db.query('plugin::upload.folder').findOne({ where: { name } });
+  if (existing) return existing;
+  return strapi.plugin('upload').service('folder').create({ name, parent: null });
+}
+
+function mediaAsset(value: any): Record<string, unknown> | null {
+  const item = media(value);
+  if (!item) return null;
+  return item;
+}
+
+function mediaReference(value: any): string | number | null {
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (!value || typeof value !== 'object') return null;
+  return value.documentId ?? value.id ?? null;
+}
+
+function addScopedMedia(map: Map<string, any>, file: any) {
+  if (file?.id != null) map.set(String(file.id), file);
+  if (file?.documentId) map.set(String(file.documentId), file);
+}
+
+async function scopedMedia(strapi: any, site: any): Promise<Map<string, any>> {
+  const canonicalFolder = await ensureMediaFolder(strapi, site);
+  const legacyFolder = String(site.name ?? '').trim() && String(site.name).trim() !== mediaFolderName(site)
+    ? await strapi.db.query('plugin::upload.folder').findOne({ where: { name: String(site.name).trim() } })
+    : null;
+  const folders = [canonicalFolder, legacyFolder].filter(Boolean);
+  const assets = new Map<string, any>();
+  for (const folder of folders) {
+    const files = await strapi.db.query('plugin::upload.file').findMany({
+      where: { folder: { id: folder.id }, mime: { $startsWith: 'image/' } },
+      orderBy: { createdAt: 'desc' },
+      limit: 500,
+    });
+    for (const file of files) {
+      const isCanonical = folder.id === canonicalFolder.id;
+      const isLegacySeed = String(file.name ?? '').startsWith(`${String(site.slug).trim()}-`);
+      if (isCanonical || isLegacySeed) addScopedMedia(assets, file);
+    }
+  }
+  return assets;
+}
+
+function normalizeMediaRelation(value: any, assets: Map<string, any>, required: boolean, label: string): any {
+  if (value === undefined) {
+    if (required) throw new Error(`${label} is required.`);
+    return undefined;
+  }
+  const reference = mediaReference(value);
+  if (reference == null) {
+    if (required) throw new Error(`${label} is required.`);
+    return null;
+  }
+  const asset = assets.get(String(reference));
+  if (!asset) throw new Error(`${label} is not available in this site's media library.`);
+  return asset.id;
+}
+
+function normalizePageMedia(data: Record<string, any>, assets: Map<string, any>): Record<string, any> {
+  const normalized = { ...data };
+  if (normalized.seo && typeof normalized.seo === 'object') {
+    normalized.seo = { ...normalized.seo };
+    if (Object.prototype.hasOwnProperty.call(normalized.seo, 'shareImage')) {
+      normalized.seo.shareImage = normalizeMediaRelation(normalized.seo.shareImage, assets, false, 'SEO share image');
+    }
+  }
+  if (Array.isArray(normalized.sections)) {
+    normalized.sections = normalized.sections.map((section: any, sectionIndex: number) => {
+      const next = { ...section };
+      if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
+        next.slides = section.slides.map((slide: any, slideIndex: number) => ({
+          ...slide,
+          image: normalizeMediaRelation(slide?.image, assets, true, `Hero slide ${slideIndex + 1} image`),
+        }));
+      }
+      if (section?.__component === 'blocks.image-banner') {
+        next.image = normalizeMediaRelation(section.image, assets, true, `Image banner ${sectionIndex + 1} image`);
+      }
+      return next;
+    });
+  }
+  return normalized;
+}
+
+function normalizeSiteMedia(data: Record<string, any>, assets: Map<string, any>): Record<string, any> {
+  const normalized = { ...data };
+  if (Object.prototype.hasOwnProperty.call(normalized, 'logo')) normalized.logo = normalizeMediaRelation(normalized.logo, assets, false, 'Site logo');
+  if (Object.prototype.hasOwnProperty.call(normalized, 'favicon')) normalized.favicon = normalizeMediaRelation(normalized.favicon, assets, false, 'Favicon');
+  return normalized;
+}
 
 async function allOrganizationSites(strapi: any, organizationDocumentId: string): Promise<any[]> {
   const [drafts, published] = await Promise.all([
@@ -226,9 +337,16 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       return ctx.forbidden('Viewers cannot preview draft content.');
     }
     const locale = ctx.query.locale === 'ar' ? 'ar' : 'en';
+    const localizedSite = await findSite(
+      strapi,
+      authorization.organization.documentId,
+      String(ctx.params.siteSlug ?? ''),
+      'draft',
+      locale,
+    );
     const data = await renderPage(
       strapi,
-      authorization.site,
+      localizedSite ?? authorization.site,
       String(ctx.params.pageDocumentId ?? ''),
       status,
       locale,
@@ -252,6 +370,13 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
     const locale = ctx.query.locale === 'ar' ? 'ar' : 'en';
+    const localizedSite = await findSite(
+      strapi,
+      authorization.organization.documentId,
+      String(ctx.params.siteSlug ?? ''),
+      'draft',
+      locale,
+    );
     const draft = await strapi.documents(PAGE_UID).findFirst({
       locale,
       status: 'draft',
@@ -270,9 +395,143 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         locale,
         seo: sanitized.seo ?? null,
         sections: sanitized.sections ?? [],
+        site: siteResponse(await sanitizeDocument(strapi, SITE_UID, localizedSite ?? authorization.site, ctx.state.auth)),
       },
       meta: { resource: 'dashboard-page-editor', role: authorization.membership.role },
     };
+  },
+
+  async siteEditor(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const locale = ctx.query.locale === 'ar' ? 'ar' : 'en';
+    const site = await findSite(
+      strapi,
+      authorization.organization.documentId,
+      String(ctx.params.siteSlug ?? ''),
+      'draft',
+      locale,
+    );
+    if (!site) return ctx.notFound('Site draft not found.');
+    const sanitized = await sanitizeDocument(strapi, SITE_UID, site, ctx.state.auth);
+    ctx.set('Cache-Control', 'private, no-store');
+    ctx.body = {
+      data: { ...siteResponse(sanitized), locale },
+      meta: { resource: 'dashboard-site-editor', role: authorization.membership.role },
+    };
+  },
+
+  async saveSiteDraft(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+    const locale = (ctx.request.body?.locale ?? ctx.request.body?.data?.locale) === 'ar' ? 'ar' : 'en';
+    const site = await findSite(strapi, authorization.organization.documentId, authorization.site.slug, 'draft', locale);
+    if (!site) return ctx.notFound('Site draft not found.');
+    const input = ctx.request.body?.data ?? ctx.request.body ?? {};
+    let shell: Record<string, unknown>;
+    try {
+      shell = normalizeSiteMedia(pickSiteShellData(input), await scopedMedia(strapi, site));
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'The selected media is not available.');
+    }
+    const navigation = shell.navigation ? { ...(site.navigation ?? {}), ...(shell.navigation as Record<string, unknown>) } : undefined;
+    const footer = shell.footer ? { ...(site.footer ?? {}), ...(shell.footer as Record<string, unknown>) } : undefined;
+    const updated = await strapi.documents(SITE_UID).update({
+      documentId: site.documentId,
+      locale,
+      status: 'draft',
+      data: { ...(shell.logo !== undefined ? { logo: shell.logo } : {}), ...(shell.favicon !== undefined ? { favicon: shell.favicon } : {}), ...(navigation ? { navigation } : {}), ...(footer ? { footer } : {}) } as any,
+    });
+    await audit(strapi, {
+      action: 'site.updated',
+      actor: currentUserId,
+      organization: authorization.organization.documentId,
+      targetType: 'site',
+      targetDocumentId: site.documentId,
+      site: site.documentId,
+      metadata: { locale, fields: Object.keys(shell) },
+    });
+    ctx.body = { data: siteResponse(updated), meta: { resource: 'dashboard-site-editor' } };
+  },
+
+  async publishSite(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+    const locale = (ctx.request.body?.locale ?? ctx.request.body?.data?.locale) === 'ar' ? 'ar' : 'en';
+    const published = await strapi.documents(SITE_UID).publish({ documentId: authorization.site.documentId, locale });
+    await audit(strapi, {
+      action: 'site.updated',
+      actor: currentUserId,
+      organization: authorization.organization.documentId,
+      targetType: 'site',
+      targetDocumentId: authorization.site.documentId,
+      site: authorization.site.documentId,
+      metadata: { locale, operation: 'publish' },
+    });
+    await notifyHostRevalidation(strapi, { siteSlug: authorization.site.slug, path: '/', locale });
+    ctx.body = { data: siteResponse(published), meta: { resource: 'dashboard-site-editor' } };
+  },
+
+  async media(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const files = [...new Map([...(await scopedMedia(strapi, authorization.site)).values()].map((file) => [String(file.id ?? file.documentId), file])).values()];
+    ctx.body = {
+      data: files.map(mediaAsset).filter(Boolean),
+      meta: { resource: 'dashboard-media', siteSlug: authorization.site.slug },
+    };
+  },
+
+  async uploadMedia(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const folder = await ensureMediaFolder(strapi, authorization.site);
+    const uploadedInput = ctx.request.files?.files ?? ctx.request.files?.file ?? ctx.request.files;
+    const file = Array.isArray(uploadedInput) ? uploadedInput[0] : uploadedInput;
+    if (!file) return ctx.badRequest('An image file is required.');
+    if (typeof file.mimetype !== 'string' || !file.mimetype.startsWith('image/')) return ctx.badRequest('Only image files are supported.');
+    const alternativeText = typeof ctx.request.body?.alternativeText === 'string' ? ctx.request.body.alternativeText.trim() : '';
+    const caption = typeof ctx.request.body?.caption === 'string' ? ctx.request.body.caption.trim() : '';
+    const [uploaded] = await strapi.plugin('upload').service('upload').upload({
+      files: file,
+      data: {
+        fileInfo: {
+          folder: folder.id,
+          ...(alternativeText ? { alternativeText } : {}),
+          ...(caption ? { caption } : {}),
+        },
+      },
+    });
+    ctx.created({ data: mediaAsset(uploaded), meta: { resource: 'dashboard-media', siteSlug: authorization.site.slug } });
   },
 
   async createPage(ctx) {
@@ -309,11 +568,17 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const existing = await strapi.documents(PAGE_UID).findFirst({ status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } } });
     if (!existing) return ctx.notFound('Draft page not found.');
     const input = ctx.request.body?.data ?? ctx.request.body ?? {};
+    let pageData: Record<string, any>;
+    try {
+      pageData = normalizePageMedia(pickPageData(input), await scopedMedia(strapi, authorization.site));
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'The selected media is not available.');
+    }
     const page = await strapi.documents(PAGE_UID).update({
       documentId,
       locale: input.locale === 'ar' ? 'ar' : 'en',
       status: 'draft',
-      data: pickPageData(input),
+      data: pageData,
     });
     await audit(strapi, { action: 'page.updated', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     ctx.body = { data: dashboardPageSummary(page, null), meta: { resource: 'dashboard-page' } };

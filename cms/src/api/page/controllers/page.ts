@@ -89,7 +89,7 @@ function unwrap(value: any): any {
   return value;
 }
 
-function media(value: any): AnyRecord | null {
+export function media(value: any): AnyRecord | null {
   const item = unwrap(value);
   if (!item) return null;
 

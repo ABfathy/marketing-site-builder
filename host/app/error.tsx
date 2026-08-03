@@ -1,20 +1,20 @@
-"use client";
+'use client'
 
-import { useEffect } from "react";
-import { DashboardErrorState } from "@/components/dashboard/dashboard-state";
+import { useEffect } from 'react'
+import { DashboardErrorState } from '@/components/dashboard/dashboard-state'
 
 export default function GlobalError({
   error,
   reset,
   unstable_retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
-  unstable_retry?: () => void;
+  error: Error & { digest?: string }
+  reset: () => void
+  unstable_retry?: () => void
 }) {
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error(error)
+  }, [error])
 
-  return <DashboardErrorState reset={unstable_retry ?? reset} standalone />;
+  return <DashboardErrorState reset={unstable_retry ?? reset} standalone />
 }

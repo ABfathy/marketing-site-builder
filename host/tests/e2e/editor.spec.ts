@@ -17,6 +17,13 @@ async function signInAndOpenEditor(page: Page) {
   await expect(page.locator("[data-editor-workbench]")).toBeVisible();
 }
 
+async function signIn(page: Page, returnTo: string) {
+  await page.goto(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+  await page.getByLabel("Email").fill(process.env.DASHBOARD_E2E_EMAIL ?? "editor@example.com");
+  await page.getByLabel("Password").fill(password ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
 test.describe("authenticated editor workbench", () => {
   test.beforeEach(() => {
     test.skip(!password, "Set DASHBOARD_E2E_PASSWORD or DASHBOARD_SEED_PASSWORD to run authenticated editor E2E coverage.");
@@ -107,10 +114,66 @@ test.describe("authenticated editor workbench", () => {
     }
   });
 
+  test("opens an authenticated organization on its sites and access view", async ({ page }) => {
+    await signIn(page, `/organizations/${organizationSlug}`);
+    await expect(page).toHaveURL(new RegExp(`/organizations/${organizationSlug}/sites$`));
+    await expect(page.getByRole("heading", { name: "Workspace access", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Workspace", exact: true })).toHaveCount(0);
+  });
+
+  test("keeps the selected site shell fitted across preview presets", async ({ page }) => {
+    await signInAndOpenEditor(page);
+
+    const shellButton = page.getByRole("button", { name: "Select site header", exact: true });
+    await expect(shellButton).toHaveCount(1);
+    await shellButton.click();
+    await expect(page.getByRole("heading", { name: "Site header", exact: true })).toBeVisible();
+
+    const layout = page.getByRole("combobox", { name: "Header layout", exact: true });
+    await expect(layout).toHaveCount(1);
+    await layout.click();
+    await page.getByRole("option", { name: "Pill", exact: true }).click();
+
+    const frame = page.locator('[data-testid="editor-canvas"] .frame');
+    const preview = page.locator('[data-site-preview="true"]');
+    const nav = preview.locator(".site-nav");
+    await expect(frame).toHaveCount(1);
+    await expect(nav).toHaveCount(1);
+
+    async function expectShellFits(expectedWidth: number, expectedViewport: string) {
+      await expect(frame).toHaveAttribute("data-editor-frame-width", String(expectedWidth));
+      await expect(frame).toHaveAttribute("data-editor-frame-viewport", expectedViewport);
+      await expect.poll(async () => page.locator(".site-nav").evaluate((element) => {
+        const previewElement = element.closest('[data-site-preview="true"]');
+        if (!previewElement) return false;
+        const navRect = element.getBoundingClientRect();
+        const previewRect = previewElement.getBoundingClientRect();
+        return navRect.width > 0 && navRect.left >= previewRect.left - 1 && navRect.right <= previewRect.right + 1;
+      })).toBe(true);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+
+    await expectShellFits(1280, "desktop");
+    await page.getByRole("button", { name: "Tablet", exact: true }).click();
+    await expectShellFits(768, "tablet");
+    await page.getByRole("button", { name: "Mobile", exact: true }).click();
+    await expectShellFits(390, "mobile");
+    await page.getByRole("button", { name: "Custom", exact: true }).click();
+    await page.getByLabel("Custom preview width", { exact: true }).fill("320");
+    await expectShellFits(320, "custom");
+  });
+
   test("collapses panels into mobile drawers without horizontal overflow", async ({ page }) => {
     await signInAndOpenEditor(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
+    await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Preview", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(page.getByRole("main", { name: "Live draft preview" })).toBeHidden();
+    await expect(page.getByRole("complementary", { name: "Editor inspector" })).toBeVisible();
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(page.getByRole("main", { name: "Live draft preview" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open layers panel" })).toBeVisible();
     await expect(page).toHaveScreenshot("editor-mobile.png", { animations: "disabled", caret: "initial", maxDiffPixels: 200 });
     await page.getByRole("button", { name: "Open layers panel" }).click();
@@ -125,6 +188,12 @@ test.describe("authenticated editor workbench", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     await expect.poll(() => page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+    await page.getByRole("button", { name: "Custom", exact: true }).click();
+    await page.getByLabel("Custom preview width").fill("320");
+    await expect(page.locator('[data-testid="editor-canvas"] .frame')).toHaveCSS("width", "320px");
+    await page.setViewportSize({ width: 320, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 

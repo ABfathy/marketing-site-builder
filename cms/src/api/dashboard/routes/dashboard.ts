@@ -73,6 +73,36 @@ export default {
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
     },
     {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/editor',
+      handler: 'api::dashboard.dashboard.siteEditor',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PUT',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/draft',
+      handler: 'api::dashboard.dashboard.saveSiteDraft',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/publish',
+      handler: 'api::dashboard.dashboard.publishSite',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/media',
+      handler: 'api::dashboard.dashboard.media',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/media',
+      handler: 'api::dashboard.dashboard.uploadMedia',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
       method: 'PUT',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/draft',
       handler: 'api::dashboard.dashboard.saveDraft',

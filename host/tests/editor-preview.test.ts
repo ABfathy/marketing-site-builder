@@ -46,4 +46,15 @@ describe("editor preview safety", () => {
     expect(source).not.toContain("onClickCapture");
     expect(source).not.toContain("nestedRegionFromTarget");
   });
+
+  it("keeps editor shell responsive to the preview frame rather than the browser viewport", () => {
+    const previewSource = readFileSync(path.join(process.cwd(), "components", "dashboard", "editor", "editor-site-preview.module.css"), "utf8");
+    const navSource = readFileSync(path.join(process.cwd(), "components", "site", "site-nav.module.css"), "utf8");
+    const footerSource = readFileSync(path.join(process.cwd(), "components", "site", "site-footer.module.css"), "utf8");
+
+    expect(previewSource).toContain("container-type: inline-size;");
+    expect(navSource).toContain(".preview.presentationAccented.variantPill");
+    expect(navSource).toContain("@container (max-width: 640px)");
+    expect(footerSource).toContain("@container (max-width: 640px)");
+  });
 });

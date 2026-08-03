@@ -19,13 +19,27 @@ function originAllowed(request: Request): boolean {
   }
 }
 
-function responseFromUpstream(response: Response): Promise<NextResponse> {
-  return response.text().then((body) => {
-    const headers = new Headers();
-    const contentType = response.headers.get("content-type");
-    if (contentType) headers.set("content-type", contentType);
-    return new NextResponse(body, { status: response.status, headers });
-  });
+function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
+  if (Array.isArray(value)) return value.map((entry) => normalizeMediaUrls(entry, baseUrl)) as T;
+  if (!value || typeof value !== "object") return value;
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(record).map(([key, entry]) => {
+    if (key === "url" && typeof entry === "string" && entry.startsWith("/")) return [key, `${baseUrl}${entry}`];
+    return [key, normalizeMediaUrls(entry, baseUrl)];
+  })) as T;
+}
+
+async function responseFromUpstream(response: Response, cmsUrl: string): Promise<NextResponse> {
+  const headers = new Headers();
+  const contentType = response.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+
+  if (contentType?.includes("application/json")) {
+    const payload = await response.json().catch(() => null);
+    return NextResponse.json(normalizeMediaUrls(payload, cmsUrl), { status: response.status, headers });
+  }
+
+  return new NextResponse(await response.arrayBuffer(), { status: response.status, headers });
 }
 
 async function handle(request: Request, context: { params: Promise<{ path: string[] }> }) {
@@ -37,7 +51,7 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
   const query = new URL(request.url).search;
   const endpoint = `/api/dashboard/${path.map((part) => encodeURIComponent(part)).join("/")}${query}`;
   const environment = getHostEnvironment();
-  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
+  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer();
   const headers: Record<string, string> = { Accept: "application/json", Authorization: `Bearer ${session.accessToken}` };
   const contentType = request.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
@@ -57,7 +71,7 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
       cache: "no-store",
     });
   }
-  return responseFromUpstream(upstream);
+  return responseFromUpstream(upstream, environment.cmsUrl);
 }
 
 export const GET = handle;
