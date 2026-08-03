@@ -149,6 +149,9 @@
 
 .localeSelect {
   min-width: 126px;
+  font-family: var(--font-manrope) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
 }
 
 .previewLink,
@@ -156,6 +159,9 @@
 .saveButton,
 .publishButton {
   min-height: 40px;
+  font-family: var(--font-manrope) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
 }
 
 .previewLink {
@@ -204,6 +210,7 @@
   margin: 0;
   border-bottom: 1px solid var(--dashboard-border);
   padding: 8px 20px;
+  font-family: var(--font-manrope);
   font-size: 11px;
   font-weight: 700;
 }

@@ -157,8 +157,8 @@ export async function authorizeSite(strapi: Core.Strapi, ctx: any, organizationS
 
 export async function pageCounts(strapi: Core.Strapi, siteDocumentId: string): Promise<{ pageCount: number; publishedCount: number; draftCount: number }> {
   const [drafts, published] = await Promise.all([
-    strapi.documents(PAGE_UID).findMany({ status: 'draft', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
-    strapi.documents(PAGE_UID).findMany({ status: 'published', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
+    strapi.documents(PAGE_UID).findMany({ locale: 'en', status: 'draft', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
+    strapi.documents(PAGE_UID).findMany({ locale: 'en', status: 'published', filters: { site: { documentId: siteDocumentId } }, fields: ['documentId'], limit: 1000 }),
   ]);
   return {
     pageCount: new Set([...drafts, ...published].map((page: any) => page.documentId)).size,
@@ -224,7 +224,7 @@ export async function audit(strapi: Core.Strapi, input: { action: AuditAction; a
   });
 }
 
-export async function notifyHostRevalidation(strapi: Core.Strapi, input: { siteSlug: string; path: string; locale?: 'en' | 'ar' }): Promise<void> {
+export async function notifyHostRevalidation(strapi: Core.Strapi, input: { siteSlug: string; path: string; locale?: 'en' | 'ar'; scope?: 'page' | 'site' | 'all' }): Promise<void> {
   const endpoint = process.env.HOST_REVALIDATE_URL?.trim();
   const secret = process.env.REVALIDATE_SECRET?.trim();
   if (!endpoint || !secret) {
@@ -236,7 +236,7 @@ export async function notifyHostRevalidation(strapi: Core.Strapi, input: { siteS
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ siteSlug: input.siteSlug, path: normalizePath(input.path), locale: input.locale ?? 'en' }),
+      body: JSON.stringify({ siteSlug: input.siteSlug, path: normalizePath(input.path), locale: input.locale ?? 'en', scope: input.scope ?? 'all' }),
       signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) strapi.log.warn(`[dashboard-revalidation] Host returned ${response.status}.`);

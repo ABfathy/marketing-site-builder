@@ -4,8 +4,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NewsletterRenderer } from "@/components/blocks/newsletter-cta";
+import { renderPageSection } from "@/components/blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
-import type { NewsletterSection } from "@/lib/cms/types";
+import type { ArticleFeedSection, CmsArticle, CmsAuthor, NewsletterSection, PageSection, PeopleFeedSection } from "@/lib/cms/types";
+import type { EditableSection } from "@/lib/dashboard/editor-validation";
+import { mergePreviewSections } from "@/lib/dashboard/editor-preview";
 
 const section: NewsletterSection = {
   __component: "blocks.newsletter-cta",
@@ -22,6 +25,47 @@ const context = {
 };
 
 describe("editor preview safety", () => {
+  it("keeps resolved feed relations visible while applying editor fields", () => {
+    const article: CmsArticle = { documentId: "article-1", title: "A resolved story" };
+    const person: CmsAuthor = { name: "A resolved person" };
+    const editable = [{
+      __component: "blocks.article-feed",
+      anchorId: "stories",
+      heading: "Edited stories",
+      articles: [{ documentId: "article-1" } as CmsArticle],
+    }, {
+      __component: "blocks.people-feed",
+      anchorId: "people",
+      heading: "Edited people",
+      people: [{ name: "person-1" } as CmsAuthor],
+    }] as unknown as EditableSection[];
+    const rendered: PageSection[] = [{
+      __component: "blocks.article-feed",
+      anchorId: "stories",
+      heading: "Stories",
+      articles: [article],
+    }, {
+      __component: "blocks.people-feed",
+      anchorId: "people",
+      heading: "People",
+      people: [person],
+    }];
+
+    const [merged, mergedPeople] = mergePreviewSections(editable, rendered) as [ArticleFeedSection, PeopleFeedSection];
+
+    expect(merged.heading).toBe("Edited stories");
+    expect(merged.articles).toEqual([article]);
+    expect(mergedPeople.heading).toBe("Edited people");
+    expect(mergedPeople.people).toEqual([person]);
+
+    const articleMarkup = renderToStaticMarkup(renderPageSection(merged, { ...context, blockIndex: 0, siteRootPath: "/signal" }));
+    const peopleMarkup = renderToStaticMarkup(renderPageSection(mergedPeople, { ...context, blockIndex: 1, siteRootPath: "/signal" }));
+    expect(articleMarkup).toContain("block-article-feed");
+    expect(articleMarkup).toContain("A resolved story");
+    expect(peopleMarkup).toContain("block-people-feed");
+    expect(peopleMarkup).toContain("A resolved person");
+  });
+
   it("keeps the public newsletter CTA as a real form", () => {
     const output = renderToStaticMarkup(createElement(NewsletterRenderer, { section, context }));
 

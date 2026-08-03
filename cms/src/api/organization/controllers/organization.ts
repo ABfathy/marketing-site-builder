@@ -58,6 +58,7 @@ function organizationResponse(value: any, siteCount: number): AnyRecord {
 
 async function publishedSites(organizationDocumentId: string, strapi: any) {
   const sites = await strapi.documents(SITE_UID).findMany({
+    locale: 'en',
     status: 'published',
     filters: { organization: { documentId: organizationDocumentId } },
     sort: ['name:asc'],
@@ -68,12 +69,13 @@ async function publishedSites(organizationDocumentId: string, strapi: any) {
   return Promise.all(
     sites.map(async (site: any) => {
       const pages = await strapi.documents(PAGE_UID).findMany({
+        locale: 'en',
         status: 'published',
         filters: { site: { documentId: site.documentId } },
         fields: ['documentId'],
         limit: 100,
       });
-      return siteResponse(site, pages.length);
+      return siteResponse(site, new Set(pages.map((page: any) => page.documentId)).size);
     }),
   );
 }

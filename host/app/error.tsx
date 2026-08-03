@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { DashboardErrorState } from '@/components/dashboard/dashboard-state'
+import { CmsUnavailableState } from '@/components/dashboard/dashboard-state'
 
-export default function GlobalError({
+export default function RootError({
   error,
   reset,
   unstable_retry,
@@ -16,5 +16,5 @@ export default function GlobalError({
     console.error(error)
   }, [error])
 
-  return <DashboardErrorState reset={unstable_retry ?? reset} standalone />
+  return <CmsUnavailableState reset={unstable_retry ?? reset} standalone />
 }

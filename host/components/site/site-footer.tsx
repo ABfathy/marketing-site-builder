@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { BlockPresentation, CmsSite, DeliveryData } from "@/lib/cms/types";
 import { SiteLink } from "./site-link";
 import footerStyles from "./site-footer.module.css";
@@ -15,9 +16,10 @@ export function SiteFooter({ site, locale = "en", siteRootPath = "" }: { site: C
   const brandMark = footer.brandMark === "accent-dot" ? "accent-dot" : "plain";
   const notePlacement = footer.notePlacement === "bottom" ? "bottom" : "intro";
   const presentationClass = presentation === "technical" ? footerStyles.presentationTechnical : presentation === "accented" ? footerStyles.presentationAccented : "";
+  const footerStyle = { "--site-footer-column-count": String(Math.max(columns.length, 1)) } as CSSProperties;
 
   return (
-    <footer className={`${footerStyles.root} ${presentationClass} ${brandMark === "accent-dot" ? footerStyles.brandMarkAccentDot : ""} site-footer site-footer-presentation-${presentation} site-footer-brand-mark-${brandMark} site-footer-note-${notePlacement}`}>
+    <footer style={footerStyle} data-footer-columns={columns.length ? "true" : "false"} className={`${footerStyles.root} ${presentationClass} ${brandMark === "accent-dot" ? footerStyles.brandMarkAccentDot : ""} site-footer site-footer-presentation-${presentation} site-footer-brand-mark-${brandMark} site-footer-note-${notePlacement}`}>
       <div className={`${footerStyles.main} footer-main`}>
         <div className={`${footerStyles.intro} footer-intro`}>
           <span className={`${footerStyles.brand} footer-brand`}>{site.name}{brandMark === "accent-dot" ? <span className={footerStyles.brandAccent}>.</span> : null}</span>

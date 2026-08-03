@@ -67,7 +67,7 @@ The plan needs the following corrections before implementation:
 | Tenant security | Content records relate to a Site, delivery filters cross-Site relations, and dashboard Membership authorization is implemented. | Treat Site scoping as mandatory in every delivery and dashboard query; add hostile cross-Site relation fixtures before production. |
 | Frontend | ~~`host/` is still the default Next.js starter and has no test runner.~~ The CMS-driven renderer, three seeded themes, current blocks, and authenticated customer dashboard are implemented. | Continue with production hardening and richer dashboard editing controls. |
 | Preview | Dashboard editors receive a private draft render through an authenticated, no-store endpoint; viewers are denied. | Keep draft preview behind the dashboard session and do not add a public draft query. |
-| Cache invalidation | The host exposes a signed tag revalidation route and CMS page publish/unpublish calls it. | Add broader Site/related-content event coverage and operational replay before production. |
+| Cache invalidation | The host exposes a secret-protected, scoped tag revalidation route; CMS publish, unpublish, and delete middleware covers Page, Site, Article, Author, Category, and Event changes. | Add operational replay/event observability before production. |
 | Content model | The PDF and schemas already cover the first marketing page blocks, articles, authors, categories, and events. | Preserve the existing model unless an implementation task identifies a concrete contract gap. |
 
 ## 3. Goals and non-goals
@@ -237,7 +237,7 @@ flowchart TD
 - Resolve or accept a Site identity for server-side delivery.
 - Enforce Site scope in custom delivery queries.
 - Protect draft delivery behind authenticated dashboard membership checks.
-- Notify the host revalidation endpoint after dashboard publish/unpublish mutations.
+- Notify the host revalidation endpoint after CMS publish, unpublish, and delete events; page changes use page tags while Site and related-content changes use Site tags.
 - Manage internal administration and schema/content maintenance through Strapi Admin.
 
 #### DNS and hosting responsibilities
@@ -759,17 +759,15 @@ This scales better than rebuilding every tenant Page on each deployment.
 
 ### 12.2 Tag vocabulary
 
-Use stable tags based on Strapi document identities and normalized hostnames:
+Use stable tags based on the canonical Site slug, locale, and normalized Page path:
 
 ```text
-site:{siteDocumentId}
-page:{pageDocumentId}
-site-page:{siteDocumentId}:{normalizedPath}
-domain:{normalizedHostname}
-content:{contentType}:{documentId}
+site:{siteSlug}
+site:{siteSlug}:{locale}
+site-page:{siteSlug}:{locale}:{normalizedPath}
 ```
 
-The exact tag set can be reduced during implementation, but page invalidation must be able to target one Page and site-level changes must invalidate the shell across all Pages.
+Page invalidation targets one localized Page tag. Site-level changes invalidate the two localized Site tags, which are attached to every cached delivery response for that Site.
 
 ### 12.3 Dependency invalidation
 

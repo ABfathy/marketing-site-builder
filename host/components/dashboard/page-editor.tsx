@@ -35,6 +35,7 @@ import styles from "@/components/dashboard/editor/page-editor.module.css";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
 import { validateEditorDraft, type EditableSection, type ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { normalizeSectionsForSave } from "@/lib/dashboard/editor-save";
+import { mergePreviewSections } from "@/lib/dashboard/editor-preview";
 
 const SECTION_TYPES = [
   { value: "blocks.hero", label: "Hero" },
@@ -282,7 +283,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
         path,
         pageType,
         seo,
-        sections: sections as unknown as DashboardPageRender["page"]["sections"],
+        sections: mergePreviewSections(sections, previewData.page.sections),
       },
     };
   }, [locale, pageType, path, previewData, sections, seo, site, title]);
@@ -308,6 +309,15 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
       .catch(() => undefined);
     return () => controller.abort();
   }, [mediaEndpoint]);
+
+  useEffect(() => {
+    if (!message && !error) return;
+    const timeout = window.setTimeout(() => {
+      setMessage(null);
+      setError(null);
+    }, 3500);
+    return () => window.clearTimeout(timeout);
+  }, [error, message]);
 
   async function uploadMedia(file: File): Promise<CmsImage | null> {
     const formData = new FormData();
@@ -448,7 +458,6 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
   }, [editor.documentId, locale, pageType, path, sections, seo, site, siteDirty, siteSlug, title, organizationSlug]);
 
   async function publishDraft() {
-    const shouldPublishSite = siteDirty;
     setPendingAction("publish");
     setError(null);
     setMessage(null);
@@ -457,7 +466,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
       const response = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.error?.message || payload?.error || "Unable to publish page.");
-      if (shouldPublishSite) {
+      if (site) {
         const siteResponse = await fetch(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) });
         const sitePayload = await siteResponse.json();
         if (!siteResponse.ok) throw new Error(sitePayload?.error?.message || sitePayload?.error || "Unable to publish site shell.");
@@ -526,7 +535,7 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
   }
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !siteDirty) return;
     function warnBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault();
       event.returnValue = "";
@@ -618,7 +627,6 @@ export function PageEditor({ organizationSlug, siteSlug, editor, draftRender }: 
               </Select>
               <Button type="button" variant="outline" onClick={addSection} className="min-h-9 shrink-0 px-3 text-xs"><Plus size={14} aria-hidden="true" />Add</Button>
             </div>
-            <p className={styles.layerMeta}>Existing feed blocks remain editable. Create new feeds in the CMS until relation selectors are available.</p>
             <div className={styles.layerSectionLabel}><span>Site shell</span><span aria-hidden="true">•••</span></div>
             <Button type="button" variant={selectedRegion?.kind === "site-header" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-header" })}><span className={styles.layerIcon}><PanelLeft size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site header</span><ChevronRight size={14} aria-hidden="true" /></Button>
             <Button type="button" variant={selectedRegion?.kind === "site-footer" ? "secondary" : "ghost"} className={styles.layerButton} onClick={() => selectRegion({ kind: "site-footer" })}><span className={styles.layerIcon}><PanelRight size={14} /></span><span className="flex-1 text-left text-xs font-bold">Site footer</span><ChevronRight size={14} aria-hidden="true" /></Button>

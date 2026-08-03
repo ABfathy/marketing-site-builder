@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDeliveryPage, getOrganizationSites, getOrganizations } from "@/lib/cms/client";
+import { getDeliveryCacheTags, getDeliveryPage, getOrganizationSites, getOrganizations, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/client";
 
 describe("CMS delivery client", () => {
@@ -70,6 +70,17 @@ describe("CMS delivery client", () => {
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2F&locale=ar");
     expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:test", "site:test:ar", "site-page:test:ar:/"] });
+  });
+
+  it("uses one canonical path for delivery requests and scoped cache invalidation", () => {
+    expect(normalizeDeliveryPath("about///")).toBe("/about");
+    expect(getSiteCacheTags("test", "ar")).toEqual(["site:test", "site:test:ar"]);
+    expect(getPageCacheTags("test", "about///", "ar")).toEqual(["site-page:test:ar:/about"]);
+    expect(getDeliveryCacheTags("test", "/about///", "ar")).toEqual([
+      "site:test",
+      "site:test:ar",
+      "site-page:test:ar:/about",
+    ]);
   });
 
   it("maps upstream failures to a safe correlated delivery error", async () => {

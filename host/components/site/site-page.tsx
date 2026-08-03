@@ -18,13 +18,10 @@ export function SitePage({
 }) {
   const theme = resolveTheme(data.site.brandTheme);
   const navigationVariant = data.site.navigation?.variant ?? "standard";
-  const navigationOffset = navigationVariant === "pill" ? "92px" : navigationVariant === "compact" ? "64px" : "73px";
-  const navigationOffsetMobile = navigationVariant === "pill" ? "82px" : navigationVariant === "compact" ? "60px" : "68px";
-  const style = {
-    ...theme.cssVars,
-    "--site-nav-offset": preview ? "0px" : navigationOffset,
-    "--site-nav-offset-mobile": preview ? "0px" : navigationOffsetMobile,
-  } as CSSProperties;
+  const navigationPresentation = data.site.navigation?.presentation === "technical" || data.site.navigation?.presentation === "accented"
+    ? data.site.navigation.presentation
+    : "standard";
+  const style = { ...theme.cssVars } as CSSProperties;
 
   return (
     <div
@@ -32,6 +29,7 @@ export function SitePage({
       data-site={data.site.slug}
       data-site-preview={preview ? "true" : undefined}
       data-navigation-variant={navigationVariant}
+      data-navigation-presentation={navigationPresentation}
       lang={data.locale}
       dir={data.locale === "ar" ? "rtl" : "ltr"}
       style={style}

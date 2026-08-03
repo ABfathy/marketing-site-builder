@@ -43,7 +43,7 @@ Copy `host/.env.example` to `host/.env.local` for the selected deployment enviro
 | `DASHBOARD_SESSION_SECRET` | unset | Required in production to encrypt the dashboard session cookie |
 | `REVALIDATE_SECRET` | unset | Shared secret for CMS-to-host public cache invalidation |
 
-Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. The first newsletter form is intentionally a dummy interaction and does not send email.
+Published delivery is uncached locally, 60 seconds in staging, and 300 seconds in production. Page publishes invalidate the exact localized Page tag; Site and related-content publishes invalidate the localized Site shell tags. The first newsletter form is intentionally a dummy interaction and does not send email.
 
 When editing an existing Page in the dashboard, save the draft first and then publish it from the same document. Populated Article/Event/People relations are reduced to IDs before save and revalidated against the owning Site. New relation-backed feed blocks must currently be created in the CMS; existing feed blocks remain editable in the dashboard.
 

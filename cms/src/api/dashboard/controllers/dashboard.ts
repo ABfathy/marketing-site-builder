@@ -11,7 +11,6 @@ import {
   findMembership,
   findSite,
   hashInvitationToken,
-  notifyHostRevalidation,
   randomInvitationToken,
   sendInvitationEmail,
   pageCounts,
@@ -338,6 +337,7 @@ function normalizeSiteMedia(data: Record<string, any>, assets: Map<string, any>)
 async function allOrganizationSites(strapi: any, organizationDocumentId: string): Promise<any[]> {
   const [drafts, published] = await Promise.all([
     strapi.documents(SITE_UID).findMany({
+      locale: 'en',
       status: 'draft',
       filters: { organization: { documentId: organizationDocumentId } },
       sort: ['name:asc'],
@@ -345,6 +345,7 @@ async function allOrganizationSites(strapi: any, organizationDocumentId: string)
       populate: { logo: true, favicon: true, brandTheme: true },
     }),
     strapi.documents(SITE_UID).findMany({
+      locale: 'en',
       status: 'published',
       filters: { organization: { documentId: organizationDocumentId } },
       sort: ['name:asc'],
@@ -361,6 +362,7 @@ async function allOrganizationSites(strapi: any, organizationDocumentId: string)
 async function allSitePages(strapi: any, siteDocumentId: string): Promise<{ draft: any[]; published: any[] }> {
   const [draft, published] = await Promise.all([
     strapi.documents(PAGE_UID).findMany({
+      locale: 'en',
       status: 'draft',
       filters: { site: { documentId: siteDocumentId } },
       sort: ['path:asc'],
@@ -368,6 +370,7 @@ async function allSitePages(strapi: any, siteDocumentId: string): Promise<{ draf
       fields: ['documentId', 'title', 'path', 'pageType', 'updatedAt', 'publishedAt'],
     }),
     strapi.documents(PAGE_UID).findMany({
+      locale: 'en',
       status: 'published',
       filters: { site: { documentId: siteDocumentId } },
       sort: ['path:asc'],
@@ -679,7 +682,6 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       site: authorization.site.documentId,
       metadata: { locale, operation: 'publish' },
     });
-    await notifyHostRevalidation(strapi, { siteSlug: authorization.site.slug, path: '/', locale });
     ctx.body = { data: siteResponse(published), meta: { resource: 'dashboard-site-editor' } };
   },
 
@@ -789,11 +791,11 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const currentUserId = userId(ctx);
     if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
-    const draft = await strapi.documents(PAGE_UID).findFirst({ status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
+    const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
+    const draft = await strapi.documents(PAGE_UID).findFirst({ locale, status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
     if (!draft) return ctx.notFound('Draft page not found.');
-    const published = await strapi.documents(PAGE_UID).publish({ documentId, locale: ctx.request.body?.locale === 'ar' ? 'ar' : 'en' });
+    const published = await strapi.documents(PAGE_UID).publish({ documentId, locale });
     await audit(strapi, { action: 'page.published', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
-    await notifyHostRevalidation(strapi, { siteSlug: authorization.site.slug, path: draft.path || '/', locale: ctx.request.body?.locale === 'ar' ? 'ar' : 'en' });
     ctx.body = { data: dashboardPageSummary(published, published), meta: { resource: 'dashboard-page' } };
   },
 
@@ -803,11 +805,11 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const currentUserId = userId(ctx);
     if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
-    const publishedPage = await strapi.documents(PAGE_UID).findFirst({ status: 'published', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
+    const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
+    const publishedPage = await strapi.documents(PAGE_UID).findFirst({ locale, status: 'published', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
     if (!publishedPage) return ctx.notFound('Published page not found.');
-    const draft = await strapi.documents(PAGE_UID).unpublish({ documentId, locale: ctx.request.body?.locale === 'ar' ? 'ar' : 'en' });
+    const draft = await strapi.documents(PAGE_UID).unpublish({ documentId, locale });
     await audit(strapi, { action: 'page.unpublished', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
-    await notifyHostRevalidation(strapi, { siteSlug: authorization.site.slug, path: publishedPage.path || '/', locale: ctx.request.body?.locale === 'ar' ? 'ar' : 'en' });
     ctx.body = { data: dashboardPageSummary(draft, null), meta: { resource: 'dashboard-page' } };
   },
 

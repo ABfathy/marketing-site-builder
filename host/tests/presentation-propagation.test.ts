@@ -294,7 +294,11 @@ describe("CMS presentation propagation", () => {
           notePlacement,
           description: "A description",
           note: "A note",
-          columns: [],
+          columns: [
+            { heading: "Explore", links: [{ label: "About", href: "/about" }] },
+            { heading: "Connect", links: [{ label: "Contact", href: "/contact" }] },
+            { heading: "Legal", links: [{ label: "Terms", href: "/terms" }] },
+          ],
           legalLinks: [],
         },
       },
@@ -306,6 +310,24 @@ describe("CMS presentation propagation", () => {
     expect(output).toContain(`site-footer-brand-mark-${brandMark}`);
     expect(output).toContain(`site-footer-note-${notePlacement}`);
     expect(output).toContain("--site-bg:#102018");
+    expect(output).toContain("--site-footer-column-count:3");
+    expect(output).toContain('data-navigation-presentation="standard"');
+  });
+
+  it("keeps navigation spacing owned by the CMS variant/presentation selectors", () => {
+    const css = readFileSync(path.join(process.cwd(), "components", "site", "site-page.module.css"), "utf8");
+
+    expect(css).toContain(".root[data-navigation-presentation=\"technical\"]");
+    expect(css).toContain(".root[data-navigation-variant=\"compact\"]");
+    expect(css).toContain(".root[data-navigation-variant=\"pill\"]");
+    expect(css).toContain("--site-nav-offset-mobile: 82px;");
+  });
+
+  it("sizes footer columns from the repeatable CMS collection", () => {
+    const css = readFileSync(path.join(process.cwd(), "components", "site", "site-footer.module.css"), "utf8");
+
+    expect(css).toContain("repeat(var(--site-footer-column-count), minmax(0, 1fr))");
+    expect(css).toContain('.root[data-footer-columns="false"] .main');
   });
 
   it("keeps technical presentation rules material for every renderer that previously had no technical treatment", () => {

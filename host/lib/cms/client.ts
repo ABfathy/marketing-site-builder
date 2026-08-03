@@ -198,7 +198,7 @@ export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">
 export const getDeliveryPage = cache(async (siteSlug: string, path: string, locale: SiteLocale = "en"): Promise<DeliveryData | null> => {
   const environment = getHostEnvironment();
   const cmsUrl = environment.cmsUrl;
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const normalizedPath = normalizeDeliveryPath(path);
   const url = new URL(`${cmsUrl}/api/delivery/sites/${encodeURIComponent(siteSlug)}/page`);
   url.searchParams.set("path", normalizedPath);
   if (locale !== "en") url.searchParams.set("locale", locale);
@@ -276,6 +276,21 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
 });
 
 export function getDeliveryCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return [`site:${siteSlug}`, `site:${siteSlug}:${locale}`, `site-page:${siteSlug}:${locale}:${normalizedPath}`];
+  return [...getSiteCacheTags(siteSlug, locale), ...getPageCacheTags(siteSlug, path, locale)];
+}
+
+export function normalizeDeliveryPath(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "/";
+  const withLeadingSlash = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  const normalized = withLeadingSlash.replace(/\/+$/, "");
+  return normalized || "/";
+}
+
+export function getSiteCacheTags(siteSlug: string, locale: SiteLocale = "en"): string[] {
+  return [`site:${siteSlug}`, `site:${siteSlug}:${locale}`];
+}
+
+export function getPageCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {
+  return [`site-page:${siteSlug}:${locale}:${normalizeDeliveryPath(path)}`];
 }

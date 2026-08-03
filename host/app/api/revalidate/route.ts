@@ -1,11 +1,12 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDeliveryCacheTags } from "@/lib/cms/client";
+import { getDeliveryCacheTags, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
 
 type RevalidationPayload = {
   siteSlug?: unknown;
   path?: unknown;
   locale?: unknown;
+  scope?: unknown;
 };
 
 function authorized(request: Request): boolean {
@@ -27,14 +28,21 @@ export async function POST(request: Request) {
   }
 
   const siteSlug = typeof payload.siteSlug === "string" ? payload.siteSlug.trim() : "";
-  const path = typeof payload.path === "string" ? payload.path : "/";
+  const path = typeof payload.path === "string" ? payload.path.trim() : "/";
   const locale = payload.locale === "ar" ? "ar" : "en";
-  if (!siteSlug || siteSlug.length > 160 || path.length > 500) {
+  const scope = payload.scope === "page" || payload.scope === "site" ? payload.scope : "all";
+  if (!siteSlug || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(siteSlug) || siteSlug.length > 160 || path.length > 500 || /[?#\u0000-\u001f\u007f]/.test(path)) {
     return NextResponse.json({ error: "siteSlug and path are required." }, { status: 400 });
   }
 
-  for (const tag of getDeliveryCacheTags(siteSlug, path, locale)) revalidateTag(tag, "max");
-  return NextResponse.json({ revalidated: true, siteSlug, path, locale });
+  const normalizedPath = normalizeDeliveryPath(path);
+  const tags = scope === "site"
+    ? getSiteCacheTags(siteSlug, locale)
+    : scope === "page"
+      ? getPageCacheTags(siteSlug, normalizedPath, locale)
+      : getDeliveryCacheTags(siteSlug, normalizedPath, locale);
+  for (const tag of tags) revalidateTag(tag, "max");
+  return NextResponse.json({ revalidated: true, siteSlug, path: normalizedPath, locale, scope });
 }
 
 export function GET() {

@@ -1,4 +1,5 @@
 .root {
+  --site-footer-column-count: 1;
   padding: 56px 0 24px;
   border-top: 0;
   background: var(--site-text);
@@ -11,7 +12,7 @@
 }
 .main {
   display: grid;
-  grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(var(--site-footer-column-count), minmax(0, 1fr));
   gap: 40px;
   width: min(calc(100% - 64px), 1152px);
   margin-inline: auto;
@@ -135,7 +136,11 @@
 }
 
 .presentationTechnical .main {
-  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) repeat(var(--site-footer-column-count), minmax(0, 1fr));
+}
+
+.root[data-footer-columns="false"] .main {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .presentationTechnical .intro {
@@ -149,7 +154,7 @@
 }
 
 .presentationAccented .main {
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) repeat(var(--site-footer-column-count), minmax(0, 1fr));
   padding-bottom: 46px;
 }
 

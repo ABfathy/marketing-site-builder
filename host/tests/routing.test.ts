@@ -18,6 +18,14 @@ describe("tenant request resolution", () => {
     });
   });
 
+  it("handles bracketed IPv6 localhost hosts without losing the address", () => {
+    expect(resolveTenantRequest("[::1]:3000", "/atelier/about", "example.com")).toEqual({
+      tenant: "atelier",
+      path: "/about",
+      source: "path",
+    });
+  });
+
   it("resolves the production root domain from ROOT_DOMAIN", () => {
     expect(resolveTenantRequest("atelier.example.com", "/", "example.com")).toEqual({
       tenant: "atelier",
@@ -28,6 +36,8 @@ describe("tenant request resolution", () => {
 
   it("does not claim an unrelated host", () => {
     expect(resolveTenantRequest("www.other.com", "/", "example.com")).toBeNull();
+    expect(resolveTenantRequest("preview.atelier.example.com", "/", "example.com")).toBeNull();
+    expect(resolveTenantRequest("localhost:3000", "/invalid_tenant/about", "example.com")).toBeNull();
   });
 
   it("leaves reserved platform paths out of localhost tenant routing", () => {

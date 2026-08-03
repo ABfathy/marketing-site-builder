@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getDeliveryPage } from '@/lib/cms/client'
+import { CmsDeliveryError } from '@/lib/cms/errors'
 import { getHostEnvironment } from '@/lib/env'
 import {
   localeFromSegments,
@@ -17,6 +18,7 @@ type SiteRouteProps = {
 
 type SiteRequestContext = {
   headers: Headers
+  tenant: string
   locale: SiteLocale
   contentPath: string
   publicPath: string
@@ -43,39 +45,40 @@ async function getSiteRequest({
   if (!resolved) notFound()
   const localePath = localeFromSegments(path)
   const sourcePath =
-    resolved.source === 'path' ? requestedPath : routePath(path)
+    resolved.source === 'path'
+      ? `/${resolved.tenant}${resolved.path === '/' ? '' : resolved.path}`
+      : routePath(path)
   return {
     headers: requestHeaders,
+    tenant: resolved.tenant,
     locale: localePath.locale,
     contentPath: localePath.path,
-    publicPath: pathnameWithLocale(sourcePath, tenant, localePath.locale),
-    siteRootPath: resolved.source === 'path' ? `/${tenant}` : '',
+    publicPath: pathnameWithLocale(sourcePath, resolved.tenant, localePath.locale),
+    siteRootPath: resolved.source === 'path' ? `/${resolved.tenant}` : '',
   }
 }
 
 export async function generateMetadata({ params }: SiteRouteProps) {
   const { tenant, path } = await params
   const context = await getSiteRequest({ tenant, path })
-  const data = await getDeliveryPage(
-    tenant,
-    context.contentPath,
-    context.locale,
-  )
+  let data
+  try {
+    data = await getDeliveryPage(context.tenant, context.contentPath, context.locale)
+  } catch (error) {
+    if (error instanceof CmsDeliveryError) return {}
+    throw error
+  }
   if (!data) return {}
 
   const requestHost =
     context.headers.get('x-forwarded-host') ?? context.headers.get('host')
-  return buildMetadataForRequest(data, requestHost, context.publicPath, tenant)
+  return buildMetadataForRequest(data, requestHost, context.publicPath, context.tenant)
 }
 
 export default async function TenantPage({ params }: SiteRouteProps) {
   const { tenant, path } = await params
   const context = await getSiteRequest({ tenant, path })
-  const data = await getDeliveryPage(
-    tenant,
-    context.contentPath,
-    context.locale,
-  )
+  const data = await getDeliveryPage(context.tenant, context.contentPath, context.locale)
   if (!data) notFound()
   return <SitePage data={data} siteRootPath={context.siteRootPath} />
 }
