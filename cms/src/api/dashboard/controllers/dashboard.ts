@@ -159,6 +159,60 @@ function unwrapRelation(value: any): any {
   return value;
 }
 
+function editorRelationReference(value: any): Record<string, string | number> | null {
+  if (value == null) return null;
+  if (typeof value === 'string' || typeof value === 'number') return { documentId: value };
+  const relation = unwrapRelation(value);
+  if (!relation || typeof relation !== 'object' || Array.isArray(relation)) return null;
+  const reference: Record<string, string | number> = {};
+  if (typeof relation.documentId === 'string' && relation.documentId) reference.documentId = relation.documentId;
+  if (typeof relation.id === 'string' || typeof relation.id === 'number') reference.id = relation.id;
+  return Object.keys(reference).length ? reference : null;
+}
+
+function mergeEditorRelationReferences(sanitizedSections: any[], rawSections: any[]): any[] {
+  if (!Array.isArray(sanitizedSections)) return [];
+  return sanitizedSections.map((section: any, sectionIndex: number) => {
+    const rawSection = unwrapRelation(rawSections?.[sectionIndex]);
+    if (!rawSection || rawSection.__component !== section?.__component) return section;
+
+    const next = { ...section };
+    const copyMany = (field: string) => {
+      if (!Object.prototype.hasOwnProperty.call(rawSection, field)) return;
+      const values = unwrapRelation(rawSection[field]);
+      next[field] = (Array.isArray(values) ? values : [])
+        .map(editorRelationReference)
+        .filter(Boolean);
+    };
+    const copySingle = (field: string) => {
+      if (!Object.prototype.hasOwnProperty.call(rawSection, field)) return;
+      next[field] = rawSection[field] == null ? null : editorRelationReference(rawSection[field]);
+    };
+
+    if (section.__component === 'blocks.hero') {
+      const rawSlides = unwrapRelation(rawSection.slides);
+      if (Array.isArray(rawSlides) && Array.isArray(next.slides)) {
+        next.slides = next.slides.map((slide: any, slideIndex: number) => {
+          const rawSlide = rawSlides[slideIndex];
+          if (!rawSlide || !Object.prototype.hasOwnProperty.call(rawSlide, 'article')) return slide;
+          return {
+            ...slide,
+            article: rawSlide.article == null ? null : editorRelationReference(rawSlide.article),
+          };
+        });
+      }
+    }
+    if (section.__component === 'blocks.article-feed') {
+      copyMany('articles');
+      copySingle('featuredArticle');
+      copySingle('category');
+    }
+    if (section.__component === 'blocks.event-feed') copyMany('events');
+    if (section.__component === 'blocks.people-feed') copyMany('people');
+    return next;
+  });
+}
+
 function relationReference(value: any, path: string): string | number | null {
   if (value == null) return null;
   if (typeof value === 'string' || typeof value === 'number') return value;
@@ -589,7 +643,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         pageType: sanitized.pageType,
         locale,
         seo: sanitized.seo ?? null,
-        sections: sanitized.sections ?? [],
+        sections: mergeEditorRelationReferences(sanitized.sections ?? [], draft.sections ?? []),
         site: siteResponse(await sanitizeDocument(strapi, SITE_UID, localizedSite ?? authorization.site, ctx.state.auth)),
       },
       meta: { resource: 'dashboard-page-editor', role: authorization.membership.role },

@@ -177,11 +177,10 @@ export async function renderPage(strapi: Core.Strapi, site: any, pageDocumentId:
   if (!page) return null;
 
   const sanitizedSite = await sanitizeDocument(strapi, SITE_UID, site, auth);
-  const sanitizedPage = await sanitizeDocument(strapi, PAGE_UID, page, auth);
   return {
     locale,
     site: siteResponse(sanitizedSite),
-    page: await pageResponse(sanitizedPage, sanitizedSite.documentId, locale, strapi, auth),
+    page: await pageResponse(page, site.documentId, locale, strapi),
   };
 }
 

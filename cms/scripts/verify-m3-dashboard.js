@@ -71,6 +71,10 @@ async function main() {
   const editorResult = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'editor?locale=en'), editorToken);
   assert.equal(editorResult.response.status, 200, JSON.stringify(editorResult.payload));
   const data = editorResult.payload.data;
+  const editorRelationCount = data.sections.reduce((count, section) => (
+    count + (section.articles?.length || 0) + (section.events?.length || 0) + (section.people?.length || 0)
+  ), 0);
+  assert.ok(editorRelationCount > 0, 'Editor relation-backed blocks are missing relation references.');
   const roundTrip = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

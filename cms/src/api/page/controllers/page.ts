@@ -48,7 +48,7 @@ export const PAGE_POPULATE = {
         populate: {
           articles: { populate: ARTICLE_CARD_POPULATE },
           featuredArticle: { populate: ARTICLE_CARD_POPULATE },
-          category: true,
+          category: { populate: { site: true } },
           seeAllLink: true,
         },
       },
@@ -351,7 +351,7 @@ export function siteResponse(value: any): AnyRecord {
   };
 }
 
-async function resolveArticleFeedSections(value: any, siteDocumentId: string, locale: string, strapi: any, auth: any): Promise<any[]> {
+async function resolveArticleFeedSections(value: any, siteDocumentId: string, locale: string, strapi: any): Promise<any[]> {
   const sections = unwrap(value) ?? [];
   return Promise.all(
     sections.map(async (item: any) => {
@@ -377,13 +377,12 @@ async function resolveArticleFeedSections(value: any, siteDocumentId: string, lo
         populate: ARTICLE_CARD_POPULATE,
       });
 
-      const sanitizedArticles = await Promise.all(articles.map((articleItem: any) => sanitizeDocument(strapi, ARTICLE_UID, articleItem, auth)));
-      return { ...item, articles: sanitizedArticles };
+      return { ...item, articles };
     }),
   );
 }
 
-export async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any, auth: any): Promise<AnyRecord> {
+export async function pageResponse(value: any, siteDocumentId: string | undefined, locale: string, strapi: any): Promise<AnyRecord> {
   const item = unwrap(value) ?? {};
   return {
     documentId: item.documentId,
@@ -397,7 +396,7 @@ export async function pageResponse(value: any, siteDocumentId: string | undefine
           shareImage: media(item.seo.shareImage),
         }
       : null,
-    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', locale, strapi, auth))
+    sections: (await resolveArticleFeedSections(item.sections ?? [], siteDocumentId ?? '', locale, strapi))
       .map((sectionItem: any) => section(sectionItem, siteDocumentId))
       .filter(Boolean),
   };
@@ -466,19 +465,17 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
     const page = await strapi.documents(PAGE_UID).findFirst({
       locale,
       status: 'published',
-      filters: { path, site: { documentId: sanitizedSite.documentId } },
+      filters: { path, site: { documentId: site.documentId } },
       populate: PAGE_POPULATE,
     });
 
     if (!page) return ctx.notFound('Published page not found.');
 
-    const sanitizedPage = await sanitizeDocument(strapi, PAGE_UID, page, auth);
-
     ctx.body = {
       data: {
         locale,
         site: siteResponse(sanitizedSite),
-        page: await pageResponse(sanitizedPage, sanitizedSite.documentId, locale, strapi, auth),
+        page: await pageResponse(page, site.documentId, locale, strapi),
       },
       meta: {
         delivery: 'published',
