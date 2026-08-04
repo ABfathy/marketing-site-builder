@@ -7,6 +7,7 @@ import {
   authorizeOrganization,
   authorizeSite,
   audit,
+  dashboardScheduleSummary,
   dashboardPageSummary,
   findMembership,
   findSite,
@@ -20,6 +21,15 @@ import {
   siteSummary,
   userId,
 } from '../../../utils/dashboard';
+import {
+  SCHEDULE_UID,
+  buildPageSnapshot,
+  cancelPendingSchedule,
+  findPageSchedule,
+  findSiteSchedules,
+  normalizeScheduleInput,
+  updateSchedule,
+} from '../../scheduled-publication/services/scheduled-publication';
 
 const ORGANIZATION_UID = 'api::organization.organization';
 const ARTICLE_UID = 'api::article.article';
@@ -435,6 +445,20 @@ async function allSitePages(strapi: any, siteDocumentId: string): Promise<{ draf
   return { draft, published };
 }
 
+async function pageSchedulesByDocumentId(strapi: any, siteDocumentId: string): Promise<Map<string, any>> {
+  const schedules = await findSiteSchedules(strapi, siteDocumentId);
+  const byPage = new Map<string, any>();
+  for (const schedule of schedules) {
+    const current = byPage.get(String(schedule.pageDocumentId));
+    const currentIsActive = current?.status === 'scheduled' || current?.status === 'processing';
+    const nextIsActive = schedule.status === 'scheduled' || schedule.status === 'processing';
+    if (!current || (nextIsActive && !currentIsActive) || (nextIsActive === currentIsActive && String(schedule.scheduledAt) > String(current.scheduledAt))) {
+      byPage.set(String(schedule.pageDocumentId), schedule);
+    }
+  }
+  return byPage;
+}
+
 export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => ({
   async me(ctx) {
     const currentUserId = userId(ctx);
@@ -526,7 +550,12 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       String(ctx.params.siteSlug ?? ''),
     );
     if (!authorization) return;
-    const { draft, published } = await allSitePages(strapi, authorization.site.documentId);
+    const [{ draft, published }, schedules] = await Promise.all([
+      allSitePages(strapi, authorization.site.documentId),
+      authorization.membership.role === 'viewer'
+        ? Promise.resolve(new Map<string, any>())
+        : pageSchedulesByDocumentId(strapi, authorization.site.documentId),
+    ]);
     const drafts = new Map(draft.map((page: any) => [page.documentId, page]));
     const publishedPages = new Map(published.map((page: any) => [page.documentId, page]));
     const documentIds = authorization.membership.role === 'viewer'
@@ -534,7 +563,11 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       : [...new Set([...drafts.keys(), ...publishedPages.keys()])];
 
     ctx.body = {
-      data: documentIds.map((documentId) => dashboardPageSummary(drafts.get(documentId) ?? null, publishedPages.get(documentId) ?? null)),
+      data: documentIds.map((documentId) => dashboardPageSummary(
+        drafts.get(documentId) ?? null,
+        publishedPages.get(documentId) ?? null,
+        schedules.get(documentId) ?? null,
+      )),
       meta: {
         resource: 'dashboard-pages',
         organizationSlug: authorization.organization.slug,
@@ -555,16 +588,19 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
     if (!documentId) return ctx.notFound('Page not found.');
 
-    const [draft, published] = await Promise.all([
-      strapi.documents(PAGE_UID).findFirst({ status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'title', 'path', 'pageType', 'updatedAt', 'publishedAt'] }),
-      strapi.documents(PAGE_UID).findFirst({ status: 'published', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'title', 'path', 'pageType', 'updatedAt', 'publishedAt'] }),
+    const [draft, published, schedule] = await Promise.all([
+      strapi.documents(PAGE_UID).findFirst({ locale: 'en', status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'title', 'path', 'pageType', 'updatedAt', 'publishedAt'] }),
+      strapi.documents(PAGE_UID).findFirst({ locale: 'en', status: 'published', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'title', 'path', 'pageType', 'updatedAt', 'publishedAt'] }),
+      authorization.membership.role === 'viewer'
+        ? Promise.resolve(null)
+        : findPageSchedule(strapi, documentId, 'en', ['scheduled', 'processing', 'failed']),
     ]);
     if (!draft && !published) return ctx.notFound('Page not found.');
     if (authorization.membership.role === 'viewer' && !published) return ctx.notFound('Page not found.');
 
     ctx.body = {
       data: {
-        ...dashboardPageSummary(draft, published),
+        ...dashboardPageSummary(draft, published, schedule),
         organizationSlug: authorization.organization.slug,
         siteSlug: authorization.site.slug,
         role: authorization.membership.role,
@@ -633,6 +669,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       populate: PAGE_POPULATE,
     });
     if (!draft) return ctx.notFound('Draft page not found.');
+    const schedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing', 'failed']);
     const sanitized = await strapi.contentAPI.sanitize.output(draft, strapi.contentType(PAGE_UID), { auth: ctx.state.auth }) as any;
     ctx.set('Cache-Control', 'private, no-store');
     ctx.body = {
@@ -645,6 +682,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         seo: sanitized.seo ?? null,
         sections: mergeEditorRelationReferences(sanitized.sections ?? [], draft.sections ?? []),
         site: siteResponse(await sanitizeDocument(strapi, SITE_UID, localizedSite ?? authorization.site, ctx.state.auth)),
+        schedule: dashboardScheduleSummary(schedule),
       },
       meta: { resource: 'dashboard-page-editor', role: authorization.membership.role },
     };
@@ -819,9 +857,14 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const currentUserId = userId(ctx);
     if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
-    const existing = await strapi.documents(PAGE_UID).findFirst({ status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } } });
-    if (!existing) return ctx.notFound('Draft page not found.');
     const input = ctx.request.body?.data ?? ctx.request.body ?? {};
+    const locale = input.locale === 'ar' ? 'ar' : 'en';
+    const existing = await strapi.documents(PAGE_UID).findFirst({ locale, status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } } });
+    if (!existing) return ctx.notFound('Draft page not found.');
+    const lockedSchedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+    if (lockedSchedule && String(lockedSchedule.siteDocumentId) === String(authorization.site.documentId)) {
+      return ctx.badRequest('This page is locked by a scheduled publication. Cancel the schedule before editing it.');
+    }
     let pageData: Record<string, any>;
     try {
       const mediaNormalized = normalizePageMedia(pickPageData(input), await scopedMedia(strapi, authorization.site));
@@ -831,12 +874,163 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     }
     const page = await strapi.documents(PAGE_UID).update({
       documentId,
-      locale: input.locale === 'ar' ? 'ar' : 'en',
+      locale,
       status: 'draft',
       data: pageData,
     });
     await audit(strapi, { action: 'page.updated', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     ctx.body = { data: dashboardPageSummary(page, null), meta: { resource: 'dashboard-page' } };
+  },
+
+  async schedule(ctx) {
+    const authorization = await authorizeSite(strapi, ctx, String(ctx.params.organizationSlug ?? ''), String(ctx.params.siteSlug ?? ''));
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    const body = ctx.request.body ?? {};
+    const input = body.data ?? body;
+    const locale = input.locale === 'ar' ? 'ar' : 'en';
+    let timing: { scheduledAt: string; timezone: string };
+    try {
+      timing = normalizeScheduleInput(body);
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'A valid future publication time is required.');
+    }
+
+    const existingSchedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+    if (existingSchedule && String(existingSchedule.siteDocumentId) === String(authorization.site.documentId)) {
+      return ctx.badRequest('This page already has a scheduled publication. Reschedule or cancel it first.');
+    }
+    const draft = await strapi.documents(PAGE_UID).findFirst({
+      locale,
+      status: 'draft',
+      filters: { documentId, site: { documentId: authorization.site.documentId } },
+      fields: ['documentId', 'path', 'updatedAt'],
+    });
+    if (!draft) return ctx.notFound('Draft page not found.');
+
+    let pageData: Record<string, any>;
+    try {
+      const mediaNormalized = normalizePageMedia(pickPageData(input), await scopedMedia(strapi, authorization.site));
+      pageData = await normalizePageRelations(mediaNormalized, strapi, authorization.site.documentId);
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'The selected media or relation is not available in this site.');
+    }
+
+    let page: any;
+    let schedule: any;
+    try {
+      ({ page, schedule } = await strapi.db.transaction(async () => {
+        const savedPage = await strapi.documents(PAGE_UID).update({
+          documentId,
+          locale,
+          status: 'draft',
+          data: pageData,
+        });
+        const pageRecord = savedPage ?? draft;
+        const createdSchedule = await strapi.db.query(SCHEDULE_UID).create({
+          data: {
+            organizationDocumentId: authorization.organization.documentId,
+            siteDocumentId: authorization.site.documentId,
+            pageDocumentId: documentId,
+            pagePath: String(pageRecord.path ?? draft.path ?? '/'),
+            locale,
+            scheduledAt: timing.scheduledAt,
+            timezone: timing.timezone,
+            snapshot: buildPageSnapshot(pageData),
+            draftUpdatedAt: pageRecord.updatedAt ?? draft.updatedAt ?? new Date().toISOString(),
+            creatorUserId: currentUserId,
+            activeKey: `${authorization.site.documentId}:${documentId}:${locale}`,
+            status: 'scheduled',
+            attempts: 0,
+          },
+        });
+        return { page: savedPage, schedule: createdSchedule };
+      }));
+    } catch (error) {
+      return ctx.badRequest(`The draft could not be scheduled: ${error instanceof Error ? error.message : 'unknown error'}`);
+    }
+    try {
+      await audit(strapi, {
+        action: 'page.scheduled',
+        actor: currentUserId,
+        organization: authorization.organization.documentId,
+        targetType: 'page',
+        targetDocumentId: documentId,
+        site: authorization.site.documentId,
+        page: documentId,
+        metadata: { scheduledPublicationId: String(schedule.documentId ?? schedule.id), scheduledAt: timing.scheduledAt, timezone: timing.timezone, locale },
+      });
+    } catch (error) {
+      strapi.log.warn(`[scheduled-publication] Could not write schedule audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
+    }
+    ctx.created({
+      data: { ...dashboardPageSummary(page, null, schedule), schedule: dashboardScheduleSummary(schedule) },
+      meta: { resource: 'dashboard-scheduled-publication' },
+    });
+  },
+
+  async reschedule(ctx) {
+    const authorization = await authorizeSite(strapi, ctx, String(ctx.params.organizationSlug ?? ''), String(ctx.params.siteSlug ?? ''));
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
+    const schedule = await findPageSchedule(strapi, documentId, locale, ['scheduled']);
+    if (!schedule || String(schedule.siteDocumentId) !== String(authorization.site.documentId)) return ctx.notFound('Scheduled publication not found.');
+    let timing: { scheduledAt: string; timezone: string };
+    try {
+      timing = normalizeScheduleInput(ctx.request.body ?? {});
+    } catch (error) {
+      return ctx.badRequest(error instanceof Error ? error.message : 'A valid future publication time is required.');
+    }
+    const updated = await updateSchedule(strapi, schedule.id, { scheduledAt: timing.scheduledAt, timezone: timing.timezone, lastError: null });
+    try {
+      await audit(strapi, {
+        action: 'page.scheduled',
+        actor: currentUserId,
+        organization: authorization.organization.documentId,
+        targetType: 'page',
+        targetDocumentId: documentId,
+        site: authorization.site.documentId,
+        page: documentId,
+        metadata: { scheduledPublicationId: String(schedule.documentId ?? schedule.id), operation: 'reschedule', scheduledAt: timing.scheduledAt, timezone: timing.timezone, locale },
+      });
+    } catch (error) {
+      strapi.log.warn(`[scheduled-publication] Could not write reschedule audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
+    }
+    ctx.body = { data: dashboardScheduleSummary(updated), meta: { resource: 'dashboard-scheduled-publication' } };
+  },
+
+  async cancelSchedule(ctx) {
+    const authorization = await authorizeSite(strapi, ctx, String(ctx.params.organizationSlug ?? ''), String(ctx.params.siteSlug ?? ''));
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
+    const schedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+    if (!schedule || String(schedule.siteDocumentId) !== String(authorization.site.documentId)) return ctx.notFound('Scheduled publication not found.');
+    if (schedule.status === 'processing') return ctx.badRequest('This publication is already being processed and cannot be cancelled.');
+    const cancelled = await cancelPendingSchedule(strapi, documentId, locale);
+    if (!cancelled) return ctx.notFound('Scheduled publication not found.');
+    try {
+      await audit(strapi, {
+        action: 'page.schedule_cancelled',
+        actor: currentUserId,
+        organization: authorization.organization.documentId,
+        targetType: 'page',
+        targetDocumentId: documentId,
+        site: authorization.site.documentId,
+        page: documentId,
+        metadata: { scheduledPublicationId: String(schedule.documentId ?? schedule.id), locale },
+      });
+    } catch (error) {
+      strapi.log.warn(`[scheduled-publication] Could not write cancellation audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
+    }
+    ctx.body = { data: dashboardScheduleSummary(cancelled), meta: { resource: 'dashboard-scheduled-publication' } };
   },
 
   async publish(ctx) {
@@ -848,6 +1042,27 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
     const draft = await strapi.documents(PAGE_UID).findFirst({ locale, status: 'draft', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
     if (!draft) return ctx.notFound('Draft page not found.');
+    const schedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+    if (schedule && String(schedule.siteDocumentId) === String(authorization.site.documentId)) {
+      if (schedule.status === 'processing') return ctx.badRequest('This page is already being published by its schedule.');
+      const cancelled = await cancelPendingSchedule(strapi, documentId, locale);
+      if (cancelled) {
+        try {
+          await audit(strapi, {
+            action: 'page.schedule_cancelled',
+            actor: currentUserId,
+            organization: authorization.organization.documentId,
+            targetType: 'page',
+            targetDocumentId: documentId,
+            site: authorization.site.documentId,
+            page: documentId,
+            metadata: { scheduledPublicationId: String(schedule.documentId ?? schedule.id), operation: 'publish-now', locale },
+          });
+        } catch (error) {
+          strapi.log.warn(`[scheduled-publication] Could not write publish-now cancellation audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
+        }
+      }
+    }
     const published = await strapi.documents(PAGE_UID).publish({ documentId, locale });
     await audit(strapi, { action: 'page.published', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     ctx.body = { data: dashboardPageSummary(published, published), meta: { resource: 'dashboard-page' } };

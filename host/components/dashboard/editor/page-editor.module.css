@@ -157,11 +157,195 @@
 .previewLink,
 .pageSettingsButton,
 .saveButton,
-.publishButton {
+.publishButton,
+.publishMenuButton {
   min-height: 40px;
   font-family: var(--font-manrope) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
+}
+
+.publishGroup {
+  display: inline-flex;
+  min-height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+}
+
+.publishGroup .publishButton {
+  min-width: 108px;
+  border-radius: 10px 0 0 10px;
+  box-shadow: none;
+}
+
+.publishMenuButton {
+  width: 34px;
+  border-left: 1px solid color-mix(in srgb, var(--dashboard-fg) 22%, transparent);
+  border-radius: 0 10px 10px 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.publishMenuContent {
+  min-width: 210px !important;
+  font-family: var(--font-manrope);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scheduleBanner {
+  position: relative;
+  z-index: 35;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dashboard-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--dashboard-accent-soft) 76%, var(--dashboard-surface));
+  color: var(--dashboard-muted-strong);
+  padding: 8px 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scheduleBanner svg {
+  flex: 0 0 auto;
+  color: var(--dashboard-accent);
+}
+
+.scheduleBannerFailed {
+  border-bottom-color: color-mix(in srgb, var(--dashboard-danger, #d95d5d) 30%, transparent);
+  background: color-mix(in srgb, var(--dashboard-danger, #d95d5d) 10%, var(--dashboard-surface));
+}
+
+.scheduleBannerFailed svg {
+  color: var(--dashboard-danger, #d95d5d);
+}
+
+.scheduleBannerAction {
+  margin-left: auto;
+  color: var(--dashboard-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.scheduleBannerAction:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.editorLockedFieldset {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.editorLockedFieldset:disabled {
+  opacity: .94;
+}
+
+.scheduleOverlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.scheduleBackdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(8, 12, 20, .58);
+  backdrop-filter: blur(5px);
+}
+
+.scheduleDialog {
+  position: relative;
+  width: min(100%, 480px);
+  overflow: hidden;
+  border: 1px solid var(--dashboard-border-strong);
+  border-radius: 20px;
+  background: var(--dashboard-surface);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .32);
+  color: var(--dashboard-fg);
+}
+
+.scheduleDialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--dashboard-border);
+  padding: 20px;
+}
+
+.scheduleDialogIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--dashboard-accent-soft);
+  color: var(--dashboard-accent);
+}
+
+.scheduleDialogTitle {
+  color: var(--dashboard-fg);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.scheduleDialogDescription,
+.scheduleFieldHint {
+  color: var(--dashboard-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.scheduleDialogDescription {
+  overflow: hidden;
+  margin-top: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scheduleForm {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.scheduleFieldHint {
+  margin-top: 6px;
+}
+
+.scheduleFormError {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dashboard-danger, #d95d5d) 10%, transparent);
+  color: var(--dashboard-danger, #d95d5d);
+  padding: 9px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.scheduleDialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--dashboard-border);
+  padding-top: 16px;
 }
 
 .previewLink {
@@ -693,8 +877,21 @@
   }
 
   .saveButton,
-  .publishButton {
+  .publishGroup {
     flex: 1;
+  }
+
+  .publishGroup .publishButton {
+    flex: 1;
+  }
+
+  .scheduleBanner {
+    align-items: flex-start;
+    padding-inline: 14px;
+  }
+
+  .scheduleBannerAction {
+    margin-top: 2px;
   }
 
   .canvasHeader {

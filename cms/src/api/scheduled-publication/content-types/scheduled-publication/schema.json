@@ -1,0 +1,83 @@
+{
+  "kind": "collectionType",
+  "collectionName": "scheduled_publications",
+  "info": {
+    "singularName": "scheduled-publication",
+    "pluralName": "scheduled-publications",
+    "displayName": "Scheduled Publication",
+    "description": "An immutable, page-scoped snapshot waiting to be published"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "organizationDocumentId": {
+      "type": "string",
+      "required": true
+    },
+    "siteDocumentId": {
+      "type": "string",
+      "required": true
+    },
+    "pageDocumentId": {
+      "type": "string",
+      "required": true
+    },
+    "pagePath": {
+      "type": "string",
+      "required": true
+    },
+    "locale": {
+      "type": "enumeration",
+      "enum": ["en", "ar"],
+      "required": true
+    },
+    "scheduledAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "timezone": {
+      "type": "string",
+      "required": true
+    },
+    "snapshot": {
+      "type": "json",
+      "required": true
+    },
+    "draftUpdatedAt": {
+      "type": "datetime"
+    },
+    "creatorUserId": {
+      "type": "integer",
+      "required": true
+    },
+    "activeKey": {
+      "type": "string",
+      "unique": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["scheduled", "processing", "published", "cancelled", "failed"],
+      "default": "scheduled",
+      "required": true
+    },
+    "attempts": {
+      "type": "integer",
+      "default": 0,
+      "required": true
+    },
+    "lockedAt": {
+      "type": "datetime"
+    },
+    "executedAt": {
+      "type": "datetime"
+    },
+    "cancelledAt": {
+      "type": "datetime"
+    },
+    "lastError": {
+      "type": "text"
+    }
+  }
+}

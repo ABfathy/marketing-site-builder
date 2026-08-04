@@ -1,5 +1,7 @@
 import type { Core } from '@strapi/strapi';
+import { errors } from '@strapi/utils';
 import { validatePageDocument } from './api/page/validation';
+import { findPageSchedule } from './api/scheduled-publication/services/scheduled-publication';
 import { notifyHostRevalidation } from './utils/dashboard';
 
 const PAGE_UID = 'api::page.page';
@@ -84,6 +86,19 @@ export default {
    */
   register({ strapi }: { strapi: Core.Strapi }) {
     strapi.documents.use(async (context, next) => {
+      if (
+        context.uid === PAGE_UID &&
+        (context.action === 'update' || context.action === 'publish' || context.action === 'unpublish')
+      ) {
+        const documentId = documentIdFromContext(context);
+        const schedule = documentId
+          ? await findPageSchedule(strapi, documentId, localeFromContext(context), ['scheduled'])
+          : null;
+        if (schedule) {
+          throw new errors.ForbiddenError('This page is locked by a scheduled publication. Cancel it from the dashboard before changing or publishing it.');
+        }
+      }
+
       if (
         context.uid === PAGE_UID &&
         (context.action === 'create' || context.action === 'update' || context.action === 'publish')

@@ -17,6 +17,7 @@
     "verify:m1": "node ./scripts/verify-m1-delivery.js",
     "verify:m2": "node ./scripts/verify-m2-renderer.js",
     "verify:m3": "node ./scripts/verify-m3-dashboard.js",
+    "verify:m4": "node ./scripts/verify-m4-scheduled-publication.js",
     "start": "strapi start",
     "typecheck": "tsc --noEmit",
     "strapi": "strapi",

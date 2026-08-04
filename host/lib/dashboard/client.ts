@@ -25,6 +25,21 @@ export type DashboardOrganizationDetail = {
   sites: Array<CmsDashboardSite & { pageCount: number }>;
 };
 
+export type DashboardPageSchedule = {
+  documentId: string;
+  pageDocumentId: string;
+  pagePath: string;
+  locale: SiteLocale;
+  scheduledAt: string;
+  timezone: string;
+  status: "scheduled" | "processing" | "published" | "cancelled" | "failed";
+  attempts: number;
+  createdAt?: string | null;
+  executedAt?: string | null;
+  cancelledAt?: string | null;
+  lastError?: string | null;
+};
+
 export type DashboardPageSummary = {
   documentId: string;
   title: string;
@@ -35,6 +50,7 @@ export type DashboardPageSummary = {
   status: "draft-only" | "published" | "draft-and-published";
   hasDraft: boolean;
   hasPublished: boolean;
+  schedule?: DashboardPageSchedule | null;
   role?: DashboardRole;
 };
 
@@ -47,6 +63,7 @@ export type DashboardPageEditor = {
   seo?: Record<string, unknown> | null;
   sections: unknown[];
   site?: CmsSite | null;
+  schedule?: DashboardPageSchedule | null;
 };
 
 export type DashboardSiteEditor = CmsSite & { locale: SiteLocale };

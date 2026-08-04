@@ -110,6 +110,24 @@ export default {
     },
     {
       method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/schedule',
+      handler: 'api::dashboard.dashboard.schedule',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PATCH',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/schedule',
+      handler: 'api::dashboard.dashboard.reschedule',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/schedule/cancel',
+      handler: 'api::dashboard.dashboard.cancelSchedule',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/publish',
       handler: 'api::dashboard.dashboard.publish',
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },

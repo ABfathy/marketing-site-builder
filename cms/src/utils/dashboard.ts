@@ -23,6 +23,9 @@ export type AuditAction =
   | 'page.updated'
   | 'page.published'
   | 'page.unpublished'
+  | 'page.scheduled'
+  | 'page.schedule_cancelled'
+  | 'page.schedule_failed'
   | 'membership.invited'
   | 'membership.accepted'
   | 'membership.revoked'
@@ -184,7 +187,25 @@ export async function renderPage(strapi: Core.Strapi, site: any, pageDocumentId:
   };
 }
 
-export function dashboardPageSummary(draft: any | null, published: any | null): Record<string, unknown> {
+export function dashboardScheduleSummary(schedule: any | null): Record<string, unknown> | null {
+  if (!schedule) return null;
+  return {
+    documentId: String(schedule.documentId ?? schedule.id),
+    pageDocumentId: String(schedule.pageDocumentId),
+    pagePath: String(schedule.pagePath ?? '/'),
+    locale: schedule.locale === 'ar' ? 'ar' : 'en',
+    scheduledAt: schedule.scheduledAt,
+    timezone: String(schedule.timezone ?? 'UTC'),
+    status: schedule.status,
+    attempts: Number(schedule.attempts ?? 0),
+    createdAt: schedule.createdAt ?? null,
+    executedAt: schedule.executedAt ?? null,
+    cancelledAt: schedule.cancelledAt ?? null,
+    lastError: schedule.lastError ?? null,
+  };
+}
+
+export function dashboardPageSummary(draft: any | null, published: any | null, schedule: any | null = null): Record<string, unknown> {
   const current = draft ?? published;
   return {
     documentId: current?.documentId,
@@ -196,6 +217,7 @@ export function dashboardPageSummary(draft: any | null, published: any | null): 
     status: draft && published ? 'draft-and-published' : draft ? 'draft-only' : 'published',
     hasDraft: Boolean(draft),
     hasPublished: Boolean(published),
+    schedule: dashboardScheduleSummary(schedule),
   };
 }
 

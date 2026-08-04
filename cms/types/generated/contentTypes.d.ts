@@ -557,6 +557,9 @@ export interface ApiAuditEventAuditEvent extends Struct.CollectionTypeSchema {
         'page.updated',
         'page.published',
         'page.unpublished',
+        'page.scheduled',
+        'page.schedule_cancelled',
+        'page.schedule_failed',
         'membership.invited',
         'membership.accepted',
         'membership.revoked',
@@ -990,6 +993,57 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
           localized: true;
         };
       }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiScheduledPublicationScheduledPublication
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'scheduled_publications';
+  info: {
+    description: 'An immutable, page-scoped snapshot waiting to be published';
+    displayName: 'Scheduled Publication';
+    pluralName: 'scheduled-publications';
+    singularName: 'scheduled-publication';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    activeKey: Schema.Attribute.String & Schema.Attribute.Unique;
+    attempts: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<0>;
+    cancelledAt: Schema.Attribute.DateTime;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    creatorUserId: Schema.Attribute.Integer & Schema.Attribute.Required;
+    draftUpdatedAt: Schema.Attribute.DateTime;
+    executedAt: Schema.Attribute.DateTime;
+    lastError: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::scheduled-publication.scheduled-publication'
+    > &
+      Schema.Attribute.Private;
+    lockedAt: Schema.Attribute.DateTime;
+    organizationDocumentId: Schema.Attribute.String & Schema.Attribute.Required;
+    pageDocumentId: Schema.Attribute.String & Schema.Attribute.Required;
+    pagePath: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    scheduledAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    siteDocumentId: Schema.Attribute.String & Schema.Attribute.Required;
+    snapshot: Schema.Attribute.JSON & Schema.Attribute.Required;
+    status: Schema.Attribute.Enumeration<
+      ['scheduled', 'processing', 'published', 'cancelled', 'failed']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'scheduled'>;
+    timezone: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1594,6 +1648,7 @@ declare module '@strapi/strapi' {
       'api::membership.membership': ApiMembershipMembership;
       'api::organization.organization': ApiOrganizationOrganization;
       'api::page.page': ApiPagePage;
+      'api::scheduled-publication.scheduled-publication': ApiScheduledPublicationScheduledPublication;
       'api::site.site': ApiSiteSite;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;

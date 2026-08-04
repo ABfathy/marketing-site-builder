@@ -25,6 +25,9 @@ const deniedExecutableTypes = [
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
   'users-permissions': {
     config: {
+      ratelimit: {
+        enabled: env.bool('AUTH_RATE_LIMIT_ENABLED', true),
+      },
       jwtManagement: 'refresh',
       sessions: {
         httpOnly: true,

@@ -19,6 +19,18 @@ function statusClass(status: DashboardPageSummary["status"]): string {
   return "border-emerald-400/30 bg-emerald-400/10 text-emerald-600 dark:text-emerald-300";
 }
 
+function scheduleLabel(page: DashboardPageSummary): string | null {
+  if (!page.schedule) return null;
+  if (page.schedule.status === "processing") return "Publishing now";
+  if (page.schedule.status === "failed") return "Schedule failed";
+  if (page.schedule.status !== "scheduled") return null;
+  try {
+    return `Publishes ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone: page.schedule.timezone }).format(new Date(page.schedule.scheduledAt))}`;
+  } catch {
+    return "Scheduled";
+  }
+}
+
 export function SitePagesView({ organizationName, organizationSlug, siteName, siteSlug, pages, role }: { organizationName: string; organizationSlug: string; siteName: string; siteSlug: string; pages: DashboardPageSummary[]; role: DashboardRole }) {
   return (
     <div className="flex-1 py-10 sm:py-14">
@@ -34,7 +46,7 @@ export function SitePagesView({ organizationName, organizationSlug, siteName, si
             : `/organizations/${organizationSlug}/sites/${siteSlug}/pages/${page.documentId}/edit`;
           return <Link key={page.documentId} href={pageHref} className="group block rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">
             <Card className="flex flex-col gap-5 p-5 transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0"><div className="flex flex-wrap items-center gap-3"><h2 className="truncate text-base font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{page.title}</h2><span className={`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${statusClass(page.status)}`}>{statusLabel(page.status)}</span></div><p className="mt-2 font-[var(--font-dm-mono)] text-xs text-[var(--dashboard-muted)]">{page.path}</p></div>
+              <div className="min-w-0"><div className="flex flex-wrap items-center gap-3"><h2 className="truncate text-base font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{page.title}</h2><span className={`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${statusClass(page.status)}`}>{statusLabel(page.status)}</span>{scheduleLabel(page) ? <span className="inline-flex min-h-6 items-center rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-300">{scheduleLabel(page)}</span> : null}</div><p className="mt-2 font-[var(--font-dm-mono)] text-xs text-[var(--dashboard-muted)]">{page.path}</p></div>
               <div className="flex items-center justify-between gap-5 text-xs text-[var(--dashboard-muted-strong)] sm:justify-end"><span>{page.pageType ?? "landing"}</span><ChevronRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:text-[var(--dashboard-fg)]" /></div>
             </Card>
           </Link>;

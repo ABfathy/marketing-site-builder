@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
   Check,
+  CalendarClock,
   ChevronLeft,
   ChevronDown,
   ChevronRight,
@@ -43,11 +44,19 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
 import type {
   DashboardMediaAsset,
   DashboardPageEditor,
   DashboardPageRender,
+  DashboardPageSchedule,
 } from '@/lib/dashboard/client'
 import { pathnameWithLocale, type SiteLocale } from '@/lib/site/locale'
 import type { EditorRegionId } from '@/lib/site/editor-region'
@@ -64,6 +73,7 @@ import {
 } from '@/lib/dashboard/editor-validation'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
 import { mergePreviewSections } from '@/lib/dashboard/editor-preview'
+import { SchedulePublishDialog } from '@/components/dashboard/editor/schedule-publish-dialog'
 
 const SECTION_TYPES = [
   { value: 'blocks.hero', label: 'Hero' },
@@ -90,6 +100,18 @@ const PRESENTATION_OPTIONS = [
   { value: 'technical', label: 'Technical' },
   { value: 'accented', label: 'Accented' },
 ]
+
+function scheduledDateLabel(schedule: DashboardPageSchedule): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: schedule.timezone,
+    }).format(new Date(schedule.scheduledAt))
+  } catch {
+    return new Date(schedule.scheduledAt).toLocaleString()
+  }
+}
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -378,7 +400,12 @@ function SelectField({
         <FieldLabel label={label} required={required} />
       </Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={Boolean(error)}>
+        <SelectTrigger
+          id={id}
+          className="w-full"
+          aria-label={label}
+          aria-invalid={Boolean(error)}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -539,6 +566,7 @@ function MediaField({
             type="file"
             accept="image/*"
             className="sr-only"
+            aria-label={`Upload ${label}`}
             onChange={(event) => void handleFile(event.target.files?.[0])}
           />
           <div className="flex flex-wrap gap-2">
@@ -1598,7 +1626,7 @@ function SiteRegionInspector({
   )
 }
 
-type EditorAction = 'save' | 'publish' | 'locale'
+type EditorAction = 'save' | 'publish' | 'locale' | 'schedule' | 'reschedule' | 'cancel-schedule'
 
 export function PageEditor({
   organizationSlug,
@@ -1647,6 +1675,13 @@ export function PageEditor({
   )
   const [siteDirty, setSiteDirty] = useState(false)
   const [pendingAction, setPendingAction] = useState<EditorAction | null>(null)
+  const [schedule, setSchedule] = useState<DashboardPageSchedule | null>(
+    editor.schedule ?? null,
+  )
+  const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false)
+
+  const scheduleLocked =
+    schedule?.status === 'scheduled' || schedule?.status === 'processing'
 
   const livePreview = useMemo(() => {
     if (!previewData) return null
@@ -1874,6 +1909,10 @@ export function PageEditor({
       setError(null)
       if (!options?.silent) setMessage(null)
       try {
+        if (scheduleLocked) {
+          setError('This page is locked by a scheduled publication. Cancel the schedule before editing it.')
+          return false
+        }
         const issues = validateEditorDraft({
           title,
           path,
@@ -1973,6 +2012,7 @@ export function PageEditor({
       siteSlug,
       title,
       organizationSlug,
+      scheduleLocked,
     ],
   )
 
@@ -1980,8 +2020,12 @@ export function PageEditor({
     setPendingAction('publish')
     setError(null)
     setMessage(null)
+    const publishingScheduledPage = scheduleLocked
     try {
-      if ((dirty || siteDirty) && !(await save({ silent: true }))) return
+      if (publishingScheduledPage && dirty) {
+        throw new Error('Cancel the schedule before changing this page.')
+      }
+      if (!publishingScheduledPage && (dirty || siteDirty) && !(await save({ silent: true }))) return
       const response = await fetch(
         `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/publish`,
         {
@@ -1997,7 +2041,7 @@ export function PageEditor({
             payload?.error ||
             'Unable to publish page.',
         )
-      if (site) {
+      if (site && !publishingScheduledPage) {
         const siteResponse = await fetch(
           `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/publish`,
           {
@@ -2014,10 +2058,101 @@ export function PageEditor({
               'Unable to publish site shell.',
           )
       }
+      if (publishingScheduledPage) setSchedule(null)
       setMessage('Draft published.')
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : 'Unable to publish page.',
+      )
+    } finally {
+      setPendingAction(null)
+    }
+  }
+
+  async function schedulePublish(scheduledAt: string, timezone: string) {
+    const rescheduling = schedule?.status === 'scheduled'
+    const action: EditorAction = rescheduling ? 'reschedule' : 'schedule'
+    setPendingAction(action)
+    setError(null)
+    setMessage(null)
+    try {
+      if (!rescheduling) {
+        const issues = validateEditorDraft({ title, path, pageType, seo, sections, site })
+        if (issues.length) {
+          setValidationIssues(issues)
+          throw new Error('Fix the required fields before scheduling this page.')
+        }
+      }
+      const endpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/schedule`
+      const response = await fetch(endpoint, {
+        method: rescheduling ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rescheduling ? {
+          scheduledAt,
+          timezone,
+          locale,
+        } : {
+          scheduledAt,
+          timezone,
+          data: {
+            title,
+            path,
+            pageType,
+            seo,
+            sections: normalizeSectionsForSave(sections),
+            locale,
+          },
+        }),
+      })
+      const payload = await response.json()
+      if (!response.ok) {
+        throw new Error(
+          payload?.error?.message || payload?.error || 'Unable to schedule page publication.',
+        )
+      }
+      const nextSchedule = (payload?.data?.schedule ?? payload?.data) as DashboardPageSchedule
+      setSchedule(nextSchedule)
+      if (!rescheduling) setDirty(false)
+      setScheduleDialogOpen(false)
+      setMessage(
+        rescheduling
+          ? `Publication rescheduled for ${scheduledDateLabel(nextSchedule)}.`
+          : `Page snapshot scheduled for ${scheduledDateLabel(nextSchedule)}.${siteDirty ? ' Site-shell changes were not included.' : ''}`,
+      )
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Unable to schedule page publication.',
+      )
+    } finally {
+      setPendingAction(null)
+    }
+  }
+
+  async function cancelScheduledPublish() {
+    if (!schedule || schedule.status !== 'scheduled') return
+    setPendingAction('cancel-schedule')
+    setError(null)
+    setMessage(null)
+    try {
+      const response = await fetch(
+        `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/schedule/cancel`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ locale }),
+        },
+      )
+      const payload = await response.json()
+      if (!response.ok) {
+        throw new Error(
+          payload?.error?.message || payload?.error || 'Unable to cancel scheduled publication.',
+        )
+      }
+      setSchedule(null)
+      setMessage('Scheduled publication cancelled. You can edit this page again.')
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Unable to cancel scheduled publication.',
       )
     } finally {
       setPendingAction(null)
@@ -2058,6 +2193,7 @@ export function PageEditor({
       setSections(asSections(nextEditor.data.sections))
       setPreviewData(nextRender.data as DashboardPageRender)
       setSite(nextEditor.data.site ?? nextRender.data.site ?? null)
+      setSchedule(nextEditor.data.schedule ?? null)
       setLocale(nextLocale)
       setSelectedIndex(null)
       setSelectedRegion(null)
@@ -2133,6 +2269,7 @@ export function PageEditor({
       className={styles.root}
       data-editor-workbench
       data-mobile-mode={mobileMode}
+      data-schedule-locked={scheduleLocked ? 'true' : 'false'}
     >
       <header className={styles.toolbar}>
         <div className={styles.toolbarMain}>
@@ -2151,6 +2288,9 @@ export function PageEditor({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className={styles.toolbarTitle}>{title}</h1>
+              <span className={dirty || siteDirty ? styles.statusDirty : styles.statusClean}>
+                {dirty || siteDirty ? 'Unsaved changes' : 'Draft up to date'}
+              </span>
             </div>
             <p className={styles.toolbarMeta}>
               {path} <span aria-hidden="true">·</span>{' '}
@@ -2247,15 +2387,44 @@ export function PageEditor({
             <Save size={14} aria-hidden="true" />
             {pendingAction === 'save' ? 'Saving…' : 'Save'}
           </Button>
-          <Button
-            type="button"
-            disabled={Boolean(pendingAction)}
-            className={styles.publishButton}
-            onClick={() => void publishDraft()}
-          >
-            <Check size={14} aria-hidden="true" />
-            {pendingAction === 'publish' ? 'Publishing…' : 'Publish'}
-          </Button>
+          <div className={styles.publishGroup}>
+            <Button
+              type="button"
+              disabled={Boolean(pendingAction)}
+              className={styles.publishButton}
+              onClick={() => void publishDraft()}
+            >
+              <Check size={14} aria-hidden="true" />
+              {pendingAction === 'publish' ? 'Publishing…' : 'Publish now'}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  disabled={Boolean(pendingAction)}
+                  className={styles.publishMenuButton}
+                  aria-label="More publish options"
+                >
+                  <ChevronDown size={14} aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className={styles.publishMenuContent}>
+                <DropdownMenuItem onSelect={() => setScheduleDialogOpen(true)}>
+                  <CalendarClock size={15} aria-hidden="true" />
+                  {schedule?.status === 'scheduled' ? 'Change scheduled time' : 'Schedule publish…'}
+                </DropdownMenuItem>
+                {schedule?.status === 'scheduled' ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onSelect={() => void cancelScheduledPublish()}>
+                      <X size={15} aria-hidden="true" />
+                      Cancel scheduled publish
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           <Button
             type="button"
             variant="ghost"
@@ -2268,6 +2437,38 @@ export function PageEditor({
           </Button>
         </div>
       </header>
+
+      {schedule ? (
+        <div
+          className={`${styles.scheduleBanner} ${schedule.status === 'failed' ? styles.scheduleBannerFailed : ''}`}
+          role={schedule.status === 'failed' ? 'alert' : 'status'}
+        >
+          <CalendarClock size={16} aria-hidden="true" />
+          <span>
+            {schedule.status === 'failed'
+              ? `Scheduled publication failed: ${schedule.lastError || 'The worker could not publish this page.'}`
+              : schedule.status === 'processing'
+                ? 'This page is being published now.'
+                : <>Snapshot locked · publishes {scheduledDateLabel(schedule)}.</>}
+          </span>
+          {schedule.status === 'scheduled' ? (
+            <button type="button" className={styles.scheduleBannerAction} onClick={() => setScheduleDialogOpen(true)}>
+              Change time
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <SchedulePublishDialog
+        key={`${scheduleDialogOpen ? 'open' : 'closed'}-${schedule?.documentId ?? 'new'}`}
+        open={scheduleDialogOpen}
+        schedule={schedule?.status === 'scheduled' ? schedule : null}
+        pageTitle={title}
+        locale={locale}
+        pending={pendingAction === 'schedule' || pendingAction === 'reschedule'}
+        onClose={() => setScheduleDialogOpen(false)}
+        onSubmit={(scheduledAt, timezone) => void schedulePublish(scheduledAt, timezone)}
+      />
 
       {message || error ? (
         <p
@@ -2304,7 +2505,8 @@ export function PageEditor({
         />
       ) : null}
 
-      <div className={styles.workbench}>
+      <fieldset disabled={scheduleLocked} className={styles.editorLockedFieldset}>
+        <div className={styles.workbench}>
         <aside
           className={`${styles.panel} ${styles.layersPanel} ${leftOpen ? styles.panelOpen : ''}`}
           data-panel-state={leftOpen ? 'open' : 'closed'}
@@ -2698,7 +2900,8 @@ export function PageEditor({
             )}
           </div>
         </aside>
-      </div>
+        </div>
+      </fieldset>
     </div>
   )
 }

@@ -54,7 +54,7 @@ test.describe("authenticated editor workbench", () => {
     await expect(page.getByRole("complementary", { name: "Page layers" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Editor inspector" })).toBeVisible();
     await expect(page.getByRole("main", { name: "Live draft preview" })).toBeVisible();
-    await expect(page.getByLabel("Title")).toBeVisible();
+    await expect(page.getByLabel("Title").first()).toBeVisible();
     await expect(page.locator("form form")).toHaveCount(0);
     await expect(page).toHaveScreenshot("editor-desktop.png", { animations: "disabled", caret: "initial", maxDiffPixels: 200 });
 
@@ -86,15 +86,15 @@ test.describe("authenticated editor workbench", () => {
       await expect(page.getByRole("status")).toContainText("Draft saved.");
       await expect(page.getByText("Draft up to date")).toBeVisible();
 
-      await expect(page.getByRole("button", { name: "Publish" })).toBeEnabled();
-      await page.getByRole("button", { name: "Publish" }).click();
+      await expect(page.getByRole("button", { name: "Publish now" })).toBeEnabled();
+      await page.getByRole("button", { name: "Publish now" }).click();
       await expect(page.getByRole("status")).toContainText("Draft published.");
 
       await pageTitle.fill(originalTitle);
       await page.getByRole("button", { name: "Save" }).click();
       await expect(page.getByRole("status")).toContainText("Draft saved.");
-      await expect(page.getByRole("button", { name: "Publish" })).toBeEnabled();
-      await page.getByRole("button", { name: "Publish" }).click();
+      await expect(page.getByRole("button", { name: "Publish now" })).toBeEnabled();
+      await page.getByRole("button", { name: "Publish now" }).click();
       await expect(page.getByRole("status")).toContainText("Draft published.");
 
       await page.getByRole("button", { name: "Tablet" }).click();
@@ -113,9 +113,40 @@ test.describe("authenticated editor workbench", () => {
         await pageTitle.fill(originalTitle).catch(() => undefined);
         await page.getByRole("button", { name: "Save" }).click().catch(() => undefined);
         await expect(page.getByRole("status")).toContainText("Draft saved.").catch(() => undefined);
-        await page.getByRole("button", { name: "Publish" }).click().catch(() => undefined);
+        await page.getByRole("button", { name: "Publish now" }).click().catch(() => undefined);
+      }
+      const draftMarker = process.env.DASHBOARD_DRAFT_MARKER ?? "[DRAFT FIXTURE]";
+      if (originalTitle.endsWith(draftMarker) && await pageTitle.count()) {
+        const publishedTitle = originalTitle.slice(0, -draftMarker.length).trimEnd();
+        await pageTitle.fill(publishedTitle).catch(() => undefined);
+        await page.getByRole("button", { name: "Save" }).click().catch(() => undefined);
+        await expect(page.getByRole("status")).toContainText("Draft saved.").catch(() => undefined);
+        await page.getByRole("button", { name: "Publish now" }).click().catch(() => undefined);
+        await pageTitle.fill(originalTitle).catch(() => undefined);
+        await page.getByRole("button", { name: "Save" }).click().catch(() => undefined);
       }
     }
+  });
+
+  test("schedules and locks one page snapshot until cancelled", async ({ page }) => {
+    test.setTimeout(60_000);
+    await signInAndOpenEditor(page);
+
+    const date = new Date(Date.now() + 15 * 60_000);
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const dateTime = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    await page.getByRole("button", { name: "More publish options" }).click();
+    await page.getByRole("menuitem", { name: "Schedule publish…" }).click();
+    await expect(page.getByRole("dialog", { name: /Schedule publication/ })).toBeVisible();
+    await page.getByLabel("Date and time").fill(dateTime);
+    await page.getByRole("button", { name: "Schedule publish" }).click();
+    await expect(page.getByText("Snapshot locked", { exact: false })).toBeVisible();
+    await expect(page.getByLabel("Title").first()).toBeDisabled();
+
+    await page.getByRole("button", { name: "More publish options" }).click();
+    await page.getByRole("menuitem", { name: "Cancel scheduled publish" }).click();
+    await expect(page.getByRole("status")).toContainText("Scheduled publication cancelled");
+    await expect(page.getByLabel("Title").first()).toBeEnabled();
   });
 
   test("isolates the private draft canvas from published delivery", async ({ page, browser, request }) => {
@@ -215,7 +246,7 @@ test.describe("authenticated editor workbench", () => {
   });
 
   test("opens an authenticated organization on its sites and access view", async ({ page }) => {
-    await signIn(page, `/organizations/${organizationSlug}`);
+    await signIn(page, `/organizations/${organizationSlug}`, process.env.DASHBOARD_ADMIN_EMAIL ?? "admin@example.com");
     await expect(page).toHaveURL(new RegExp(`/organizations/${organizationSlug}/sites$`));
     await expect(page.getByRole("heading", { name: "Workspace access", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Workspace", exact: true })).toHaveCount(0);
@@ -227,14 +258,14 @@ test.describe("authenticated editor workbench", () => {
     const shellButton = page.getByRole("button", { name: "Select site header", exact: true });
     await expect(shellButton).toHaveCount(1);
     await shellButton.click();
-    await expect(page.getByRole("heading", { name: "Site header", exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Editor inspector" }).getByRole("heading", { name: "Site header", level: 2, exact: true })).toBeVisible();
 
     const layout = page.getByRole("combobox", { name: "Header layout", exact: true });
     await expect(layout).toHaveCount(1);
     await layout.click();
     await page.getByRole("option", { name: "Pill", exact: true }).click();
 
-    const frame = page.locator('[data-testid="editor-canvas"] .frame');
+    const frame = page.locator('[data-testid="editor-canvas"] [data-editor-frame-width]');
     const preview = page.locator('[data-site-preview="true"]');
     const nav = preview.locator(".site-nav");
     await expect(frame).toHaveCount(1);
@@ -292,7 +323,7 @@ test.describe("authenticated editor workbench", () => {
 
     await page.getByRole("button", { name: "Custom", exact: true }).click();
     await page.getByLabel("Custom preview width").fill("320");
-    await expect(page.locator('[data-testid="editor-canvas"] .frame')).toHaveCSS("width", "320px");
+    await expect(page.locator('[data-testid="editor-canvas"] [data-editor-frame-width]')).toHaveCSS("width", "320px");
     await page.setViewportSize({ width: 320, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
@@ -315,7 +346,7 @@ test.describe("authenticated editor workbench", () => {
 
   test("guards unsaved changes while switching editing locale", async ({ page }) => {
     await signInAndOpenEditor(page);
-    const titleField = page.getByLabel("Title");
+    const titleField = page.getByLabel("Title").first();
     const originalTitle = await titleField.inputValue();
     await titleField.fill(`${originalTitle} · locale smoke`);
     await expect(page.getByText("Unsaved changes")).toBeVisible();
