@@ -46,8 +46,14 @@ export function proxy(request: NextRequest) {
 
   requestHeaders.set(SITE_LOCALE_HEADER, requestedLocale.explicit ? requestedLocale.locale : preferredLocale);
 
-  const siteHomePath = getTenantHomeRedirectPath(request.nextUrl.pathname, resolved);
-  if (siteHomePath) requestHeaders.set(SITE_HOME_HEADER, siteHomePath);
+  const siteHomePath =
+    getTenantHomeRedirectPath(request.nextUrl.pathname, resolved) ??
+    (resolved.source === "path"
+      ? `/${resolved.tenant}${requestedLocale.locale === "ar" ? "/ar" : ""}`
+      : requestedLocale.locale === "ar"
+        ? "/ar"
+        : "/");
+  requestHeaders.set(SITE_HOME_HEADER, siteHomePath);
 
   if (resolved.source === "path") return NextResponse.next({ request: { headers: requestHeaders } });
 

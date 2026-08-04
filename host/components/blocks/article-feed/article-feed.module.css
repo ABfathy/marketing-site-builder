@@ -78,6 +78,22 @@
   line-height: 1.35;
 }
 
+.root :global(.article-list-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  color: var(--site-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.root :global(.article-list-meta span + span)::before {
+  content: "·";
+  margin-inline-end: 12px;
+  color: var(--site-border);
+}
+
 .root :global(.article-list-thumb) {
   position: relative;
   display: block;
@@ -266,6 +282,11 @@
   color: var(--site-muted);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.presentationTechnical :global(.article-list-meta) {
+  font-family: var(--site-label-font), monospace;
+  font-size: 10px;
 }
 
 .presentationTechnical :global(.article-list-date) {

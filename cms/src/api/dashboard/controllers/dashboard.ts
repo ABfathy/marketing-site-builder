@@ -177,6 +177,9 @@ function editorRelationReference(value: any): Record<string, string | number> | 
   const reference: Record<string, string | number> = {};
   if (typeof relation.documentId === 'string' && relation.documentId) reference.documentId = relation.documentId;
   if (typeof relation.id === 'string' || typeof relation.id === 'number') reference.id = relation.id;
+  for (const field of ['title', 'name', 'slug']) {
+    if (typeof relation[field] === 'string' && relation[field]) reference[field] = relation[field];
+  }
   return Object.keys(reference).length ? reference : null;
 }
 

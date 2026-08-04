@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ArticleFeedSection } from "@/lib/cms/types";
-import { ArticleCard, Media, SectionHeading, articleHref, contentLabel, formatDate, sharedStyles } from "../shared";
+import { getSiteCopy } from "@/lib/site/ui-copy";
+import { ArticleCard, Media, SectionHeading, articleHref, contentLabel, formatDate, formatNumber, sharedStyles } from "../shared";
 import type { BlockRenderProps } from "../types";
 import styles from "./article-feed.module.css";
 
@@ -33,6 +34,12 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
                 {categoryInline ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
                 <span className="article-list-title">{article.title}</span>
                 {section.showDescription && article.description ? <span className="article-list-excerpt">{article.description}</span> : null}
+                {showAuthor || showReadTime ? (
+                  <span className="article-list-meta">
+                    {showAuthor && article.author?.name ? <span>{article.author.name}</span> : null}
+                    {showReadTime && article.readTime ? <span>{formatNumber(article.readTime, context.locale)} {getSiteCopy(context.locale).minRead}</span> : null}
+                  </span>
+                ) : null}
                 {showSignalScore && article.signalScore != null ? <span className="article-list-meter"><span style={{ width: `${article.signalScore}%` }} /></span> : null}
               </span>
               {!categoryInline && showCategory ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}
@@ -43,14 +50,14 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
         </div>
       ) : layout === "featured-stack" ? (
         <div className="featured-stack">
-          {featured ? <ArticleCard article={featured} context={designContext} featured showAuthor={section.showFeaturedAuthor === true} showReadTime={section.showFeaturedReadTime === true} /> : null}
+          {featured ? <ArticleCard article={featured} context={designContext} featured showAuthor={section.showFeaturedAuthor === true} showReadTime={section.showFeaturedReadTime === true} showDescription={section.showDescription === true} /> : null}
           <div className="stack-list">
-            {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} compact showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} />)}
+            {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} compact showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} showDescription={section.showDescription === true} />)}
           </div>
         </div>
       ) : (
         <div className={`article-grid article-grid-${layout}`}>
-          {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} showCover={showCover} showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} />)}
+          {articles.map((article) => <ArticleCard key={article.documentId ?? article.slug ?? article.title} article={article} context={designContext} showCover={showCover} showAuthor={showAuthor} showCategory={showCategory} showReadTime={showReadTime} showSignalScore={showSignalScore} showDescription={section.showDescription === true} />)}
         </div>
       )}
     </section>

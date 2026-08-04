@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CmsEvent, EventFeedSection } from "@/lib/cms/types";
-import { SectionHeading, formatNumber, sharedStyles } from "../shared";
+import { Media, SectionHeading, formatNumber, sharedStyles } from "../shared";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { localizedSitePath } from "@/lib/site/locale";
 import type { BlockRenderProps } from "../types";
@@ -53,11 +53,15 @@ export function EventFeedRenderer({ section, context }: { section: EventFeedSect
       <div className={`${styles.list} ${layout === "tiles" ? styles.tiles : ""} event-list event-list-${layout}`}>
         {events.map((event) => {
           const date = eventDate(event, context.locale);
+          const hasCover = Boolean(event.cover?.url);
           return (
             <article className={`${styles.row} event-row`} key={event.documentId ?? event.slug ?? event.title}>
               <div className={`${styles.date} event-date`}><strong>{date.day}</strong><span>{date.month}</span></div>
               <div className={`${styles.divider} event-divider`} aria-hidden="true" />
-              <div className={`${styles.details} event-details`}><p className={`${styles.type} event-type`}>{event.eventType ?? labels.event}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
+              <div className={`${styles.details} ${hasCover ? styles.detailsWithCover : ""} ${hasCover ? "event-details-has-cover" : ""} event-details`}>
+                {hasCover ? <div className={`${styles.cover} event-cover`}><Media image={event.cover} alt={event.title} className={styles.coverImage} locale={context.locale} /></div> : null}
+                <div className={`${styles.detailsCopy} event-details-copy`}><p className={`${styles.type} event-type`}>{event.eventType ?? labels.event}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
+              </div>
               <div className={`${styles.time} event-time`}>{event.timeLabel ?? labels.detailsSoon}</div>
               <span className={`${styles.register} event-register event-status-${event.registrationStatus ?? "open"}`}><EventAction event={event} locale={context.locale ?? "en"} siteRootPath={context.siteRootPath} /></span>
             </article>

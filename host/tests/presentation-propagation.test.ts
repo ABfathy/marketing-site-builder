@@ -101,6 +101,24 @@ describe("CMS presentation propagation", () => {
     expect(output).toContain("hero-controls-framed");
   });
 
+  it("resolves hero article CTAs from the populated relation", () => {
+    const output = markup({
+      __component: "blocks.hero",
+      variant: "split",
+      heading: "A useful hero",
+      slides: [{
+        tag: "Story",
+        title: "A linked story",
+        description: "Description",
+        article: { ...article },
+        cta: { label: "Read the story", href: "/articles/:slug" },
+      }],
+    });
+
+    expect(output).toContain('href="/site/articles/useful-story"');
+    expect(output).not.toContain('href="#"');
+  });
+
   it("sizes viewport heroes below the fixed navigation", () => {
     const css = readFileSync(path.join(process.cwd(), "components", "blocks", "hero", "hero.module.css"), "utf8");
 
@@ -133,6 +151,29 @@ describe("CMS presentation propagation", () => {
     expect(output).toContain(`article-feed-presentation-${presentation}`);
     expect(output).toContain(`article-feed-metadata-${metadataTreatment}`);
     expect(output).toContain(`article-feed-featured-${featuredTreatment}`);
+  });
+
+  it("honors article descriptions and featured read time in every card treatment", () => {
+    const hidden = markup({
+      __component: "blocks.article-feed",
+      layout: "grid",
+      heading: "Stories",
+      articles: [article],
+      showDescription: false,
+    });
+    const shown = markup({
+      __component: "blocks.article-feed",
+      layout: "featured-stack",
+      heading: "Stories",
+      articles: [article],
+      featuredArticle: article,
+      showDescription: true,
+      showFeaturedReadTime: true,
+    });
+
+    expect(hidden).not.toContain("A short description for renderer coverage.");
+    expect(shown).toContain("A short description for renderer coverage.");
+    expect(shown).toContain("5 min read");
   });
 
   it("keeps technical list numbering and media contained for RTL content", () => {
@@ -177,6 +218,18 @@ describe("CMS presentation propagation", () => {
 
     expect(output).toContain(`event-section-presentation-${presentation}`);
     expect(output).toContain("event-row-treatment-standard");
+  });
+
+  it("renders populated event covers inside the event card", () => {
+    const output = markup({
+      __component: "blocks.event-feed",
+      layout: "tiles",
+      heading: "Events",
+      events: [{ ...event, cover: { url: "/event.jpg", alternativeText: "" } }],
+    });
+
+    expect(output).toContain("event-cover");
+    expect(output).toContain("event-details-copy");
   });
 
   it.each(["standard", "technical", "accented"] as const)("passes people feed presentation %s", (presentation) => {
@@ -240,7 +293,7 @@ describe("CMS presentation propagation", () => {
       quoteTreatment: "editorial",
       layout: "centered",
       heading: "Subscribe",
-      quote: { body: "A useful quote" },
+      quote: { title: "Editorial note", body: "A useful quote", attribution: "A. Writer", role: "Editor" },
     });
 
     expect(faq).toContain("faq-section-technical");
@@ -250,6 +303,9 @@ describe("CMS presentation propagation", () => {
     expect(newsletter).toContain("newsletter-section-presentation-accented");
     expect(newsletter).toContain("newsletter-form-accented");
     expect(newsletter).toContain("newsletter-quote-editorial");
+    expect(newsletter).toContain("Editorial note");
+    expect(newsletter).toContain("A. Writer");
+    expect(newsletter).toContain("Editor");
   });
 
   it.each([

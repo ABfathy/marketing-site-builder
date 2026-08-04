@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTenantHomePath, getTenantHomeRedirectPath, resolveTenantRequest } from "@/lib/tenant/routing";
+import { getTenantHomePath, getTenantHomeRedirectPath, getTenantNotFoundHomePath, resolveTenantRequest } from "@/lib/tenant/routing";
 
 describe("tenant request resolution", () => {
   it("resolves a production-style local subdomain", () => {
@@ -63,6 +63,13 @@ describe("tenant request resolution", () => {
     expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "path" })).toBe("/atelier");
     expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "subdomain" })).toBe("/");
     expect(getTenantHomePath({ tenant: "atelier", path: "/", source: "path" })).toBeNull();
+  });
+
+  it("derives a tenant not-found home when the proxy header is missing", () => {
+    expect(getTenantNotFoundHomePath("meridian", "localhost:3000")).toBe("/meridian");
+    expect(getTenantNotFoundHomePath("meridian", "localhost:3000", undefined, "ar")).toBe("/meridian/ar");
+    expect(getTenantNotFoundHomePath("meridian", "meridian.localhost:3000")).toBe("/");
+    expect(getTenantNotFoundHomePath("meridian", "meridian.localhost:3000", undefined, "ar")).toBe("/ar");
   });
 
   it("does not redirect a missing subdomain page back to the same locale URL", () => {

@@ -1,8 +1,36 @@
 import { headers } from "next/headers";
 import { SiteNotFoundState } from "@/components/site/site-not-found-state";
-import { isSafeSiteHomePath, SITE_HOME_HEADER } from "@/lib/tenant/routing";
+import { getHostEnvironment } from "@/lib/env";
+import { SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";
+import {
+  getTenantNotFoundHomePath,
+  isSafeSiteHomePath,
+  SITE_HOME_HEADER,
+} from "@/lib/tenant/routing";
 
-export default async function TenantNotFound() {
-  const homePath = (await headers()).get(SITE_HOME_HEADER);
-  return <SiteNotFoundState homeHref={homePath && isSafeSiteHomePath(homePath) ? homePath : "/"} />;
+export default async function TenantNotFound({
+  params,
+}: {
+  params?: Promise<{ tenant: string }>;
+} = {}) {
+  const [requestHeaders, routeParams] = await Promise.all([
+    headers(),
+    params ?? Promise.resolve(undefined),
+  ]);
+  const tenant = routeParams?.tenant;
+  const homePath = requestHeaders.get(SITE_HOME_HEADER);
+  const localeHeader = requestHeaders.get(SITE_LOCALE_HEADER);
+  const locale = isSiteLocale(localeHeader) ? localeHeader : "en";
+  const fallbackHomePath = tenant
+    ? getTenantNotFoundHomePath(
+        tenant,
+        requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "",
+        getHostEnvironment().rootDomain,
+        locale,
+      )
+    : locale === "ar"
+      ? "/ar"
+      : "/";
+  const safeHomePath = homePath && isSafeSiteHomePath(homePath) ? homePath : fallbackHomePath;
+  return <SiteNotFoundState homeHref={safeHomePath} />;
 }

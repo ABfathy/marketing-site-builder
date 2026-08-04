@@ -7,7 +7,7 @@ import type { HeroSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { SiteLink } from "../../site/site-link";
 import type { BlockRenderProps } from "../types";
-import { sharedStyles, type BlockDesignContext } from "../shared";
+import { articleHref, sharedStyles, type BlockDesignContext } from "../shared";
 import styles from "./hero.module.css";
 
 const presentationClasses: Record<BlockDesignContext["presentation"], string> = {
@@ -36,6 +36,28 @@ function renderAccentedHeading(title: string, accentWord?: string | null) {
   return <>{title.slice(0, match.index)}<em>{match[0]}</em>{title.slice(match.index + match[0].length)}</>;
 }
 
+function resolveSlideCta(slide: HeroSection["slides"][number], context: BlockDesignContext) {
+  const articleSlug = slide.article?.slug?.trim();
+  const configuredCta = slide.cta;
+
+  if (configuredCta?.href?.includes(":slug")) {
+    if (!articleSlug) return null;
+    return {
+      ...configuredCta,
+      href: configuredCta.href.replaceAll(":slug", articleSlug),
+    };
+  }
+
+  if (configuredCta) return configuredCta;
+  if (!slide.article?.slug) return null;
+
+  return {
+    label: context.locale === "ar" ? "اقرأ القصة ←" : "Read story →",
+    href: articleHref(slide.article, context.siteRootPath, context.locale),
+    variant: "default" as const,
+  };
+}
+
 function HeroImage({ image, alt, className, sizes = "(max-width: 760px) 100vw, 50vw", locale = "en" }: { image: HeroSection["slides"][number]["image"]; alt: string; className: string; sizes?: string; locale?: "en" | "ar" }) {
   if (!image?.url) return <div className={joinClasses(styles.imageElement, styles.imagePlaceholderDark, "image-placeholder image-placeholder-dark", className)} role="img" aria-label={alt} />;
   return <Image src={image.url} alt={locale === "ar" ? alt : image.alternativeText?.trim() || alt} fill preload fetchPriority="high" unoptimized={shouldUnoptimizeMedia(image.url)} sizes={sizes} className={joinClasses(styles.imageElement, className)} />;
@@ -46,14 +68,21 @@ function HeroCopy({ section, slide, context, variant }: { section: HeroSection; 
   const title = section.heading ?? slide.title;
   const description = section.description ?? slide.description;
   const accentHeading = section.headingTreatment === "accented";
+  const slideCta = resolveSlideCta(slide, context);
 
   return (
     <div className={`${styles.copy} hero-copy`}>
       {eyebrow ? <p className={joinClasses(sharedStyles.eyebrow, "eyebrow", variant === "full-bleed" && sharedStyles.eyebrowLight)}>{eyebrow}</p> : null}
       <h1>{accentHeading ? renderAccentedHeading(title, section.headingAccentWord) : title}</h1>
       {description ? <p className={`${styles.description} hero-description`}>{description}</p> : null}
+      {variant !== "orbit" && (slide.metric || slide.metricLabel) ? (
+        <div className={`${styles.copyMetric} hero-metric`}>
+          {slide.metric ? <strong>{slide.metric}</strong> : null}
+          {slide.metricLabel ? <span>{slide.metricLabel}</span> : null}
+        </div>
+      ) : null}
       <div className={`${styles.actions} hero-actions`}>
-        <SiteLink link={section.primaryCta ?? slide.cta} className={`${styles.cta} hero-cta hero-primary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
+        <SiteLink link={section.primaryCta ?? slideCta} className={`${styles.cta} hero-cta hero-primary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
         <SiteLink link={section.secondaryCta} className={`${styles.secondaryCta} hero-secondary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
       </div>
     </div>

@@ -53,6 +53,22 @@
   margin-top: 18px;
 }
 
+.tiles .detailsWithCover {
+  display: block;
+  width: 100%;
+}
+
+.tiles .detailsWithCover .cover {
+  width: calc(100% + 48px);
+  height: 132px;
+  margin: -22px -24px 0;
+  border-radius: var(--site-card-radius, var(--site-radius)) var(--site-card-radius, var(--site-radius)) 0 0;
+}
+
+.tiles .detailsWithCover .detailsCopy {
+  margin-top: 18px;
+}
+
 .tiles .time {
   margin-top: auto;
   padding-top: 22px;
@@ -102,6 +118,26 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
+}
+
+.detailsWithCover {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.cover {
+  position: relative;
+  width: 104px;
+  height: 70px;
+  overflow: hidden;
+  border-radius: var(--site-radius-sm, 5px);
+  background: var(--site-surface-alt);
+}
+
+.coverImage {
+  object-fit: cover;
 }
 
 .details p:last-child {
@@ -244,6 +280,16 @@
 
   .details h3 {
     font-size: 17px;
+  }
+
+  .detailsWithCover {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .cover {
+    width: 72px;
+    height: 52px;
   }
 
   .presentationAccented .event-list-tiles {

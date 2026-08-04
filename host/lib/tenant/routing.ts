@@ -1,3 +1,5 @@
+import type { SiteLocale } from "@/lib/site/locale";
+
 function withoutPort(host: string): string {
   const normalized = host.trim().toLowerCase();
   if (normalized.startsWith("[")) {
@@ -56,6 +58,19 @@ export function getTenantHomePath(resolved: TenantRequestResolution): string | n
 export function getTenantHomeRedirectPath(currentPath: string, resolved: TenantRequestResolution): string | null {
   const homePath = getTenantHomePath(resolved);
   return homePath && homePath !== currentPath ? homePath : null;
+}
+
+export function getTenantNotFoundHomePath(
+  tenant: string,
+  hostHeader: string,
+  rootDomain?: string,
+  locale: SiteLocale = "en",
+): string {
+  const resolved = resolveTenantRequest(hostHeader, `/${tenant}`, rootDomain);
+  if (resolved?.source === "path" && resolved.tenant === tenant.toLowerCase()) {
+    return `/${resolved.tenant}${locale === "ar" ? "/ar" : ""}`;
+  }
+  return locale === "ar" ? "/ar" : "/";
 }
 
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {

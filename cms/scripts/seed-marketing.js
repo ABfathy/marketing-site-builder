@@ -447,6 +447,13 @@ function buildPageSections(definition, records, media) {
   const authorBySlug = records.authorBySlug;
   const eventBySlug = records.eventBySlug;
   const articleRelations = (slugs) => connectMany(slugs.map((slug) => articleBySlug[slug]));
+  const slideCta = (slide) => {
+    const href = slide.cta?.href;
+    if (!href?.includes(':slug')) return slide.cta || null;
+    const article = slide.articleSlug ? articleBySlug[slide.articleSlug] : null;
+    if (!article?.slug) return null;
+    return { ...slide.cta, href: href.replaceAll(':slug', article.slug) };
+  };
   const presentationFor = (section) => section.presentation || definition.presentation || 'standard';
   const isAccented = (section) => presentationFor(section) === 'accented';
   const isTechnical = (section) => presentationFor(section) === 'technical';
@@ -470,7 +477,7 @@ function buildPageSections(definition, records, media) {
         description: slide.description,
         image: media.files[slide.mediaKey],
         article: slide.articleSlug ? connect(articleBySlug[slide.articleSlug]) : null,
-        cta: slide.cta || null,
+        cta: slideCta(slide),
         metric: slide.metric || null,
         metricLabel: slide.metricLabel || null,
       })),

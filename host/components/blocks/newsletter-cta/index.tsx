@@ -39,8 +39,14 @@ export function NewsletterRenderer({ section, context }: { section: NewsletterSe
         </div>
         {section.quote?.body ? (
           <figure className={`${styles.quote} newsletter-quote`}>
+            {section.quote.title ? <p className={`${styles.quoteTitle} newsletter-quote-title`}>{section.quote.title}</p> : null}
             <blockquote>“{section.quote.body}”</blockquote>
-            {section.quote.attribution ? <figcaption>— {section.quote.attribution}</figcaption> : null}
+            {section.quote.attribution || section.quote.role ? (
+              <figcaption>
+                {section.quote.attribution ? <span>— {section.quote.attribution}</span> : null}
+                {section.quote.role ? <span className={styles.quoteRole}>{section.quote.role}</span> : null}
+              </figcaption>
+            ) : null}
           </figure>
         ) : null}
       </div>

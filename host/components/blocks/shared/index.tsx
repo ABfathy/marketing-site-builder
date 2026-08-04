@@ -134,6 +134,7 @@ export function ArticleCard({
   showCategory = true,
   showReadTime = false,
   showSignalScore = false,
+  showDescription = true,
   featured = false,
   compact = false,
 }: {
@@ -144,6 +145,7 @@ export function ArticleCard({
   showCategory?: boolean;
   showReadTime?: boolean;
   showSignalScore?: boolean;
+  showDescription?: boolean;
   featured?: boolean;
   compact?: boolean;
 }) {
@@ -160,6 +162,7 @@ export function ArticleCard({
           <div>
             <div className={cx(styles.articleMeta, "article-meta")}><span>{contentLabel(article, context.locale)}</span></div>
             <h3>{article.title}</h3>
+            {showDescription && article.description ? <p className={cx(styles.compactArticleDescription, "compact-article-description")}>{article.description}</p> : null}
             {formatDate(article.displayDate, context.locale) ? <p className={cx(styles.articleListDate, "article-list-date")}>{formatDate(article.displayDate, context.locale)}</p> : null}
           </div>
         </Link>
@@ -173,9 +176,12 @@ export function ArticleCard({
         <div className={cx(styles.featuredArticleMedia, "featured-article-media")}><Media image={article.cover} alt={article.title} className={cx(styles.articleImage, "article-image")} locale={context.locale} /></div>
         <div className={cx(styles.featuredArticleOverlay, "featured-article-overlay")} />
         <div className={cx(styles.featuredArticleBody, "featured-article-body")}>
-          <div className={cx(styles.articleMeta, "article-meta")}><span>{contentLabel(article, context.locale)}</span></div>
+          <div className={cx(styles.articleMeta, "article-meta")}>
+            <span>{contentLabel(article, context.locale)}</span>
+            {showReadTime && article.readTime ? <span>{formatNumber(article.readTime, context.locale)} {getSiteCopy(context.locale).minRead}</span> : null}
+          </div>
           <h3>{article.title}</h3>
-          {article.description ? <p>{article.description}</p> : null}
+          {showDescription && article.description ? <p>{article.description}</p> : null}
           {showAuthor ? <AuthorLine author={article.author} date={article.displayDate} locale={context.locale} /> : null}
         </div>
       </Link>
@@ -196,7 +202,7 @@ export function ArticleCard({
           {showSignalScore && article.signalScore != null ? <span>{formatNumber(article.signalScore, context.locale)}% {getSiteCopy(context.locale).signal}</span> : null}
         </div>
         <h3><Link href={href}>{article.title}</Link></h3>
-        {article.description ? <p>{article.description}</p> : null}
+        {showDescription && article.description ? <p>{article.description}</p> : null}
         {showAuthor ? <AuthorLine author={article.author} date={article.displayDate} locale={context.locale} /> : null}
       </div>
     </article>
