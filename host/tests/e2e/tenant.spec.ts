@@ -17,6 +17,52 @@ test("renders the same tenant through the localhost path fallback", async ({ pag
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
 });
 
+test("renders CMS-themed not-found states without dashboard chrome", async ({ page }) => {
+  const themes = [
+    ["atelier", "#F5F1EB", "#9A4527"],
+    ["meridian", "#0C0F18", "#F0A500"],
+    ["signal", "#F3F7F2", "#2456F5"],
+  ] as const;
+  const renderedThemes: Array<{ background: string; primary: string }> = [];
+
+  for (const [tenant, background, primary] of themes) {
+    await page.goto(`/${tenant}/page-that-is-not-published`);
+    const state = page.locator('[data-site-not-found="true"]');
+    await expect(state).toBeVisible();
+
+    const actualTheme = await state.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        background: styles.getPropertyValue("--site-bg").trim(),
+        primary: styles.getPropertyValue("--site-primary").trim(),
+        dashboardBackground: styles.getPropertyValue("--dashboard-bg").trim(),
+      };
+    });
+    expect(actualTheme).toEqual({ background, primary, dashboardBackground: "" });
+    renderedThemes.push({ background, primary });
+    await expect(page.locator(".dashboard-theme")).toHaveCount(0);
+  }
+
+  expect(new Set(renderedThemes.map(({ background, primary }) => `${background}:${primary}`)).size).toBe(themes.length);
+});
+
+test("renders Arabic site errors RTL without changing dashboard errors", async ({ page }) => {
+  await page.goto("/signal/ar/page-that-is-not-published");
+  const arabicState = page.locator('[data-site-not-found="true"]');
+  await expect(arabicState).toBeVisible();
+  await expect(arabicState).toHaveAttribute("lang", "ar");
+  await expect(arabicState).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "يبدو أن هذه الصفحة غادرت." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "العودة إلى الصفحة الرئيسية" })).toBeVisible();
+
+  await page.goto("/organizations/not-a-real-organization");
+  const dashboardState = page.locator('[data-dashboard-standalone="true"]');
+  await expect(dashboardState).toHaveAttribute("lang", "en");
+  await expect(dashboardState).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByText("يبدو أن هذه الصفحة غادرت.")).toHaveCount(0);
+});
+
 test("keeps the sign-in route available from a tenant subdomain", async ({ page }) => {
   await page.goto(`${tenantUrl("atelier")}login`);
   await expect(page).toHaveURL(/\/login$/);
@@ -29,6 +75,14 @@ test("keeps dashboard surfaces LTR after visiting an Arabic site", async ({ page
 
   await page.goto("/organizations");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  const dashboardTheme = await page.locator(".dashboard-theme").first().evaluate((element) => {
+    const styles = getComputedStyle(element);
+    return {
+      siteBackground: styles.getPropertyValue("--site-bg").trim(),
+      dashboardBackground: styles.getPropertyValue("--dashboard-bg").trim(),
+    };
+  });
+  expect(dashboardTheme).toEqual({ siteBackground: "", dashboardBackground: "#141719" });
 
   await page.goto("/organizations/not-a-real-organization");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");

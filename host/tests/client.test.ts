@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDeliveryCacheTags, getDeliveryPage, getOrganizationSites, getOrganizations, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
+import { getDeliveryCacheTags, getDeliveryPage, getDeliverySite, getOrganizationSites, getOrganizations, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/client";
 
 describe("CMS delivery client", () => {
@@ -28,6 +28,34 @@ describe("CMS delivery client", () => {
     expect(result?.page.title).toBe("Home");
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2F");
+    expect(requestOptions.cache).toBe("no-store");
+    expect(requestOptions.headers).toMatchObject({ Accept: "application/json" });
+    expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
+  });
+
+  it("requests a published Site shell so tenant error states can inherit CMS theme tokens", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    vi.stubEnv("NODE_ENV", "development");
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => ({
+        data: {
+          locale: "en",
+          site: {
+            name: "Meridian",
+            slug: "meridian",
+            brandTheme: { backgroundColor: "#0C0F18", primaryColor: "#F0A500" },
+          },
+        },
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await getDeliverySite("meridian");
+    expect(result?.brandTheme).toMatchObject({ backgroundColor: "#0C0F18", primaryColor: "#F0A500" });
+    const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
+    expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/meridian");
     expect(requestOptions.cache).toBe("no-store");
     expect(requestOptions.headers).toMatchObject({ Accept: "application/json" });
     expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);

@@ -132,6 +132,7 @@ export function DesktopPreviewCanvas({ children, viewport, onViewportChange }: D
           </div>
           <button
             type="button"
+            data-editor-control="true"
             className={styles.resizeHandle}
             aria-label="Resize preview width"
             onPointerDown={resizeFromPointer}

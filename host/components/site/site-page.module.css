@@ -72,29 +72,29 @@
   text-underline-offset: 4px;
 }
 
-.root :global(button),
-.root :global(a) {
+.root :global(button:not([data-editor-control])),
+.root :global(a:not([data-editor-control])) {
   -webkit-tap-highlight-color: transparent;
 }
 
-.root :global(button) {
+.root :global(button:not([data-editor-control])) {
   transition: transform .18s ease, color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
 }
 
-.root :global(button):active,
-.root :global(.site-link):active {
+.root :global(button:not([data-editor-control])):active,
+.root :global(.site-link:not([data-editor-control])):active {
   transform: scale(.96);
 }
 
-.root :global(a),
-.root :global(button),
-.root :global(input) {
+.root :global(a:not([data-editor-control])),
+.root :global(button:not([data-editor-control])),
+.root :global(input:not([data-editor-control])) {
   --focus-ring-color: var(--site-primary);
 }
 
-.root :global(a:focus-visible),
-.root :global(button:focus-visible),
-.root :global(input:focus-visible) {
+.root :global(a:not([data-editor-control]):focus-visible),
+.root :global(button:not([data-editor-control]):focus-visible),
+.root :global(input:not([data-editor-control]):focus-visible) {
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 3px;
 }

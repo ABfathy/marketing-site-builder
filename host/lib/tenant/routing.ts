@@ -19,6 +19,10 @@ function isDashboardHost(host: string, rootDomain?: string): boolean {
 
 export const SITE_HOME_HEADER = "x-marketing-site-home";
 
+export function isSafeSiteHomePath(value: string): boolean {
+  return /^\/(?:[A-Za-z0-9._~-]+)?(?:\/ar)?$/.test(value);
+}
+
 const RESERVED_PLATFORM_PATHS = new Set(["api", "_next", "admin", "dashboard", "favicon.ico", "invite", "login", "organizations"]);
 const TENANT_KEY_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
 

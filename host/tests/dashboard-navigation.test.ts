@@ -46,6 +46,8 @@ describe("dashboard navigation and editor density", () => {
     expect(previewStyles).toContain("contain: layout style;");
     expect(previewStyles).toContain("background: var(--dashboard-accent);");
     expect(previewStyles).not.toContain("background: var(--site-primary);");
+    expect(source("components/site/site-page.module.css")).toContain("button:not([data-editor-control])");
+    expect(source("components/dashboard/editor/editor-site-preview.tsx")).toContain('data-editor-control="true"');
     expect(editorStyles).toContain("color: var(--dashboard-fg);");
     expect(editorStyles).toContain("font-family: var(--font-manrope);");
   });

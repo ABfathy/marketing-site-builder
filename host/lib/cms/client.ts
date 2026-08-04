@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { getHostEnvironment } from "@/lib/env";
 import { CmsDeliveryError, createRequestId, logCmsDeliveryError } from "./errors";
-import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, DeliveryData } from "./types";
+import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, CmsSite, DeliveryData } from "./types";
 import type { SiteLocale } from "@/lib/site/locale";
 
 function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
@@ -40,6 +40,12 @@ function isDeliveryData(value: unknown, locale: SiteLocale): value is DeliveryDa
     Array.isArray(pageRecord.sections) &&
     data.locale === locale
   );
+}
+
+function isCmsSite(value: unknown): value is CmsSite {
+  if (!value || typeof value !== "object") return false;
+  const site = value as Record<string, unknown>;
+  return typeof site.name === "string" && typeof site.slug === "string";
 }
 
 function isDashboardSite(value: unknown): value is CmsDashboardSite {
@@ -194,6 +200,89 @@ export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">
     return `/${site.slug}`;
   }
 }
+
+export const getDeliverySite = cache(async (siteSlug: string, locale: SiteLocale = "en"): Promise<CmsSite | null> => {
+  const environment = getHostEnvironment();
+  const url = new URL(`${environment.cmsUrl}/api/delivery/sites/${encodeURIComponent(siteSlug)}`);
+  if (locale !== "en") url.searchParams.set("locale", locale);
+
+  const requestId = createRequestId();
+  const revalidate = deploymentCache(environment.cacheStage);
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Request-ID": requestId,
+  };
+  if (environment.deliveryToken) headers.Authorization = `Bearer ${environment.deliveryToken}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers,
+      ...(revalidate > 0
+        ? { next: { revalidate, tags: getSiteCacheTags(siteSlug, locale) } }
+        : { cache: "no-store" }),
+    });
+  } catch (cause) {
+    const error = new CmsDeliveryError("CMS site delivery is unavailable.", {
+      cause,
+      code: "CMS_UNAVAILABLE",
+      status: 503,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:site` });
+    throw error;
+  }
+
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    const error = new CmsDeliveryError("CMS site delivery returned an upstream error.", {
+      code: "CMS_UPSTREAM_ERROR",
+      status: 502,
+      requestId,
+      upstreamStatus: response.status,
+    });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:site` });
+    throw error;
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (cause) {
+    const error = new CmsDeliveryError("CMS site delivery returned invalid JSON.", {
+      cause,
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:site` });
+    throw error;
+  }
+
+  const data = (payload as { data?: unknown } | null)?.data;
+  if (!data || typeof data !== "object") {
+    const error = new CmsDeliveryError("CMS site delivery returned an invalid payload.", {
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:site` });
+    throw error;
+  }
+
+  const record = data as Record<string, unknown>;
+  if (record.locale !== locale || !isCmsSite(record.site)) {
+    const error = new CmsDeliveryError("CMS site delivery returned an invalid payload.", {
+      code: "CMS_INVALID_PAYLOAD",
+      status: 502,
+      requestId,
+    });
+    logCmsDeliveryError(error, { siteSlug, path: `${locale}:site` });
+    throw error;
+  }
+
+  return normalizeMediaUrls(record.site, environment.cmsUrl);
+});
 
 export const getDeliveryPage = cache(async (siteSlug: string, path: string, locale: SiteLocale = "en"): Promise<DeliveryData | null> => {
   const environment = getHostEnvironment();

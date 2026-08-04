@@ -44,6 +44,7 @@ function EditorRegion({
       </div>
       <button
         type="button"
+        data-editor-control="true"
         className={styles.selectButton}
         aria-label={`Select ${label}`}
         aria-pressed={selected}

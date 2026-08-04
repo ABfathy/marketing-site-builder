@@ -1,0 +1,12 @@
+.root {
+  min-height: 100dvh;
+  isolation: isolate;
+  background: var(--site-bg);
+  color: var(--site-text);
+  font-family: var(--site-body-font, var(--font-dm-sans)), Tahoma, "Noto Sans Arabic", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root[dir="rtl"] {
+  direction: rtl;
+}

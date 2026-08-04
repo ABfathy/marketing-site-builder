@@ -69,7 +69,7 @@ function DashboardStateFrame({ standalone, children }: { standalone: boolean; ch
   const insideDashboardShell = useInsideDashboardShell();
 
   if (!standalone || insideDashboardShell) {
-    return <div dir="ltr" className={`dashboard-state relative flex min-h-[28rem] flex-1 items-center justify-center overflow-x-hidden px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased ${insideDashboardShell ? "bg-transparent" : "bg-[var(--dashboard-bg)]"}`}>{children}</div>;
+    return <div lang="en" dir="ltr" className={`dashboard-state relative flex min-h-[28rem] flex-1 items-center justify-center overflow-x-hidden px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased ${insideDashboardShell ? "bg-transparent" : "bg-[var(--dashboard-bg)]"}`}>{children}</div>;
   }
 
   return <DashboardStandaloneStateFrame>{children}</DashboardStandaloneStateFrame>;
@@ -79,7 +79,7 @@ function DashboardStandaloneStateFrame({ children }: { children: ReactNode }) {
   const theme = useDashboardTheme();
 
   return (
-    <main dir="ltr" data-dashboard-standalone="true" data-dashboard-theme={theme} className="dashboard-theme relative isolate flex min-h-[100dvh] w-full flex-1 items-center justify-center overflow-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased">
+    <main lang="en" dir="ltr" data-dashboard-standalone="true" data-dashboard-theme={theme} className="dashboard-theme relative isolate flex min-h-[100dvh] w-full flex-1 items-center justify-center overflow-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased">
       <DashboardShaderBackground theme={theme} />
       {children}
     </main>
