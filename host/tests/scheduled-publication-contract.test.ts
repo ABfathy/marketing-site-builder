@@ -33,14 +33,15 @@ describe("scheduled publication architecture", () => {
   it("exposes schedule, reschedule, and cancel actions in the dashboard", () => {
     const routes = source("../cms/src/api/dashboard/routes/dashboard.ts");
     const controller = source("../cms/src/api/dashboard/controllers/dashboard.ts");
-    const editor = source("../host/components/dashboard/page-editor.tsx");
+    const editor = source("../host/components/dashboard/editor/page-editor.tsx");
+    const status = source("../host/components/dashboard/editor/editor-status.tsx");
     expect(routes).toContain("/pages/:pageDocumentId/schedule");
     expect(routes).toContain("/pages/:pageDocumentId/schedule/cancel");
     expect(controller).toContain("async schedule(ctx)");
     expect(controller).toContain("strapi.db.transaction");
     expect(controller).toContain("async reschedule(ctx)");
     expect(controller).toContain("async cancelSchedule(ctx)");
-    expect(editor).toContain("SchedulePublishDialog");
+    expect(status).toContain("SchedulePublishDialog");
     expect(editor).toContain("data-schedule-locked");
   });
 });

@@ -1,6 +1,6 @@
 import { Breadcrumb } from '@/components/ui/breadcrumb'
-import { DashboardPageHeader } from '@/components/dashboard/dashboard-shell'
-import { OrganizationCard } from '@/components/dashboard/dashboard-cards'
+import { DashboardPageHeader } from '@/components/dashboard/overview/dashboard-page-header'
+import { OrganizationCard } from '@/components/dashboard/organizations/dashboard-cards'
 import { getOrganizations } from '@/lib/cms/client'
 import {
   getDashboardOrganizations,

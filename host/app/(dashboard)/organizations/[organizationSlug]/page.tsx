@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { OrganizationSitesView } from "@/components/dashboard/organization-sites-view";
+import { OrganizationSitesView } from "@/components/dashboard/organizations/organization-sites-view";
 import { getOrganizationSites } from "@/lib/cms/client";
 import { getOptionalDashboardUser } from "@/lib/dashboard/client";
 

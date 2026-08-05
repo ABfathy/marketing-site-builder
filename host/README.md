@@ -4,7 +4,7 @@ The host is the public Next.js renderer and authenticated customer dashboard. Pu
 
 ## Current status
 
-~~The host is still the default Next.js starter.~~ It now renders the CMS-driven Atelier, Meridian, and Signal tenants with their themed Site shells and current Page blocks. The `/` route is a public workspace landing page with links to the Organizations directory and Strapi Admin. Guests can browse `/organizations`, open an organization, and click directly through to a published site without signing in. After signing in, those same organization routes use the authenticated dashboard; private page review, editing, members, and publishing utilities remain protected.
+It now renders the CMS-driven Atelier, Meridian, and Signal tenants with their themed Site shells and current Page blocks. The `/` route is a public workspace landing page with links to the Organizations directory and Strapi Admin. Guests can browse `/organizations`, open an organization, and click directly through to a published site without signing in. After signing in, those same organization routes use the authenticated dashboard; private page review, editing, members, and publishing utilities remain protected.
 
 ## Local development
 

@@ -6,7 +6,8 @@
   height: 100dvh;
   min-height: 0;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--dashboard-bg);
   color: var(--dashboard-fg);
   font-family: var(--font-manrope);
@@ -258,6 +259,8 @@
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .scheduleBackdrop {
@@ -271,7 +274,9 @@
 .scheduleDialog {
   position: relative;
   width: min(100%, 480px);
-  overflow: hidden;
+  max-height: min(100%, 640px);
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid var(--dashboard-border-strong);
   border-radius: 20px;
   background: var(--dashboard-surface);

@@ -88,7 +88,7 @@ describe("site-specific error boundaries", () => {
     expect(errorStyles).not.toMatch(/dashboard[-_]|var\(--dashboard/);
     expect(errorStyles).not.toMatch(/^\s+--site-(?:bg|surface|text|muted|border|primary|accent|card-radius|button-radius|heading-font|body-font):/m);
     expect(errorStyles).toContain("var(--site-bg, #f7f8f5)");
-    const dashboardState = source("components/dashboard/dashboard-state.tsx");
+    const dashboardState = source("components/dashboard/shell/dashboard-state.tsx");
     expect(dashboardState).toContain('lang="en"');
     expect(dashboardState).toContain('dir="ltr"');
     expect(dashboardState).toContain("Page not found");

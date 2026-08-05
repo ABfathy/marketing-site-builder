@@ -6,7 +6,7 @@ const source = (relativePath: string) => readFileSync(path.join(process.cwd(), r
 
 describe("dashboard navigation and editor density", () => {
   it("keeps the dashboard shell free of the added workspace header control", () => {
-    const dashboardShell = source("components/dashboard/dashboard-shell.tsx");
+    const dashboardShell = source("components/dashboard/shell/dashboard-shell.tsx");
 
     expect(dashboardShell).not.toContain('aria-label="Open workspace"');
   });
@@ -18,9 +18,9 @@ describe("dashboard navigation and editor density", () => {
   });
 
   it("preserves the dashboard breadcrumb trail", () => {
-    const organizationSites = source("components/dashboard/organization-sites-view.tsx");
-    const sitePages = source("components/dashboard/site-pages-view.tsx");
-    const pageDetail = source("components/dashboard/page-detail-view.tsx");
+    const organizationSites = source("components/dashboard/organizations/organization-sites-view.tsx");
+    const sitePages = source("components/dashboard/pages/site-pages-view.tsx");
+    const pageDetail = source("components/dashboard/pages/page-detail-view.tsx");
 
     expect(organizationSites).toContain('label: "Overview"');
     expect(organizationSites).toContain('label: "Organizations"');
@@ -29,11 +29,13 @@ describe("dashboard navigation and editor density", () => {
   });
 
   it("removes only the left selector heading while retaining its mobile close control", () => {
-    const pageEditor = source("components/dashboard/page-editor.tsx");
+    const pageEditor = source("components/dashboard/editor/page-editor.tsx");
+    const layersPanel = source("components/dashboard/editor/editor-layers-panel.tsx");
     const pageEditorStyles = source("components/dashboard/editor/page-editor.module.css");
 
-    expect(pageEditor).toContain("styles.layersPanelHeader");
-    expect(pageEditor).not.toContain("<h2 className={styles.panelTitle}>Page layers</h2>");
+    expect(layersPanel).toContain("styles.layersPanelHeader");
+    expect(layersPanel).not.toContain("<h2 className={styles.panelTitle}>Page layers</h2>");
+    expect(pageEditor).toContain("EditorLayersPanel");
     expect(pageEditor).not.toContain("sectionSummary(section)");
     expect(pageEditorStyles).toContain(".layersPanelHeader");
   });
@@ -54,7 +56,7 @@ describe("dashboard navigation and editor density", () => {
 
   it("keeps editor mode inside the route-aware dashboard shell", () => {
     const dashboardLayout = source("app/(dashboard)/layout.tsx");
-    const dashboardShell = source("components/dashboard/dashboard-shell.tsx");
+    const dashboardShell = source("components/dashboard/shell/dashboard-shell.tsx");
     const proxy = source("proxy.ts");
 
     expect(dashboardLayout).not.toContain("EDITOR_ROUTE_HEADER");

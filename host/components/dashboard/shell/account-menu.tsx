@@ -17,9 +17,10 @@ type AccountMenuProps = {
   username?: string;
   context?: string;
   onSignOut: () => void | Promise<void>;
+  signingOut?: boolean;
 };
 
-export function AccountMenu({ email, username, context = "Dashboard workspace", onSignOut }: AccountMenuProps) {
+export function AccountMenu({ email, username, context = "Dashboard workspace", onSignOut, signingOut = false }: AccountMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -27,6 +28,7 @@ export function AccountMenu({ email, username, context = "Dashboard workspace", 
           type="button"
           variant="ghost"
           size="icon-lg"
+          disabled={signingOut}
           aria-label={`Open account menu for ${email}`}
           className="size-10 rounded-full p-0 hover:bg-[var(--dashboard-surface-hover)]"
         >
@@ -35,7 +37,7 @@ export function AccountMenu({ email, username, context = "Dashboard workspace", 
               name={email.trim().toLowerCase()}
               variant="beam"
               size={40}
-              aria-label={email}
+              aria-hidden="true"
               colors={["#243037", "#6f8a98", "#b7cedb", "#e7eee6", "#f0eee8"]}
             />
           </span>
@@ -48,9 +50,9 @@ export function AccountMenu({ email, username, context = "Dashboard workspace", 
           <span className="mt-2 block text-[11px] text-muted-foreground">{context}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => void onSignOut()}>
-          <LogOut />
-          Sign out
+        <DropdownMenuItem variant="destructive" disabled={signingOut} onSelect={() => void onSignOut()}>
+          <LogOut aria-hidden="true" />
+          {signingOut ? "Signing out…" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

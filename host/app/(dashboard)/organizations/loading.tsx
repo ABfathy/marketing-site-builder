@@ -2,7 +2,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import {
   DashboardLoadingFrame,
   DashboardWorkspaceSkeleton,
-} from '@/components/dashboard/dashboard-skeletons'
+} from '@/components/dashboard/overview/dashboard-skeletons'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TextShimmer } from '@/components/motion/text-shimmer'
 

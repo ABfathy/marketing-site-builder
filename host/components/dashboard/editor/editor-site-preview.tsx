@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { renderPageSection } from "@/components/blocks/registry";
 import { SiteDocumentAttributes } from "@/components/site/site-document-attributes";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -56,7 +56,7 @@ function EditorRegion({
   );
 }
 
-export function EditorSitePreview({ data, siteRootPath = "", selectedRegion, onSelect }: EditorSitePreviewProps) {
+export const EditorSitePreview = memo(function EditorSitePreview({ data, siteRootPath = "", selectedRegion, onSelect }: EditorSitePreviewProps) {
   const theme = resolveTheme(data.site.brandTheme);
   const navigationVariant = data.site.navigation?.variant ?? "standard";
   const style = useMemo(() => ({ ...theme.cssVars, "--site-nav-offset": "0px", "--site-nav-offset-mobile": "0px" }) as CSSProperties, [theme.cssVars]);
@@ -81,4 +81,4 @@ export function EditorSitePreview({ data, siteRootPath = "", selectedRegion, onS
       </EditorRegion>
     </div>
   );
-}
+});

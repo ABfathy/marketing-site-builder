@@ -1,6 +1,6 @@
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { DashboardPageHeader } from "@/components/dashboard/dashboard-shell";
-import { SiteCard } from "@/components/dashboard/dashboard-cards";
+import { DashboardPageHeader } from "@/components/dashboard/overview/dashboard-page-header";
+import { SiteCard } from "@/components/dashboard/organizations/dashboard-cards";
 import type { CmsOrganizationDetail } from "@/lib/cms/types";
 
 export function OrganizationSitesView({ data, publicView = false }: { data: CmsOrganizationDetail; publicView?: boolean }) {

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { SitePagesView } from "@/components/dashboard/site-pages-view";
+import { SitePagesView } from "@/components/dashboard/pages/site-pages-view";
 import { getDashboardOrganization, getDashboardPages } from "@/lib/dashboard/client";
 
 export default async function SitePagesPage({ params }: { params: Promise<{ organizationSlug: string; siteSlug: string }> }) {

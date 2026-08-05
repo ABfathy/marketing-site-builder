@@ -113,7 +113,8 @@ export async function getStrapiUser(session: DashboardSession): Promise<StrapiUs
     headers: { Accept: "application/json", Authorization: `Bearer ${session.accessToken}` },
     cache: "no-store",
   });
-  if (!response.ok) return null;
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("The CMS is unavailable while resolving the dashboard session.");
   return userFromPayload(await jsonResponse(response));
 }
 

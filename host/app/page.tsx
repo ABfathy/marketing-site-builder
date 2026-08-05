@@ -1,5 +1,5 @@
-import { DashboardActionCard } from '@/components/dashboard/dashboard-shell'
-import { PublicCatalogShell } from '@/components/dashboard/public-catalog-shell'
+import { DashboardActionCard } from '@/components/dashboard/overview/dashboard-action-card'
+import { PublicCatalogShell } from '@/components/dashboard/shell/public-catalog-shell'
 import { ChromaticTextReveal } from '@/components/motion/dia-text-animation'
 import { getStrapiAdminUrl } from '@/lib/cms/client'
 

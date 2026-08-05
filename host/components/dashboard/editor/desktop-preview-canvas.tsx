@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Monitor, Ruler, Smartphone, Tablet, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import styles from "./desktop-preview-canvas.module.css";
@@ -20,7 +20,7 @@ type DesktopPreviewCanvasProps = {
   onViewportChange: (viewport: PreviewViewport) => void;
 };
 
-export function DesktopPreviewCanvas({ children, viewport, onViewportChange }: DesktopPreviewCanvasProps) {
+export const DesktopPreviewCanvas = memo(function DesktopPreviewCanvas({ children, viewport, onViewportChange }: DesktopPreviewCanvasProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(0.72);
@@ -109,10 +109,10 @@ export function DesktopPreviewCanvas({ children, viewport, onViewportChange }: D
           </button>
         </div>
         <div className={styles.zoomGroup}>
-          <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => changeZoom(-10)}><Minus size={14} /></button>
+          <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => changeZoom(-10)}><Minus size={14} aria-hidden="true" /></button>
           <span className={styles.zoomValue} aria-live="polite">{percentage}</span>
-          <button type="button" className={styles.iconButton} aria-label="Zoom in" onClick={() => changeZoom(10)}><Plus size={14} /></button>
-          <Button type="button" variant="ghost" size="sm" onClick={fitToCanvas} className={styles.fitButton}><Maximize2 size={13} />Fit</Button>
+          <button type="button" className={styles.iconButton} aria-label="Zoom in" onClick={() => changeZoom(10)}><Plus size={14} aria-hidden="true" /></button>
+          <Button type="button" variant="ghost" size="sm" onClick={fitToCanvas} className={styles.fitButton}><Maximize2 size={13} aria-hidden="true" />Fit</Button>
           {customWidth ? <label className={styles.widthControl}><span>Width</span><input type="range" min="320" max="1280" step="8" value={customWidth} onChange={(event) => setCustomWidth(Number(event.target.value))} aria-label="Custom preview width" /></label> : null}
           <span className={styles.viewportLabel}><ViewportIcon size={13} aria-hidden="true" />{frameWidth}px</span>
         </div>
@@ -145,4 +145,4 @@ export function DesktopPreviewCanvas({ children, viewport, onViewportChange }: D
       </div>
     </div>
   );
-}
+});

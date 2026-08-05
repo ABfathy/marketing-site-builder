@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { CmsUnavailableState } from "@/components/dashboard/dashboard-state";
-import { PublicCatalogShell } from "@/components/dashboard/public-catalog-shell";
+import { DashboardShell } from "@/components/dashboard/shell/dashboard-shell";
+import { PublicCatalogShell } from "@/components/dashboard/shell/public-catalog-shell";
 import { getOptionalDashboardUser } from "@/lib/dashboard/client";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  let user;
-  try {
-    user = await getOptionalDashboardUser();
-  } catch (error) {
-    console.error("[dashboard] CMS is unavailable while resolving the session.", error);
-    return <CmsUnavailableState standalone />;
-  }
+  const user = await getOptionalDashboardUser();
   return user ? <DashboardShell user={user}>{children}</DashboardShell> : <PublicCatalogShell>{children}</PublicCatalogShell>;
 }

@@ -3,8 +3,8 @@
 import { FormEvent, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { DashboardShaderBackground } from '@/components/dashboard/shader-background'
-import { useDashboardTheme } from '@/components/dashboard/dashboard-theme'
+import { DashboardShaderBackground } from '@/components/dashboard/shell/shader-background'
+import { useDashboardTheme } from '@/components/dashboard/shell/dashboard-theme'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -54,7 +54,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
       <section className="relative w-full max-w-md rounded-[30px] border border-[var(--dashboard-border)] bg-[var(--dashboard-surface)] p-7 shadow-[var(--dashboard-shadow-lg)] sm:p-9">
         <div className="flex items-center gap-3 text-[var(--dashboard-accent)]">
           <span className="grid size-10 place-items-center rounded-2xl bg-[var(--dashboard-accent-soft)]">
-            <PanelLeft size={19} />
+            <PanelLeft size={19} aria-hidden="true" />
           </span>
           <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
             Marketing workspace
@@ -100,7 +100,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           ) : null}
           <Button type="submit" disabled={pending} className="w-full">
             {pending ? 'Signing in…' : 'Sign in'}
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </form>
       </section>

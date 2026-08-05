@@ -3,6 +3,7 @@ import { getHostEnvironment } from "@/lib/env";
 import { CmsDeliveryError, createRequestId, logCmsDeliveryError } from "./errors";
 import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, CmsSite, DeliveryData } from "./types";
 import type { SiteLocale } from "@/lib/site/locale";
+import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 
 function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
   if (stage === "production") return 300;
@@ -10,21 +11,6 @@ function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStag
   return 0;
 }
 
-function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
-  if (Array.isArray(value)) return value.map((entry) => normalizeMediaUrls(entry, baseUrl)) as T;
-  if (!value || typeof value !== "object") return value;
-
-  const record = value as Record<string, unknown>;
-  const normalized = Object.fromEntries(
-    Object.entries(record).map(([key, entry]) => {
-      if (key === "url" && typeof entry === "string" && entry.startsWith("/")) {
-        return [key, `${baseUrl}${entry}`];
-      }
-      return [key, normalizeMediaUrls(entry, baseUrl)];
-    }),
-  );
-  return normalized as T;
-}
 
 function isDeliveryData(value: unknown, locale: SiteLocale): value is DeliveryData {
   if (!value || typeof value !== "object") return false;
@@ -141,7 +127,7 @@ async function getDashboardPayload<T>(endpoint: string, context: { path: string 
     throw error;
   }
 
-  return normalizeMediaUrls(data as T, environment.cmsUrl);
+  return normalizeDashboardMediaUrls(data as T, environment.cmsUrl);
 }
 
 export const getOrganizations = cache(async (): Promise<CmsOrganization[]> => {
@@ -281,7 +267,7 @@ export const getDeliverySite = cache(async (siteSlug: string, locale: SiteLocale
     throw error;
   }
 
-  return normalizeMediaUrls(record.site, environment.cmsUrl);
+  return normalizeDashboardMediaUrls(record.site, environment.cmsUrl);
 });
 
 export const getDeliveryPage = cache(async (siteSlug: string, path: string, locale: SiteLocale = "en"): Promise<DeliveryData | null> => {
@@ -361,7 +347,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
     throw error;
   }
 
-  return normalizeMediaUrls(data as DeliveryData, cmsUrl);
+  return normalizeDashboardMediaUrls(data as DeliveryData, cmsUrl);
 });
 
 export function getDeliveryCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {

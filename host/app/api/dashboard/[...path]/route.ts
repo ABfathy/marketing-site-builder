@@ -3,6 +3,7 @@ import { getHostEnvironment } from "@/lib/env";
 import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
 import { dashboardResponseHeaders } from "@/lib/dashboard/response";
+import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 
 function originAllowed(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -20,23 +21,13 @@ function originAllowed(request: Request): boolean {
   }
 }
 
-function normalizeMediaUrls<T>(value: T, baseUrl: string): T {
-  if (Array.isArray(value)) return value.map((entry) => normalizeMediaUrls(entry, baseUrl)) as T;
-  if (!value || typeof value !== "object") return value;
-  const record = value as Record<string, unknown>;
-  return Object.fromEntries(Object.entries(record).map(([key, entry]) => {
-    if (key === "url" && typeof entry === "string" && entry.startsWith("/")) return [key, `${baseUrl}${entry}`];
-    return [key, normalizeMediaUrls(entry, baseUrl)];
-  })) as T;
-}
-
 async function responseFromUpstream(response: Response, cmsUrl: string): Promise<NextResponse> {
   const contentType = response.headers.get("content-type");
   const headers = dashboardResponseHeaders(contentType);
 
   if (contentType?.includes("application/json")) {
     const payload = await response.json().catch(() => null);
-    return NextResponse.json(normalizeMediaUrls(payload, cmsUrl), { status: response.status, headers });
+    return NextResponse.json(normalizeDashboardMediaUrls(payload, cmsUrl), { status: response.status, headers });
   }
 
   return new NextResponse(await response.arrayBuffer(), { status: response.status, headers });

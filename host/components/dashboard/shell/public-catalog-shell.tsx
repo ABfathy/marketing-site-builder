@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { DashboardShaderBackground } from '@/components/dashboard/shader-background'
+import { DashboardShaderBackground } from '@/components/dashboard/shell/shader-background'
 
 export function PublicCatalogShell({ children }: { children: ReactNode }) {
   return (

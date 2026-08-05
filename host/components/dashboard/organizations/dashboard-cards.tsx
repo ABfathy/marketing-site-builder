@@ -24,7 +24,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
       <Card className="h-full p-6 transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="flex items-start justify-between gap-4">
           <div className="grid size-12 place-items-center rounded-2xl border border-[var(--dashboard-border-strong)] bg-[var(--dashboard-accent-soft)] text-sm font-bold tracking-[-0.04em] text-[var(--dashboard-accent)]">{initials(organization.name)}</div>
-          <ChevronRight size={17} className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+          <ChevronRight size={17} aria-hidden="true" className="text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
         </div>
         <div className="mt-8">
           <h2 className="text-lg font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{organization.name}</h2>
@@ -32,7 +32,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
         </div>
         <div className="mt-8 flex items-center justify-between border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.16em]">
           <span className="text-[var(--dashboard-muted-strong)]">{organization.siteCount} {organization.siteCount === 1 ? "site" : "sites"}</span>
-          <ChevronRight size={14} className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
+          <ChevronRight size={14} aria-hidden="true" className="text-[var(--dashboard-accent)] transition-transform duration-200 group-hover:translate-x-1" />
         </div>
       </Card>
     </Link>
@@ -68,7 +68,7 @@ function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
         <div>
           <p className="max-w-[14ch] text-2xl font-bold leading-none tracking-[-0.06em] text-[var(--site-text)]">{initials(site.name)}</p>
         </div>
-        <Globe2 size={17} className="text-[var(--site-primary)]" />
+        <Globe2 size={17} aria-hidden="true" className="text-[var(--site-primary)]" />
       </div>
     </div>
   );
@@ -96,11 +96,11 @@ export function SiteCard({ site, organizationSlug, publicView = false }: { site:
               <h2 className="truncate text-base font-bold tracking-[-0.03em] text-[var(--dashboard-fg)]">{site.name}</h2>
               {site.siteDescription ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--dashboard-muted)]">{site.siteDescription}</p> : null}
             </div>
-            <ChevronRight size={17} className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
+            <ChevronRight size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--dashboard-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--dashboard-fg)]" />
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted-strong)]">
-            <span className="inline-flex items-center gap-1.5"><Globe2 size={12} />{displayTarget}</span>
-            <span className="inline-flex items-center gap-1.5"><Layers3 size={12} />{site.pageCount} {site.pageCount === 1 ? "page" : "pages"}</span>
+            <span className="inline-flex items-center gap-1.5"><Globe2 size={12} aria-hidden="true" />{displayTarget}</span>
+            <span className="inline-flex items-center gap-1.5"><Layers3 size={12} aria-hidden="true" />{site.pageCount} {site.pageCount === 1 ? "page" : "pages"}</span>
           </div>
         </div>
       </Card>

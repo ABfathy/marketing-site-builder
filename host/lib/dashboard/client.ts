@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getHostEnvironment } from "@/lib/env";
 import { readDashboardSession } from "@/lib/auth/session";
 import { getStrapiUser } from "@/lib/auth/strapi";
+import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 import type { CmsDashboardSite, CmsImage, CmsOrganization, CmsSite, DeliveryData } from "@/lib/cms/types";
 import type { SiteLocale } from "@/lib/site/locale";
 
@@ -52,6 +53,7 @@ export type DashboardPageSummary = {
   hasPublished: boolean;
   schedule?: DashboardPageSchedule | null;
   role?: DashboardRole;
+  site?: { slug: string; domain?: string | null };
 };
 
 export type DashboardPageEditor = {
@@ -83,17 +85,7 @@ export type DashboardPageRender = DeliveryData;
 
 type DashboardResponse<T> = { data: T; meta?: Record<string, unknown> };
 
-export function normalizeDashboardMediaUrls<T>(value: T, baseUrl: string): T {
-  if (Array.isArray(value)) return value.map((entry) => normalizeDashboardMediaUrls(entry, baseUrl)) as T;
-  if (!value || typeof value !== "object") return value;
-  const record = value as Record<string, unknown>;
-  return Object.fromEntries(
-    Object.entries(record).map(([key, entry]) => {
-      if (key === "url" && typeof entry === "string" && entry.startsWith("/")) return [key, `${baseUrl}${entry}`];
-      return [key, normalizeDashboardMediaUrls(entry, baseUrl)];
-    }),
-  ) as T;
-}
+export { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 
 async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T | null> {
   const session = await readDashboardSession();
@@ -112,18 +104,17 @@ async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T 
   return normalizeDashboardMediaUrls(payload.data, environment.cmsUrl);
 }
 
-export async function requireDashboardUser(returnTo = "/organizations"): Promise<DashboardUser> {
-  const session = await readDashboardSession();
-  if (!session) redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
-  if (session.accessExpiresAt <= Date.now()) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
-  const user = await getStrapiUser(session);
-  if (!user) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
-  return user;
-}
-
 export const getOptionalDashboardUser = cache(async (): Promise<DashboardUser | null> => {
   const session = await readDashboardSession();
-  return session ? getStrapiUser(session) : null;
+  if (!session) return null;
+  if (session.accessExpiresAt <= Date.now()) {
+    redirect(`/api/auth/refresh?returnTo=${encodeURIComponent("/organizations")}`);
+  }
+  const user = await getStrapiUser(session);
+  if (!user) {
+    redirect(`/api/auth/refresh?returnTo=${encodeURIComponent("/organizations")}`);
+  }
+  return user;
 });
 
 export async function getDashboardOrganizations(): Promise<DashboardOrganization[]> {

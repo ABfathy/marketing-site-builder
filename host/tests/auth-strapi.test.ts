@@ -48,4 +48,11 @@ describe("Strapi dashboard auth adapter", () => {
       headers: expect.objectContaining({ Cookie: `${STRAPI_REFRESH_COOKIE}=previous-refresh-token` }),
     }));
   });
+
+  it("does not turn upstream CMS failures into anonymous sessions", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+
+    await expect(getStrapiUser({ accessToken: "access", refreshToken: "refresh", accessExpiresAt: 0 })).rejects.toThrow("CMS is unavailable");
+  });
 });

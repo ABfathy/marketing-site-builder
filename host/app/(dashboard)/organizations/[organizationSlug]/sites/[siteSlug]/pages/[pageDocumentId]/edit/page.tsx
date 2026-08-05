@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PageEditor } from "@/components/dashboard/page-editor";
+import { PageEditor } from "@/components/dashboard/editor/page-editor";
 import { getDashboardPage, getDashboardPageEditor, getDashboardPageRender } from "@/lib/dashboard/client";
 
 export default async function PageEditorRoute({ params }: { params: Promise<{ organizationSlug: string; siteSlug: string; pageDocumentId: string }> }) {
@@ -10,6 +10,6 @@ export default async function PageEditorRoute({ params }: { params: Promise<{ or
     getDashboardPageEditor(organizationSlug, siteSlug, pageDocumentId, "en"),
     getDashboardPageRender(organizationSlug, siteSlug, pageDocumentId, "draft", "en"),
   ]);
-  if (!page || !editor) notFound();
-  return <PageEditor organizationSlug={organizationSlug} siteSlug={siteSlug} editor={editor} draftRender={draftRender} />;
+  if (!editor) notFound();
+  return <PageEditor organizationSlug={organizationSlug} siteSlug={siteSlug} editor={editor} draftRender={draftRender} hasPublished={page.hasPublished} />;
 }

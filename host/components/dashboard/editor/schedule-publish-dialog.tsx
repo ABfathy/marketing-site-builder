@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarClock, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -80,26 +81,78 @@ export function SchedulePublishDialog({
   onClose: () => void
   onSubmit: (scheduledAt: string, timezone: string) => void
 }) {
-  const timezone = useMemo(() => browserTimezone(), [])
+  const [timezone, setTimezone] = useState(schedule?.timezone || 'UTC')
   const [dateTime, setDateTime] = useState(() => (
-    schedule ? formatInTimezone(schedule.scheduledAt, schedule.timezone) : defaultDateTime()
+    schedule ? formatInTimezone(schedule.scheduledAt, schedule.timezone) : ''
   ))
   const [error, setError] = useState<string | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const pendingRef = useRef(pending)
+  const onCloseRef = useRef(onClose)
   const editing = Boolean(schedule)
 
   useEffect(() => {
+    pendingRef.current = pending
+    onCloseRef.current = onClose
+  }, [onClose, pending])
+
+  useEffect(() => {
+    if (!open || schedule) return
+    const frame = window.requestAnimationFrame(() => {
+      setTimezone(browserTimezone())
+      setDateTime(defaultDateTime())
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [open, schedule])
+
+  useEffect(() => {
     if (!open) return
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const editorRoot = document.querySelector<HTMLElement>('[data-editor-root]')
+    editorRoot?.setAttribute('inert', '')
+    const previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const focusPrimaryField = () => {
+      if (!window.matchMedia('(pointer: fine)').matches) return
+      dialogRef.current?.querySelector<HTMLElement>(focusableSelector)?.focus()
+    }
+    const frame = window.requestAnimationFrame(focusPrimaryField)
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !pending) onClose()
+      if (event.key === 'Escape' && !pendingRef.current) {
+        event.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [onClose, open, pending])
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('keydown', closeOnEscape)
+      editorRoot?.removeAttribute('inert')
+      document.body.style.overflow = previousBodyOverflow
+      previousFocusRef.current?.focus({ preventScroll: true })
+    }
+  }, [open])
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
   const scheduleTimezone = schedule?.timezone || timezone
 
-  return (
+  return createPortal((
     <div className={styles.scheduleOverlay} role="presentation">
       <button
         type="button"
@@ -110,10 +163,12 @@ export function SchedulePublishDialog({
         }}
       />
       <div
+        ref={dialogRef}
         className={styles.scheduleDialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="schedule-publish-title"
+        aria-describedby="schedule-publish-description"
       >
         <div className={styles.scheduleDialogHeader}>
           <div className="flex min-w-0 items-start gap-3">
@@ -124,7 +179,7 @@ export function SchedulePublishDialog({
               <h2 id="schedule-publish-title" className={styles.scheduleDialogTitle}>
                 {editing ? 'Reschedule publication' : 'Schedule publication'}
               </h2>
-              <p className={styles.scheduleDialogDescription}>
+              <p id="schedule-publish-description" className={styles.scheduleDialogDescription}>
                 {pageTitle} · {locale === 'ar' ? 'Arabic page' : 'English page'}
               </p>
             </div>
@@ -137,7 +192,7 @@ export function SchedulePublishDialog({
             onClick={onClose}
             disabled={pending}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </Button>
         </div>
 
@@ -162,29 +217,31 @@ export function SchedulePublishDialog({
             <Label htmlFor="scheduled-publication-date">Date and time</Label>
             <Input
               id="scheduled-publication-date"
+              name="scheduledAt"
               type="datetime-local"
               value={dateTime}
               onChange={(event) => setDateTime(event.target.value)}
               disabled={pending}
               required
-              autoFocus
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'scheduled-publication-hint scheduled-publication-error' : 'scheduled-publication-hint'}
             />
-            <p className={styles.scheduleFieldHint}>
+            <p id="scheduled-publication-hint" className={styles.scheduleFieldHint}>
               Stored in UTC and interpreted in {scheduleTimezone}.
             </p>
           </div>
-          {error ? <p className={styles.scheduleFormError} role="alert">{error}</p> : null}
+          {error ? <p id="scheduled-publication-error" className={styles.scheduleFormError} role="alert">{error}</p> : null}
           <div className={styles.scheduleDialogActions}>
             <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
               Keep editing
             </Button>
             <Button type="submit" disabled={pending}>
-              <CalendarClock size={15} />
+              <CalendarClock size={15} aria-hidden="true" />
               {pending ? (editing ? 'Rescheduling…' : 'Scheduling…') : (editing ? 'Save new time' : 'Schedule publish')}
             </Button>
           </div>
         </form>
       </div>
     </div>
-  )
+  ), document.body)
 }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { OrganizationSitesView } from "@/components/dashboard/organization-sites-view";
+import { OrganizationSitesView } from "@/components/dashboard/organizations/organization-sites-view";
 import { getDashboardMembers, getDashboardOrganization } from "@/lib/dashboard/client";
-import { MembersPanel } from "@/components/dashboard/members-panel";
+import { MembersPanel } from "@/components/dashboard/organizations/members-panel";
 
 export default async function OrganizationSitesPage({ params }: { params: Promise<{ organizationSlug: string }> }) {
   const { organizationSlug } = await params;

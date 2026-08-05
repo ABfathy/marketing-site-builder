@@ -606,6 +606,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         ...dashboardPageSummary(draft, published, schedule),
         organizationSlug: authorization.organization.slug,
         siteSlug: authorization.site.slug,
+        site: { slug: authorization.site.slug, domain: authorization.site.domain ?? null },
         role: authorization.membership.role,
       },
       meta: { resource: 'dashboard-page' },

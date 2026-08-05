@@ -1,8 +1,13 @@
 "use client";
 
-import { Warp } from "@paper-design/shaders-react";
+import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+
+const Warp = dynamic(() => import("@paper-design/shaders-react").then((module) => module.Warp), {
+  ssr: false,
+  loading: () => null,
+});
 
 export function DashboardShaderBackground({ className, theme = "dark" }: { className?: string; theme?: "dark" | "light" }) {
   const reducedMotion = useReducedMotion();
@@ -13,20 +18,22 @@ export function DashboardShaderBackground({ className, theme = "dark" }: { class
 
   return (
     <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden="true">
-      <Warp
-        data-dashboard-shader="warp"
-        className={cn("absolute inset-0 h-full w-full", isLight ? "opacity-50" : "opacity-35")}
-        colors={colors}
-        proportion={0.45}
-        softness={1}
-        distortion={0.25}
-        swirl={0.8}
-        swirlIterations={10}
-        shape="checks"
-        shapeScale={0.1}
-        speed={reducedMotion ? 0 : 0.55}
-        minPixelRatio={1}
-      />
+      {reducedMotion ? null : (
+        <Warp
+          data-dashboard-shader="warp"
+          className={cn("absolute inset-0 h-full w-full", isLight ? "opacity-50" : "opacity-35")}
+          colors={colors}
+          proportion={0.45}
+          softness={1}
+          distortion={0.25}
+          swirl={0.8}
+          swirlIterations={10}
+          shape="checks"
+          shapeScale={0.1}
+          speed={0.55}
+          minPixelRatio={1}
+        />
+      )}
       <div className={cn(
         "absolute inset-0",
         isLight

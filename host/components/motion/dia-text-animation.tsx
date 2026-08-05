@@ -78,7 +78,8 @@ export function ChromaticTextReveal({
   const hasWords = words.length > 0
   const activeIndex = hasWords ? wordIndex % words.length : 0
   const activeWord = words[activeIndex] ?? ''
-  const sizingWords = Array.from(new Set(words))
+  const displayWord = `${prefix}${activeWord}`
+  const sizingWords = Array.from(new Set(words.map((word) => `${prefix}${word}`)))
   const backgroundImage = composeChromaticGradient(colors, foregroundColor)
 
   const clearTimer = useCallback(() => {
@@ -115,7 +116,7 @@ export function ChromaticTextReveal({
   useEffect(() => clearTimer, [clearTimer])
 
   return (
-    <span className="relative inline-grid align-baseline leading-[1.2]">
+    <span className={`relative inline-grid align-baseline leading-[1.2]${className ? ` ${className}` : ''}`}>
       {sizingWords.map((word) => (
         <span
           key={word}
@@ -127,7 +128,7 @@ export function ChromaticTextReveal({
       ))}
 
       <motion.span
-        key={`${activeWord}-${activeIndex}`}
+        key={`${displayWord}-${activeIndex}`}
         aria-hidden="true"
         initial={
           reduceMotion
@@ -169,10 +170,10 @@ export function ChromaticTextReveal({
           } as MotionStyle
         }
       >
-        {activeWord}
+        {displayWord}
       </motion.span>
 
-      <span className="sr-only">{activeWord}</span>
+      <span className="sr-only">{displayWord}</span>
     </span>
   )
 }
