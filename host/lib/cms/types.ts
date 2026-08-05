@@ -228,6 +228,7 @@ export type CmsSite = {
   documentId?: string;
   name: string;
   slug: string;
+  // Reserved for future custom-domain infrastructure; tenant routing currently uses slug subdomains.
   domain?: string | null;
   siteDescription?: string | null;
   logo?: CmsImage | null;

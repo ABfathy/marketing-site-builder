@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { blockRegistry, renderPageSection } from "@/components/blocks/registry";
+import { blockRegistry, renderPageSection, rendererRegistry } from "@/components/blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
 import type { PageSection } from "@/lib/cms/types";
 import { blockMetadata } from "@/lib/blocks/metadata";
@@ -18,9 +18,13 @@ describe("CMS block registry", () => {
   it("covers every registered CMS component with one shared registry", () => {
     expect(Object.keys(blockRegistry).sort()).toEqual([...blockKeys].sort());
     expect(Object.keys(blockMetadata).sort()).toEqual([...blockKeys].sort());
+    for (const component of blockKeys) {
+      expect(blockRegistry[component]).toBeTypeOf("function");
+    }
     for (const definition of Object.values(blockMetadata)) {
       expect(definition.label).toBeTruthy();
       expect(definition.renderer).toBeTruthy();
+      expect(definition.renderer in rendererRegistry).toBe(true);
       expect(definition.editor).toBeTruthy();
       expect(definition.defaults).toBeTypeOf("object");
       expect(Array.isArray(definition.required)).toBe(true);

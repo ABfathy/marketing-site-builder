@@ -81,7 +81,7 @@ function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
 
 export function SiteCard({ site, organizationSlug, publicView = false, publicRootOrigin }: { site: CmsDashboardSite; organizationSlug: string; publicView?: boolean; publicRootOrigin?: string }) {
   const href = publicView ? getSitePublicUrl(site, publicRootOrigin) : `/organizations/${organizationSlug}/sites/${site.slug}`;
-  const displayTarget = publicView ? href.replace(/\/$/, "") : site.domain?.trim() || `/${site.slug}`;
+  const displayTarget = publicView ? href.replace(/\/$/, "") : `/${site.slug}`;
   const external = publicView && href.startsWith("http");
   const content = (
       <Card className="h-full overflow-hidden transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">

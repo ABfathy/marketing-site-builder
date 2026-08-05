@@ -35,6 +35,13 @@ describe("tenant subdomain proxy", () => {
     expect(production.headers.get("x-middleware-rewrite")).toBe("https://atelier.example.com/site-content/atelier/about");
   });
 
+  it("does not route a custom-domain hostname", () => {
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    const response = responseFor("https://atelier.example.net/about");
+
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
   it("treats every path on a tenant subdomain as tenant content", () => {
     const response = responseFor("http://atelier.localhost:3000/login");
     expect(response.headers.get("x-middleware-rewrite")).toBe("http://atelier.localhost:3000/site-content/atelier/login");

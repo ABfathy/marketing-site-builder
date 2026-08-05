@@ -1,3 +1,5 @@
+import "server-only";
+
 import { getHostEnvironment } from "@/lib/env";
 import type {
   AcceptInvitationInput,

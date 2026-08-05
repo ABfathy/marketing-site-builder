@@ -33,8 +33,11 @@ describe("site public page URLs", () => {
     expect(sitePublicPageUrl({ slug: "atelier", domain: null }, "/about", "en")).toBe("http://atelier.localhost/about");
   });
 
-  it("uses the custom domain origin without leaking the tenant slug", () => {
-    expect(sitePublicPageUrl({ slug: "atelier", domain: "https://atelier.example.com" }, "/about", "en")).toBe("https://atelier.example.com/about");
-    expect(sitePublicPageUrl({ slug: "atelier", domain: "https://atelier.example.com" }, "/", "ar")).toBe("https://atelier.example.com/ar");
+  it("ignores a populated custom domain and keeps the supported tenant subdomain shape", () => {
+    const site = { slug: "atelier", domain: "https://atelier.example.com" };
+
+    expect(getSitePublicUrl(site, "https://blahblah.com/")).toBe("https://atelier.blahblah.com/");
+    expect(sitePublicPageUrl(site, "/about", "en", "https://blahblah.com/")).toBe("https://atelier.blahblah.com/about");
+    expect(sitePublicPageUrl(site, "/", "ar")).toBe("http://atelier.localhost/ar");
   });
 });

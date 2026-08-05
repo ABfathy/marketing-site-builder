@@ -153,7 +153,7 @@ test("CMS image-banner width and neutral presentation stay explicit", async ({ p
   }
 });
 
-test("FAQ and newsletter blocks keep their CMS-driven interactions", async ({ page }) => {
+test("FAQ remains interactive while the newsletter stays a non-submitting demo", async ({ page }) => {
   await page.goto(tenantUrl("signal"));
   const faqQuestion = page.locator(".faq-question").first();
   await faqQuestion.click();
@@ -163,5 +163,6 @@ test("FAQ and newsletter blocks keep their CMS-driven interactions", async ({ pa
   const newsletter = page.locator(".newsletter-section");
   await newsletter.locator("input[type=email]").fill("reader@example.com");
   await newsletter.locator("button[type=submit]").click();
-  await expect(newsletter.locator("button[type=submit]")).toHaveText("You’re on the list. See you Thursday.");
+  await expect(newsletter.locator("button[type=submit]")).toHaveText("Join Signal ↗");
+  await expect(newsletter).toContainText("Demo only — no subscription is submitted.");
 });

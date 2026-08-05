@@ -15,6 +15,7 @@ const section: NewsletterSection = {
   heading: "Stay in the loop",
   description: "A short editor preview.",
   buttonLabel: "Subscribe",
+  successMessage: "Thanks for subscribing.",
 };
 
 const context = {
@@ -66,11 +67,14 @@ describe("editor preview safety", () => {
     expect(peopleMarkup).toContain("A resolved person");
   });
 
-  it("keeps the public newsletter CTA as a real form", () => {
+  it("keeps the public newsletter CTA as a non-submitting demo form", () => {
     const output = renderToStaticMarkup(createElement(NewsletterRenderer, { section, context }));
 
     expect(output).toContain("<form");
     expect(output).toContain('type="submit"');
+    expect(output).toContain("Demo only — no subscription is submitted.");
+    expect(output).not.toContain("Thanks for subscribing.");
+    expect(output).not.toContain("You’re on the list");
   });
 
   it("renders the editor newsletter CTA without a form or submit action", () => {

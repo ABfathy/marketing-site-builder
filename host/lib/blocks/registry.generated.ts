@@ -1,4 +1,4 @@
-{
+const registry = {
   "blocks.hero": {
     "label": "Hero",
     "renderer": "hero",
@@ -55,4 +55,6 @@
     "required": ["presentation", "layout", "formTreatment", "quoteTreatment", "heading"],
     "relations": [], "media": [], "links": [], "populate": { "quote": true }
   }
-}
+} as const;
+
+export default registry;

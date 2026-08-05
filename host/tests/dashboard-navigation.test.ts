@@ -19,6 +19,13 @@ describe("dashboard navigation and editor density", () => {
     expect(organizationCards).toContain('? `/organizations/${organization.slug}/sites`');
   });
 
+  it("does not present unsupported custom domains as authenticated site targets", () => {
+    const organizationCards = source("components/dashboard/organizations/dashboard-cards.tsx");
+
+    expect(organizationCards).toContain('publicView ? href.replace(/\\/$/, "") : `/${site.slug}`');
+    expect(organizationCards).not.toContain("site.domain?.trim()");
+  });
+
   it("keeps dashboard title cascades and visual motion enabled", () => {
     const header = source("components/dashboard/overview/dashboard-page-header.tsx");
     const textReveal = source("components/motion/text-reveal.tsx");

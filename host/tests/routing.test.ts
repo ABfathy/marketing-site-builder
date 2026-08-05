@@ -15,6 +15,7 @@ describe("tenant host resolution", () => {
 
   it("rejects unrelated, nested, invalid, and dashboard subdomains", () => {
     expect(resolveTenantHost("www.other.com", "example.com")).toBeNull();
+    expect(resolveTenantHost("atelier.example.net", "example.com")).toBeNull();
     expect(resolveTenantHost("preview.atelier.example.com", "example.com")).toBeNull();
     expect(resolveTenantHost("invalid_tenant.localhost:3000", "example.com")).toBeNull();
     expect(resolveTenantHost("dashboard.example.com", "example.com")).toBeNull();

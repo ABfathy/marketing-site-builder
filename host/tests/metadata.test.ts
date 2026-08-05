@@ -7,7 +7,7 @@ const data: DeliveryData = {
   site: {
     name: "Signal",
     slug: "signal",
-    domain: "signal.example.com",
+    domain: "https://future.signal.example.com",
     siteDescription: "Site fallback description",
     favicon: { url: "https://cdn.example.com/favicon.png" },
     defaultSeo: {
@@ -25,8 +25,8 @@ const data: DeliveryData = {
 };
 
 describe("site metadata", () => {
-  it("uses page SEO first and generates the tenant canonical URL", () => {
-    const metadata = buildMetadataForRequest(data, "ignored.example.com");
+  it("uses page SEO first and generates the canonical URL from the routed host", () => {
+    const metadata = buildMetadataForRequest(data, "signal.example.com");
     expect(metadata.title).toBe("Page title");
     expect(metadata.description).toBe("Page description");
     expect(metadata.alternates?.canonical).toBe("https://signal.example.com/");
@@ -45,13 +45,12 @@ describe("site metadata", () => {
   });
 
   it("rejects unsupported canonical origins", () => {
-    expect(safeOrigin("javascript:alert(1)", null)).toBeUndefined();
-    expect(safeOrigin(null, "localhost:3000")).toBe("http://localhost:3000");
+    expect(safeOrigin("javascript:alert(1)")).toBeUndefined();
+    expect(safeOrigin("localhost:3000")).toBe("http://localhost:3000");
   });
 
   it("publishes locale alternates from the public route shape", () => {
-    const localData = { ...data, site: { ...data.site, domain: null } };
-    const metadata = buildMetadataForRequest(localData, "signal.localhost:3000", "/");
+    const metadata = buildMetadataForRequest(data, "signal.localhost:3000", "/");
     expect(metadata.alternates?.canonical).toBe("http://signal.localhost:3000/");
     expect(metadata.alternates?.languages).toEqual({
       en: "http://signal.localhost:3000/",

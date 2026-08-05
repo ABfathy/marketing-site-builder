@@ -5,48 +5,36 @@ export function getSitePublicUrl(
   site: Pick<CmsDashboardSite, "domain" | "slug">,
   publicRootOrigin?: string,
 ): string {
-  const domain = site.domain?.trim();
-  if (!domain) {
-    if (publicRootOrigin) {
-      try {
-        const url = new URL(publicRootOrigin);
-        const hostname = url.hostname.toLowerCase();
-        url.hostname = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1"
-          ? `${site.slug}.localhost`
-          : `${site.slug}.${hostname}`;
-        url.pathname = "/";
-        url.search = "";
-        url.hash = "";
-        return url.toString();
-      } catch {
-        // Fall through to the canonical local development origin.
-      }
+  // `domain` remains modeled for future custom-domain infrastructure. Incoming
+  // hostname routing currently supports only slug-based tenant subdomains.
+  if (publicRootOrigin) {
+    try {
+      const url = new URL(publicRootOrigin);
+      const hostname = url.hostname.toLowerCase();
+      url.hostname = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1"
+        ? `${site.slug}.localhost`
+        : `${site.slug}.${hostname}`;
+      url.pathname = "/";
+      url.search = "";
+      url.hash = "";
+      return url.toString();
+    } catch {
+      // Fall through to the canonical local development origin.
     }
-
-    if (typeof window !== "undefined") {
-      const currentUrl = new URL(window.location.href);
-      const currentHostname = currentUrl.hostname.toLowerCase();
-      const publicHostname = currentHostname.startsWith("dashboard.")
-        ? `${site.slug}.${currentHostname.slice("dashboard.".length)}`
-        : currentHostname === "localhost" || currentHostname === "dashboard.localhost"
-          ? `${site.slug}.localhost`
-          : `${site.slug}.${currentHostname}`;
-      return `${currentUrl.protocol}//${publicHostname}${currentUrl.port ? `:${currentUrl.port}` : ""}/`;
-    }
-
-    return `http://${site.slug}.localhost/`;
   }
 
-  try {
-    const candidate = domain.includes("://")
-      ? domain
-      : `${domain.includes("localhost") ? "http" : "https"}://${domain}`;
-    return new URL(candidate).toString();
-  } catch {
-    return publicRootOrigin
-      ? getSitePublicUrl({ ...site, domain: null }, publicRootOrigin)
-      : `http://${site.slug}.localhost/`;
+  if (typeof window !== "undefined") {
+    const currentUrl = new URL(window.location.href);
+    const currentHostname = currentUrl.hostname.toLowerCase();
+    const publicHostname = currentHostname.startsWith("dashboard.")
+      ? `${site.slug}.${currentHostname.slice("dashboard.".length)}`
+      : currentHostname === "localhost" || currentHostname === "dashboard.localhost"
+        ? `${site.slug}.localhost`
+        : `${site.slug}.${currentHostname}`;
+    return `${currentUrl.protocol}//${publicHostname}${currentUrl.port ? `:${currentUrl.port}` : ""}/`;
   }
+
+  return `http://${site.slug}.localhost/`;
 }
 
 function firstForwardedValue(value: string | null): string | undefined {

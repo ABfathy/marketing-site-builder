@@ -29,7 +29,7 @@ const copy = {
     emailAddress: "Email address",
     emailPlaceholder: "your@email.com",
     subscribe: "Subscribe",
-    onList: "You’re on the list",
+    newsletterDemo: "Demo only — no subscription is submitted.",
     privacy: "No noise. Unsubscribe anytime.",
   },
   ar: {
@@ -60,7 +60,7 @@ const copy = {
     emailAddress: "البريد الإلكتروني",
     emailPlaceholder: "name@example.com",
     subscribe: "اشترك",
-    onList: "أنت الآن على القائمة",
+    newsletterDemo: "للعرض فقط — لا يتم إرسال أي اشتراك.",
     privacy: "بلا ضجيج. يمكنك إلغاء الاشتراك في أي وقت.",
   },
 } as const;

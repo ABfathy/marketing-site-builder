@@ -3,6 +3,11 @@ import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
 import { dashboardResponseHeaders } from "@/lib/dashboard/response";
 import { readDashboardUpstreamJson, requestDashboardUpstream } from "@/lib/dashboard/upstream";
+import {
+  DashboardRequestBodyTooLargeError,
+  getDashboardMaxRequestBytes,
+  readDashboardRequestBody,
+} from "@/lib/dashboard/request-body";
 import type { DashboardApiContext } from "@/lib/dashboard/types";
 import { isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
@@ -58,7 +63,21 @@ async function handle(request: Request, context: DashboardApiContext) {
   }
   const query = new URL(request.url).search;
   const endpoint = `/api/dashboard/${path.map((part) => encodeURIComponent(part)).join("/")}${query}`;
-  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer();
+  let body: ArrayBuffer | undefined;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    const maxRequestBytes = getDashboardMaxRequestBytes();
+    try {
+      body = await readDashboardRequestBody(request, maxRequestBytes);
+    } catch (error) {
+      if (error instanceof DashboardRequestBodyTooLargeError) {
+        return NextResponse.json(
+          { error: `Request payload is too large. The maximum allowed size is ${error.maxBytes} bytes.` },
+          { status: 413, headers: dashboardResponseHeaders() },
+        );
+      }
+      throw error;
+    }
+  }
   const contentType = request.headers.get("content-type");
 
   let upstream = await requestDashboardUpstream({ endpoint, accessToken: session.accessToken, method: request.method, body, contentType });

@@ -4,7 +4,6 @@ import { renderPageSection } from "../blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
-import { SiteDocumentAttributes } from "./site-document-attributes";
 import styles from "./site-page.module.css";
 
 export function SitePage({
@@ -32,7 +31,6 @@ export function SitePage({
       dir={data.locale === "ar" ? "rtl" : "ltr"}
       style={style}
     >
-      <SiteDocumentAttributes locale={data.locale} />
       <SiteNav site={data.site} locale={data.locale} preview={preview} />
       <main>
         {data.page.sections.map((section, index) => (

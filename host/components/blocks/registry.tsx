@@ -9,7 +9,7 @@ import { ImageBannerBlock } from "./image-banner";
 import { NewsletterBlock } from "./newsletter-cta";
 import { PeopleFeedBlock } from "./people-feed";
 import type { BlockRenderContext, BlockRenderProps } from "@/lib/blocks/types";
-import { blockMetadata, type BlockType } from "@/lib/blocks/metadata";
+import { blockMetadata, blockTypes, isBlockType, type BlockType } from "@/lib/blocks/metadata";
 
 const unsupportedBlockClassName = [
   "mx-auto my-6 w-[min(calc(100%_-_64px),_1152px)] rounded-[var(--site-radius)] border border-dashed border-[var(--site-primary)] px-5 py-[18px] text-xs text-[var(--site-primary)]",
@@ -18,9 +18,9 @@ const unsupportedBlockClassName = [
 ].join(" ");
 
 type BlockRenderer = ComponentType<BlockRenderProps>;
-type BlockRegistry = Record<BlockType, BlockRenderer>;
+type BlockRegistry = Partial<Record<BlockType, BlockRenderer>>;
 
-const rendererRegistry: Record<string, BlockRenderer> = {
+export const rendererRegistry = {
   hero: HeroBlock,
   articleFeed: ArticleFeedBlock,
   eventFeed: EventFeedBlock,
@@ -28,15 +28,30 @@ const rendererRegistry: Record<string, BlockRenderer> = {
   imageBanner: ImageBannerBlock,
   faq: FaqBlock,
   newsletter: NewsletterBlock,
+} satisfies Record<string, BlockRenderer>;
+
+export type RendererName = keyof typeof rendererRegistry;
+
+type RendererMetadataContract = {
+  [Type in BlockType]: (typeof blockMetadata)[Type] & { renderer: RendererName };
 };
+
+const typedBlockMetadata = blockMetadata satisfies RendererMetadataContract;
+
+function isRendererName(value: string): value is RendererName {
+  return Object.prototype.hasOwnProperty.call(rendererRegistry, value);
+}
 
 function createBlockRegistry(): BlockRegistry {
   return Object.fromEntries(
-    Object.entries(blockMetadata).map(([type, metadata]) => [type, rendererRegistry[metadata.renderer]]),
-  ) as BlockRegistry;
+    blockTypes.flatMap((type) => {
+      const rendererName = typedBlockMetadata[type].renderer;
+      return isRendererName(rendererName) ? [[type, rendererRegistry[rendererName]] as const] : [];
+    }),
+  );
 }
 
-export const blockRegistry: BlockRegistry = createBlockRegistry();
+export const blockRegistry = createBlockRegistry();
 
 function presentationFor(section: PageSection): BlockPresentation {
   return section.presentation === "technical" || section.presentation === "accented" ? section.presentation : "standard";
@@ -51,7 +66,9 @@ function unsupportedBlock(section: PageSection) {
 }
 
 export function renderPageSection(section: PageSection, context: BlockRenderContext) {
-  const renderer = blockRegistry[section.__component as BlockType];
+  const component = section.__component;
+  if (!isBlockType(component)) return unsupportedBlock(section);
+  const renderer = blockRegistry[component];
   if (!renderer) return unsupportedBlock(section);
   const Renderer = renderer;
   return <Renderer section={section} context={{ ...context, presentation: presentationFor(section) }} />;

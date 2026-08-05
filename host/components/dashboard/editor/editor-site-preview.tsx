@@ -3,7 +3,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { memo, useMemo } from "react";
 import { renderPageSection } from "@/components/blocks/registry";
-import { SiteDocumentAttributes } from "@/components/site/site-document-attributes";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import siteStyles from "@/components/site/site-page.module.css";
@@ -62,7 +61,6 @@ export const EditorSitePreview = memo(function EditorSitePreview({ data, selecte
 
   return (
     <div className={`${siteStyles.root} ${styles.root} site`} data-site={data.site.slug} data-site-preview="true" data-editor-page-title={data.page.title} data-navigation-variant={navigationVariant} lang={data.locale} dir={data.locale === "ar" ? "rtl" : "ltr"} style={style}>
-      <SiteDocumentAttributes locale={data.locale} updateDocument={false} />
       <EditorRegion region={{ kind: "site-header" }} selectedRegion={selectedRegion} onSelect={onSelect}>
         <SiteNav site={data.site} locale={data.locale} preview />
       </EditorRegion>

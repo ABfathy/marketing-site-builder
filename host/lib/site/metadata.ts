@@ -6,8 +6,8 @@ export function routePath(path?: string[]) {
   return path?.length ? `/${path.join("/")}` : "/";
 }
 
-export function safeOrigin(siteDomain: string | null | undefined, requestHost: string | null) {
-  const candidate = siteDomain?.trim() || requestHost?.trim();
+export function safeOrigin(requestHost: string | null) {
+  const candidate = requestHost?.trim();
   if (!candidate) return undefined;
   try {
     const value = candidate.includes("://") ? candidate : `${candidate.includes("localhost") ? "http" : "https"}://${candidate}`;
@@ -52,5 +52,7 @@ export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPat
 }
 
 export function buildMetadataForRequest(data: DeliveryData, requestHost: string | null, publicPath?: string) {
-  return buildSiteMetadata(data, safeOrigin(data.site.domain, requestHost), publicPath);
+  // Canonical metadata follows the hostname that proxy.ts successfully routed.
+  // `site.domain` is reserved for future custom-domain infrastructure.
+  return buildSiteMetadata(data, safeOrigin(requestHost), publicPath);
 }
