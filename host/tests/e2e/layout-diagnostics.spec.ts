@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tenantUrl } from "./site-url";
 
 const tenants = ["atelier", "meridian", "signal"] as const;
 const locales = ["en", "ar"] as const;
@@ -19,7 +20,7 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
     for (const tenant of tenants) {
       for (const locale of locales) {
         await page.context().clearCookies();
-        await page.goto(`/${tenant}${locale === "ar" ? "/ar" : ""}`, { waitUntil: "domcontentloaded" });
+        await page.goto(tenantUrl(tenant, locale === "ar" ? "/ar" : "/"), { waitUntil: "domcontentloaded" });
         await page.evaluate(() => document.fonts?.ready);
 
         const result = await page.evaluate(() => {

@@ -12,7 +12,7 @@ Organization -> Site -> Page
 
 ## Main flows
 
-Public visitors open a site by hostname or local path. The host resolves the Site and Page, fetches published render data from the CMS, and renders the page.
+Public visitors open a site by its tenant hostname. Locally this is `{siteSlug}.localhost:3000`; deployed environments use `{siteSlug}.{ROOT_DOMAIN}`. The host resolves the Site and Page, fetches published render data from the CMS, and renders the page.
 
 Editors sign in, choose an Organization and Site, edit a draft, preview it inside the dashboard, and publish it. A publish change revalidates the affected public content.
 
@@ -22,6 +22,8 @@ Editors sign in, choose an Organization and Site, edit a draft, preview it insid
 - Site themes, navigation, footer, SEO, media, and current Page blocks.
 - Invite-only dashboard access with Viewer, Editor, Admin, and Owner roles.
 - Private draft rendering, page editing, media controls, publish/unpublish, and audit events.
+- Scheduled page publication and cancellation with immutable snapshots.
+- English and Arabic localized drafts and public delivery.
 - Server-side CMS delivery and signed public-cache revalidation.
 
 The Newsletter CTA is presentation-only. It does not send email.
@@ -30,7 +32,7 @@ The Newsletter CTA is presentation-only. It does not send email.
 
 - Customer-owned custom domains.
 - Article, Event, Author, or Category detail routes.
-- Billing, scheduled publishing, localization, and a real newsletter workflow.
+- Billing and a real newsletter workflow.
 - Full Site-shell editing and new relation selectors where the dashboard does not support them yet.
 
 ## Success checks

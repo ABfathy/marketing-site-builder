@@ -40,6 +40,13 @@ describe("tenant subdomain proxy", () => {
     expect(response.headers.get("x-middleware-rewrite")).toBe("http://atelier.localhost:3000/site-content/atelier/login");
   });
 
+  it.each(["/robots.txt", "/sitemap.xml", "/sitemap-pages.xml"])("leaves platform metadata route %s for Next.js", (pathname) => {
+    const response = responseFor(`http://atelier.localhost:3000${pathname}`);
+
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-marketing-site-home")).toBeNull();
+  });
+
   it("redirects a tenant request to its preferred locale", () => {
     const response = responseFor("http://atelier.localhost:3000/about", { "accept-language": "ar" });
     expect(response.headers.get("location")).toBe("http://atelier.localhost:3000/ar/about");

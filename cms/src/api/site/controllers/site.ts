@@ -1,5 +1,5 @@
 import { factories } from '@strapi/strapi';
-import { SITE_POPULATE, sanitizeDocument, siteResponse } from '../../page/controllers/page';
+import { SITE_POPULATE, sanitizeDocument, siteResponse } from '../../../utils/page-delivery';
 
 const SITE_UID = 'api::site.site';
 const DEFAULT_LOCALE = 'en';

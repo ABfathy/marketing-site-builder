@@ -22,10 +22,20 @@ function preferredLocaleForRequest(request: NextRequest) {
     : localeFromAcceptLanguage(request.headers.get("accept-language"));
 }
 
+function isPlatformMetadataPath(pathname: string): boolean {
+  return /^\/(?:robots\.txt|sitemap(?:-[^/]+)?\.xml)$/.test(pathname);
+}
+
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(SITE_HOME_HEADER);
   requestHeaders.delete(SITE_LOCALE_HEADER);
+
+  // Metadata routes belong to Next.js, even on tenant hosts. Rewriting these
+  // requests as CMS page content would turn SEO endpoints into soft 404s.
+  if (isPlatformMetadataPath(request.nextUrl.pathname)) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   const rootDomain = getHostEnvironment().rootDomain;
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
@@ -67,5 +77,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|favicon.ico).*)"],
+  matcher: ["/((?!api|_next|favicon.ico|robots.txt|sitemap(?:-[^/]+)?\\.xml).*)"],
 };

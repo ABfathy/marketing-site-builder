@@ -6,7 +6,7 @@ import {
   pageResponse,
   sanitizeDocument,
   siteResponse,
-} from '../api/page/controllers/page';
+} from './page-delivery';
 
 export const ORGANIZATION_UID = 'api::organization.organization';
 export const SITE_UID = 'api::site.site';

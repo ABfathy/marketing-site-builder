@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { tenantUrl } from "./site-url";
 
 async function waitForVisualAssets(page: Page) {
   await page.evaluate(async () => {
@@ -40,7 +41,7 @@ for (const [design, tenant] of sites) {
   for (const [viewportName, viewport] of viewports) {
     test(`${design} ${viewportName} CMS-driven page`, async ({ page }) => {
       await page.setViewportSize(viewport);
-      await page.goto(`/${tenant}`);
+      await page.goto(tenantUrl(tenant));
       await waitForVisualAssets(page);
       await expect(page.locator(`[data-site="${tenant}"]`)).toBeVisible();
       await expect(page.locator("main > section")).toHaveCount(9);

@@ -1,16 +1,21 @@
 import { expect, test } from "@playwright/test";
-
-function tenantUrl(tenant: string, path = "/") {
-  const base = new URL(test.info().project.use.baseURL ?? "http://localhost:3000");
-  const pathname = path.startsWith("/") ? path : `/${path}`;
-  return `${base.protocol}//${tenant}.localhost${base.port ? `:${base.port}` : ""}${pathname}`;
-}
+import { tenantUrl } from "./site-url";
 
 test("renders the published Atelier tenant through the local subdomain shape", async ({ page }) => {
   await page.goto(tenantUrl("atelier"));
   await expect(page).toHaveTitle("Atelier");
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest Stories" })).toBeVisible();
+});
+
+test("serves tenant robots metadata instead of CMS page content", async ({ request }) => {
+  const base = new URL(process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000");
+  const host = `atelier.localhost${base.port ? `:${base.port}` : ""}`;
+  const response = await request.get(`${base.origin}/robots.txt`, { headers: { host } });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/plain");
+  expect(await response.text()).toContain("Disallow: /api/");
 });
 
 test("renders CMS-themed not-found states without dashboard chrome", async ({ page }) => {
