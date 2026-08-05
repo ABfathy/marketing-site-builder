@@ -4,17 +4,13 @@ import { blockMetadata, blockTypes, getBlockMetadata, isBlockType, type BlockTyp
 
 export const SECTION_TYPES = blockTypes.map((value) => ({ value, label: blockMetadata[value].label }));
 
-export const RELATION_BACKED_SECTION_TYPES = new Set<BlockType>(
-  blockTypes.filter((type) => blockMetadata[type].relations.length > 0),
-);
-
 export const ADDABLE_SECTION_TYPES = SECTION_TYPES.filter(({ value }) => blockMetadata[value].addable);
 
-export const PRESENTATION_OPTIONS = [
-  { value: "standard", label: "Standard" },
-  { value: "technical", label: "Technical" },
-  { value: "accented", label: "Accented" },
-];
+if (ADDABLE_SECTION_TYPES.length === 0) {
+  throw new Error("The block registry must define at least one addable section.");
+}
+
+export const DEFAULT_ADDABLE_SECTION_TYPE = ADDABLE_SECTION_TYPES[0].value;
 
 export function scheduledDateLabel(schedule: DashboardPageSchedule): string {
   try {
@@ -42,6 +38,10 @@ export function recordArray(value: unknown): Array<Record<string, unknown>> { re
 
 export function sectionLabel(component: string): string {
   return getBlockMetadata(component)?.label ?? "Section";
+}
+
+export function isSectionAddable(value: unknown): value is BlockType {
+  return isBlockType(value) && blockMetadata[value].addable;
 }
 
 export function createSection(component: string): EditableSection {

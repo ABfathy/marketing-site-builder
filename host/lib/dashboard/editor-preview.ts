@@ -1,7 +1,7 @@
 import type { PageSection } from "@/lib/cms/types";
+import { getBlockMetadata } from "@/lib/blocks/metadata";
 import type { EditableSection } from "./editor-validation";
-
-const RESOLVED_RELATION_FIELDS = ["articles", "events", "people", "featuredArticle", "category"] as const;
+import { getPathValue, getPathMatches, setPathValue, type RelationPathMetadata } from "./relation-path";
 
 type RecordValue = Record<string, unknown>;
 
@@ -9,15 +9,30 @@ function asRecord(value: unknown): RecordValue {
   return value && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : {};
 }
 
-function hasOwn(value: RecordValue, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(value, key);
-}
-
 function isResolvedRelation(value: unknown): boolean {
   if (Array.isArray(value)) return value.length > 0 && value.some((entry) => isResolvedRelation(entry));
   if (!value || typeof value !== "object") return false;
-  const record = asRecord(value);
-  return Boolean(record.title || record.name || record.slug || record.documentId || record.id);
+  return Object.keys(value).length > 0;
+}
+
+export function preserveResolvedRelations<T extends Record<string, unknown>>(
+  merged: T,
+  editable: unknown,
+  rendered: unknown,
+  relations: readonly RelationPathMetadata[],
+): T {
+  let next: T = { ...merged };
+
+  for (const relation of relations) {
+    for (const match of getPathMatches(editable, relation.path)) {
+      const resolved = getPathValue(rendered, match.segments);
+      if (isResolvedRelation(resolved)) {
+        next = setPathValue(next, match.segments, resolved);
+      }
+    }
+  }
+
+  return next;
 }
 
 function findRenderedSection(
@@ -69,27 +84,13 @@ export function mergePreviewSections(
 
     usedIndexes.add(match.index);
     const rendered = asRecord(match.section);
-    const merged: RecordValue = { ...rendered, ...editable };
-
-    for (const field of RESOLVED_RELATION_FIELDS) {
-      if (hasOwn(rendered, field) && isResolvedRelation(rendered[field])) {
-        merged[field] = rendered[field];
-      }
-    }
-
-    const editableSlides = Array.isArray(editable.slides) ? editable.slides : null;
-    const renderedSlides = Array.isArray(rendered.slides) ? rendered.slides : null;
-    if (editableSlides && renderedSlides) {
-      merged.slides = editableSlides.map((slide, slideIndex) => {
-        const editableSlide = asRecord(slide);
-        const renderedSlide = asRecord(renderedSlides[slideIndex]);
-        const nextSlide: RecordValue = { ...renderedSlide, ...editableSlide };
-        if (hasOwn(renderedSlide, "article") && isResolvedRelation(renderedSlide.article)) {
-          nextSlide.article = renderedSlide.article;
-        }
-        return nextSlide;
-      });
-    }
+    const metadata = getBlockMetadata(editable.__component);
+    const merged = preserveResolvedRelations(
+      { ...rendered, ...editable },
+      editable,
+      rendered,
+      metadata?.relations ?? [],
+    );
 
     return merged as PageSection;
   });

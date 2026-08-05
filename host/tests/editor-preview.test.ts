@@ -8,7 +8,7 @@ import { renderPageSection } from "@/components/blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
 import type { ArticleFeedSection, CmsArticle, CmsAuthor, NewsletterSection, PageSection, PeopleFeedSection } from "@/lib/cms/types";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
-import { mergePreviewSections } from "@/lib/dashboard/editor-preview";
+import { mergePreviewSections, preserveResolvedRelations } from "@/lib/dashboard/editor-preview";
 
 const section: NewsletterSection = {
   __component: "blocks.newsletter-cta",
@@ -65,6 +65,77 @@ describe("editor preview safety", () => {
     expect(articleMarkup).toContain("A resolved story");
     expect(peopleMarkup).toContain("block-people-feed");
     expect(peopleMarkup).toContain("A resolved person");
+  });
+
+  it("preserves synthetic wildcard relations through the same preview path utility", () => {
+    const editable = {
+      items: [
+        { author: { documentId: "author-1" }, futureLabel: "Keep me" },
+        { author: null },
+      ],
+    };
+    const rendered = {
+      items: [
+        { author: { documentId: "author-1", name: "Resolved first" } },
+        { author: { id: 2, name: "Resolved second" } },
+      ],
+    };
+
+    const merged = preserveResolvedRelations(
+      { ...rendered, ...editable },
+      editable,
+      rendered,
+      [{ path: "items.*.author", kind: "single" }],
+    );
+
+    expect(merged).toEqual({
+      items: [
+        { author: { documentId: "author-1", name: "Resolved first" }, futureLabel: "Keep me" },
+        { author: { id: 2, name: "Resolved second" } },
+      ],
+    });
+  });
+
+  it("preserves populated relations whose fields are unknown to the editor", () => {
+    const editable = {
+      items: [{ country: { documentId: "country-1" }, futureLabel: "Keep me" }],
+    };
+    const rendered = {
+      items: [{ country: { code: "EG", label: "Egypt" } }],
+    };
+
+    const merged = preserveResolvedRelations(
+      { ...rendered, ...editable },
+      editable,
+      rendered,
+      [{ path: "items.*.country", kind: "single" }],
+    );
+
+    expect(merged.items[0]).toEqual({
+      country: { code: "EG", label: "Egypt" },
+      futureLabel: "Keep me",
+    });
+  });
+
+  it("preserves Hero slide relations through generated wildcard metadata", () => {
+    const editable = [{
+      __component: "blocks.hero",
+      anchorId: "hero",
+      slides: [{ title: "Edited title", article: { documentId: "article-1" }, futureLabel: "Keep me" }],
+    }] as unknown as EditableSection[];
+    const rendered: PageSection[] = [{
+      __component: "blocks.hero",
+      anchorId: "hero",
+      slides: [{ tag: "Story", title: "Original title", description: "Description", article: { documentId: "article-1", title: "Resolved article" } }],
+    }];
+
+    const [merged] = mergePreviewSections(editable, rendered) as unknown as [{ slides: Array<{ title: string; article: CmsArticle; futureLabel: string }> }];
+
+    expect(merged.slides[0]).toEqual({
+      title: "Edited title",
+      article: { documentId: "article-1", title: "Resolved article" },
+      futureLabel: "Keep me",
+    });
   });
 
   it("keeps the public newsletter CTA as a non-submitting demo form", () => {

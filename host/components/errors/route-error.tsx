@@ -1,12 +1,17 @@
-"use client";
+'use client'
 
-import { useEffect } from "react";
-import type { RouteErrorProps } from "@/lib/errors/types";
+import { useEffect } from 'react'
+import type { RouteErrorProps } from '@/lib/errors/types'
 
-export function RouteError({ children, error, reset, unstable_retry }: RouteErrorProps & { children: (retry: () => void) => React.ReactNode }) {
+export function RouteError({
+  children,
+  error,
+  reset,
+  unstable_retry,
+}: RouteErrorProps & { children: (retry: () => void) => React.ReactNode }) {
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error(error)
+  }, [error])
 
-  return children(unstable_retry ?? reset);
+  return children(unstable_retry ?? reset)
 }

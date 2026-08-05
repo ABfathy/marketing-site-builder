@@ -1,7 +1,6 @@
 import type { EditableSection } from "./editor-validation";
-
-const RELATION_ARRAY_FIELDS = ["articles", "events", "people"] as const;
-const RELATION_SINGLE_FIELDS = ["featuredArticle", "category"] as const;
+import { getBlockMetadata } from "@/lib/blocks/metadata";
+import { mapPathValues, type RelationPathMetadata } from "./relation-path";
 
 function unwrapRelation(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
@@ -29,44 +28,41 @@ function relationReference(value: unknown, path: string): string | number | null
 }
 
 function normalizeRelationArray(value: unknown, path: string): Array<string | number> {
-  if (!Array.isArray(value)) throw new Error(`${path} must be an array of relation IDs.`);
-  return value.map((entry, index) => {
+  const unwrapped = unwrapRelation(value);
+  if (!Array.isArray(unwrapped)) throw new Error(`${path} must be an array of relation IDs.`);
+  return unwrapped.map((entry, index) => {
     const reference = relationReference(entry, `${path}[${index}]`);
     if (reference == null) throw new Error(`${path}[${index}] must contain a relation ID.`);
     return reference;
   });
 }
 
+export function normalizeRelationsForSave<T extends Record<string, unknown>>(
+  section: T,
+  relations: readonly RelationPathMetadata[],
+  sectionPath = "section",
+): T {
+  let normalized: T = { ...section };
+
+  for (const relation of relations) {
+    normalized = mapPathValues(normalized, relation.path, (value, match) => {
+      const path = `${sectionPath}.${match.path}`;
+      return relation.kind === "many"
+        ? normalizeRelationArray(value, path)
+        : relationReference(value, path);
+    });
+  }
+
+  return normalized;
+}
+
 export function normalizeSectionsForSave(sections: EditableSection[]): EditableSection[] {
   return sections.map((section, sectionIndex) => {
-    const normalized: EditableSection = { ...section };
-
-    for (const field of RELATION_ARRAY_FIELDS) {
-      if (Object.prototype.hasOwnProperty.call(section, field)) {
-        normalized[field] = normalizeRelationArray(section[field], `sections[${sectionIndex}].${field}`);
-      }
-    }
-
-    for (const field of RELATION_SINGLE_FIELDS) {
-      if (Object.prototype.hasOwnProperty.call(section, field)) {
-        normalized[field] = relationReference(section[field], `sections[${sectionIndex}].${field}`);
-      }
-    }
-
-    if (Array.isArray(section.slides)) {
-      normalized.slides = section.slides.map((slide, slideIndex) => {
-        const normalizedSlide = slide && typeof slide === "object" && !Array.isArray(slide)
-          ? { ...(slide as Record<string, unknown>) }
-          : slide;
-        if (!normalizedSlide || typeof normalizedSlide !== "object" || Array.isArray(normalizedSlide)) return normalizedSlide;
-        const slideRecord = normalizedSlide as Record<string, unknown>;
-        if (Object.prototype.hasOwnProperty.call(slideRecord, "article")) {
-          slideRecord.article = relationReference(slideRecord.article, `sections[${sectionIndex}].slides[${slideIndex}].article`);
-        }
-        return slideRecord;
-      });
-    }
-
-    return normalized;
+    const metadata = getBlockMetadata(section.__component);
+    return normalizeRelationsForSave(
+      section,
+      metadata?.relations ?? [],
+      `sections[${sectionIndex}]`,
+    ) as EditableSection;
   });
 }

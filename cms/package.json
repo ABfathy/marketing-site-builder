@@ -22,6 +22,7 @@
     "verify:m2": "node ./scripts/verify-m2-renderer.js",
     "verify:m3": "node ./scripts/verify-m3-dashboard.js",
     "verify:m4": "node ./scripts/verify-m4-scheduled-publication.js",
+    "verify:m5": "node ./scripts/verify-m5-extensibility.js",
     "prestart": "npm run sync:blocks",
     "start": "strapi start",
     "pretypecheck": "npm run sync:blocks",

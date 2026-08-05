@@ -1,34 +1,44 @@
-import type { ReactNode } from "react";
-import { headers } from "next/headers";
-import { getDeliverySite } from "@/lib/cms/client.server";
-import { CmsDeliveryError } from "@/lib/cms/errors";
-import { getHostEnvironment } from "@/lib/env";
-import { DEFAULT_LOCALE, SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";
-import { resolveTenantHost } from "@/lib/tenant/routing";
-import { SiteThemeShell } from "@/components/site/site-theme-shell";
-import type { TenantRouteParams } from "@/lib/site/types";
-import { siteFontVariables } from "@/app/fonts/site";
+import type { ReactNode } from 'react'
+import { headers } from 'next/headers'
+import { getDeliverySite } from '@/lib/cms/client.server'
+import { CmsDeliveryError } from '@/lib/cms/errors'
+import { getHostEnvironment } from '@/lib/env'
+import {
+  DEFAULT_LOCALE,
+  SITE_LOCALE_HEADER,
+  isSiteLocale,
+} from '@/lib/site/locale'
+import { resolveTenantHost } from '@/lib/tenant/routing'
+import { SiteThemeShell } from '@/components/site/site-theme-shell'
+import type { TenantRouteParams } from '@/lib/site/types'
+import { siteFontVariables } from '@/app/fonts/site'
 
 export default async function TenantLayout({
   children,
   params,
 }: {
-  children: ReactNode;
-  params: Promise<Pick<TenantRouteParams, "tenant">>;
+  children: ReactNode
+  params: Promise<Pick<TenantRouteParams, 'tenant'>>
 }) {
-  const { tenant } = await params;
-  const requestHeaders = await headers();
-  const requestedLocale = requestHeaders.get(SITE_LOCALE_HEADER);
-  const locale = isSiteLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE;
-  const requestHost = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
-  const resolvedTenant = resolveTenantHost(requestHost, getHostEnvironment().rootDomain);
+  const { tenant } = await params
+  const requestHeaders = await headers()
+  const requestedLocale = requestHeaders.get(SITE_LOCALE_HEADER)
+  const locale = isSiteLocale(requestedLocale)
+    ? requestedLocale
+    : DEFAULT_LOCALE
+  const requestHost =
+    requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? ''
+  const resolvedTenant = resolveTenantHost(
+    requestHost,
+    getHostEnvironment().rootDomain,
+  )
 
-  let site = null;
+  let site = null
   if (resolvedTenant === tenant.toLowerCase()) {
     try {
-      site = await getDeliverySite(resolvedTenant, locale);
+      site = await getDeliverySite(resolvedTenant, locale)
     } catch (error) {
-      if (!(error instanceof CmsDeliveryError)) throw error;
+      if (!(error instanceof CmsDeliveryError)) throw error
     }
   }
 
@@ -41,5 +51,5 @@ export default async function TenantLayout({
     >
       {children}
     </SiteThemeShell>
-  );
+  )
 }

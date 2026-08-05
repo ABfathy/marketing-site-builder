@@ -4,6 +4,7 @@ import {
   areEditorRevisionsCurrent,
   createEditorState,
   editorReducer,
+  shouldPublishSiteShell,
 } from "@/lib/dashboard/editor-state";
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 
@@ -140,6 +141,30 @@ describe("dashboard editor state updates", () => {
     expect(failed.error).toBe("Fix the required fields before saving.");
     expect(failed.validationIssues).toHaveLength(1);
     expect(failed.pendingAction).toBe("publish");
+  });
+
+  it("publishes the loaded site draft after a separate save", () => {
+    const initial = createInitialEditorState();
+    const site = {
+      name: "Signal",
+      slug: "signal",
+      navigation: { links: [] },
+    };
+    const changed = editorReducer(initial, {
+      type: "SITE_CHANGED",
+      update: site,
+    });
+    const saved = editorReducer(changed, {
+      type: "SAVE_SUCCEEDED",
+      pageRevisionAtStart: 0,
+      siteRevisionAtStart: 1,
+      silent: false,
+      nextPendingAction: null,
+    });
+
+    expect(saved.siteDirty).toBe(false);
+    expect(shouldPublishSiteShell(saved.site, false)).toBe(true);
+    expect(shouldPublishSiteShell(saved.site, true)).toBe(false);
   });
 
   it("loads a locale as one editor transition and clears its selection", () => {

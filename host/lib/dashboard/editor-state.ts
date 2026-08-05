@@ -34,6 +34,13 @@ export function areEditorRevisionsCurrent(
   )
 }
 
+export function shouldPublishSiteShell(
+  site: CmsSite | null,
+  publishingScheduledPage: boolean,
+): boolean {
+  return Boolean(site) && !publishingScheduledPage;
+}
+
 export type EditorPageData = {
   title: string;
   path: string;

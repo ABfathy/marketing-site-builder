@@ -3,10 +3,7 @@ import { notFound } from 'next/navigation'
 import { getDeliveryPage } from '@/lib/cms/client.server'
 import { CmsDeliveryError } from '@/lib/cms/errors'
 import { getHostEnvironment } from '@/lib/env'
-import {
-  localeFromSegments,
-  pathnameWithLocale,
-} from '@/lib/site/locale'
+import { localeFromSegments, pathnameWithLocale } from '@/lib/site/locale'
 import { buildMetadataForRequest, routePath } from '@/lib/site/metadata'
 import { resolveTenantHost } from '@/lib/tenant/routing'
 import { SitePage } from '@/components/site/site-page'
@@ -44,7 +41,11 @@ export async function generateMetadata({ params }: SiteRouteProps) {
   const context = await getSiteRequest({ tenant, path })
   let data
   try {
-    data = await getDeliveryPage(context.tenant, context.contentPath, context.locale)
+    data = await getDeliveryPage(
+      context.tenant,
+      context.contentPath,
+      context.locale,
+    )
   } catch (error) {
     if (error instanceof CmsDeliveryError) return {}
     throw error
@@ -59,7 +60,11 @@ export async function generateMetadata({ params }: SiteRouteProps) {
 export default async function TenantPage({ params }: SiteRouteProps) {
   const { tenant, path } = await params
   const context = await getSiteRequest({ tenant, path })
-  const data = await getDeliveryPage(context.tenant, context.contentPath, context.locale)
+  const data = await getDeliveryPage(
+    context.tenant,
+    context.contentPath,
+    context.locale,
+  )
   if (!data) notFound()
   return <SitePage data={data} />
 }

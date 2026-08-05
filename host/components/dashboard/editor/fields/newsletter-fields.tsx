@@ -2,7 +2,8 @@
 
 import { QuoteFields } from "./relation-fields";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
-import { PRESENTATION_OPTIONS, stringValue } from "@/lib/dashboard/editor/section-config";
+import { stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function NewsletterFields({ section, onChange }: SectionFieldsProps) {
@@ -23,26 +24,19 @@ export function NewsletterFields({ section, onChange }: SectionFieldsProps) {
           label="Layout"
           value={stringValue(section.layout) || 'full-width'}
           onChange={(value) => onChange('layout', value)}
-          options={[
-            { value: 'split', label: 'Split' },
-            { value: 'centered', label: 'Centered' },
-            { value: 'full-width', label: 'Full width' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'layout')}
         />
         <SelectField
           label="Form treatment"
           value={stringValue(section.formTreatment) || 'standard'}
           onChange={(value) => onChange('formTreatment', value)}
-          options={PRESENTATION_OPTIONS}
+          options={getBlockFieldOptions(section.__component, 'formTreatment')}
         />
         <SelectField
           label="Quote treatment"
           value={stringValue(section.quoteTreatment) || 'standard'}
           onChange={(value) => onChange('quoteTreatment', value)}
-          options={[
-            { value: 'standard', label: 'Standard' },
-            { value: 'editorial', label: 'Editorial' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'quoteTreatment')}
         />
         <TextField
           label="Email placeholder"

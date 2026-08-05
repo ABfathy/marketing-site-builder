@@ -5,6 +5,7 @@ import { MediaField } from "./media-field";
 import { EditorItem, isSelectedItem, LinkFields, RelationField } from "./relation-fields";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
 import { recordArray, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function HeroFields({
@@ -41,11 +42,7 @@ export function HeroFields({
           label="Layout"
           value={stringValue(section.variant) || 'split'}
           onChange={(value) => onChange('variant', value)}
-          options={[
-            { value: 'full-bleed', label: 'Full bleed' },
-            { value: 'split', label: 'Split' },
-            { value: 'orbit', label: 'Orbit' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'variant')}
           required
         />
       </div>
@@ -59,28 +56,19 @@ export function HeroFields({
           label="Heading treatment"
           value={stringValue(section.headingTreatment) || 'standard'}
           onChange={(value) => onChange('headingTreatment', value)}
-          options={[
-            { value: 'standard', label: 'Standard' },
-            { value: 'accented', label: 'Accented' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'headingTreatment')}
         />
         <SelectField
           label="Image treatment"
           value={stringValue(section.imageTreatment) || 'standard'}
           onChange={(value) => onChange('imageTreatment', value)}
-          options={[
-            { value: 'standard', label: 'Standard' },
-            { value: 'outlined', label: 'Outlined' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'imageTreatment')}
         />
         <SelectField
           label="Controls"
           value={stringValue(section.controlsTreatment) || 'standard'}
           onChange={(value) => onChange('controlsTreatment', value)}
-          options={[
-            { value: 'standard', label: 'Standard' },
-            { value: 'framed', label: 'Framed' },
-          ]}
+          options={getBlockFieldOptions(section.__component, 'controlsTreatment')}
         />
       </div>
       <div className="rounded-2xl border border-[var(--dashboard-border)] p-4">

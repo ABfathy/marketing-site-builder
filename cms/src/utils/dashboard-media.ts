@@ -1,4 +1,5 @@
 import BLOCK_REGISTRY from '../block-registry/registry.generated.json';
+import { getPathMatches, setPathValue } from './metadata-path';
 import { media } from './page-delivery';
 
 function blockDefinition(component: unknown) {
@@ -82,14 +83,13 @@ export function normalizePageMedia(data: Record<string, any>, assets: Map<string
     normalized.sections = normalized.sections.map((section: any, sectionIndex: number) => {
       let next = { ...section };
       for (const mediaField of blockDefinition(section?.__component)?.media ?? []) {
-        const [field, nestedField] = mediaField.path.split('.*.');
-        if (nestedField) {
-          next[field] = (Array.isArray(next[field]) ? next[field] : []).map((item: any, itemIndex: number) => ({
-            ...item,
-            [nestedField]: normalizeMediaRelation(item?.[nestedField], assets, mediaField.required, `${blockDefinition(section.__component)?.label} ${itemIndex + 1} ${nestedField}`),
-          }));
-        } else {
-          next[mediaField.path] = normalizeMediaRelation(next[mediaField.path], assets, mediaField.required, `${blockDefinition(section.__component)?.label} ${sectionIndex + 1} ${mediaField.path}`);
+        const matches = getPathMatches(section, mediaField.path, { includeMissingLeaf: mediaField.required });
+        if (!matches.length && !mediaField.path.includes('*')) {
+          normalizeMediaRelation(undefined, assets, mediaField.required, `${blockDefinition(section.__component)?.label} ${sectionIndex + 1} ${mediaField.path}`);
+        }
+        for (const match of matches) {
+          const label = `${blockDefinition(section.__component)?.label} ${sectionIndex + 1} ${match.path}`;
+          next = setPathValue(next, match.segments, normalizeMediaRelation(match.value, assets, mediaField.required, label));
         }
       }
       return next;

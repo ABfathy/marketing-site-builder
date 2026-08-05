@@ -1,4 +1,5 @@
 import BLOCK_REGISTRY from '../block-registry/registry.generated.json';
+import { getPathMatches, setPathValue } from './metadata-path';
 
 type RelationKind = 'single' | 'many';
 type RelationSpec = { uid: string; kind: RelationKind };
@@ -11,10 +12,21 @@ function blockDefinition(component: unknown) {
 }
 
 function unwrapRelation(value: any): any {
+  if (Array.isArray(value)) return value.map(unwrapRelation);
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
   if (Object.prototype.hasOwnProperty.call(value, 'data')) return unwrapRelation(value.data);
   if (value.attributes && typeof value.attributes === 'object') return { ...value.attributes, id: value.id, documentId: value.documentId };
   return value;
+}
+
+function unwrapRelationTree(value: any): any {
+  if (Array.isArray(value)) return value.map(unwrapRelationTree);
+  if (!value || typeof value !== 'object') return value;
+  if (Object.prototype.hasOwnProperty.call(value, 'data')) return unwrapRelationTree(value.data);
+  if (value.attributes && typeof value.attributes === 'object') {
+    return unwrapRelationTree({ ...value.attributes, id: value.id, documentId: value.documentId });
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, unwrapRelationTree(entry)]));
 }
 
 function editorRelationReference(value: any): Record<string, string | number> | null {
@@ -34,40 +46,18 @@ function editorRelationReference(value: any): Record<string, string | number> | 
 export function mergeEditorRelationReferences(sanitizedSections: any[], rawSections: any[]): any[] {
   if (!Array.isArray(sanitizedSections)) return [];
   return sanitizedSections.map((section: any, sectionIndex: number) => {
-    const rawSection = unwrapRelation(rawSections?.[sectionIndex]);
+    const rawSection = unwrapRelationTree(rawSections?.[sectionIndex]);
     if (!rawSection || rawSection.__component !== section?.__component) return section;
 
-    const next = { ...section };
-    const copyMany = (field: string) => {
-      if (!Object.prototype.hasOwnProperty.call(rawSection, field)) return;
-      const values = unwrapRelation(rawSection[field]);
-      next[field] = (Array.isArray(values) ? values : []).map(editorRelationReference).filter(Boolean);
-    };
-    const copySingle = (field: string) => {
-      if (!Object.prototype.hasOwnProperty.call(rawSection, field)) return;
-      next[field] = rawSection[field] == null ? null : editorRelationReference(rawSection[field]);
-    };
-
+    let next = { ...section };
     for (const relation of blockDefinition(section.__component)?.relations ?? []) {
-      const [field, nestedField] = relation.path.split('.*.');
-      if (!nestedField) {
-        if (relation.kind === 'many') copyMany(field);
-        else copySingle(field);
-        continue;
+      for (const match of getPathMatches(rawSection, relation.path)) {
+        const rawValue = match.value;
+        const nextValue = relation.kind === 'many'
+          ? (Array.isArray(unwrapRelation(rawValue)) ? unwrapRelation(rawValue) : []).map(editorRelationReference).filter(Boolean)
+          : rawValue == null ? null : editorRelationReference(rawValue);
+        next = setPathValue(next, match.segments, nextValue);
       }
-      const rawItems = unwrapRelation(rawSection[field]);
-      if (!Array.isArray(rawItems) || !Array.isArray(next[field])) continue;
-      next[field] = next[field].map((item: any, itemIndex: number) => {
-        const rawItem = unwrapRelation(rawItems[itemIndex]);
-        if (!rawItem || !Object.prototype.hasOwnProperty.call(rawItem, nestedField)) return item;
-        const rawValue = rawItem[nestedField];
-        return {
-          ...item,
-          [nestedField]: relation.kind === 'many'
-            ? (Array.isArray(unwrapRelation(rawValue)) ? unwrapRelation(rawValue) : []).map(editorRelationReference).filter(Boolean)
-            : rawValue == null ? null : editorRelationReference(rawValue),
-        };
-      });
     }
     return next;
   });
@@ -118,13 +108,8 @@ function collectRelationPlans(data: Record<string, any>): {
     const sectionPath = `sections[${sectionIndex}]`;
     for (const relation of blockDefinition(section?.__component)?.relations ?? []) {
       const spec = relation as RelationSpec & { path: string };
-      const [field, nestedField] = relation.path.split('.*.');
-      if (nestedField) {
-        (Array.isArray(section[field]) ? section[field] : []).forEach((item: any, itemIndex: number) => {
-          addRelationPlan(plans, pending, item?.[nestedField], spec, `${sectionPath}.${field}[${itemIndex}].${nestedField}`);
-        });
-      } else {
-        addRelationPlan(plans, pending, section[field], spec, `${sectionPath}.${field}`);
+      for (const match of getPathMatches(section, relation.path)) {
+        addRelationPlan(plans, pending, match.value, spec, `${sectionPath}.${match.path}`);
       }
     }
   });
@@ -193,18 +178,13 @@ export async function normalizePageRelations(data: Record<string, any>, strapi: 
   if (!Array.isArray(data.sections)) return { ...data };
 
   const sections = data.sections.map((section: any, sectionIndex: number) => {
-    const next = { ...section };
+    let next = { ...section };
     const sectionPath = `sections[${sectionIndex}]`;
     for (const relation of blockDefinition(section?.__component)?.relations ?? []) {
-      const [field, nestedField] = relation.path.split('.*.');
-      if (nestedField) {
-        next[field] = (Array.isArray(section[field]) ? section[field] : []).map((item: any, itemIndex: number) => {
-          const plan = plans.get(`${sectionPath}.${field}[${itemIndex}].${nestedField}`);
-          return plan ? { ...item, [nestedField]: item?.[nestedField] == null ? null : writeRelationPlan(plan, resolved) } : item;
-        });
-      } else {
-        const plan = plans.get(`${sectionPath}.${field}`);
-        if (plan) next[field] = section[field] == null ? null : writeRelationPlan(plan, resolved);
+      for (const match of getPathMatches(section, relation.path)) {
+        const plan = plans.get(`${sectionPath}.${match.path}`);
+        if (!plan) continue;
+        next = setPathValue(next, match.segments, match.value == null ? null : writeRelationPlan(plan, resolved));
       }
     }
     return next;

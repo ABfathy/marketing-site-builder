@@ -10,6 +10,7 @@ import type { ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { MediaField } from "./fields/media-field";
 import { SelectField, TextAreaField, TextField, ToggleField } from "./fields/field-controls";
 import { stringValue } from "@/lib/dashboard/editor/section-config";
+import { getSchemaFieldOptions } from "@/lib/dashboard/editor/options";
 import styles from "./page-editor.module.css";
 
 export function PageIdentityFields({
@@ -92,13 +93,7 @@ export function PageIdentityFields({
                     id="editor-page-type"
                     value={pageType}
                     onChange={setPageType}
-                    options={[
-                      { value: 'home', label: 'Home' },
-                      { value: 'landing', label: 'Landing' },
-                      { value: 'listing', label: 'Listing' },
-                      { value: 'about', label: 'About' },
-                      { value: 'contact', label: 'Contact' },
-                    ]}
+                    options={getSchemaFieldOptions('api::page.page', 'pageType')}
                     required
                     error={
                       validationIssues.find(

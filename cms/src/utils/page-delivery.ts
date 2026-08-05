@@ -1,4 +1,5 @@
 import BLOCK_REGISTRY from '../block-registry/registry.generated.json';
+import { getPathMatches, setPathValue } from './metadata-path';
 
 const ARTICLE_UID = 'api::article.article';
 const DEFAULT_LOCALE = 'en';
@@ -44,6 +45,18 @@ export const PAGE_POPULATE = {
 
 type AnyRecord = Record<string, any>;
 
+const PRIVATE_FIELDS = new Set(['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'locale', 'localizations']);
+
+function publicValue(value: any): any {
+  if (Array.isArray(value)) return value.map(publicValue);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => !PRIVATE_FIELDS.has(key))
+      .map(([key, entry]) => [key, publicValue(entry)]),
+  );
+}
+
 function unwrap(value: any): any {
   if (Array.isArray(value)) return value.map(unwrap);
   if (!value || typeof value !== 'object') return value;
@@ -54,8 +67,19 @@ function unwrap(value: any): any {
   return value;
 }
 
-export function media(value: any): AnyRecord | null {
+function unwrapTree(value: any): any {
+  if (Array.isArray(value)) return value.map(unwrapTree);
+  if (!value || typeof value !== 'object') return value;
+  if (Object.prototype.hasOwnProperty.call(value, 'data')) return unwrapTree(value.data);
+  if (value.attributes && typeof value.attributes === 'object') {
+    return unwrapTree({ id: value.id, documentId: value.documentId, ...value.attributes });
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, unwrapTree(entry)]));
+}
+
+export function media(value: any): any {
   const item = unwrap(value);
+  if (Array.isArray(item)) return item.map(media).filter(Boolean) as AnyRecord[];
   if (!item) return null;
 
   return {
@@ -71,15 +95,11 @@ export function media(value: any): AnyRecord | null {
   };
 }
 
-function link(value: any): AnyRecord | null {
+function link(value: any): any {
   const item = unwrap(value);
+  if (Array.isArray(item)) return item.map(link).filter(Boolean) as AnyRecord[];
   if (!item) return null;
-  return {
-    label: item.label,
-    href: item.href,
-    variant: item.variant,
-    openInNewTab: item.openInNewTab,
-  };
+  return publicValue(item);
 }
 
 function category(value: any, siteDocumentId?: string): AnyRecord | null {
@@ -150,8 +170,58 @@ function event(value: any, siteDocumentId?: string): AnyRecord | null {
   };
 }
 
-function section(value: any, siteDocumentId?: string): AnyRecord | null {
+function relationRecord(value: any, uid: string, siteDocumentId?: string): AnyRecord | null {
+  switch (uid) {
+    case ARTICLE_UID:
+      return article(value, siteDocumentId);
+    case 'api::event.event':
+      return event(value, siteDocumentId);
+    case 'api::author.author':
+      return author(value, siteDocumentId);
+    case 'api::category.category':
+      return category(value, siteDocumentId);
+    default:
+      return belongsToSite(value, siteDocumentId) ? publicValue(unwrap(value)) : null;
+  }
+}
+
+function relationValue(value: any, relation: { uid: string; kind: 'single' | 'many' }, siteDocumentId?: string): any {
   const item = unwrap(value);
+  if (relation.kind === 'many') {
+    return Array.isArray(item)
+      ? item.map((entry) => relationRecord(entry, relation.uid, siteDocumentId)).filter(Boolean)
+      : [];
+  }
+  return relationRecord(item, relation.uid, siteDocumentId);
+}
+
+function transformSectionMetadata(
+  result: AnyRecord,
+  rawItem: AnyRecord,
+  metadata: any,
+  siteDocumentId?: string,
+): AnyRecord {
+  let next = result;
+  for (const relation of metadata.relations ?? []) {
+    for (const match of getPathMatches(rawItem, relation.path)) {
+      next = setPathValue(next, match.segments, relationValue(match.value, relation, siteDocumentId));
+    }
+  }
+  for (const mediaField of metadata.media ?? []) {
+    for (const match of getPathMatches(rawItem, mediaField.path)) {
+      next = setPathValue(next, match.segments, media(match.value));
+    }
+  }
+  for (const linkPath of metadata.links ?? []) {
+    for (const match of getPathMatches(rawItem, linkPath)) {
+      next = setPathValue(next, match.segments, link(match.value));
+    }
+  }
+  return next;
+}
+
+export function section(value: any, siteDocumentId?: string): AnyRecord | null {
+  const item = unwrapTree(value);
   if (!item || typeof item.__component !== 'string') return null;
 
   const presentation = item.presentation === 'technical' || item.presentation === 'accented' ? item.presentation : 'standard';
@@ -159,6 +229,7 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
   if (!metadata) return null;
   const result: AnyRecord = {
     ...metadata.defaults,
+    ...publicValue(item),
     __component: item.__component,
     anchorId: item.anchorId,
     presentation,
@@ -167,94 +238,7 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
     description: item.description,
   };
 
-  switch (item.__component) {
-    case 'blocks.hero':
-      result.variant = item.variant || 'split';
-      result.headingTreatment = item.headingTreatment || 'standard';
-      result.headingAccentWord = item.headingAccentWord;
-      result.imageTreatment = item.imageTreatment || 'standard';
-      result.controlsTreatment = item.controlsTreatment || 'standard';
-      result.slides = (item.slides ?? []).map((slide: any) => ({
-        tag: slide.tag,
-        title: slide.title,
-        description: slide.description,
-        image: media(slide.image),
-        article: article(slide.article, siteDocumentId),
-        cta: link(slide.cta),
-        metric: slide.metric,
-        metricLabel: slide.metricLabel,
-      }));
-      result.primaryCta = link(item.primaryCta);
-      result.secondaryCta = link(item.secondaryCta);
-      break;
-    case 'blocks.article-feed':
-      result.cardTreatment = item.cardTreatment || 'standard';
-      result.metadataTreatment = item.metadataTreatment || 'standard';
-      result.featuredTreatment = item.featuredTreatment || 'standard';
-      result.source = item.source || 'manual';
-      result.layout = item.layout || 'grid';
-      result.limit = item.limit;
-      result.showAuthor = item.showAuthor;
-      result.showFeaturedAuthor = item.showFeaturedAuthor;
-      result.showCategory = item.showCategory;
-      result.showReadTime = item.showReadTime;
-      result.showFeaturedReadTime = item.showFeaturedReadTime;
-      result.showSignalScore = item.showSignalScore;
-      result.showCover = item.showCover;
-      result.showDescription = item.showDescription;
-      result.articles = (item.articles ?? []).map((entry: any) => article(entry, siteDocumentId)).filter(Boolean);
-      result.featuredArticle = article(item.featuredArticle, siteDocumentId);
-      result.category = category(item.category, siteDocumentId);
-      result.seeAllLink = link(item.seeAllLink);
-      break;
-    case 'blocks.event-feed':
-      result.rowTreatment = item.rowTreatment || 'standard';
-      result.layout = item.layout || 'tiles';
-      result.limit = item.limit;
-      result.events = (item.events ?? []).map((entry: any) => event(entry, siteDocumentId)).filter(Boolean);
-      result.seeAllLink = link(item.seeAllLink);
-      break;
-    case 'blocks.people-feed':
-      result.cardTreatment = item.cardTreatment || 'standard';
-      result.metricTreatment = item.metricTreatment || 'standard';
-      result.layout = item.layout || 'cards';
-      result.limit = item.limit;
-      result.showCoverage = item.showCoverage;
-      result.people = (item.people ?? []).map((entry: any) => author(entry, siteDocumentId)).filter(Boolean);
-      result.seeAllLink = link(item.seeAllLink);
-      break;
-    case 'blocks.image-banner':
-      result.patternTreatment = item.patternTreatment || 'none';
-      result.badgeTreatment = item.badgeTreatment || 'inline';
-      result.badgeLabel = item.badgeLabel;
-      result.variant = item.variant || 'editorial';
-      result.overlay = item.overlay || 'dark';
-      result.width = item.width || 'full-width';
-      result.image = media(item.image);
-      result.link = link(item.link);
-      break;
-    case 'blocks.faq-section':
-      result.questionTreatment = item.questionTreatment || 'standard';
-      result.indicatorTreatment = item.indicatorTreatment || 'plain';
-      result.items = (item.items ?? []).map((faq: any) => ({ question: faq.question, answer: faq.answer }));
-      break;
-    case 'blocks.newsletter-cta':
-      result.formTreatment = item.formTreatment || 'standard';
-      result.quoteTreatment = item.quoteTreatment || 'standard';
-      result.layout = item.layout || 'full-width';
-      result.emailPlaceholder = item.emailPlaceholder || 'your@email.com';
-      result.buttonLabel = item.buttonLabel || 'Subscribe';
-      result.privacyText = item.privacyText;
-      result.successMessage = item.successMessage;
-      result.quote = item.quote
-        ? { title: item.quote.title, body: item.quote.body, attribution: item.quote.attribution, role: item.quote.role }
-        : null;
-      break;
-    default:
-      return null;
-  }
-
-  return result;
+  return transformSectionMetadata(result, item, metadata, siteDocumentId);
 }
 
 export async function sanitizeDocument(strapi: any, uid: string, value: any, auth: any): Promise<any> {

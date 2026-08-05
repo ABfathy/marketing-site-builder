@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { asRecord, booleanValue, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getSchemaFieldOptions } from "@/lib/dashboard/editor/options";
 import type { EditorFieldUpdate } from "@/lib/dashboard/editor-state";
 import { SelectField, TextAreaField, TextField, ToggleField } from "./field-controls";
 import type { EditorRegionId } from "@/lib/site/editor-region";
@@ -99,11 +100,7 @@ export function LinkFields({
           onChange={(next) =>
             onChange((current) => ({ ...asRecord(current), variant: next }))
           }
-          options={[
-            { value: 'default', label: 'Default' },
-            { value: 'primary', label: 'Primary' },
-            { value: 'secondary', label: 'Secondary' },
-          ]}
+          options={getSchemaFieldOptions('shared.link', 'variant')}
         />
         <ToggleField
           label="Open in new tab"

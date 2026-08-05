@@ -4,6 +4,7 @@ import { LinkFields } from "./relation-fields";
 import { MediaField } from "./media-field";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
 import { stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function ImageBannerFields({
@@ -35,56 +36,38 @@ export function ImageBannerFields({
             required
           />
           <SelectField
-            label="Variant"
-            value={stringValue(section.variant) || 'editorial'}
-            onChange={(value) => onChange('variant', value)}
-            options={[
-              { value: 'editorial', label: 'Editorial' },
-              { value: 'report', label: 'Report' },
-              { value: 'field-guide', label: 'Field guide' },
-            ]}
-            required
-          />
+          label="Variant"
+          value={stringValue(section.variant) || 'editorial'}
+          onChange={(value) => onChange('variant', value)}
+          options={getBlockFieldOptions(section.__component, 'variant')}
+          required
+        />
           <SelectField
-            label="Width"
-            value={stringValue(section.width) || 'full-width'}
-            onChange={(value) => onChange('width', value)}
-            options={[
-              { value: 'full-width', label: 'Full width' },
-              { value: 'inset', label: 'Inset' },
-            ]}
-            required
-          />
+          label="Width"
+          value={stringValue(section.width) || 'full-width'}
+          onChange={(value) => onChange('width', value)}
+          options={getBlockFieldOptions(section.__component, 'width')}
+          required
+        />
           <SelectField
-            label="Overlay"
-            value={stringValue(section.overlay) || 'dark'}
-            onChange={(value) => onChange('overlay', value)}
-            options={[
-              { value: 'dark', label: 'Dark' },
-              { value: 'light', label: 'Light' },
-            ]}
-          />
+          label="Overlay"
+          value={stringValue(section.overlay) || 'dark'}
+          onChange={(value) => onChange('overlay', value)}
+          options={getBlockFieldOptions(section.__component, 'overlay')}
+        />
           <SelectField
-            label="Pattern"
-            value={stringValue(section.patternTreatment) || 'none'}
-            onChange={(value) => onChange('patternTreatment', value)}
-            options={[
-              { value: 'none', label: 'None' },
-              { value: 'grid', label: 'Grid' },
-              { value: 'rings', label: 'Rings' },
-            ]}
-            required
-          />
+          label="Pattern"
+          value={stringValue(section.patternTreatment) || 'none'}
+          onChange={(value) => onChange('patternTreatment', value)}
+          options={getBlockFieldOptions(section.__component, 'patternTreatment')}
+          required
+        />
           <SelectField
-            label="Badge treatment"
-            value={stringValue(section.badgeTreatment) || 'inline'}
-            onChange={(value) => onChange('badgeTreatment', value)}
-            options={[
-              { value: 'inline', label: 'Inline' },
-              { value: 'floating', label: 'Floating' },
-              { value: 'inline-floating', label: 'Inline + floating' },
-            ]}
-            required
+          label="Badge treatment"
+          value={stringValue(section.badgeTreatment) || 'inline'}
+          onChange={(value) => onChange('badgeTreatment', value)}
+          options={getBlockFieldOptions(section.__component, 'badgeTreatment')}
+          required
           />
         </div>
         <TextAreaField

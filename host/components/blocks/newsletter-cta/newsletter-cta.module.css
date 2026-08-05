@@ -89,18 +89,18 @@
   flex: 1;
   direction: ltr;
   padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, var(--site-bg) 18%, transparent);
+  border: 1px solid var(--newsletter-form-border);
   border-right: 0;
   border-radius: 999px 0 0 999px;
   outline: 0;
-  background: color-mix(in srgb, var(--site-bg) 8%, transparent);
-  color: var(--site-bg);
+  background: var(--newsletter-form-background);
+  color: var(--newsletter-form-text);
   font-size: 14px;
   text-align: start;
 }
 
 .form input::placeholder {
-  color: color-mix(in srgb, var(--site-bg) 72%, transparent);
+  color: var(--newsletter-form-placeholder);
 }
 
 .form button {
@@ -132,7 +132,7 @@
 
 .note {
   margin: 12px 0 0;
-  color: color-mix(in srgb, var(--site-bg) 76%, transparent);
+  color: var(--newsletter-form-note);
   font-size: 12px;
 }
 
@@ -230,23 +230,54 @@
   display: none;
 }
 
-.presentationTechnical .form {
+.formTreatmentStandard {
+  --newsletter-form-border: color-mix(in srgb, var(--site-bg) 18%, transparent);
+  --newsletter-form-background: color-mix(in srgb, var(--site-bg) 8%, transparent);
+  --newsletter-form-text: var(--site-bg);
+  --newsletter-form-placeholder: color-mix(in srgb, var(--site-bg) 72%, transparent);
+  --newsletter-form-note: color-mix(in srgb, var(--site-bg) 76%, transparent);
+}
+
+.formTreatmentStandard .form input {
+  border-color: var(--newsletter-form-border);
+  background: var(--newsletter-form-background);
+  color: var(--newsletter-form-text);
+}
+
+.formTreatmentStandard .form input::placeholder {
+  color: var(--newsletter-form-placeholder);
+  opacity: 1;
+}
+
+.formTreatmentStandard .note {
+  color: var(--newsletter-form-note);
+}
+
+.formTreatmentTechnical {
+  --newsletter-form-border: var(--site-border);
+  --newsletter-form-background: var(--site-surface-alt);
+  --newsletter-form-text: var(--site-text);
+  --newsletter-form-placeholder: var(--site-muted);
+  --newsletter-form-note: var(--site-muted);
+}
+
+.formTreatmentTechnical .form {
   max-width: 420px;
 }
 
-.presentationTechnical .form input {
+.formTreatmentTechnical .form input {
   border-color: var(--site-border);
   border-radius: 0;
   background: var(--site-surface-alt);
   color: var(--site-text);
 }
 
-.presentationTechnical .form input::placeholder {
+.formTreatmentTechnical .form input::placeholder {
   color: var(--site-muted);
   opacity: 1;
 }
 
-.presentationTechnical .form button {
+.formTreatmentTechnical .form button {
   border-radius: 0;
   color: var(--site-bg);
   font-weight: 700;
@@ -254,7 +285,7 @@
   text-transform: uppercase;
 }
 
-.presentationTechnical .note {
+.formTreatmentTechnical .note {
   color: var(--site-muted);
 }
 
@@ -292,7 +323,15 @@
   color: var(--site-text);
 }
 
-.presentationAccented .form {
+.formTreatmentAccented {
+  --newsletter-form-border: color-mix(in srgb, var(--site-text) 18%, transparent);
+  --newsletter-form-background: color-mix(in srgb, var(--site-text) 8%, transparent);
+  --newsletter-form-text: var(--site-text);
+  --newsletter-form-placeholder: color-mix(in srgb, var(--site-text) 72%, transparent);
+  --newsletter-form-note: color-mix(in srgb, var(--site-text) 76%, transparent);
+}
+
+.formTreatmentAccented .form {
   max-width: 480px;
   margin-inline: auto;
   padding: 5px;
@@ -300,21 +339,21 @@
   background: var(--site-text);
 }
 
-.presentationAccented .form input {
+.formTreatmentAccented .form input {
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--site-surface);
 }
 
-.presentationAccented .form button {
+.formTreatmentAccented .form button {
   border-radius: 999px;
   background: var(--site-secondary);
   color: var(--site-text);
   font-weight: 800;
 }
 
-.presentationAccented .note {
+.formTreatmentAccented .note {
   color: var(--site-text);
 }
 
@@ -422,13 +461,13 @@
     padding: 86px 24px;
   }
 
-  .presentationAccented .form {
+  .formTreatmentAccented .form {
     flex-direction: column;
     border-radius: 22px;
     padding: 8px;
   }
 
-  .presentationAccented .form input {
+  .formTreatmentAccented .form input {
     min-height: 42px;
   }
 

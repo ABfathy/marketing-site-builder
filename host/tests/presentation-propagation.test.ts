@@ -299,12 +299,84 @@ describe("CMS presentation propagation", () => {
     expect(faq).toContain("faq-question-accented");
     expect(faq).toContain("faq-indicator-filled");
     expect(newsletter).toContain("newsletter-section-centered");
-    expect(newsletter).toContain("newsletter-section-presentation-accented");
+    expect(newsletter).toContain("newsletter-section-presentation-technical");
     expect(newsletter).toContain("newsletter-form-accented");
     expect(newsletter).toContain("newsletter-quote-editorial");
     expect(newsletter).toContain("Editorial note");
     expect(newsletter).toContain("A. Writer");
     expect(newsletter).toContain("Editor");
+  });
+
+  it("keeps mixed presentations and local treatments independent", () => {
+    const hero = markup({
+      __component: "blocks.hero",
+      presentation: "technical",
+      variant: "orbit",
+      headingTreatment: "accented",
+      heading: "A hero",
+      slides: [{ tag: "Story", title: "A hero story", description: "Description" }],
+    });
+    const articleFeed = markup({
+      __component: "blocks.article-feed",
+      presentation: "technical",
+      cardTreatment: "accented",
+      layout: "grid",
+      heading: "Stories",
+      articles: [article],
+    });
+    const peopleFeed = markup({
+      __component: "blocks.people-feed",
+      presentation: "accented",
+      cardTreatment: "technical",
+      layout: "cards",
+      heading: "People",
+      people: [person],
+    });
+    const eventFeed = markup({
+      __component: "blocks.event-feed",
+      presentation: "technical",
+      rowTreatment: "accented",
+      layout: "list",
+      heading: "Events",
+      events: [event],
+    });
+    const newsletter = markup({
+      __component: "blocks.newsletter-cta",
+      presentation: "accented",
+      formTreatment: "technical",
+      layout: "centered",
+      heading: "Subscribe",
+    });
+
+    expect(hero).toContain("hero-presentation-technical");
+    expect(hero).toContain("hero-variant-orbit");
+    expect(hero).toContain("hero-heading-accented");
+    expect(articleFeed).toContain("article-feed-presentation-technical");
+    expect(articleFeed).toContain("article-card-treatment-accented");
+    expect(articleFeed).not.toContain("article-feed-presentation-accented");
+    expect(peopleFeed).toContain("people-section-accented");
+    expect(peopleFeed).toContain("people-card-treatment-technical");
+    expect(eventFeed).toContain("event-section-presentation-technical");
+    expect(eventFeed).toContain("event-row-treatment-accented");
+    expect(newsletter).toContain("newsletter-section-presentation-accented");
+    expect(newsletter).toContain("newsletter-form-treatment-technical");
+  });
+
+  it("keeps standard local treatment tokens independent from presentation tokens", () => {
+    const peopleCss = readFileSync(path.join(process.cwd(), "components", "blocks", "people-feed", "people-feed.module.css"), "utf8");
+    const newsletterCss = readFileSync(path.join(process.cwd(), "components", "blocks", "newsletter-cta", "newsletter-cta.module.css"), "utf8");
+
+    expect(peopleCss).toMatch(/\.cardTreatmentStandard\s*\{[\s\S]*?--people-card-heading: var\(--site-bg\);/);
+    expect(peopleCss).toMatch(/\.cardTreatmentTechnical\s*\{[\s\S]*?--people-card-heading: var\(--site-text\);/);
+    expect(peopleCss).not.toMatch(/\.presentationTechnical\s*\{[^}]*--people-card-/);
+    expect(peopleCss).toContain(".cardTreatmentStandard .card h3");
+    expect(peopleCss).not.toContain(".cardTreatmentTechnical .grid.cards {");
+    expect(peopleCss).not.toContain(".cardTreatmentAccented .grid.meter {");
+    expect(newsletterCss).toMatch(/\.formTreatmentStandard\s*\{[\s\S]*?--newsletter-form-text: var\(--site-bg\);/);
+    expect(newsletterCss).toMatch(/\.formTreatmentTechnical\s*\{[\s\S]*?--newsletter-form-text: var\(--site-text\);/);
+    expect(newsletterCss).not.toMatch(/\.presentationTechnical \.copy\s*\{[^}]*--newsletter-form-/);
+    expect(newsletterCss).not.toMatch(/\.presentationAccented \.copy\s*\{[^}]*--newsletter-form-/);
+    expect(newsletterCss).toContain(".formTreatmentStandard .form input");
   });
 
   it.each([

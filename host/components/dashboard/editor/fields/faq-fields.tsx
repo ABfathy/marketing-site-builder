@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EditorItem, isSelectedItem } from "./relation-fields";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
 import { recordArray, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function FaqFields({
@@ -39,19 +40,13 @@ export function FaqFields({
             label="Question treatment"
             value={stringValue(section.questionTreatment) || 'standard'}
             onChange={(value) => onChange('questionTreatment', value)}
-            options={[
-              { value: 'standard', label: 'Standard' },
-              { value: 'accented', label: 'Accented' },
-            ]}
+            options={getBlockFieldOptions(section.__component, 'questionTreatment')}
           />
           <SelectField
             label="Indicator"
             value={stringValue(section.indicatorTreatment) || 'plain'}
             onChange={(value) => onChange('indicatorTreatment', value)}
-            options={[
-              { value: 'plain', label: 'Plain' },
-              { value: 'filled', label: 'Filled' },
-            ]}
+            options={getBlockFieldOptions(section.__component, 'indicatorTreatment')}
           />
         </div>
         <div className="rounded-2xl border border-[var(--dashboard-border)] p-4">

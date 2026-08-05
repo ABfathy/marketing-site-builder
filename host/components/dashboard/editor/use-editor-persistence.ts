@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { Dispatch } from 'react'
 import { asRecord, asSections, scheduledDateLabel } from '@/lib/dashboard/editor/section-config'
-import { areEditorRevisionsCurrent } from '@/lib/dashboard/editor-state'
+import { areEditorRevisionsCurrent, shouldPublishSiteShell } from '@/lib/dashboard/editor-state'
 import type { EditorReducerAction, EditorState } from '@/lib/dashboard/editor-state'
 import { validateEditorDraft } from '@/lib/dashboard/editor-validation'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
@@ -146,7 +146,7 @@ export function useEditorPersistence({
     const pageRevisionAtStart = editorStateRef.current.pageRevision
     const siteRevisionAtStart = editorStateRef.current.siteRevision
     const publishingScheduledPage = state.schedule?.status === 'scheduled' || state.schedule?.status === 'processing'
-    const shouldPublishSite = state.siteDirty
+    const shouldPublishSite = shouldPublishSiteShell(state.site, publishingScheduledPage)
     dispatch({ type: 'PUBLISH_STARTED' })
 
     try {
@@ -160,7 +160,7 @@ export function useEditorPersistence({
         body: JSON.stringify({ locale: state.locale }),
       }), 'Unable to publish page.')
 
-      if (state.site && shouldPublishSite && !publishingScheduledPage) {
+      if (shouldPublishSite) {
         const siteEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/publish`
         await readResponse(await fetch(siteEndpoint, {
           method: 'POST',

@@ -8,7 +8,8 @@ import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { CmsImage } from "@/lib/cms/types";
 import type { EditableSection, ValidationIssue } from "@/lib/dashboard/editor-validation";
-import { PRESENTATION_OPTIONS, sectionLabel, stringValue } from "@/lib/dashboard/editor/section-config";
+import { sectionLabel, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import { SelectField, TextField } from "./field-controls";
 import { SectionFields } from "./section-fields";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
@@ -139,7 +140,7 @@ export function SectionEditor({
               label="Presentation"
               value={stringValue(section.presentation) || 'standard'}
               onChange={(value) => onChange('presentation', value)}
-              options={PRESENTATION_OPTIONS}
+              options={getBlockFieldOptions(section.__component, 'presentation')}
               required
             />
           </div>

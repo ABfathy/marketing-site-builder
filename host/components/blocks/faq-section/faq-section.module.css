@@ -114,44 +114,29 @@
   transform: translateY(0);
 }
 
-.presentationTechnical .question {
-  padding-block: 20px;
-  padding-inline-start: 18px;
-  border-inline-start: 3px solid var(--site-primary);
-  font-family: var(--site-label-font), monospace;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .01em;
-}
-
-.presentationTechnical .plus {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--site-border);
-  border-radius: var(--site-radius-sm);
-  background: var(--site-surface-alt);
-  font-family: var(--site-label-font), monospace;
-  font-size: 18px;
-}
-
 .presentationTechnical .answer {
   padding-inline-start: 21px;
 }
 
-.presentationAccented .question {
-  font-family: var(--site-heading-font), sans-serif;
+.presentationTechnical .list {
+  border-top: 2px solid var(--site-primary);
+}
+
+.presentationTechnical .intro h2 {
+  font-family: var(--site-label-font), monospace;
+  font-size: clamp(28px, 3cqw, 36px);
+  letter-spacing: .01em;
+}
+
+.presentationAccented .intro h2 {
   font-weight: 700;
   letter-spacing: -.04em;
 }
 
-.presentationAccented .plus {
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--site-primary) 12%, transparent);
-}
-
-.presentationAccented .item.isOpen .plus {
-  background: var(--site-primary);
-  color: var(--site-surface);
+:global(.faq-question-accented) .question {
+  font-family: var(--site-heading-font), sans-serif;
+  font-weight: 700;
+  letter-spacing: -.04em;
 }
 
 @container (max-width: 900px) {

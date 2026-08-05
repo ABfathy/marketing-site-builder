@@ -3,6 +3,7 @@
 import { LinkFields, RelationField } from "./relation-fields";
 import { NumberField, SelectField, TextAreaField, TextField, ToggleField } from "./field-controls";
 import { booleanValue, numberValue, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getBlockFieldOptions } from "@/lib/dashboard/editor/options";
 import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function FeedFields({
@@ -45,29 +46,19 @@ export function FeedFields({
               label="Card treatment"
               value={stringValue(section.cardTreatment) || 'standard'}
               onChange={(value) => onChange('cardTreatment', value)}
-              options={[
-                { value: 'standard', label: 'Standard' },
-                { value: 'technical', label: 'Technical' },
-                { value: 'accented', label: 'Accented' },
-              ]}
+              options={getBlockFieldOptions(component, 'cardTreatment')}
             />
             <SelectField
               label="Metadata treatment"
               value={stringValue(section.metadataTreatment) || 'standard'}
               onChange={(value) => onChange('metadataTreatment', value)}
-              options={[
-                { value: 'standard', label: 'Standard' },
-                { value: 'inline', label: 'Inline' },
-              ]}
+              options={getBlockFieldOptions(component, 'metadataTreatment')}
             />
             <SelectField
               label="Featured treatment"
               value={stringValue(section.featuredTreatment) || 'standard'}
               onChange={(value) => onChange('featuredTreatment', value)}
-              options={[
-                { value: 'standard', label: 'Standard' },
-                { value: 'stacked', label: 'Stacked' },
-              ]}
+              options={getBlockFieldOptions(component, 'featuredTreatment')}
             />
           </div>
         ) : null}
@@ -79,26 +70,7 @@ export function FeedFields({
               (isArticle ? 'grid' : isPeople ? 'cards' : 'tiles')
             }
             onChange={(value) => onChange('layout', value)}
-            options={
-              isArticle
-                ? [
-                    { value: 'grid', label: 'Grid' },
-                    { value: 'list', label: 'List' },
-                    { value: 'carousel', label: 'Carousel' },
-                    { value: 'featured-stack', label: 'Featured stack' },
-                  ]
-                : isPeople
-                  ? [
-                      { value: 'circles', label: 'Circles' },
-                      { value: 'cards', label: 'Cards' },
-                      { value: 'list', label: 'List' },
-                      { value: 'meter', label: 'Meter' },
-                    ]
-                  : [
-                      { value: 'list', label: 'List' },
-                      { value: 'tiles', label: 'Tiles' },
-                    ]
-            }
+            options={getBlockFieldOptions(component, 'layout')}
           />
           <NumberField
             label="Items to show"
@@ -110,11 +82,7 @@ export function FeedFields({
               label="Source"
               value={stringValue(section.source) || 'manual'}
               onChange={(value) => onChange('source', value)}
-              options={[
-                { value: 'manual', label: 'Manual' },
-                { value: 'latest', label: 'Latest' },
-                { value: 'category', label: 'Category' },
-              ]}
+              options={getBlockFieldOptions(component, 'source')}
             />
           ) : (
             <SelectField
@@ -127,21 +95,20 @@ export function FeedFields({
               onChange={(value) =>
                 onChange(isPeople ? 'cardTreatment' : 'rowTreatment', value)
               }
-              options={
-                isPeople
-                  ? [
-                      { value: 'standard', label: 'Standard' },
-                      { value: 'technical', label: 'Technical' },
-                      { value: 'accented', label: 'Accented' },
-                    ]
-                  : [
-                      { value: 'standard', label: 'Standard' },
-                      { value: 'accented', label: 'Accented' },
-                    ]
-              }
+              options={getBlockFieldOptions(component, isPeople ? 'cardTreatment' : 'rowTreatment')}
             />
           )}
         </div>
+        {isPeople ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              label="Metric treatment"
+              value={stringValue(section.metricTreatment) || 'standard'}
+              onChange={(value) => onChange('metricTreatment', value)}
+              options={getBlockFieldOptions(component, 'metricTreatment')}
+            />
+          </div>
+        ) : null}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {isArticle ? (
             <>

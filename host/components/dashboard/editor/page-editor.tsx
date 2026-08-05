@@ -9,7 +9,7 @@ import type { EditorRegionId } from '@/lib/site/editor-region'
 import { DesktopPreviewCanvas } from '@/components/dashboard/editor/desktop-preview-canvas'
 import styles from '@/components/dashboard/editor/page-editor.module.css'
 import type { CmsSite } from '@/lib/cms/types'
-import { RELATION_BACKED_SECTION_TYPES, asRecord, createSection, SECTION_TYPES } from '@/lib/dashboard/editor/section-config'
+import { asRecord, createSection, DEFAULT_ADDABLE_SECTION_TYPE, isSectionAddable, sectionLabel } from '@/lib/dashboard/editor/section-config'
 import { applyEditorFieldUpdate, createEditorState, editorReducer } from '@/lib/dashboard/editor-state'
 import { mergePreviewSections } from '@/lib/dashboard/editor-preview'
 import type { EditorMobileMode, PreviewViewport } from '@/lib/dashboard/editor/types'
@@ -61,7 +61,7 @@ export function PageEditor({
     selectedRegion,
   } = state
   const [newSectionType, setNewSectionType] = useState<BlockType>(
-    SECTION_TYPES[0].value,
+    DEFAULT_ADDABLE_SECTION_TYPE,
   )
   const [viewport, setViewport] = useState<PreviewViewport>('desktop')
   const [mobileMode, setMobileMode] = useState<EditorMobileMode>('preview')
@@ -248,10 +248,10 @@ export function PageEditor({
   }
 
   function addSection() {
-    if (RELATION_BACKED_SECTION_TYPES.has(newSectionType)) {
+    if (!isSectionAddable(newSectionType)) {
       dispatch({
         type: 'STATUS_ERROR',
-        message: 'Feed blocks must be created in the CMS until relation selectors are available.',
+        message: `${sectionLabel(newSectionType)} blocks cannot be added from this editor.`,
       })
       return
     }

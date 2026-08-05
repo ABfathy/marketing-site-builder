@@ -3,7 +3,8 @@
 import { Card } from "@/components/ui/card";
 import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
-import { asRecord, booleanValue, PRESENTATION_OPTIONS, stringValue } from "@/lib/dashboard/editor/section-config";
+import { asRecord, booleanValue, stringValue } from "@/lib/dashboard/editor/section-config";
+import { getSchemaFieldOptions } from "@/lib/dashboard/editor/options";
 import { MediaField } from "./media-field";
 import { SelectField, ToggleField } from "./field-controls";
 
@@ -51,11 +52,7 @@ export function SiteRegionInspector({
                 label="Header layout"
                 value={stringValue(navigation.variant) || 'standard'}
                 onChange={(value) => onChange('navigation', 'variant', value)}
-                options={[
-                  { value: 'standard', label: 'Standard' },
-                  { value: 'pill', label: 'Pill' },
-                  { value: 'compact', label: 'Compact' },
-                ]}
+                options={getSchemaFieldOptions('layout.header', 'variant')}
                 required
               />
               <SelectField
@@ -64,17 +61,14 @@ export function SiteRegionInspector({
                 onChange={(value) =>
                   onChange('navigation', 'presentation', value)
                 }
-                options={PRESENTATION_OPTIONS}
+                options={getSchemaFieldOptions('layout.header', 'presentation')}
                 required
               />
               <SelectField
                 label="Brand mark"
                 value={stringValue(navigation.brandMark) || 'plain'}
                 onChange={(value) => onChange('navigation', 'brandMark', value)}
-                options={[
-                  { value: 'plain', label: 'Plain' },
-                  { value: 'accent-dots', label: 'Accent dots' },
-                ]}
+                options={getSchemaFieldOptions('layout.header', 'brandMark')}
                 required
               />
               <SelectField
@@ -83,11 +77,7 @@ export function SiteRegionInspector({
                 onChange={(value) =>
                   onChange('navigation', 'linksAlignment', value)
                 }
-                options={[
-                  { value: 'left', label: 'Left' },
-                  { value: 'center', label: 'Center' },
-                  { value: 'right', label: 'Right' },
-                ]}
+                options={getSchemaFieldOptions('layout.header', 'linksAlignment')}
                 required
               />
             </div>
@@ -119,27 +109,21 @@ export function SiteRegionInspector({
               label="Presentation"
               value={stringValue(footer.presentation) || 'standard'}
               onChange={(value) => onChange('footer', 'presentation', value)}
-              options={PRESENTATION_OPTIONS}
+              options={getSchemaFieldOptions('layout.footer', 'presentation')}
               required
             />
             <SelectField
               label="Brand mark"
               value={stringValue(footer.brandMark) || 'plain'}
               onChange={(value) => onChange('footer', 'brandMark', value)}
-              options={[
-                { value: 'plain', label: 'Plain' },
-                { value: 'accent-dot', label: 'Accent dot' },
-              ]}
+              options={getSchemaFieldOptions('layout.footer', 'brandMark')}
               required
             />
             <SelectField
               label="Note placement"
               value={stringValue(footer.notePlacement) || 'intro'}
               onChange={(value) => onChange('footer', 'notePlacement', value)}
-              options={[
-                { value: 'intro', label: 'Intro' },
-                { value: 'bottom', label: 'Bottom' },
-              ]}
+              options={getSchemaFieldOptions('layout.footer', 'notePlacement')}
               required
             />
           </div>

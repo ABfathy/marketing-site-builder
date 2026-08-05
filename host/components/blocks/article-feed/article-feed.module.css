@@ -3,6 +3,27 @@
   --article-list-number-width: 24px;
   --article-list-cover-width: 120px;
 }
+
+/* Presentation belongs to the feed as a whole. Card treatments below own the
+   visual language of cards and list rows, so mixed CMS selections compose. */
+.presentationTechnical {
+  --section-heading-color: var(--site-text);
+}
+
+.presentationTechnical :global(.section-heading) h2 {
+  font-family: var(--site-label-font), monospace;
+  font-size: clamp(28px, 3cqw, 36px);
+  letter-spacing: .01em;
+}
+
+.presentationAccented {
+  --section-heading-color: var(--site-text);
+}
+
+.presentationAccented :global(.section-heading) h2 {
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
 .root :global(.article-grid) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -189,7 +210,7 @@
   position: relative;
 }
 
-.presentationTechnical :global(.article-card) {
+.cardTreatmentTechnical :global(.article-card) {
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -198,12 +219,12 @@
   background: var(--site-surface-alt);
 }
 
-.presentationTechnical {
+.cardTreatmentTechnical {
   --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
   --article-list-number-width: clamp(96px, 10cqw, 120px);
 }
 
-.presentationTechnical :global(.article-image-wrap) {
+.cardTreatmentTechnical :global(.article-image-wrap) {
   height: 200px;
   aspect-ratio: auto;
   margin: 0;
@@ -211,36 +232,36 @@
   border-radius: 0;
 }
 
-.presentationTechnical :global(.article-card-body) {
+.cardTreatmentTechnical :global(.article-card-body) {
   padding: 20px 20px 24px;
 }
 
-.presentationTechnical :global(.article-card h3) {
+.cardTreatmentTechnical :global(.article-card h3) {
   color: var(--site-text);
   font-size: 17px;
 }
 
-.presentationTechnical :global(.article-card:hover) {
+.cardTreatmentTechnical :global(.article-card:hover) {
   border-top-color: var(--site-primary);
   background: var(--site-surface);
 }
 
-.presentationTechnical :global(.article-list-row) {
+.cardTreatmentTechnical :global(.article-list-row) {
   grid-template-columns: var(--article-list-number-width) minmax(0, 1fr) 90px var(--article-list-cover-width);
   align-items: center;
   gap: 24px;
   padding: 24px 0;
 }
 
-.presentationTechnical :global(.article-list-category-inline .article-list-row) {
+.cardTreatmentTechnical :global(.article-list-category-inline .article-list-row) {
   grid-template-columns: var(--article-list-number-width) minmax(0, 1fr) auto;
 }
 
-.presentationTechnical :global(.article-list-category-inline.article-list-has-cover .article-list-row) {
+.cardTreatmentTechnical :global(.article-list-category-inline.article-list-has-cover .article-list-row) {
   grid-template-columns: var(--article-list-number-width) minmax(0, 1fr) auto var(--article-list-cover-width);
 }
 
-.presentationTechnical :global(.article-list-number) {
+.cardTreatmentTechnical :global(.article-list-number) {
   align-self: flex-start;
   display: block;
   min-width: 0;
@@ -256,7 +277,7 @@
   direction: ltr;
 }
 
-.presentationTechnical :global(.article-list-title-wrap .article-list-category) {
+.cardTreatmentTechnical :global(.article-list-title-wrap .article-list-category) {
   display: block;
   padding: 0;
   background: transparent;
@@ -269,14 +290,14 @@
   text-transform: uppercase;
 }
 
-.presentationTechnical :global(.article-list-title) {
+.cardTreatmentTechnical :global(.article-list-title) {
   display: block;
   margin-top: 6px;
   font-size: 18px;
   font-weight: 600;
 }
 
-.presentationTechnical :global(.article-list-excerpt) {
+.cardTreatmentTechnical :global(.article-list-excerpt) {
   display: block;
   margin-top: 6px;
   color: var(--site-muted);
@@ -284,16 +305,16 @@
   line-height: 1.6;
 }
 
-.presentationTechnical :global(.article-list-meta) {
+.cardTreatmentTechnical :global(.article-list-meta) {
   font-family: var(--site-label-font), monospace;
   font-size: 10px;
 }
 
-.presentationTechnical :global(.article-list-date) {
+.cardTreatmentTechnical :global(.article-list-date) {
   text-align: end;
 }
 
-.presentationAccented :global(.article-card) {
+.cardTreatmentAccented :global(.article-card) {
   overflow: hidden;
   padding: 10px 10px 20px;
   border: 1px solid var(--site-border);
@@ -302,30 +323,30 @@
   box-shadow: 0 6px 0 color-mix(in srgb, var(--site-text) 5%, transparent);
 }
 
-.presentationAccented {
+.cardTreatmentAccented {
   --image-outline: color-mix(in srgb, var(--site-surface) 10%, transparent);
 }
 
-.presentationAccented :global(.article-image-wrap) {
+.cardTreatmentAccented :global(.article-image-wrap) {
   overflow: hidden;
   margin: 0 0 18px;
   border-radius: 20px;
   aspect-ratio: 1.14;
 }
 
-.presentationAccented :global(.article-card-body) {
+.cardTreatmentAccented :global(.article-card-body) {
   padding: 0 10px;
 }
 
-.presentationAccented :global(.article-card h3) {
+.cardTreatmentAccented :global(.article-card h3) {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1.07;
 }
 
-.presentationAccented :global(.article-meta span),
-.presentationAccented :global(.article-list-category) {
+.cardTreatmentAccented :global(.article-meta span),
+.cardTreatmentAccented :global(.article-list-category) {
   padding: 6px 9px;
   border-radius: 999px;
   background: var(--site-secondary);
@@ -335,28 +356,28 @@
   letter-spacing: .04em;
 }
 
-.presentationAccented :global(.article-meta span + span)::before {
+.cardTreatmentAccented :global(.article-meta span + span)::before {
   display: none;
 }
 
-.presentationAccented :global(.article-list-row) {
+.cardTreatmentAccented :global(.article-list-row) {
   padding-block: 19px;
   border-color: var(--site-border);
 }
 
-.presentationAccented :global(.article-list-row):hover {
+.cardTreatmentAccented :global(.article-list-row):hover {
   padding-inline: 12px;
   background: var(--site-surface);
   border-radius: 16px;
 }
 
-.presentationAccented :global(.featured-stack) {
+.cardTreatmentAccented :global(.featured-stack) {
   border: 1px solid var(--site-text);
   border-radius: 31px;
   background: var(--site-text);
 }
 
-.presentationAccented :global(.stack-list) {
+.cardTreatmentAccented :global(.stack-list) {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -364,7 +385,7 @@
   background: var(--site-text);
 }
 
-.presentationAccented :global(.article-card-compact) {
+.cardTreatmentAccented :global(.article-card-compact) {
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -374,11 +395,11 @@
   box-shadow: none;
 }
 
-.presentationAccented :global(.featured-article) {
+.cardTreatmentAccented :global(.featured-article) {
   min-height: 580px;
 }
 
-.presentationAccented :global(.compact-article) {
+.cardTreatmentAccented :global(.compact-article) {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -389,22 +410,22 @@
   color: var(--site-surface);
 }
 
-.presentationAccented :global(.compact-article:hover) {
+.cardTreatmentAccented :global(.compact-article:hover) {
   background: color-mix(in srgb, var(--site-surface) 9%, transparent);
 }
 
-.presentationAccented :global(.compact-article-image) {
+.cardTreatmentAccented :global(.compact-article-image) {
   width: 75px;
   height: 75px;
   overflow: hidden;
   border-radius: 50%;
 }
 
-.presentationAccented :global(.compact-article > div:last-child) {
+.cardTreatmentAccented :global(.compact-article > div:last-child) {
   min-width: 0;
 }
 
-.presentationAccented :global(.compact-article .article-meta) {
+.cardTreatmentAccented :global(.compact-article .article-meta) {
   margin-bottom: 0;
   color: var(--site-secondary);
   font-family: var(--site-label-font), monospace;
@@ -412,7 +433,7 @@
   letter-spacing: .04em;
 }
 
-.presentationAccented :global(.compact-article .article-meta span) {
+.cardTreatmentAccented :global(.compact-article .article-meta span) {
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -422,7 +443,7 @@
   letter-spacing: inherit;
 }
 
-.presentationAccented :global(.compact-article h3) {
+.cardTreatmentAccented :global(.compact-article h3) {
   margin: 6px 0 8px;
   color: var(--site-surface);
   font-family: var(--site-heading-font), sans-serif;
@@ -432,7 +453,7 @@
   line-height: 1.12;
 }
 
-.presentationAccented :global(.compact-article .article-list-date) {
+.cardTreatmentAccented :global(.compact-article .article-list-date) {
   display: block;
   margin: 0;
   color: color-mix(in srgb, var(--site-surface) 76%, transparent);
@@ -445,20 +466,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .presentationAccented :global(.featured-stack) {
+  .cardTreatmentAccented :global(.featured-stack) {
     grid-template-columns: 1fr;
   }
 
-  .presentationAccented :global(.featured-article) {
+  .cardTreatmentAccented :global(.featured-article) {
     min-height: 520px;
   }
 
-  .presentationAccented :global(.stack-list) {
+  .cardTreatmentAccented :global(.stack-list) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .presentationAccented :global(.compact-article) {
+  .cardTreatmentAccented :global(.compact-article) {
     min-height: 120px;
   }
 }
@@ -496,53 +517,53 @@
     display: block;
   }
 
-  .presentationTechnical :global(.article-list-row) {
+  .cardTreatmentTechnical :global(.article-list-row) {
     grid-template-columns: var(--article-list-number-width) minmax(0, 1fr);
     gap: 14px;
     padding: 20px 0;
   }
 
-  .presentationTechnical {
+  .cardTreatmentTechnical {
     --article-list-number-width: 48px;
   }
 
-  .presentationTechnical :global(.article-list-category-inline .article-list-row),
-  .presentationTechnical :global(.article-list-category-inline.article-list-has-cover .article-list-row) {
+  .cardTreatmentTechnical :global(.article-list-category-inline .article-list-row),
+  .cardTreatmentTechnical :global(.article-list-category-inline.article-list-has-cover .article-list-row) {
     grid-template-columns: var(--article-list-number-width) minmax(0, 1fr);
   }
 
-  .presentationTechnical :global(.article-list-number) {
+  .cardTreatmentTechnical :global(.article-list-number) {
     font-size: clamp(2.25rem, 12cqw, 2.5rem);
   }
 
-  .presentationTechnical :global(.article-list-date),
-  .presentationTechnical :global(.article-list-thumb) {
+  .cardTreatmentTechnical :global(.article-list-date),
+  .cardTreatmentTechnical :global(.article-list-thumb) {
     display: none;
   }
 
-  .presentationAccented :global(.article-list-row) {
+  .cardTreatmentAccented :global(.article-list-row) {
     grid-template-columns: 32px minmax(0, 1fr) 38px;
     gap: 10px;
   }
 
-  .presentationAccented :global(.article-list-category) {
+  .cardTreatmentAccented :global(.article-list-category) {
     display: none;
   }
 
-  .presentationAccented :global(.article-list-date) {
+  .cardTreatmentAccented :global(.article-list-date) {
     display: block;
     text-align: end;
   }
 
-  .presentationAccented :global(.stack-list) {
+  .cardTreatmentAccented :global(.stack-list) {
     display: flex;
   }
 
-  .presentationAccented :global(.featured-article) {
+  .cardTreatmentAccented :global(.featured-article) {
     min-height: 470px;
   }
 
-  .presentationAccented :global(.compact-article) {
+  .cardTreatmentAccented :global(.compact-article) {
     min-height: 96px;
   }
 }

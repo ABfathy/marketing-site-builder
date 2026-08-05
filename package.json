@@ -17,6 +17,7 @@
     "test:e2e": "npm --prefix host run test:e2e --",
     "seed": "npm --prefix cms run seed:marketing",
     "seed:dashboard": "npm --prefix cms run seed:dashboard",
+    "verify:m5": "npm --prefix cms run verify:m5",
     "setup": "npm --prefix cms install && npm --prefix host install"
   },
   "devDependencies": {
