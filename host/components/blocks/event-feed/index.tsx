@@ -23,24 +23,24 @@ function eventAction(event: CmsEvent, locale: "en" | "ar" = "en") {
   return labels.register;
 }
 
-function registrationHref(value?: string | null, siteRootPath = "", locale: "en" | "ar" = "en") {
+function registrationHref(value?: string | null, locale: "en" | "ar" = "en") {
   if (!value) return null;
   const href = value.trim();
-  if (href.startsWith("/")) return localizedSitePath(href, siteRootPath, locale);
+  if (href.startsWith("/")) return localizedSitePath(href, locale);
   if (href.startsWith("#") || /^https?:\/\//i.test(href)) return href;
   return null;
 }
 
-function EventAction({ event, locale, siteRootPath }: { event: CmsEvent; locale: "en" | "ar"; siteRootPath?: string }) {
+function EventAction({ event, locale }: { event: CmsEvent; locale: "en" | "ar" }) {
   const label = eventAction(event, locale);
-  const href = (event.registrationStatus ?? "open") === "open" ? registrationHref(event.registrationUrl, siteRootPath, locale) : null;
+  const href = (event.registrationStatus ?? "open") === "open" ? registrationHref(event.registrationUrl, locale) : null;
   if (!href) return <span>{label}</span>;
   return href.startsWith("/") || href.startsWith("#") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>;
 }
 
 export function EventFeedRenderer({ section, context }: { section: EventFeedSection; context: BlockRenderProps["context"] }) {
   const presentation = section.rowTreatment === "accented" ? "accented" : context.presentation;
-  const designContext = { presentation, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const designContext = { presentation, theme: context.theme, locale: context.locale };
   const labels = getSiteCopy(context.locale);
   const sourceEvents = (section.events ?? []).filter((event) => Boolean(event?.title));
   const events = sourceEvents.slice(0, section.limit ?? sourceEvents.length);
@@ -63,7 +63,7 @@ export function EventFeedRenderer({ section, context }: { section: EventFeedSect
                 <div className={`${styles.detailsCopy} event-details-copy`}><p className={`${styles.type} event-type`}>{event.eventType ?? labels.event}</p><h3>{event.title}</h3><p>{event.location ?? event.description}</p></div>
               </div>
               <div className={`${styles.time} event-time`}>{event.timeLabel ?? labels.detailsSoon}</div>
-              <span className={`${styles.register} event-register event-status-${event.registrationStatus ?? "open"}`}><EventAction event={event} locale={context.locale ?? "en"} siteRootPath={context.siteRootPath} /></span>
+              <span className={`${styles.register} event-register event-status-${event.registrationStatus ?? "open"}`}><EventAction event={event} locale={context.locale ?? "en"} /></span>
             </article>
           );
         })}

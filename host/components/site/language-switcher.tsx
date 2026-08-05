@@ -5,7 +5,7 @@ import { LOCALE_PREFERENCE_COOKIE, isSiteLocale, pathnameWithLocale, type SiteLo
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import styles from "./site-nav.module.css";
 
-export function LanguageSwitcher({ locale, siteSlug }: { locale: SiteLocale; siteSlug: string }) {
+export function LanguageSwitcher({ locale }: { locale: SiteLocale }) {
   function changeLocale(event: ChangeEvent<HTMLSelectElement>) {
     const value = event.target.value;
     if (!isSiteLocale(value)) return;
@@ -13,7 +13,7 @@ export function LanguageSwitcher({ locale, siteSlug }: { locale: SiteLocale; sit
     document.cookie = `${LOCALE_PREFERENCE_COOKIE}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
 
     const nextUrl = new URL(window.location.href);
-    nextUrl.pathname = pathnameWithLocale(window.location.pathname, siteSlug, nextLocale);
+    nextUrl.pathname = pathnameWithLocale(window.location.pathname, nextLocale);
     window.location.assign(nextUrl.toString());
   }
 

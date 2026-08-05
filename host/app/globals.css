@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -52,7 +51,7 @@ html {
 body {
   margin: 0;
   background: var(--dashboard-chrome-bg);
-  font-family: var(--font-dm-sans), Arial, Helvetica, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   overflow-x: hidden;
 }
 
@@ -107,81 +106,6 @@ button {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.dashboard-theme,
-body[data-dashboard-theme] {
-  color-scheme: dark;
-  --dashboard-bg: #141719;
-  --dashboard-surface: #1b1f21;
-  --dashboard-surface-soft: #22282a;
-  --dashboard-surface-hover: #252c2e;
-  --dashboard-fg: #f0eee8;
-  --dashboard-muted-strong: #c6cbc8;
-  --dashboard-muted: #929b99;
-  --dashboard-border: rgba(240, 238, 232, 0.1);
-  --dashboard-border-strong: rgba(240, 238, 232, 0.18);
-  --dashboard-accent: #9bb5c6;
-  --dashboard-accent-strong: #b7cedb;
-  --dashboard-action: #9bb5c6;
-  --dashboard-action-hover: #b7cedb;
-  --dashboard-action-ink: #101619;
-  --dashboard-accent-soft: rgba(155, 181, 198, 0.13);
-  --dashboard-ring: rgba(155, 181, 198, 0.62);
-  --dashboard-success: #83b78d;
-  --dashboard-danger: #db867e;
-  --dashboard-danger-soft: rgba(219, 134, 126, 0.14);
-  --dashboard-skeleton: rgba(240, 238, 232, 0.09);
-  --dashboard-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.1);
-  --dashboard-shadow-lg: 0 32px 70px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.16);
-  -webkit-font-smoothing: antialiased;
-  --background: var(--dashboard-bg);
-  --foreground: var(--dashboard-fg);
-  --card: var(--dashboard-surface);
-  --card-foreground: var(--dashboard-fg);
-  --popover: var(--dashboard-surface);
-  --popover-foreground: var(--dashboard-fg);
-  --primary: var(--dashboard-action);
-  --primary-foreground: var(--dashboard-action-ink);
-  --secondary: var(--dashboard-surface-soft);
-  --secondary-foreground: var(--dashboard-fg);
-  --muted: var(--dashboard-surface-soft);
-  --muted-foreground: var(--dashboard-muted);
-  --accent: var(--dashboard-accent-soft);
-  --accent-foreground: var(--dashboard-fg);
-  --destructive: var(--dashboard-danger);
-  --border: var(--dashboard-border);
-  --input: var(--dashboard-border-strong);
-  --ring: var(--dashboard-ring);
-}
-
-.dashboard-theme[data-dashboard-theme="light"],
-body[data-dashboard-theme="light"],
-html[data-dashboard-theme="light"] .dashboard-theme,
-html[data-dashboard-theme="light"] .dashboard-theme[data-dashboard-standalone="true"] {
-  color-scheme: light;
-  --dashboard-bg: #f2efe6;
-  --dashboard-surface: #f7f2e8;
-  --dashboard-surface-soft: #e7eee6;
-  --dashboard-surface-hover: #f1f2eb;
-  --dashboard-fg: #15221e;
-  --dashboard-muted-strong: #52655e;
-  --dashboard-muted: #75877f;
-  --dashboard-border: rgba(21, 34, 30, 0.11);
-  --dashboard-border-strong: rgba(21, 34, 30, 0.2);
-  --dashboard-accent: #356b58;
-  --dashboard-accent-strong: #285844;
-  --dashboard-action: #6c9682;
-  --dashboard-action-hover: #65907b;
-  --dashboard-action-ink: #15221e;
-  --dashboard-accent-soft: rgba(53, 107, 88, 0.1);
-  --dashboard-ring: rgba(53, 107, 88, 0.5);
-  --dashboard-success: #3f805e;
-  --dashboard-danger: #b75f57;
-  --dashboard-danger-soft: rgba(183, 95, 87, 0.12);
-  --dashboard-skeleton: rgba(36, 91, 64, 0.13);
-  --dashboard-shadow: 0 12px 30px rgba(33, 60, 49, 0.08), 0 0 0 1px rgba(33, 60, 49, 0.05);
-  --dashboard-shadow-lg: 0 32px 70px rgba(33, 60, 49, 0.14), 0 0 0 1px rgba(33, 60, 49, 0.08);
 }
 
 html[data-dashboard-vt="rect"]::view-transition-old(root) {

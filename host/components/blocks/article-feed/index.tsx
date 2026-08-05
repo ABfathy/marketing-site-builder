@@ -7,7 +7,7 @@ import styles from "./article-feed.module.css";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {
   const presentation = section.cardTreatment === "technical" || section.cardTreatment === "accented" ? section.cardTreatment : context.presentation;
-  const designContext = { presentation, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const designContext = { presentation, theme: context.theme, locale: context.locale };
   const sourceArticles = (section.articles ?? []).filter((article) => Boolean(article?.title));
   const articles = sourceArticles.slice(0, section.limit ?? sourceArticles.length);
   const featured = section.featuredArticle;
@@ -28,7 +28,7 @@ export function ArticleFeedRenderer({ section, context }: { section: ArticleFeed
       {layout === "list" ? (
         <div className={`article-list ${showCover ? "article-list-has-cover" : ""} ${categoryInline ? "article-list-category-inline" : ""}`}>
           {articles.map((article, index) => (
-            <Link className="article-list-row" href={articleHref(article, context.siteRootPath, context.locale)} key={article.documentId ?? article.slug ?? article.title}>
+            <Link className="article-list-row" href={articleHref(article, context.locale)} key={article.documentId ?? article.slug ?? article.title}>
               <span className="article-list-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="article-list-title-wrap">
                 {categoryInline ? <span className="article-list-category">{contentLabel(article, context.locale)}</span> : null}

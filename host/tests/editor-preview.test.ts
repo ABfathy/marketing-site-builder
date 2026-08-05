@@ -58,8 +58,8 @@ describe("editor preview safety", () => {
     expect(mergedPeople.heading).toBe("Edited people");
     expect(mergedPeople.people).toEqual([person]);
 
-    const articleMarkup = renderToStaticMarkup(renderPageSection(merged, { ...context, blockIndex: 0, siteRootPath: "/signal" }));
-    const peopleMarkup = renderToStaticMarkup(renderPageSection(mergedPeople, { ...context, blockIndex: 1, siteRootPath: "/signal" }));
+    const articleMarkup = renderToStaticMarkup(renderPageSection(merged, { ...context, blockIndex: 0 }));
+    const peopleMarkup = renderToStaticMarkup(renderPageSection(mergedPeople, { ...context, blockIndex: 1 }));
     expect(articleMarkup).toContain("block-article-feed");
     expect(articleMarkup).toContain("A resolved story");
     expect(peopleMarkup).toContain("block-people-feed");

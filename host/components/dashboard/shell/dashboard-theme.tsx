@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import type { DashboardThemeMode } from "@/lib/dashboard/types";
+import { DASHBOARD_THEME_STORAGE_KEY, isDashboardThemeMode } from "@/lib/dashboard/theme";
 
-export const THEME_STORAGE_KEY = "marketing-sites-dashboard-theme";
+export const THEME_STORAGE_KEY = DASHBOARD_THEME_STORAGE_KEY;
 export const DASHBOARD_THEME_EVENT = "dashboard-theme-change";
+const DashboardThemeInitialContext = createContext<DashboardThemeMode>("dark");
 
-function isDashboardThemeMode(value: string | null | undefined): value is DashboardThemeMode {
-  return value === "light" || value === "dark";
+export function DashboardThemeProvider({ initialTheme, children }: { initialTheme: DashboardThemeMode; children: ReactNode }) {
+  return <DashboardThemeInitialContext.Provider value={initialTheme}>{children}</DashboardThemeInitialContext.Provider>;
 }
 
 function readStoredTheme(): DashboardThemeMode | null {
@@ -19,27 +22,33 @@ function readStoredTheme(): DashboardThemeMode | null {
   }
 }
 
-function getDashboardTheme(): DashboardThemeMode {
+function getDashboardTheme(fallbackTheme: DashboardThemeMode): DashboardThemeMode {
   return (
     readStoredTheme() ??
     (isDashboardThemeMode(document.documentElement.dataset.dashboardTheme)
       ? document.documentElement.dataset.dashboardTheme
-      : "dark")
+      : fallbackTheme)
   );
-}
-
-function getServerDashboardTheme(): DashboardThemeMode {
-  return "dark";
 }
 
 export function applyDashboardTheme(theme: DashboardThemeMode) {
   document.documentElement.dataset.dashboardTheme = theme;
   document.body.dataset.dashboardTheme = theme;
+  try {
+    document.cookie = `${DASHBOARD_THEME_STORAGE_KEY}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  } catch {
+    // Theme application still succeeds when cookies are unavailable.
+  }
 }
 
-function clearDashboardTheme() {
-  delete document.documentElement.dataset.dashboardTheme;
-  delete document.body.dataset.dashboardTheme;
+export function setDashboardTheme(theme: DashboardThemeMode) {
+  applyDashboardTheme(theme);
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // The active document still updates when storage is unavailable.
+  }
+  window.dispatchEvent(new Event(DASHBOARD_THEME_EVENT));
 }
 
 function subscribeToDashboardTheme(onStoreChange: () => void) {
@@ -56,17 +65,18 @@ function subscribeToDashboardTheme(onStoreChange: () => void) {
 }
 
 export function useDashboardTheme() {
+  const initialTheme = useContext(DashboardThemeInitialContext);
+  const getClientDashboardTheme = useCallback(() => getDashboardTheme(initialTheme), [initialTheme]);
+  const getServerDashboardTheme = useCallback(() => initialTheme, [initialTheme]);
   const theme = useSyncExternalStore(
     subscribeToDashboardTheme,
-    getDashboardTheme,
+    getClientDashboardTheme,
     getServerDashboardTheme,
   );
 
   useEffect(() => {
     applyDashboardTheme(theme);
   }, [theme]);
-
-  useEffect(() => clearDashboardTheme, []);
 
   return theme;
 }

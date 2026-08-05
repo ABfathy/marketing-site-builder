@@ -23,7 +23,7 @@ function firstText(...values: Array<string | null | undefined>) {
   return values.find((value) => typeof value === "string" && value.trim())?.trim();
 }
 
-export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPath?: string, siteSlug = data.site.slug): Metadata {
+export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPath?: string): Metadata {
   const pageSeo = data.page.seo;
   const siteSeo = data.site.defaultSeo;
   const title = firstText(pageSeo?.metaTitle, siteSeo?.metaTitle, data.page.title, data.site.name) ?? data.site.name;
@@ -32,7 +32,7 @@ export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPat
   const canonicalPath = publicPath || data.page.path;
   const canonical = origin ? new URL(canonicalPath, origin).toString() : undefined;
   const languages = origin && publicPath
-    ? Object.fromEntries(((["en", "ar"] as const).map((locale: SiteLocale) => [locale, new URL(pathnameWithLocale(publicPath, siteSlug, locale), origin).toString()])))
+    ? Object.fromEntries(((["en", "ar"] as const).map((locale: SiteLocale) => [locale, new URL(pathnameWithLocale(publicPath, locale), origin).toString()])))
     : undefined;
 
   return {
@@ -51,6 +51,6 @@ export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPat
   };
 }
 
-export function buildMetadataForRequest(data: DeliveryData, requestHost: string | null, publicPath?: string, siteSlug = data.site.slug) {
-  return buildSiteMetadata(data, safeOrigin(data.site.domain, requestHost), publicPath, siteSlug);
+export function buildMetadataForRequest(data: DeliveryData, requestHost: string | null, publicPath?: string) {
+  return buildSiteMetadata(data, safeOrigin(data.site.domain, requestHost), publicPath);
 }

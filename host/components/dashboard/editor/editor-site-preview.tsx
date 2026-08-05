@@ -14,7 +14,6 @@ import styles from "./editor-site-preview.module.css";
 
 type EditorSitePreviewProps = {
   data: DeliveryData;
-  siteRootPath?: string;
   selectedRegion: EditorRegionId | null;
   onSelect: (region: EditorRegionId) => void;
 };
@@ -56,7 +55,7 @@ function EditorRegion({
   );
 }
 
-export const EditorSitePreview = memo(function EditorSitePreview({ data, siteRootPath = "", selectedRegion, onSelect }: EditorSitePreviewProps) {
+export const EditorSitePreview = memo(function EditorSitePreview({ data, selectedRegion, onSelect }: EditorSitePreviewProps) {
   const theme = resolveTheme(data.site.brandTheme);
   const navigationVariant = data.site.navigation?.variant ?? "standard";
   const style = useMemo(() => ({ ...theme.cssVars, "--site-nav-offset": "0px", "--site-nav-offset-mobile": "0px" }) as CSSProperties, [theme.cssVars]);
@@ -65,19 +64,19 @@ export const EditorSitePreview = memo(function EditorSitePreview({ data, siteRoo
     <div className={`${siteStyles.root} ${styles.root} site`} data-site={data.site.slug} data-site-preview="true" data-editor-page-title={data.page.title} data-navigation-variant={navigationVariant} lang={data.locale} dir={data.locale === "ar" ? "rtl" : "ltr"} style={style}>
       <SiteDocumentAttributes locale={data.locale} updateDocument={false} />
       <EditorRegion region={{ kind: "site-header" }} selectedRegion={selectedRegion} onSelect={onSelect}>
-        <SiteNav site={data.site} locale={data.locale} siteRootPath={siteRootPath} preview />
+        <SiteNav site={data.site} locale={data.locale} preview />
       </EditorRegion>
       <div className={styles.pageContent}>
         {data.page.sections.map((section, index) => (
           <EditorRegion key={`${section.__component}-${section.anchorId ?? "section"}-${index}`} region={{ kind: "page-section", sectionIndex: index }} selectedRegion={selectedRegion} onSelect={onSelect}>
             <div data-editor-section-index={index}>
-              {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale, siteRootPath, editor: true })}
+              {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale, editor: true })}
             </div>
           </EditorRegion>
         ))}
       </div>
       <EditorRegion region={{ kind: "site-footer" }} selectedRegion={selectedRegion} onSelect={onSelect}>
-        <SiteFooter site={data.site} locale={data.locale} siteRootPath={siteRootPath} />
+        <SiteFooter site={data.site} locale={data.locale} />
       </EditorRegion>
     </div>
   );

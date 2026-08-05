@@ -9,6 +9,8 @@ import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { SiteLocale } from "@/lib/site/locale";
 import type { EditorAction, EditorMobileMode } from "@/lib/dashboard/editor/types";
 import styles from "./page-editor.module.css";
+import { DashboardThemeToggle } from "@/components/dashboard/shell/dashboard-theme-toggle";
+import { setDashboardTheme, useDashboardTheme } from "@/components/dashboard/shell/dashboard-theme";
 
 export function EditorToolbar({
   organizationSlug,
@@ -61,6 +63,8 @@ export function EditorToolbar({
   onOpenSchedule: () => void;
   onCancelSchedule: () => void;
 }) {
+  const theme = useDashboardTheme();
+
   return (
       <header className={styles.toolbar}>
         <div className={styles.toolbarMain}>
@@ -90,6 +94,7 @@ export function EditorToolbar({
           </div>
         </div>
         <div className={styles.toolbarActions}>
+          <DashboardThemeToggle theme={theme} onThemeChange={setDashboardTheme} />
           <Button
             type="button"
             variant="ghost"

@@ -11,16 +11,9 @@ import {
   pathnameWithLocale,
 } from "@/lib/site/locale";
 import {
-  getTenantHomeRedirectPath,
-  resolveLegacyPathTenantRequest,
-  resolveTenantRequest,
+  resolveTenantHost,
   SITE_HOME_HEADER,
 } from "@/lib/tenant/routing";
-
-function isLocalHostname(hostname: string) {
-  const normalized = hostname.toLowerCase();
-  return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "::1" || normalized === "[::1]";
-}
 
 function preferredLocaleForRequest(request: NextRequest) {
   const cookieLocale = request.cookies.get(LOCALE_PREFERENCE_COOKIE)?.value;
@@ -29,52 +22,27 @@ function preferredLocaleForRequest(request: NextRequest) {
     : localeFromAcceptLanguage(request.headers.get("accept-language"));
 }
 
-function redirectToCanonicalTenantHost(
-  request: NextRequest,
-  tenant: string,
-  pathname: string,
-  rootDomain?: string,
-) {
-  const destination = request.nextUrl.clone();
-
-  if (isLocalHostname(destination.hostname)) {
-    destination.hostname = `${tenant}.localhost`;
-  } else if (rootDomain) {
-    destination.hostname = `${tenant}.${rootDomain}`;
-    destination.port = "";
-    destination.protocol = "https:";
-  } else {
-    return null;
-  }
-
-  destination.pathname = pathname;
-  return NextResponse.redirect(destination);
-}
-
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(SITE_HOME_HEADER);
+  requestHeaders.delete(SITE_LOCALE_HEADER);
 
   const rootDomain = getHostEnvironment().rootDomain;
-  const host = request.headers.get("host") ?? "";
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const tenant = resolveTenantHost(host, rootDomain);
+  if (!tenant) {
+    if (request.nextUrl.pathname === "/site-content" || request.nextUrl.pathname.startsWith("/site-content/")) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/__dashboard-not-found";
+      return NextResponse.rewrite(destination, { request: { headers: requestHeaders } });
+    }
 
-  const resolved = resolveTenantRequest(host, request.nextUrl.pathname, rootDomain);
-  const legacyResolved = resolved?.source === "path" ? resolved : resolveLegacyPathTenantRequest(host, request.nextUrl.pathname, rootDomain);
-
-  if (legacyResolved?.source === "path") {
-    const requestedLocale = localeFromPathname(legacyResolved.path);
-    const preferredLocale = requestedLocale.explicit ? requestedLocale.locale : preferredLocaleForRequest(request);
-    const contentPath = requestedLocale.explicit ? requestedLocale.path : legacyResolved.path;
-    const canonicalPath = pathnameWithLocale(contentPath, "", preferredLocale);
-    const redirect = redirectToCanonicalTenantHost(request, legacyResolved.tenant, canonicalPath, rootDomain);
-    if (redirect) return redirect;
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  if (!resolved) return NextResponse.next({ request: { headers: requestHeaders } });
-
-  const requestedLocale = localeFromPathname(resolved.path);
+  const requestedLocale = localeFromPathname(request.nextUrl.pathname);
   if (requestedLocale.explicit) {
-    const canonicalPath = pathnameWithLocale(request.nextUrl.pathname, resolved.tenant, requestedLocale.locale);
+    const canonicalPath = pathnameWithLocale(request.nextUrl.pathname, requestedLocale.locale);
     if (canonicalPath !== request.nextUrl.pathname) {
       const destination = request.nextUrl.clone();
       destination.pathname = canonicalPath;
@@ -85,21 +53,16 @@ export function proxy(request: NextRequest) {
   const preferredLocale = preferredLocaleForRequest(request);
   if (!requestedLocale.explicit && preferredLocale !== DEFAULT_LOCALE) {
     const destination = request.nextUrl.clone();
-    destination.pathname = pathnameWithLocale(request.nextUrl.pathname, resolved.tenant, preferredLocale);
+    destination.pathname = pathnameWithLocale(request.nextUrl.pathname, preferredLocale);
     return NextResponse.redirect(destination);
   }
 
   requestHeaders.set(SITE_LOCALE_HEADER, requestedLocale.explicit ? requestedLocale.locale : preferredLocale);
 
-  const siteHomePath =
-    getTenantHomeRedirectPath(request.nextUrl.pathname, resolved) ??
-    (requestedLocale.locale === "ar" ? "/ar" : "/");
-  requestHeaders.set(SITE_HOME_HEADER, siteHomePath);
-
-  if (resolved.source === "path") return NextResponse.next({ request: { headers: requestHeaders } });
+  requestHeaders.set(SITE_HOME_HEADER, requestedLocale.locale === "ar" ? "/ar" : "/");
 
   const destination = request.nextUrl.clone();
-  destination.pathname = `/${resolved.tenant}${resolved.path === "/" ? "" : resolved.path}`;
+  destination.pathname = `/site-content/${tenant}${request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname}`;
   return NextResponse.rewrite(destination, { request: { headers: requestHeaders } });
 }
 

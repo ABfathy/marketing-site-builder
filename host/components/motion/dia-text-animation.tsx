@@ -52,6 +52,7 @@ type DiaTextAnimationProps = {
   once?: boolean
   inViewMargin?: UseInViewOptions['margin']
   className?: string
+  animate?: boolean
 }
 
 /** Dia-inspired chromatic reveal with a fixed width and a paused word cycle. */
@@ -68,6 +69,7 @@ export function ChromaticTextReveal({
   once = true,
   inViewMargin,
   className,
+  animate = true,
 }: DiaTextAnimationProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const timerRef = useRef<number | null>(null)
@@ -114,6 +116,10 @@ export function ChromaticTextReveal({
   ])
 
   useEffect(() => clearTimer, [clearTimer])
+
+  if (!animate) {
+    return <span className={className}>{`${prefix}${words[0] ?? ''}`}</span>
+  }
 
   return (
     <span className={`relative inline-grid align-baseline leading-[1.2]${className ? ` ${className}` : ''}`}>

@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
+import { Component, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const Warp = dynamic(() => import("@paper-design/shaders-react").then((module) => module.Warp), {
@@ -9,30 +11,89 @@ const Warp = dynamic(() => import("@paper-design/shaders-react").then((module) =
   loading: () => null,
 });
 
-export function DashboardShaderBackground({ className, theme = "dark" }: { className?: string; theme?: "dark" | "light" }) {
+class ShaderErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+export function DashboardShaderBackground({ className, theme = "dark", enabled = true }: { className?: string; theme?: "dark" | "light"; enabled?: boolean }) {
   const reducedMotion = useReducedMotion();
+  const [shaderReady, setShaderReady] = useState(false);
+  const liveShaderRef = useRef<HTMLDivElement>(null);
   const isLight = theme === "light";
   const colors = isLight
     ? ["#e6e1d4", "#b6cfba", "#4f8b62", "#1e5539"]
     : ["#0b0f12", "#152129", "#52758a", "#9bb5c6"];
+  const shaderCanRun = enabled && !reducedMotion;
+
+  useEffect(() => {
+    if (!shaderCanRun) return;
+
+    const liveShader = liveShaderRef.current;
+    if (!liveShader) return;
+
+    const observer = new MutationObserver(() => {
+      if (!liveShader.querySelector("[data-paper-shader]")) return;
+      setShaderReady(true);
+      observer.disconnect();
+    });
+
+    observer.observe(liveShader, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ["data-paper-shader"],
+    });
+    const checkExistingShader = window.requestAnimationFrame(() => {
+      if (!liveShader.querySelector("[data-paper-shader]")) return;
+      setShaderReady(true);
+      observer.disconnect();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(checkExistingShader);
+      observer.disconnect();
+    };
+  }, [shaderCanRun]);
 
   return (
-    <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden="true">
-      {reducedMotion ? null : (
-        <Warp
-          data-dashboard-shader="warp"
-          className={cn("absolute inset-0 h-full w-full", isLight ? "opacity-50" : "opacity-35")}
-          colors={colors}
-          proportion={0.45}
-          softness={1}
-          distortion={0.25}
-          swirl={0.8}
-          swirlIterations={10}
-          shape="checks"
-          shapeScale={0.1}
-          speed={0.55}
-          minPixelRatio={1}
-        />
+    <div
+      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      data-dashboard-shader-ready={shaderCanRun && shaderReady ? "true" : undefined}
+      aria-hidden="true"
+    >
+      {enabled ? (
+        <>
+          <div className="dashboard-shader-fallback dashboard-shader-fallback-dark" />
+          <div className="dashboard-shader-fallback dashboard-shader-fallback-light" />
+        </>
+      ) : null}
+      {!shaderCanRun ? null : (
+        <div ref={liveShaderRef} className="dashboard-shader-live absolute inset-0 h-full w-full">
+          <ShaderErrorBoundary>
+            <Warp
+              data-dashboard-shader="warp"
+              className="absolute inset-0 h-full w-full"
+              colors={colors}
+              proportion={0.45}
+              softness={1}
+              distortion={0.25}
+              swirl={0.8}
+              swirlIterations={10}
+              shape="checks"
+              shapeScale={0.1}
+              speed={0.55}
+              minPixelRatio={1}
+            />
+          </ShaderErrorBoundary>
+        </div>
       )}
       <div className={cn(
         "absolute inset-0",

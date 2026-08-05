@@ -8,17 +8,15 @@ describe("site locale routing", () => {
     expect(localeFromSegments()).toEqual({ locale: "en", path: "/", explicit: false });
   });
 
-  it("preserves the tenant path shape while switching locale", () => {
-    expect(pathnameWithLocale("/signal", "signal", "ar")).toBe("/signal/ar");
-    expect(pathnameWithLocale("/signal/ar/about", "signal", "en")).toBe("/signal/about");
-    expect(pathnameWithLocale("/about", "signal", "ar")).toBe("/ar/about");
-    expect(pathnameWithLocale("/signal/AR/about", "signal", "en")).toBe("/signal/about");
+  it("switches locale within a tenant subdomain path", () => {
+    expect(pathnameWithLocale("/about", "ar")).toBe("/ar/about");
+    expect(pathnameWithLocale("/ar/about", "en")).toBe("/about");
+    expect(pathnameWithLocale("/AR/about", "en")).toBe("/about");
   });
 
-  it("keeps internal links inside a path-based tenant and locale", () => {
-    expect(localizedSitePath("/articles/slow-city", "/signal", "ar")).toBe("/signal/ar/articles/slow-city");
-    expect(localizedSitePath("/about?from=nav#team", "/signal", "en")).toBe("/signal/about?from=nav#team");
-    expect(localizedSitePath("/articles/slow-city", "", "ar")).toBe("/ar/articles/slow-city");
+  it("localizes root-relative tenant links", () => {
+    expect(localizedSitePath("/articles/slow-city", "ar")).toBe("/ar/articles/slow-city");
+    expect(localizedSitePath("/about?from=nav#team", "en")).toBe("/about?from=nav#team");
   });
 
   it("chooses the highest-priority supported browser locale", () => {

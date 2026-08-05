@@ -6,7 +6,6 @@ const MEMBERSHIP_UID = 'api::membership.membership';
 const SITE_UID = 'api::site.site';
 const PAGE_UID = 'api::page.page';
 const ORGANIZATION_SLUG = process.env.DASHBOARD_ORGANIZATION_SLUG || 'marketing-concepts';
-const DRAFT_MARKER = process.env.DASHBOARD_DRAFT_MARKER || '[DRAFT FIXTURE]';
 
 const password = process.env.DASHBOARD_SEED_PASSWORD;
 const users = [
@@ -69,7 +68,7 @@ async function ensureDraftFixture(strapi, organization) {
   if (!draft || !published) throw new Error('The Atelier homepage must have both draft and published versions. Run the marketing seed first.');
 
   const publishedTitle = `${site.name} Homepage`;
-  const draftTitle = `${publishedTitle} ${DRAFT_MARKER}`;
+  const draftTitle = publishedTitle;
   let publishedWasCorrected = false;
   if (published.title !== publishedTitle) {
     publishedWasCorrected = true;
@@ -89,7 +88,7 @@ async function ensureDraftFixture(strapi, organization) {
       data: { title: draftTitle },
     });
   }
-  console.log(`Draft fixture: ${draftTitle} / published: ${publishedTitle}`);
+  console.log(`Editor page title: ${draftTitle} / published: ${publishedTitle}`);
 }
 
 async function main() {

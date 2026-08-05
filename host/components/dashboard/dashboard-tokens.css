@@ -1,0 +1,141 @@
+.dashboard-theme,
+body[data-dashboard-theme] {
+  color-scheme: dark;
+  --dashboard-bg: #141719;
+  --dashboard-surface: #1b1f21;
+  --dashboard-surface-soft: #22282a;
+  --dashboard-surface-hover: #252c2e;
+  --dashboard-fg: #f0eee8;
+  --dashboard-muted-strong: #c6cbc8;
+  --dashboard-muted: #929b99;
+  --dashboard-border: rgba(240, 238, 232, 0.1);
+  --dashboard-border-strong: rgba(240, 238, 232, 0.18);
+  --dashboard-accent: #9bb5c6;
+  --dashboard-accent-strong: #b7cedb;
+  --dashboard-action: #9bb5c6;
+  --dashboard-action-hover: #b7cedb;
+  --dashboard-action-ink: #101619;
+  --dashboard-accent-soft: rgba(155, 181, 198, 0.13);
+  --dashboard-ring: rgba(155, 181, 198, 0.62);
+  --dashboard-avatar-outline: rgba(255, 255, 255, 0.1);
+  --dashboard-success: #83b78d;
+  --dashboard-danger: #db867e;
+  --dashboard-danger-soft: rgba(219, 134, 126, 0.14);
+  --dashboard-skeleton: rgba(240, 238, 232, 0.09);
+  --dashboard-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  --dashboard-shadow-lg: 0 32px 70px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.16);
+  --background: var(--dashboard-bg);
+  --foreground: var(--dashboard-fg);
+  --card: var(--dashboard-surface);
+  --card-foreground: var(--dashboard-fg);
+  --popover: var(--dashboard-surface);
+  --popover-foreground: var(--dashboard-fg);
+  --primary: var(--dashboard-action);
+  --primary-foreground: var(--dashboard-action-ink);
+  --secondary: var(--dashboard-surface-soft);
+  --secondary-foreground: var(--dashboard-fg);
+  --muted: var(--dashboard-surface-soft);
+  --muted-foreground: var(--dashboard-muted);
+  --accent: var(--dashboard-accent-soft);
+  --accent-foreground: var(--dashboard-fg);
+  --destructive: var(--dashboard-danger);
+  --border: var(--dashboard-border);
+  --input: var(--dashboard-border-strong);
+  --ring: var(--dashboard-ring);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dashboard-shader-fallback,
+.dashboard-shader-live {
+  transition: opacity 650ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dashboard-shader-fallback {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.dashboard-shader-fallback-dark {
+  background-image: url("/dashboard-warp-dark.webp");
+  opacity: 0.35;
+}
+
+.dashboard-shader-fallback-light {
+  background-image: url("/dashboard-warp-light.webp");
+  opacity: 0;
+}
+
+.dashboard-shader-static-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(82, 117, 138, 0.16), transparent 52%),
+    linear-gradient(to bottom, rgba(20, 23, 25, 0.18), rgba(20, 23, 25, 0.68));
+}
+
+html[data-dashboard-theme="light"] .dashboard-shader-static-overlay {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 252, 244, 0.34), transparent 56%),
+    linear-gradient(to bottom, rgba(242, 239, 230, 0.06), rgba(242, 239, 230, 0.64));
+}
+
+.dashboard-shader-live {
+  opacity: 0;
+}
+
+html[data-dashboard-theme="light"] .dashboard-shader-fallback-dark {
+  opacity: 0;
+}
+
+html[data-dashboard-theme="light"] .dashboard-shader-fallback-light {
+  opacity: 0.5;
+}
+
+[data-dashboard-shader-ready="true"] .dashboard-shader-fallback {
+  opacity: 0;
+}
+
+[data-dashboard-shader-ready="true"] .dashboard-shader-live {
+  opacity: 0.35;
+}
+
+html[data-dashboard-theme="light"] [data-dashboard-shader-ready="true"] .dashboard-shader-live {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shader-fallback,
+  .dashboard-shader-live {
+    transition: none;
+  }
+}
+
+.dashboard-theme[data-dashboard-theme="light"],
+body[data-dashboard-theme="light"],
+html[data-dashboard-theme="light"] .dashboard-theme {
+  color-scheme: light;
+  --dashboard-bg: #f2efe6;
+  --dashboard-surface: #f7f2e8;
+  --dashboard-surface-soft: #e7eee6;
+  --dashboard-surface-hover: #f1f2eb;
+  --dashboard-fg: #15221e;
+  --dashboard-muted-strong: #52655e;
+  --dashboard-muted: #75877f;
+  --dashboard-border: rgba(21, 34, 30, 0.11);
+  --dashboard-border-strong: rgba(21, 34, 30, 0.2);
+  --dashboard-accent: #356b58;
+  --dashboard-accent-strong: #285844;
+  --dashboard-action: #6c9682;
+  --dashboard-action-hover: #65907b;
+  --dashboard-action-ink: #15221e;
+  --dashboard-accent-soft: rgba(53, 107, 88, 0.1);
+  --dashboard-ring: rgba(53, 107, 88, 0.5);
+  --dashboard-avatar-outline: rgba(0, 0, 0, 0.1);
+  --dashboard-success: #3f805e;
+  --dashboard-danger: #b75f57;
+  --dashboard-danger-soft: rgba(183, 95, 87, 0.12);
+  --dashboard-skeleton: rgba(36, 91, 64, 0.13);
+  --dashboard-shadow: 0 12px 30px rgba(33, 60, 49, 0.08), 0 0 0 1px rgba(33, 60, 49, 0.05);
+  --dashboard-shadow-lg: 0 32px 70px rgba(33, 60, 49, 0.14), 0 0 0 1px rgba(33, 60, 49, 0.08);
+}

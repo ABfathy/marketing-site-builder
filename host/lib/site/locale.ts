@@ -45,31 +45,21 @@ export function localeFromPathname(pathname: string): { locale: SiteLocale; path
   return localeFromSegments(segments);
 }
 
-export function pathnameWithLocale(pathname: string, siteSlug: string, locale: SiteLocale): string {
+export function pathnameWithLocale(pathname: string, locale: SiteLocale): string {
   const normalized = pathname || "/";
   const pathSegments = normalized.split("/").filter(Boolean);
-  const isPathTenant = pathSegments[0]?.toLowerCase() === siteSlug.toLowerCase();
-  const contentSegments = isPathTenant ? pathSegments.slice(1) : pathSegments;
-  const withoutLocale = isSiteLocale(contentSegments[0]?.toLowerCase()) ? contentSegments.slice(1) : contentSegments;
+  const withoutLocale = isSiteLocale(pathSegments[0]?.toLowerCase()) ? pathSegments.slice(1) : pathSegments;
   const localeSegments = locale === DEFAULT_LOCALE ? [] : [locale];
-  const nextSegments = isPathTenant
-    ? [siteSlug, ...localeSegments, ...withoutLocale]
-    : [...localeSegments, ...withoutLocale];
+  const nextSegments = [...localeSegments, ...withoutLocale];
   return nextSegments.length ? `/${nextSegments.join("/")}` : "/";
 }
 
-export function localizedSitePath(pathname: string, siteRootPath = "", locale: SiteLocale = DEFAULT_LOCALE): string {
+export function localizedSitePath(pathname: string, locale: SiteLocale = DEFAULT_LOCALE): string {
   const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
   const match = normalizedPath.match(/^([^?#]*)([?#].*)?$/);
   const pathPart = match?.[1] || "/";
   const suffix = match?.[2] ?? "";
-  if (!siteRootPath) {
-    return `${pathnameWithLocale(pathPart, "", locale)}${suffix}`;
-  }
-
-  const root = siteRootPath === "/" ? "" : siteRootPath.replace(/\/$/, "");
-  const path = pathPart === "/" ? "" : pathPart;
-  return `${root}${locale === DEFAULT_LOCALE ? "" : `/${locale}`}${path}${suffix}` || "/";
+  return `${pathnameWithLocale(pathPart, locale)}${suffix}`;
 }
 
 export function localeLabel(locale: SiteLocale): string {

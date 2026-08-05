@@ -255,18 +255,6 @@
   color: var(--site-text);
 }
 
-.presentationAccented.variantPill {
-  top: 12px;
-  left: 50%;
-  width: min(calc(100% - 32px), 1180px);
-  min-height: 68px;
-  border: 1px solid color-mix(in srgb, var(--site-text) 12%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--site-bg) 88%, transparent);
-  box-shadow: 0 10px 35px color-mix(in srgb, var(--site-text) 10%, transparent);
-  transform: translateX(-50%);
-}
-
 .variantPill {
   top: 12px;
   left: 50%;
@@ -297,11 +285,6 @@
   border-radius: var(--site-button-radius, 999px);
   background: var(--site-primary);
   color: var(--site-surface);
-}
-
-.presentationAccented.variantPill .inner {
-  min-height: 68px;
-  padding: 10px 12px 10px 22px;
 }
 
 .presentationAccented .brand {
@@ -346,15 +329,6 @@
 }
 
 @container (max-width: 900px) {
-  .presentationAccented.variantPill .inner {
-    display: flex;
-  }
-
-  .presentationAccented.variantPill {
-    width: calc(100% - 32px);
-    min-height: 58px;
-  }
-
   .variantPill {
     width: calc(100% - 32px);
     min-height: 58px;
@@ -414,57 +388,6 @@
     display: flex;
   }
 
-  .presentationAccented.variantPill .inner {
-    min-height: 58px;
-    padding: 9px 12px 9px 17px;
-  }
-
-  :global([dir="rtl"]) .presentationAccented.variantPill .inner {
-    padding: 9px 17px 9px 12px;
-  }
-
-  .presentationAccented.variantPill .menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    left: 0;
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0;
-    padding: 20px;
-    border: 1px solid color-mix(in srgb, var(--site-text) 12%, transparent);
-    border-radius: 25px;
-    background: color-mix(in srgb, var(--site-bg) 97%, transparent);
-    box-shadow: 0 15px 35px color-mix(in srgb, var(--site-text) 10%, transparent);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-8px) scale(.985);
-    transform-origin: top center;
-    visibility: hidden;
-    transition: opacity .2s cubic-bezier(.2, 0, 0, 1), transform .24s cubic-bezier(.2, 0, 0, 1), visibility .2s linear;
-  }
-
-  .presentationAccented.variantPill .menu.isOpen {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-    visibility: visible;
-  }
-
-  .presentationAccented.variantPill .menuLinks,
-  .presentationAccented.variantPill .menuActions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .presentationAccented.variantPill .menuLinks {
-    justify-content: flex-start;
-  }
-
-  .presentationAccented.variantPill .menuActions { margin-top: 20px; }
-
   .presentationAccented .navLink,
   .presentationAccented .secondary {
     color: var(--site-muted);
@@ -481,7 +404,6 @@
     color: var(--site-surface);
   }
 
-  .presentationAccented.variantPill .toggle { display: flex; }
 }
 
 @container (max-width: 640px) {
@@ -571,12 +493,6 @@
     display: flex;
   }
 
-  .presentationAccented.variantPill {
-    top: 12px;
-    width: calc(100% - 32px);
-    min-height: 58px;
-  }
-
   .variantPill {
     top: 12px;
     width: calc(100% - 32px);
@@ -590,11 +506,6 @@
 
   :global([dir="rtl"]) .variantPill .inner {
     padding: 9px 17px 9px 12px;
-  }
-
-  .presentationAccented.variantPill .inner {
-    min-height: 58px;
-    padding: 9px 12px 9px 17px;
   }
 
   .presentationAccented.variantPill .menu {

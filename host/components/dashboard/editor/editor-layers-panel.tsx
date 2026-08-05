@@ -7,6 +7,7 @@ import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
 import { ADDABLE_SECTION_TYPES, sectionLabel } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
+import type { BlockType } from "@/lib/blocks/metadata";
 
 export function EditorLayersPanel({
   leftOpen,
@@ -25,11 +26,11 @@ export function EditorLayersPanel({
   sections: EditableSection[];
   selectedRegion: EditorRegionId | null;
   selectedIndex: number | null;
-  newSectionType: string;
+  newSectionType: BlockType;
   onClose: () => void;
   onOpenPageSettings: () => void;
   onSelectSection: (index: number) => void;
-  onNewSectionTypeChange: (value: string) => void;
+  onNewSectionTypeChange: (value: BlockType) => void;
   onAddSection: () => void;
   onSelectRegion: (region: EditorRegionId) => void;
 }) {
@@ -105,7 +106,7 @@ export function EditorLayersPanel({
               </div>
             ) : null}
             <div className={styles.addBlock}>
-              <Select value={newSectionType} onValueChange={onNewSectionTypeChange}>
+              <Select value={newSectionType} onValueChange={(value) => onNewSectionTypeChange(value as BlockType)}>
                 <SelectTrigger
                   aria-label="Block type"
                   className="h-9 min-w-0 flex-1 border-0 bg-transparent shadow-none"

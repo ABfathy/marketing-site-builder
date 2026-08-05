@@ -1,6 +1,8 @@
 import type { CmsSite } from "@/lib/cms/types";
+import { getBlockMetadata, isBlockType, type BlockType } from "@/lib/blocks/metadata";
+import type { DashboardSeoDraft } from "@/lib/dashboard/types";
 
-export type EditableSection = Record<string, unknown> & { __component: string };
+export type EditableSection = Record<string, unknown> & { __component: BlockType };
 
 export type ValidationIssue = { path: string; message: string };
 
@@ -21,18 +23,6 @@ function hasMediaReference(value: unknown): boolean {
   return Boolean(image.url || image.id || image.documentId);
 }
 
-function sectionLabel(component: string): string {
-  return {
-    "blocks.hero": "Hero",
-    "blocks.article-feed": "Article feed",
-    "blocks.event-feed": "Event feed",
-    "blocks.people-feed": "People feed",
-    "blocks.image-banner": "Image banner",
-    "blocks.faq-section": "FAQ section",
-    "blocks.newsletter-cta": "Newsletter CTA",
-  }[component] ?? "Section";
-}
-
 function requiredField(
   issues: ValidationIssue[],
   path: string,
@@ -51,19 +41,13 @@ function validateLink(issues: ValidationIssue[], path: string, label: string, va
 
 function validateSection(issues: ValidationIssue[], section: EditableSection, sectionIndex: number) {
   const path = `section-${sectionIndex}`;
-  const label = sectionLabel(section.__component);
-  requiredField(issues, path, `${label}: presentation`, section.presentation);
-
-  const requiredByComponent: Record<string, string[]> = {
-    "blocks.hero": ["headingTreatment", "imageTreatment", "controlsTreatment", "variant"],
-    "blocks.article-feed": ["cardTreatment", "metadataTreatment", "featuredTreatment", "heading", "source", "layout"],
-    "blocks.event-feed": ["rowTreatment", "heading", "layout"],
-    "blocks.people-feed": ["cardTreatment", "metricTreatment", "heading", "layout"],
-    "blocks.image-banner": ["patternTreatment", "badgeTreatment", "heading", "variant", "width"],
-    "blocks.faq-section": ["questionTreatment", "indicatorTreatment", "heading"],
-    "blocks.newsletter-cta": ["layout", "formTreatment", "quoteTreatment", "heading"],
-  };
-  for (const field of requiredByComponent[section.__component] ?? []) {
+  const metadata = getBlockMetadata(section.__component);
+  const label = metadata?.label ?? "Section";
+  if (!metadata) {
+    issues.push({ path, message: `Unsupported content block: ${section.__component}.` });
+    return;
+  }
+  for (const field of metadata.required) {
     requiredField(issues, path, `${label}: ${field}`, section[field]);
   }
 
@@ -77,17 +61,15 @@ function validateSection(issues: ValidationIssue[], section: EditableSection, se
       if (!hasMediaReference(slide.image)) issues.push({ path, message: `${label}, slide ${itemIndex + 1}: image is required.` });
       validateLink(issues, path, `${label}, slide ${itemIndex + 1} CTA`, slide.cta);
     });
-    validateLink(issues, path, `${label} primary action`, section.primaryCta);
-    validateLink(issues, path, `${label} secondary action`, section.secondaryCta);
   }
 
-  if (section.__component === "blocks.image-banner") {
-    if (!hasMediaReference(section.image)) issues.push({ path, message: `${label}: image is required.` });
-    validateLink(issues, path, `${label} link`, section.link);
+  for (const media of metadata.media) {
+    if (!media.path.includes("*") && media.required && !hasMediaReference(section[media.path])) {
+      issues.push({ path, message: `${label}: ${media.path} is required.` });
+    }
   }
-
-  if (["blocks.article-feed", "blocks.event-feed", "blocks.people-feed"].includes(section.__component)) {
-    validateLink(issues, path, `${label} see-all link`, section.seeAllLink);
+  for (const linkPath of metadata.links) {
+    if (!linkPath.includes("*")) validateLink(issues, path, `${label} ${linkPath}`, section[linkPath]);
   }
 
   if (section.__component === "blocks.faq-section") {
@@ -102,7 +84,7 @@ export function validateEditorDraft(input: {
   title: string;
   path: string;
   pageType: string;
-  seo: Record<string, unknown> | null;
+  seo: DashboardSeoDraft | null;
   sections: EditableSection[];
   site: CmsSite | null;
 }): ValidationIssue[] {
@@ -119,6 +101,12 @@ export function validateEditorDraft(input: {
     requiredField(issues, "editor-meta-description", "SEO meta description", input.seo.metaDescription);
   }
 
-  input.sections.forEach((section, sectionIndex) => validateSection(issues, section, sectionIndex));
+  input.sections.forEach((section, sectionIndex) => {
+    if (!isBlockType(section.__component)) {
+      issues.push({ path: `section-${sectionIndex}`, message: "Unsupported content block." });
+      return;
+    }
+    validateSection(issues, section, sectionIndex);
+  });
   return issues;
 }

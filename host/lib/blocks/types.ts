@@ -7,7 +7,6 @@ export type BlockRenderContext = {
   presentation: BlockPresentation;
   blockIndex: number;
   locale?: SiteLocale;
-  siteRootPath?: string;
   editor?: boolean;
 };
 
@@ -18,5 +17,5 @@ export type BlockRenderProps = {
 
 export type BlockDesignContext = Pick<
   BlockRenderContext,
-  "theme" | "presentation" | "locale" | "siteRootPath"
+  "theme" | "presentation" | "locale"
 >;

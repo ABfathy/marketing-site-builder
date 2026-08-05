@@ -8,7 +8,7 @@ import {
   pathnameWithLocale,
 } from '@/lib/site/locale'
 import { buildMetadataForRequest, routePath } from '@/lib/site/metadata'
-import { resolveTenantRequest } from '@/lib/tenant/routing'
+import { resolveTenantHost } from '@/lib/tenant/routing'
 import { SitePage } from '@/components/site/site-page'
 import type { SiteRequestContext, SiteRouteProps } from '@/lib/site/types'
 
@@ -22,23 +22,20 @@ async function getSiteRequest({
   const requestHeaders = await headers()
   const requestHost =
     requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? ''
-  const requestedPath = `/${[tenant, ...(path ?? [])].join('/')}`
-  const resolved = resolveTenantRequest(
+  const resolvedTenant = resolveTenantHost(
     requestHost,
-    requestedPath,
     getHostEnvironment().rootDomain,
   )
 
-  if (!resolved) notFound()
+  if (!resolvedTenant || resolvedTenant !== tenant.toLowerCase()) notFound()
   const localePath = localeFromSegments(path)
   const sourcePath = routePath(path)
   return {
     headers: requestHeaders,
-    tenant: resolved.tenant,
+    tenant: resolvedTenant,
     locale: localePath.locale,
     contentPath: localePath.path,
-    publicPath: pathnameWithLocale(sourcePath, resolved.tenant, localePath.locale),
-    siteRootPath: '',
+    publicPath: pathnameWithLocale(sourcePath, localePath.locale),
   }
 }
 
@@ -56,7 +53,7 @@ export async function generateMetadata({ params }: SiteRouteProps) {
 
   const requestHost =
     context.headers.get('x-forwarded-host') ?? context.headers.get('host')
-  return buildMetadataForRequest(data, requestHost, context.publicPath, context.tenant)
+  return buildMetadataForRequest(data, requestHost, context.publicPath)
 }
 
 export default async function TenantPage({ params }: SiteRouteProps) {
@@ -64,5 +61,5 @@ export default async function TenantPage({ params }: SiteRouteProps) {
   const context = await getSiteRequest({ tenant, path })
   const data = await getDeliveryPage(context.tenant, context.contentPath, context.locale)
   if (!data) notFound()
-  return <SitePage data={data} siteRootPath={context.siteRootPath} />
+  return <SitePage data={data} />
 }

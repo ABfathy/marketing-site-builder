@@ -93,7 +93,7 @@ export function PageDetailView({
       <Card className="mt-6 overflow-hidden p-2 sm:p-3">
         {hasView && render ? (
           <div className="overflow-hidden rounded-[18px] border border-[var(--dashboard-border)] bg-white">
-            <SitePage data={render} siteRootPath="" preview />
+            <SitePage data={render} preview />
           </div>
         ) : (
           <div className="grid min-h-64 place-items-center p-10 text-center">

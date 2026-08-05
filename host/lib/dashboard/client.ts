@@ -1,9 +1,8 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { getHostEnvironment } from "@/lib/env";
 import { readDashboardSession } from "@/lib/auth/session";
 import { getStrapiUser } from "@/lib/auth/strapi";
-import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
+import { readDashboardUpstreamJson, requestDashboardUpstream } from "@/lib/dashboard/upstream";
 import type { SiteLocale } from "@/lib/site/locale";
 import type {
   DashboardOrganization,
@@ -14,6 +13,7 @@ import type {
   DashboardMember,
   DashboardUser,
 } from "@/lib/dashboard/types";
+import { isDashboardPageEditor } from "@/lib/dashboard/validate-response";
 
 type DashboardResponse<T> = { data: T; meta?: Record<string, unknown> };
 
@@ -22,22 +22,18 @@ async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T 
   if (!session) redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
   if (session.accessExpiresAt <= Date.now()) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
 
-  const environment = getHostEnvironment();
-  const response = await fetch(`${environment.cmsUrl}${endpoint}`, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${session.accessToken}` },
-    cache: "no-store",
-  });
+  const response = await requestDashboardUpstream({ endpoint, accessToken: session.accessToken });
   if (response.status === 401) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("Dashboard data is unavailable.");
-  const payload = (await response.json()) as DashboardResponse<T>;
-  return normalizeDashboardMediaUrls(payload.data, environment.cmsUrl);
+  const payload = await readDashboardUpstreamJson<DashboardResponse<T>>(response);
+  return payload.data;
 }
 
-export const getOptionalDashboardUser = cache(async (): Promise<DashboardUser | null> => {
+export const getOptionalDashboardUser = cache(async (returnTo = "/organizations"): Promise<DashboardUser | null> => {
   const session = await readDashboardSession();
   if (!session) return null;
-  if (session.accessExpiresAt <= Date.now()) return null;
+  if (session.accessExpiresAt <= Date.now()) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
   const user = await getStrapiUser(session);
   return user;
 });
@@ -82,10 +78,13 @@ export async function getDashboardPageRender(
 }
 
 export async function getDashboardPageEditor(organizationSlug: string, siteSlug: string, pageDocumentId: string, locale: SiteLocale = "en"): Promise<DashboardPageEditor | null> {
-  return dashboardFetch<DashboardPageEditor>(
+  const data = await dashboardFetch<unknown>(
     `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(pageDocumentId)}/editor?locale=${locale}`,
     `/organizations/${organizationSlug}/sites/${siteSlug}/pages/${pageDocumentId}/edit?locale=${locale}`,
   );
+  if (data === null) return null;
+  if (!isDashboardPageEditor(data)) throw new Error("Dashboard editor returned an invalid payload.");
+  return data;
 }
 
 export async function getDashboardMembers(organizationSlug: string): Promise<DashboardMember[]> {

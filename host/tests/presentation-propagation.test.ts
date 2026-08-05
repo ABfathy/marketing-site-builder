@@ -30,7 +30,6 @@ const context = {
   presentation: "standard" as const,
   blockIndex: 0,
   locale: "en" as const,
-  siteRootPath: "/site",
 };
 
 const article = {
@@ -115,7 +114,7 @@ describe("CMS presentation propagation", () => {
       }],
     });
 
-    expect(output).toContain('href="/site/articles/useful-story"');
+    expect(output).toContain('href="/articles/useful-story"');
     expect(output).not.toContain('href="#"');
   });
 

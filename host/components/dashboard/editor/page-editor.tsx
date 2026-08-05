@@ -1,9 +1,9 @@
 'use client'
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
-import type { DashboardMediaAsset, DashboardPageEditor, DashboardPageRender, DashboardPageSchedule } from '@/lib/dashboard/types'
+import type { DashboardMediaAsset, DashboardPageEditor, DashboardPageRender, DashboardPageSchedule, DashboardSeoDraft } from '@/lib/dashboard/types'
 import type { SiteLocale } from '@/lib/site/locale'
 import { sitePublicPageUrl } from '@/lib/site/public-url'
 import type { EditorRegionId } from '@/lib/site/editor-region'
@@ -13,12 +13,14 @@ import type { CmsImage, CmsSite } from '@/lib/cms/types'
 import { validateEditorDraft, type EditableSection, type ValidationIssue } from '@/lib/dashboard/editor-validation'
 import { RELATION_BACKED_SECTION_TYPES, asRecord, asSections, createSection, scheduledDateLabel, SECTION_TYPES } from '@/lib/dashboard/editor/section-config'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
+import { applyEditorFieldUpdate, areEditorRevisionsCurrent } from '@/lib/dashboard/editor-state'
 import { mergePreviewSections } from '@/lib/dashboard/editor-preview'
 import type { EditorAction, EditorMobileMode, PreviewViewport } from '@/lib/dashboard/editor/types'
 import { EditorInspector } from '@/components/dashboard/editor/editor-inspector'
 import { EditorLayersPanel } from '@/components/dashboard/editor/editor-layers-panel'
 import { EditorStatus } from '@/components/dashboard/editor/editor-status'
 import { EditorToolbar } from '@/components/dashboard/editor/editor-toolbar'
+import type { BlockType } from '@/lib/blocks/metadata'
 
 export function PageEditor({
   organizationSlug,
@@ -36,9 +38,7 @@ export function PageEditor({
   const [title, setTitle] = useState(editor.title)
   const [path, setPath] = useState(editor.path)
   const [pageType, setPageType] = useState(editor.pageType ?? 'landing')
-  const [seo, setSeo] = useState<Record<string, unknown> | null>(
-    editor.seo ? asRecord(editor.seo) : null,
-  )
+  const [seo, setSeo] = useState<DashboardSeoDraft | null>(editor.seo ?? null)
   const [sections, setSections] = useState<EditableSection[]>(() =>
     asSections(editor.sections),
   )
@@ -46,7 +46,7 @@ export function PageEditor({
     editor.site ?? draftRender?.site ?? null,
   )
   const [mediaAssets, setMediaAssets] = useState<DashboardMediaAsset[]>([])
-  const [newSectionType, setNewSectionType] = useState<string>(
+  const [newSectionType, setNewSectionType] = useState<BlockType>(
     SECTION_TYPES[0].value,
   )
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -73,6 +73,8 @@ export function PageEditor({
     editor.schedule ?? null,
   )
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false)
+  const pageRevision = useRef(0)
+  const siteRevision = useRef(0)
 
   const deferredTitle = useDeferredValue(title)
   const deferredPath = useDeferredValue(path)
@@ -175,12 +177,14 @@ export function PageEditor({
   }
 
   function markDirty() {
+    pageRevision.current += 1
     setDirty(true)
     setMessage(null)
     setValidationIssues([])
   }
 
   function markSiteDirty() {
+    siteRevision.current += 1
     setSiteDirty(true)
     setMessage(null)
     setValidationIssues([])
@@ -206,7 +210,9 @@ export function PageEditor({
     markDirty()
     setSections((current) =>
       current.map((section, sectionIndex) =>
-        sectionIndex === index ? { ...section, [field]: value } : section,
+        sectionIndex === index
+          ? { ...section, [field]: applyEditorFieldUpdate(section[field], value) }
+          : section,
       ),
     )
   }
@@ -229,7 +235,10 @@ export function PageEditor({
           ...section,
           [field]: items.map((item, currentItemIndex) =>
             currentItemIndex === itemIndex
-              ? { ...asRecord(item), [itemField]: value }
+              ? {
+                  ...asRecord(item),
+                  [itemField]: applyEditorFieldUpdate(asRecord(item)[itemField], value),
+                }
               : item,
           ),
         }
@@ -305,6 +314,8 @@ export function PageEditor({
 
   const save = useCallback(
     async (options?: { silent?: boolean; pendingAction?: EditorAction }): Promise<boolean> => {
+      const pageRevisionAtStart = pageRevision.current
+      const siteRevisionAtStart = siteRevision.current
       setPendingAction(options?.pendingAction ?? 'save')
       setError(null)
       if (!options?.silent) setMessage(null)
@@ -387,8 +398,23 @@ export function PageEditor({
                 'Unable to save site shell.',
             )
         }
-        setDirty(false)
-        setSiteDirty(false)
+        const pageRevisionIsCurrent = pageRevision.current === pageRevisionAtStart
+        const siteRevisionIsCurrent = siteRevision.current === siteRevisionAtStart
+        if (pageRevisionIsCurrent) {
+          setDirty(false)
+        }
+        if (siteRevisionIsCurrent) {
+          setSiteDirty(false)
+        }
+        if (!areEditorRevisionsCurrent(
+          pageRevision.current,
+          pageRevisionAtStart,
+          siteRevision.current,
+          siteRevisionAtStart,
+        )) {
+          setMessage('Newer changes are still unsaved. Save again.')
+          return false
+        }
         if (!options?.silent) setMessage('Draft saved.')
         return true
       } catch (cause) {
@@ -762,7 +788,6 @@ export function PageEditor({
               >
                 <EditorSitePreview
                   data={livePreview}
-                  siteRootPath={`/${siteSlug}`}
                   selectedRegion={selectedRegion}
                   onSelect={selectRegion}
                 />

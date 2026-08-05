@@ -7,20 +7,21 @@ import styles from "./site-theme-shell.module.css";
 export function SiteThemeShell({
   siteSlug,
   brandTheme,
+  className,
   locale,
   children,
 }: {
   siteSlug: string;
+  /** Used by isolated error/not-found surfaces; public pages resolve their theme in SitePage. */
   brandTheme?: BrandTheme | null;
+  className?: string;
   locale: "en" | "ar";
   children?: ReactNode;
 }) {
-  const theme = resolveTheme(brandTheme);
-  const style = { ...theme.cssVars } as CSSProperties;
-
+  const style = brandTheme ? resolveTheme(brandTheme).cssVars as CSSProperties : undefined;
   return (
     <div
-      className={styles.root}
+      className={`${styles.root}${className ? ` ${className}` : ""}`}
       data-site-theme={siteSlug}
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}

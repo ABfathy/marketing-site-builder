@@ -53,7 +53,7 @@ function resolveSlideCta(slide: HeroSection["slides"][number], context: BlockDes
 
   return {
     label: context.locale === "ar" ? "اقرأ القصة ←" : "Read story →",
-    href: articleHref(slide.article, context.siteRootPath, context.locale),
+    href: articleHref(slide.article, context.locale),
     variant: "default" as const,
   };
 }
@@ -82,8 +82,8 @@ function HeroCopy({ section, slide, context, variant }: { section: HeroSection; 
         </div>
       ) : null}
       <div className={`${styles.actions} hero-actions`}>
-        <SiteLink link={section.primaryCta ?? slideCta} className={`${styles.cta} hero-cta hero-primary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
-        <SiteLink link={section.secondaryCta} className={`${styles.secondaryCta} hero-secondary-cta`} siteRootPath={context.siteRootPath} locale={context.locale} />
+        <SiteLink link={section.primaryCta ?? slideCta} className={`${styles.cta} hero-cta hero-primary-cta`} locale={context.locale} />
+        <SiteLink link={section.secondaryCta} className={`${styles.secondaryCta} hero-secondary-cta`} locale={context.locale} />
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ export function HeroRenderer({ section, context }: { section: HeroSection; conte
 
   if (!slide?.title) return null;
 
-  const designContext = { presentation, theme: context.theme, siteRootPath: context.siteRootPath };
+  const designContext = { presentation, theme: context.theme, locale: context.locale };
   const labels = getSiteCopy(context.locale);
 
   if (variant === "orbit") {

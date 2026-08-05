@@ -2,9 +2,11 @@
 
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
+import type { SetStateAction } from "react";
 import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
+import type { DashboardSeoDraft } from "@/lib/dashboard/types";
 import type { EditableSection, ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { PageIdentityFields } from "./page-identity-fields";
 import { SectionEditor } from "./fields/section-editor";
@@ -52,7 +54,7 @@ export function EditorInspector({
   title: string;
   path: string;
   pageType: string;
-  seo: Record<string, unknown> | null;
+  seo: DashboardSeoDraft | null;
   onClose: () => void;
   updateSection: (index: number, field: string, value: unknown) => void;
   moveSelectedSection: (direction: -1 | 1) => void;
@@ -67,7 +69,7 @@ export function EditorInspector({
   onTitleChange: (value: string) => void;
   onPathChange: (value: string) => void;
   onPageTypeChange: (value: string) => void;
-  onSeoChange: (value: Record<string, unknown> | null) => void;
+  onSeoChange: (value: SetStateAction<DashboardSeoDraft | null>) => void;
 }) {
   return (
         <aside

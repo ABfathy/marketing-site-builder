@@ -82,8 +82,8 @@ describe("site-specific error boundaries", () => {
 
   it("keeps public route boundaries free of dashboard state imports", () => {
     expect(source("app/(sites)/error.tsx")).not.toContain("components/dashboard");
-    expect(source("app/(sites)/[tenant]/error.tsx")).not.toContain("components/dashboard");
-    expect(source("app/(sites)/[tenant]/not-found.tsx")).not.toContain("components/dashboard");
+    expect(source("app/(sites)/site-content/[tenant]/error.tsx")).not.toContain("components/dashboard");
+    expect(source("app/(sites)/site-content/[tenant]/not-found.tsx")).not.toContain("components/dashboard");
     const errorStyles = source("components/site/site-error-state.module.css");
     expect(errorStyles).not.toMatch(/dashboard[-_]|var\(--dashboard/);
     expect(errorStyles).not.toMatch(/^\s+--site-(?:bg|surface|text|muted|border|primary|accent|card-radius|button-radius|heading-font|body-font):/m);

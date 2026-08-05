@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { asRecord, booleanValue, stringValue } from "@/lib/dashboard/editor/section-config";
+import type { EditorFieldUpdate } from "@/lib/dashboard/editor-state";
 import { SelectField, TextAreaField, TextField, ToggleField } from "./field-controls";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 
@@ -68,7 +69,7 @@ export function LinkFields({
 }: {
   label: string
   value: unknown
-  onChange: (value: Record<string, unknown>) => void
+  onChange: (value: EditorFieldUpdate<Record<string, unknown>>) => void
 }) {
   const link = asRecord(value)
   return (
@@ -80,18 +81,24 @@ export function LinkFields({
         <TextField
           label="Label"
           value={stringValue(link.label)}
-          onChange={(next) => onChange({ ...link, label: next })}
+          onChange={(next) =>
+            onChange((current) => ({ ...asRecord(current), label: next }))
+          }
         />
         <TextField
           label="URL"
           value={stringValue(link.href)}
-          onChange={(next) => onChange({ ...link, href: next })}
+          onChange={(next) =>
+            onChange((current) => ({ ...asRecord(current), href: next }))
+          }
           placeholder="/about"
         />
         <SelectField
           label="Style"
           value={stringValue(link.variant) || 'default'}
-          onChange={(next) => onChange({ ...link, variant: next })}
+          onChange={(next) =>
+            onChange((current) => ({ ...asRecord(current), variant: next }))
+          }
           options={[
             { value: 'default', label: 'Default' },
             { value: 'primary', label: 'Primary' },
@@ -101,7 +108,9 @@ export function LinkFields({
         <ToggleField
           label="Open in new tab"
           checked={booleanValue(link.openInNewTab)}
-          onChange={(next) => onChange({ ...link, openInNewTab: next })}
+          onChange={(next) =>
+            onChange((current) => ({ ...asRecord(current), openInNewTab: next }))
+          }
         />
       </div>
     </fieldset>
@@ -188,7 +197,7 @@ export function QuoteFields({
   onChange,
 }: {
   value: unknown
-  onChange: (value: Record<string, unknown> | null) => void
+  onChange: (value: EditorFieldUpdate<Record<string, unknown>> | null) => void
 }) {
   const quote = asRecord(value)
   const hasQuote = value != null
@@ -225,22 +234,30 @@ export function QuoteFields({
           <TextField
             label="Title"
             value={stringValue(quote.title)}
-            onChange={(next) => onChange({ ...quote, title: next })}
+            onChange={(next) =>
+              onChange((current) => ({ ...asRecord(current), title: next }))
+            }
           />
           <TextField
             label="Attribution"
             value={stringValue(quote.attribution)}
-            onChange={(next) => onChange({ ...quote, attribution: next })}
+            onChange={(next) =>
+              onChange((current) => ({ ...asRecord(current), attribution: next }))
+            }
           />
           <TextField
             label="Role"
             value={stringValue(quote.role)}
-            onChange={(next) => onChange({ ...quote, role: next })}
+            onChange={(next) =>
+              onChange((current) => ({ ...asRecord(current), role: next }))
+            }
           />
           <TextAreaField
             label="Body"
             value={stringValue(quote.body)}
-            onChange={(next) => onChange({ ...quote, body: next })}
+            onChange={(next) =>
+              onChange((current) => ({ ...asRecord(current), body: next }))
+            }
           />
         </div>
       ) : (

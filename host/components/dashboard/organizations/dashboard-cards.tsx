@@ -19,8 +19,13 @@ function initials(name: string) {
 }
 
 export function OrganizationCard({ organization }: { organization: CmsOrganization | DashboardOrganization }) {
+  const href = "role" in organization
+    ? `/organizations/${organization.slug}/sites`
+    : `/organizations/${organization.slug}`;
+  const description = organization.description?.trim();
+
   return (
-    <Link href={`/organizations/${organization.slug}`} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">
+    <Link href={href} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">
       <Card className="h-full p-6 transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
         <div className="flex items-start justify-between gap-4">
           <div className="grid size-12 place-items-center rounded-2xl border border-[var(--dashboard-border-strong)] bg-[var(--dashboard-accent-soft)] text-sm font-bold tracking-[-0.04em] text-[var(--dashboard-accent)]">{initials(organization.name)}</div>
@@ -28,7 +33,7 @@ export function OrganizationCard({ organization }: { organization: CmsOrganizati
         </div>
         <div className="mt-8">
           <h2 className="text-lg font-bold tracking-[-0.035em] text-[var(--dashboard-fg)]">{organization.name}</h2>
-          {organization.description ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--dashboard-muted)]">{organization.description}</p> : null}
+          {description ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p> : null}
         </div>
         <div className="mt-8 flex items-center justify-between border-t border-[var(--dashboard-border)] pt-4 text-[10px] font-semibold uppercase tracking-[0.16em]">
           <span className="text-[var(--dashboard-muted-strong)]">{organization.siteCount} {organization.siteCount === 1 ? "site" : "sites"}</span>

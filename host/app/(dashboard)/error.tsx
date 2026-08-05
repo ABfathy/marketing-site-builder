@@ -1,17 +1,9 @@
-'use client'
+"use client";
 
-import { useEffect } from 'react'
-import { DashboardErrorState } from '@/components/dashboard/shell/dashboard-state'
-import type { RouteErrorProps } from '@/lib/errors/types'
+import { RouteError } from "@/components/errors/route-error";
+import type { RouteErrorProps } from "@/lib/errors/types";
+import { DashboardErrorState } from "@/components/dashboard/shell/dashboard-state";
 
-export default function DashboardRouteError({
-  error,
-  reset,
-  unstable_retry,
-}: RouteErrorProps) {
-  useEffect(() => {
-    console.error(error)
-  }, [error])
-
-  return <DashboardErrorState reset={unstable_retry ?? reset} standalone />
+export default function DashboardRouteError(props: RouteErrorProps) {
+  return <RouteError {...props}>{(retry) => <DashboardErrorState reset={retry} standalone />}</RouteError>;
 }

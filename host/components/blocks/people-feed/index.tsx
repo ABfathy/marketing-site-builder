@@ -8,7 +8,7 @@ import styles from "./people-feed.module.css";
 
 export function PeopleFeedRenderer({ section, context }: { section: PeopleFeedSection; context: BlockRenderProps["context"] }) {
   const presentation = section.cardTreatment === "technical" || section.cardTreatment === "accented" ? section.cardTreatment : context.presentation;
-  const designContext = { presentation, theme: context.theme, locale: context.locale, siteRootPath: context.siteRootPath };
+  const designContext = { presentation, theme: context.theme, locale: context.locale };
   const labels = getSiteCopy(context.locale);
   const sourcePeople = (section.people ?? []).filter((person) => Boolean(person?.name));
   const people = sourcePeople.slice(0, section.limit ?? sourcePeople.length);

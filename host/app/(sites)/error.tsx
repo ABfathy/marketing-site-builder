@@ -1,17 +1,9 @@
-'use client'
+"use client";
 
-import { useEffect } from 'react'
-import { SiteErrorState } from '@/components/site/site-error-state'
-import type { RouteErrorProps } from '@/lib/errors/types'
+import { RouteError } from "@/components/errors/route-error";
+import type { RouteErrorProps } from "@/lib/errors/types";
+import { SiteErrorState } from "@/components/site/site-error-state";
 
-export default function SiteError({
-  error,
-  reset,
-  unstable_retry,
-}: RouteErrorProps) {
-  useEffect(() => {
-    console.error(error)
-  }, [error])
-
-  return <SiteErrorState reset={unstable_retry ?? reset} />
+export default function SiteError(props: RouteErrorProps) {
+  return <RouteError {...props}>{(retry) => <SiteErrorState reset={retry} />}</RouteError>;
 }

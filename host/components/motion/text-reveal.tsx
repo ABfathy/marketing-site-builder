@@ -12,6 +12,7 @@ type TextRevealProps = {
   delay?: number;
   blur?: number;
   yOffset?: string | number;
+  animate?: boolean;
 };
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -25,10 +26,15 @@ export function TextReveal({
   delay = 0,
   blur = 8,
   yOffset = "24%",
+  animate = true,
 }: TextRevealProps) {
   const ref = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const lines = Array.isArray(text) ? text : [text];
+
+  if (!animate) {
+    return <Comp className={className}>{lines.map((line, index) => <span key={`${line}-${index}`} className="block">{line}</span>)}</Comp>;
+  }
 
   return (
     <Comp ref={ref} className={className}>

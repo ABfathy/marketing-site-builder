@@ -1,91 +1,26 @@
-import type { Metadata } from 'next'
-import { headers } from 'next/headers'
-import {
-  DM_Mono,
-  DM_Sans,
-  Inter,
-  Manrope,
-  Outfit,
-  Playfair_Display,
-  Syne,
-} from 'next/font/google'
-import {
-  DEFAULT_LOCALE,
-  SITE_LOCALE_HEADER,
-  isSiteLocale,
-} from '@/lib/site/locale'
-import './globals.css'
-
-const playfair = Playfair_Display({
-  variable: '--font-playfair',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const dmSans = DM_Sans({
-  variable: '--font-dm-sans',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const outfit = Outfit({
-  variable: '--font-outfit',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const syne = Syne({
-  variable: '--font-syne',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const manrope = Manrope({
-  variable: '--font-manrope',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const dmMono = DM_Mono({
-  variable: '--font-dm-mono',
-  subsets: ['latin'],
-  weight: '400',
-  display: 'swap',
-})
+import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
+import "@/components/dashboard/dashboard-tokens.css";
+import { DashboardThemeProvider } from "@/components/dashboard/shell/dashboard-theme";
+import { DASHBOARD_THEME_STORAGE_KEY, isDashboardThemeMode } from "@/lib/dashboard/theme";
+import { DEFAULT_LOCALE, SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'Marketing Site Builder',
-  description: 'A workspace for managing Strapi-backed marketing sites.',
-}
+  title: "Marketing Site Builder",
+  description: "A workspace for managing Strapi-backed marketing sites.",
+};
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  const requestHeaders = await headers()
-  const requestedLocale = requestHeaders.get(SITE_LOCALE_HEADER)
-  const locale = isSiteLocale(requestedLocale)
-    ? requestedLocale
-    : DEFAULT_LOCALE
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
+  const requestedLocale = requestHeaders.get(SITE_LOCALE_HEADER);
+  const locale = isSiteLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE;
+  const storedDashboardTheme = cookieStore.get(DASHBOARD_THEME_STORAGE_KEY)?.value;
+  const dashboardTheme = isDashboardThemeMode(storedDashboardTheme) ? storedDashboardTheme : "dark";
 
   return (
-    <html
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-      lang={locale}
-      dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}
-    >
-      <body>
-        {children}
-      </body>
+    <html suppressHydrationWarning data-scroll-behavior="smooth" data-dashboard-theme={dashboardTheme} style={{ colorScheme: dashboardTheme }} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <body><DashboardThemeProvider initialTheme={dashboardTheme}>{children}</DashboardThemeProvider></body>
     </html>
-  )
+  );
 }

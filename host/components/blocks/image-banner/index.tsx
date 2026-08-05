@@ -35,7 +35,7 @@ export function ImageBannerRenderer({ section, context }: { section: ImageBanner
         {section.badgeLabel && showInlineBadge ? <span className={`${styles.badge} image-banner-badge`}>{section.badgeLabel}</span> : null}
         <h2>{section.heading}</h2>
         {section.description ? <p className={`${styles.description} image-banner-description`}>{section.description}</p> : null}
-        <SiteLink link={section.link} className={`${styles.link} banner-link`} siteRootPath={context.siteRootPath} locale={context.locale} />
+        <SiteLink link={section.link} className={`${styles.link} banner-link`} locale={context.locale} />
       </div>
       {section.badgeLabel && showFloatingBadge ? <span className={`${styles.floatingBadge} image-banner-floating-badge`} aria-hidden="true">{section.badgeLabel}</span> : null}
     </section>

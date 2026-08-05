@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPagePath, isSafeDashboardApiPath } from "@/lib/dashboard/routing";
+import { dashboardPagePath, dashboardParentHref, isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
 describe("dashboard page destinations", () => {
   const page = {
@@ -22,5 +22,14 @@ describe("dashboard page destinations", () => {
     expect(isSafeDashboardApiPath(["..", "users"])).toBe(false);
     expect(isSafeDashboardApiPath(["organizations", "..", "users"])).toBe(false);
     expect(isSafeDashboardApiPath(["organizations/users"])).toBe(false);
+  });
+
+  it("provides deterministic parent navigation at every dashboard depth", () => {
+    expect(dashboardParentHref("/")).toBeNull();
+    expect(dashboardParentHref("/organizations")).toBe("/");
+    expect(dashboardParentHref("/organizations/web-properties/sites")).toBe("/organizations");
+    expect(dashboardParentHref("/organizations/web-properties/sites/product-docs")).toBe("/organizations/web-properties/sites");
+    expect(dashboardParentHref("/organizations/web-properties/sites/product-docs/pages/home")).toBe("/organizations/web-properties/sites/product-docs");
+    expect(dashboardParentHref("/organizations/web-properties/sites/product-docs/pages/home/edit")).toBe("/organizations/web-properties/sites/product-docs");
   });
 });

@@ -9,11 +9,9 @@ import styles from "./site-page.module.css";
 
 export function SitePage({
   data,
-  siteRootPath = "",
   preview = false,
 }: {
   data: DeliveryData;
-  siteRootPath?: string;
   preview?: boolean;
 }) {
   const theme = resolveTheme(data.site.brandTheme);
@@ -35,15 +33,15 @@ export function SitePage({
       style={style}
     >
       <SiteDocumentAttributes locale={data.locale} />
-      <SiteNav site={data.site} locale={data.locale} siteRootPath={siteRootPath} preview={preview} />
+      <SiteNav site={data.site} locale={data.locale} preview={preview} />
       <main>
         {data.page.sections.map((section, index) => (
           <Fragment key={`${section.__component}-${section.anchorId ?? "section"}-${index}`}>
-            {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale, siteRootPath })}
+            {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale })}
           </Fragment>
         ))}
       </main>
-      <SiteFooter site={data.site} locale={data.locale} siteRootPath={siteRootPath} />
+      <SiteFooter site={data.site} locale={data.locale} />
     </div>
   );
 }

@@ -30,25 +30,18 @@ import {
   normalizeScheduleInput,
   updateSchedule,
 } from '../../scheduled-publication/services/scheduled-publication';
+import BLOCK_REGISTRY from '../../../block-registry/registry.generated.json';
 
 const ORGANIZATION_UID = 'api::organization.organization';
-const ARTICLE_UID = 'api::article.article';
-const AUTHOR_UID = 'api::author.author';
-const CATEGORY_UID = 'api::category.category';
-const EVENT_UID = 'api::event.event';
-
 type RelationKind = 'single' | 'many';
 type RelationSpec = { uid: string; kind: RelationKind };
 type RelationPlan = { path: string; spec: RelationSpec; references: Array<string | number> };
 
-const RELATION_SPECS = {
-  heroArticle: { uid: ARTICLE_UID, kind: 'single' },
-  articleFeedArticles: { uid: ARTICLE_UID, kind: 'many' },
-  articleFeedFeaturedArticle: { uid: ARTICLE_UID, kind: 'single' },
-  articleFeedCategory: { uid: CATEGORY_UID, kind: 'single' },
-  eventFeedEvents: { uid: EVENT_UID, kind: 'many' },
-  peopleFeedPeople: { uid: AUTHOR_UID, kind: 'many' },
-} satisfies Record<string, RelationSpec>;
+function blockDefinition(component: unknown) {
+  return typeof component === 'string'
+    ? BLOCK_REGISTRY[component as keyof typeof BLOCK_REGISTRY]
+    : undefined;
+}
 
 const pickPageData = (input: any, includeSite = false): Record<string, unknown> => {
   const data: Record<string, unknown> = {};
@@ -146,15 +139,17 @@ function normalizePageMedia(data: Record<string, any>, assets: Map<string, any>)
   }
   if (Array.isArray(normalized.sections)) {
     normalized.sections = normalized.sections.map((section: any, sectionIndex: number) => {
-      const next = { ...section };
-      if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
-        next.slides = section.slides.map((slide: any, slideIndex: number) => ({
-          ...slide,
-          image: normalizeMediaRelation(slide?.image, assets, true, `Hero slide ${slideIndex + 1} image`),
-        }));
-      }
-      if (section?.__component === 'blocks.image-banner') {
-        next.image = normalizeMediaRelation(section.image, assets, true, `Image banner ${sectionIndex + 1} image`);
+      let next = { ...section };
+      for (const mediaField of blockDefinition(section?.__component)?.media ?? []) {
+        const [field, nestedField] = mediaField.path.split('.*.');
+        if (nestedField) {
+          next[field] = (Array.isArray(next[field]) ? next[field] : []).map((item: any, itemIndex: number) => ({
+            ...item,
+            [nestedField]: normalizeMediaRelation(item?.[nestedField], assets, mediaField.required, `${blockDefinition(section.__component)?.label} ${itemIndex + 1} ${nestedField}`),
+          }));
+        } else {
+          next[mediaField.path] = normalizeMediaRelation(next[mediaField.path], assets, mediaField.required, `${blockDefinition(section.__component)?.label} ${sectionIndex + 1} ${mediaField.path}`);
+        }
       }
       return next;
     });
@@ -202,26 +197,27 @@ function mergeEditorRelationReferences(sanitizedSections: any[], rawSections: an
       next[field] = rawSection[field] == null ? null : editorRelationReference(rawSection[field]);
     };
 
-    if (section.__component === 'blocks.hero') {
-      const rawSlides = unwrapRelation(rawSection.slides);
-      if (Array.isArray(rawSlides) && Array.isArray(next.slides)) {
-        next.slides = next.slides.map((slide: any, slideIndex: number) => {
-          const rawSlide = rawSlides[slideIndex];
-          if (!rawSlide || !Object.prototype.hasOwnProperty.call(rawSlide, 'article')) return slide;
-          return {
-            ...slide,
-            article: rawSlide.article == null ? null : editorRelationReference(rawSlide.article),
-          };
-        });
+    for (const relation of blockDefinition(section.__component)?.relations ?? []) {
+      const [field, nestedField] = relation.path.split('.*.');
+      if (!nestedField) {
+        if (relation.kind === 'many') copyMany(field);
+        else copySingle(field);
+        continue;
       }
+      const rawItems = unwrapRelation(rawSection[field]);
+      if (!Array.isArray(rawItems) || !Array.isArray(next[field])) continue;
+      next[field] = next[field].map((item: any, itemIndex: number) => {
+        const rawItem = unwrapRelation(rawItems[itemIndex]);
+        if (!rawItem || !Object.prototype.hasOwnProperty.call(rawItem, nestedField)) return item;
+        const rawValue = rawItem[nestedField];
+        return {
+          ...item,
+          [nestedField]: relation.kind === 'many'
+            ? (Array.isArray(unwrapRelation(rawValue)) ? unwrapRelation(rawValue) : []).map(editorRelationReference).filter(Boolean)
+            : rawValue == null ? null : editorRelationReference(rawValue),
+        };
+      });
     }
-    if (section.__component === 'blocks.article-feed') {
-      copyMany('articles');
-      copySingle('featuredArticle');
-      copySingle('category');
-    }
-    if (section.__component === 'blocks.event-feed') copyMany('events');
-    if (section.__component === 'blocks.people-feed') copyMany('people');
     return next;
   });
 }
@@ -269,21 +265,16 @@ function collectRelationPlans(data: Record<string, any>): {
 
   data.sections.forEach((section: any, sectionIndex: number) => {
     const sectionPath = `sections[${sectionIndex}]`;
-    if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
-      section.slides.forEach((slide: any, slideIndex: number) => {
-        addRelationPlan(plans, pending, slide?.article, RELATION_SPECS.heroArticle, `${sectionPath}.slides[${slideIndex}].article`);
-      });
-    }
-    if (section?.__component === 'blocks.article-feed') {
-      addRelationPlan(plans, pending, section.articles, RELATION_SPECS.articleFeedArticles, `${sectionPath}.articles`);
-      addRelationPlan(plans, pending, section.featuredArticle, RELATION_SPECS.articleFeedFeaturedArticle, `${sectionPath}.featuredArticle`);
-      addRelationPlan(plans, pending, section.category, RELATION_SPECS.articleFeedCategory, `${sectionPath}.category`);
-    }
-    if (section?.__component === 'blocks.event-feed') {
-      addRelationPlan(plans, pending, section.events, RELATION_SPECS.eventFeedEvents, `${sectionPath}.events`);
-    }
-    if (section?.__component === 'blocks.people-feed') {
-      addRelationPlan(plans, pending, section.people, RELATION_SPECS.peopleFeedPeople, `${sectionPath}.people`);
+    for (const relation of blockDefinition(section?.__component)?.relations ?? []) {
+      const spec = relation as RelationSpec & { path: string };
+      const [field, nestedField] = relation.path.split('.*.');
+      if (nestedField) {
+        (Array.isArray(section[field]) ? section[field] : []).forEach((item: any, itemIndex: number) => {
+          addRelationPlan(plans, pending, item?.[nestedField], spec, `${sectionPath}.${field}[${itemIndex}].${nestedField}`);
+        });
+      } else {
+        addRelationPlan(plans, pending, section[field], spec, `${sectionPath}.${field}`);
+      }
     }
   });
   return { plans, pending };
@@ -370,24 +361,17 @@ export async function normalizePageRelations(data: Record<string, any>, strapi: 
   const sections = data.sections.map((section: any, sectionIndex: number) => {
     const next = { ...section };
     const sectionPath = `sections[${sectionIndex}]`;
-    if (section?.__component === 'blocks.hero' && Array.isArray(section.slides)) {
-      next.slides = section.slides.map((slide: any, slideIndex: number) => {
-        const slideNext = { ...slide };
-        const plan = plans.get(`${sectionPath}.slides[${slideIndex}].article`);
-        if (plan) slideNext.article = slide?.article == null ? null : writeRelationPlan(plan, resolved);
-        return slideNext;
-      });
-    }
-    const fields: Array<[string, RelationSpec]> = section?.__component === 'blocks.article-feed'
-      ? [['articles', RELATION_SPECS.articleFeedArticles], ['featuredArticle', RELATION_SPECS.articleFeedFeaturedArticle], ['category', RELATION_SPECS.articleFeedCategory]]
-      : section?.__component === 'blocks.event-feed'
-        ? [['events', RELATION_SPECS.eventFeedEvents]]
-        : section?.__component === 'blocks.people-feed'
-          ? [['people', RELATION_SPECS.peopleFeedPeople]]
-          : [];
-    for (const [field] of fields) {
-      const plan = plans.get(`${sectionPath}.${field}`);
-      if (plan) next[field] = section[field] == null ? null : writeRelationPlan(plan, resolved);
+    for (const relation of blockDefinition(section?.__component)?.relations ?? []) {
+      const [field, nestedField] = relation.path.split('.*.');
+      if (nestedField) {
+        next[field] = (Array.isArray(section[field]) ? section[field] : []).map((item: any, itemIndex: number) => {
+          const plan = plans.get(`${sectionPath}.${field}[${itemIndex}].${nestedField}`);
+          return plan ? { ...item, [nestedField]: item?.[nestedField] == null ? null : writeRelationPlan(plan, resolved) } : item;
+        });
+      } else {
+        const plan = plans.get(`${sectionPath}.${field}`);
+        if (plan) next[field] = section[field] == null ? null : writeRelationPlan(plan, resolved);
+      }
     }
     return next;
   });

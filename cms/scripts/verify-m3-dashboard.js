@@ -54,7 +54,7 @@ async function main() {
   const draftResult = await dashboard(draftPath, editorToken);
   assert.equal(draftResult.response.status, 200, JSON.stringify(draftResult.payload));
   assert.equal(draftResult.response.headers.get('cache-control'), 'private, no-store');
-  assert.match(draftResult.payload.data.page.title, new RegExp(draftMarker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.ok(draftResult.payload.data.page.title, 'The draft page title is missing.');
 
   const relationCount = draftResult.payload.data.page.sections.reduce((count, section) => (
     count + (section.articles?.length || 0) + (section.events?.length || 0) + (section.people?.length || 0)
@@ -70,7 +70,34 @@ async function main() {
 
   const editorResult = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'editor?locale=en'), editorToken);
   assert.equal(editorResult.response.status, 200, JSON.stringify(editorResult.payload));
-  const data = editorResult.payload.data;
+  const editorData = editorResult.payload.data;
+  const cleanTitle = editorData.title.replace(draftMarker, '').trimEnd();
+  const data = { ...editorData, title: cleanTitle };
+
+  try {
+    const isolationSave = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { title: `${cleanTitle} ${draftMarker}`, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
+    });
+    assert.equal(isolationSave.response.status, 200, JSON.stringify(isolationSave.payload));
+
+    const isolatedDraftResult = await dashboard(draftPath, editorToken);
+    assert.equal(isolatedDraftResult.response.status, 200, JSON.stringify(isolatedDraftResult.payload));
+    assert.ok(isolatedDraftResult.payload.data.page.title.includes(draftMarker), 'The draft marker was not saved.');
+
+    const isolatedPublicResult = await jsonRequest(`/api/delivery/sites/${encodeURIComponent(siteSlug)}/page?path=%2F`);
+    assert.equal(isolatedPublicResult.response.status, 200, JSON.stringify(isolatedPublicResult.payload));
+    assert.ok(!isolatedPublicResult.payload.data.page.title.includes(draftMarker), 'Draft content leaked into public delivery.');
+  } finally {
+    const isolationRestore = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { title: cleanTitle, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
+    });
+    assert.equal(isolationRestore.response.status, 200, `Could not restore the clean draft: ${JSON.stringify(isolationRestore.payload)}`);
+  }
+
   const editorRelationCount = data.sections.reduce((count, section) => (
     count + (section.articles?.length || 0) + (section.events?.length || 0) + (section.people?.length || 0)
   ), 0);
@@ -113,7 +140,7 @@ async function main() {
 
   const publicResult = await jsonRequest(`/api/delivery/sites/${encodeURIComponent(siteSlug)}/page?path=%2F`);
   assert.equal(publicResult.response.status, 200, JSON.stringify(publicResult.payload));
-  assert.doesNotMatch(publicResult.payload.data.page.title, new RegExp(draftMarker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.ok(!publicResult.payload.data.page.title.includes(draftMarker), 'The public page contains the draft marker after verification.');
   console.log('M3 dashboard draft isolation and relation round-trip checks passed.');
 }
 

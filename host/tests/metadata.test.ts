@@ -51,11 +51,11 @@ describe("site metadata", () => {
 
   it("publishes locale alternates from the public route shape", () => {
     const localData = { ...data, site: { ...data.site, domain: null } };
-    const metadata = buildMetadataForRequest(localData, "localhost:3000", "/signal", "signal");
-    expect(metadata.alternates?.canonical).toBe("http://localhost:3000/signal");
+    const metadata = buildMetadataForRequest(localData, "signal.localhost:3000", "/");
+    expect(metadata.alternates?.canonical).toBe("http://signal.localhost:3000/");
     expect(metadata.alternates?.languages).toEqual({
-      en: "http://localhost:3000/signal",
-      ar: "http://localhost:3000/signal/ar",
+      en: "http://signal.localhost:3000/",
+      ar: "http://signal.localhost:3000/ar",
     });
   });
 });

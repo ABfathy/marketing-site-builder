@@ -2,7 +2,9 @@
 
 import { Card } from "@/components/ui/card";
 import { Settings2 } from "lucide-react";
+import type { SetStateAction } from "react";
 import type { DashboardMediaAsset } from "@/lib/dashboard/types";
+import type { DashboardSeoDraft } from "@/lib/dashboard/types";
 import type { CmsImage } from "@/lib/cms/types";
 import type { ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { MediaField } from "./fields/media-field";
@@ -28,14 +30,14 @@ export function PageIdentityFields({
   title: string;
   path: string;
   pageType: string;
-  seo: Record<string, unknown> | null;
+  seo: DashboardSeoDraft | null;
   validationIssues: ValidationIssue[];
   mediaAssets: DashboardMediaAsset[];
   onMarkDirty: () => void;
   onTitleChange: (value: string) => void;
   onPathChange: (value: string) => void;
   onPageTypeChange: (value: string) => void;
-  onSeoChange: (value: Record<string, unknown> | null) => void;
+  onSeoChange: (value: SetStateAction<DashboardSeoDraft | null>) => void;
   onMediaUpload: (file: File) => Promise<CmsImage | null>;
   onMediaRefresh: () => Promise<void>;
 }) {
@@ -131,9 +133,9 @@ export function PageIdentityFields({
                       checked={Boolean(seo)}
                       onChange={(enabled) => {
                         markDirty()
-                        setSeo(
+                        setSeo((current) =>
                           enabled
-                            ? (seo ?? {
+                            ? (current ?? {
                                 metaTitle: '',
                                 metaDescription: '',
                                 shareImage: null,
@@ -150,7 +152,9 @@ export function PageIdentityFields({
                           value={stringValue(seo.metaTitle)}
                           onChange={(value) => {
                             markDirty()
-                            setSeo({ ...seo, metaTitle: value })
+                            setSeo((current) =>
+                              current ? { ...current, metaTitle: value } : current,
+                            )
                           }}
                           required
                           error={
@@ -165,7 +169,11 @@ export function PageIdentityFields({
                           value={stringValue(seo.metaDescription)}
                           onChange={(value) => {
                             markDirty()
-                            setSeo({ ...seo, metaDescription: value })
+                            setSeo((current) =>
+                              current
+                                ? { ...current, metaDescription: value }
+                                : current,
+                            )
                           }}
                           required
                           error={
@@ -181,7 +189,9 @@ export function PageIdentityFields({
                           assets={mediaAssets}
                           onChange={(value) => {
                             markDirty()
-                            setSeo({ ...seo, shareImage: value })
+                            setSeo((current) =>
+                              current ? { ...current, shareImage: value } : current,
+                            )
                           }}
                           onUpload={uploadMedia}
                           onRefresh={refreshMedia}

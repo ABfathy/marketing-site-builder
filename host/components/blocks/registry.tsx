@@ -9,6 +9,7 @@ import { ImageBannerBlock } from "./image-banner";
 import { NewsletterBlock } from "./newsletter-cta";
 import { PeopleFeedBlock } from "./people-feed";
 import type { BlockRenderContext, BlockRenderProps } from "@/lib/blocks/types";
+import { blockMetadata, type BlockType } from "@/lib/blocks/metadata";
 
 const unsupportedBlockClassName = [
   "mx-auto my-6 w-[min(calc(100%_-_64px),_1152px)] rounded-[var(--site-radius)] border border-dashed border-[var(--site-primary)] px-5 py-[18px] text-xs text-[var(--site-primary)]",
@@ -17,18 +18,22 @@ const unsupportedBlockClassName = [
 ].join(" ");
 
 type BlockRenderer = ComponentType<BlockRenderProps>;
-type BlockRegistry = Record<PageSection["__component"], BlockRenderer>;
+type BlockRegistry = Record<BlockType, BlockRenderer>;
+
+const rendererRegistry: Record<string, BlockRenderer> = {
+  hero: HeroBlock,
+  articleFeed: ArticleFeedBlock,
+  eventFeed: EventFeedBlock,
+  peopleFeed: PeopleFeedBlock,
+  imageBanner: ImageBannerBlock,
+  faq: FaqBlock,
+  newsletter: NewsletterBlock,
+};
 
 function createBlockRegistry(): BlockRegistry {
-  return {
-    "blocks.hero": HeroBlock,
-    "blocks.article-feed": ArticleFeedBlock,
-    "blocks.event-feed": EventFeedBlock,
-    "blocks.people-feed": PeopleFeedBlock,
-    "blocks.image-banner": ImageBannerBlock,
-    "blocks.faq-section": FaqBlock,
-    "blocks.newsletter-cta": NewsletterBlock,
-  };
+  return Object.fromEntries(
+    Object.entries(blockMetadata).map(([type, metadata]) => [type, rendererRegistry[metadata.renderer]]),
+  ) as BlockRegistry;
 }
 
 export const blockRegistry: BlockRegistry = createBlockRegistry();
@@ -46,7 +51,7 @@ function unsupportedBlock(section: PageSection) {
 }
 
 export function renderPageSection(section: PageSection, context: BlockRenderContext) {
-  const renderer = blockRegistry[section.__component];
+  const renderer = blockRegistry[section.__component as BlockType];
   if (!renderer) return unsupportedBlock(section);
   const Renderer = renderer;
   return <Renderer section={section} context={{ ...context, presentation: presentationFor(section) }} />;

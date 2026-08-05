@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getHostEnvironment } from "@/lib/env";
 import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
 import { dashboardResponseHeaders } from "@/lib/dashboard/response";
-import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
+import { readDashboardUpstreamJson, requestDashboardUpstream } from "@/lib/dashboard/upstream";
 import type { DashboardApiContext } from "@/lib/dashboard/types";
 import { isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
@@ -23,13 +22,13 @@ function originAllowed(request: Request): boolean {
   }
 }
 
-async function responseFromUpstream(response: Response, cmsUrl: string): Promise<NextResponse> {
+async function responseFromUpstream(response: Response): Promise<NextResponse> {
   const contentType = response.headers.get("content-type");
   const headers = dashboardResponseHeaders(contentType);
 
   if (contentType?.includes("application/json")) {
-    const payload = await response.json().catch(() => null);
-    return NextResponse.json(normalizeDashboardMediaUrls(payload, cmsUrl), { status: response.status, headers });
+    const payload = await readDashboardUpstreamJson<unknown>(response).catch(() => null);
+    return NextResponse.json(payload, { status: response.status, headers });
   }
 
   return new NextResponse(await response.arrayBuffer(), { status: response.status, headers });
@@ -59,13 +58,10 @@ async function handle(request: Request, context: DashboardApiContext) {
   }
   const query = new URL(request.url).search;
   const endpoint = `/api/dashboard/${path.map((part) => encodeURIComponent(part)).join("/")}${query}`;
-  const environment = getHostEnvironment();
   const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer();
-  const headers: Record<string, string> = { Accept: "application/json", Authorization: `Bearer ${session.accessToken}` };
   const contentType = request.headers.get("content-type");
-  if (contentType) headers["Content-Type"] = contentType;
 
-  let upstream = await fetch(`${environment.cmsUrl}${endpoint}`, { method: request.method, headers, body, cache: "no-store" });
+  let upstream = await requestDashboardUpstream({ endpoint, accessToken: session.accessToken, method: request.method, body, contentType });
   if (upstream.status === 401) {
     const refreshed = await refreshStrapiSession(session);
     if (!refreshed) {
@@ -76,14 +72,9 @@ async function handle(request: Request, context: DashboardApiContext) {
       );
     }
     await writeDashboardSession(refreshed);
-    upstream = await fetch(`${environment.cmsUrl}${endpoint}`, {
-      method: request.method,
-      headers: { ...headers, Authorization: `Bearer ${refreshed.accessToken}` },
-      body,
-      cache: "no-store",
-    });
+    upstream = await requestDashboardUpstream({ endpoint, accessToken: refreshed.accessToken, method: request.method, body, contentType });
   }
-  return responseFromUpstream(upstream, environment.cmsUrl);
+  return responseFromUpstream(upstream);
 }
 
 export const GET = handle;

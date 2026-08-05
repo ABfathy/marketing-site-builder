@@ -3,7 +3,7 @@ import type { BlockPresentation, CmsSite, DeliveryData } from "@/lib/cms/types";
 import { SiteLink } from "./site-link";
 import footerStyles from "./site-footer.module.css";
 
-export function SiteFooter({ site, locale = "en", siteRootPath = "" }: { site: CmsSite; locale?: DeliveryData["locale"]; siteRootPath?: string }) {
+export function SiteFooter({ site, locale = "en" }: { site: CmsSite; locale?: DeliveryData["locale"] }) {
   const footer = site.footer;
   if (!footer) return null;
   const columns = footer.columns ?? [];
@@ -27,13 +27,13 @@ export function SiteFooter({ site, locale = "en", siteRootPath = "" }: { site: C
           {footer.note && notePlacement === "intro" ? <p className={`${footerStyles.note} footer-note`}>{footer.note}</p> : null}
         </div>
         <div className={`${footerStyles.columns} footer-columns`}>
-          {columns.map((column) => <div key={column.heading} className={footerStyles.column}><p className={`${footerStyles.columnHeading} footer-column-heading`}>{column.heading}</p>{column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} siteRootPath={siteRootPath} locale={locale} />)}</div>)}
+          {columns.map((column) => <div key={column.heading} className={footerStyles.column}><p className={`${footerStyles.columnHeading} footer-column-heading`}>{column.heading}</p>{column.links.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.link} footer-link`} locale={locale} />)}</div>)}
         </div>
       </div>
       <div className={`${footerStyles.bottom} footer-bottom`}>
         <span>{footer.copyright ?? `© ${new Date().getFullYear()} ${site.name}`}</span>
         {notePlacement === "bottom" && footer.note ? <span className={`${footerStyles.note} footer-note`}>{footer.note}</span> : null}
-        {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} siteRootPath={siteRootPath} locale={locale} />)}</div> : null}
+        {legalLinks.length ? <div className={footerStyles.bottomLinks}>{legalLinks.map((link) => <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${footerStyles.legalLink} footer-legal-link`} locale={locale} />)}</div> : null}
       </div>
     </footer>
   );

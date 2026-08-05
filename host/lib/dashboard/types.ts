@@ -4,6 +4,7 @@ import type {
   CmsOrganization,
   CmsSite,
   DeliveryData,
+  PageSection,
 } from "@/lib/cms/types";
 import type { StrapiUser } from "@/lib/auth/types";
 import type { SiteLocale } from "@/lib/site/locale";
@@ -52,14 +53,26 @@ export type DashboardPageSummary = {
   site?: { slug: string; domain?: string | null };
 };
 
+export type DashboardSeoDraft = {
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  shareImage?: CmsImage | null;
+};
+
+export type DashboardSectionDraft = PageSection extends infer Section
+  ? Section extends { __component: infer Component }
+    ? Partial<Omit<Section, "__component">> & { __component: Component }
+    : never
+  : never;
+
 export type DashboardPageEditor = {
   documentId: string;
   title: string;
   path: string;
   pageType?: string;
   locale?: SiteLocale;
-  seo?: Record<string, unknown> | null;
-  sections: unknown[];
+  seo?: DashboardSeoDraft | null;
+  sections: DashboardSectionDraft[];
   site?: CmsSite | null;
   schedule?: DashboardPageSchedule | null;
 };

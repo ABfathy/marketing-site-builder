@@ -21,8 +21,8 @@ function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-export function articleHref(article: CmsArticle, siteRootPath = "", locale: SiteLocale = "en") {
-  return article.slug ? localizedSitePath(`/articles/${article.slug}`, siteRootPath, locale) : "#";
+export function articleHref(article: CmsArticle, locale: SiteLocale = "en") {
+  return article.slug ? localizedSitePath(`/articles/${article.slug}`, locale) : "#";
 }
 
 export function formatDate(value?: string | null, locale: SiteLocale = "en") {
@@ -97,7 +97,7 @@ export function SectionHeading({
       </div>
       <div className={cx(styles.sectionHeadingSide, "section-heading-side")}>
         {description ? <p className={cx(styles.sectionDescription, "section-description")}>{description}</p> : null}
-        <SiteLink link={link} className={cx(styles.sectionLink, "section-link")} siteRootPath={context.siteRootPath} locale={context.locale} />
+        <SiteLink link={link} className={cx(styles.sectionLink, "section-link")} locale={context.locale} />
       </div>
     </div>
   );
@@ -142,7 +142,7 @@ export function ArticleCard({
   compact?: boolean;
 }) {
   const classes = cx(styles.articleCard, "article-card", `article-card-${context.presentation}`);
-  const href = articleHref(article, context.siteRootPath, context.locale);
+  const href = articleHref(article, context.locale);
 
   if (compact) {
     return (

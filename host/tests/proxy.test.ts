@@ -6,32 +6,55 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function locationFor(url: string, headers?: HeadersInit) {
+function responseFor(url: string, headers?: HeadersInit) {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("host", new URL(url).host);
-  return proxy(new NextRequest(url, { headers: requestHeaders })).headers.get("location");
+  return proxy(new NextRequest(url, { headers: requestHeaders }));
 }
 
-describe("tenant canonical redirects", () => {
-  it("redirects the localhost path form to the tenant subdomain", () => {
-    expect(locationFor("http://localhost:3000/atelier/about")).toBe("http://atelier.localhost:3000/about");
+describe("tenant subdomain proxy", () => {
+  it("does not claim tenant-shaped paths on the shared host", () => {
+    const response = responseFor("http://localhost:3000/atelier/about");
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
-  it("preserves the preferred locale while redirecting the localhost path form", () => {
-    expect(locationFor("http://localhost:3000/atelier/about", { "accept-language": "ar" })).toBe(
-      "http://atelier.localhost:3000/ar/about",
-    );
+  it("keeps the internal site renderer private on the shared host", () => {
+    const response = responseFor("http://localhost:3000/site-content/atelier/about");
+
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/__dashboard-not-found");
   });
 
-  it("redirects the root-domain path form to the HTTPS tenant subdomain", () => {
+  it("rewrites local and configured production tenant subdomains internally", () => {
+    const local = responseFor("http://atelier.localhost:3000/about?preview=1");
+    expect(local.headers.get("x-middleware-rewrite")).toBe("http://atelier.localhost:3000/site-content/atelier/about?preview=1");
+
     vi.stubEnv("ROOT_DOMAIN", "example.com");
-
-    expect(locationFor("https://example.com/atelier/ar/about?preview=1")).toBe(
-      "https://atelier.example.com/ar/about?preview=1",
-    );
+    const production = responseFor("https://atelier.example.com/about");
+    expect(production.headers.get("x-middleware-rewrite")).toBe("https://atelier.example.com/site-content/atelier/about");
   });
 
-  it("does not redirect dashboard routes from the shared host", () => {
-    expect(locationFor("http://localhost:3000/organizations")).toBeNull();
+  it("treats every path on a tenant subdomain as tenant content", () => {
+    const response = responseFor("http://atelier.localhost:3000/login");
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://atelier.localhost:3000/site-content/atelier/login");
+  });
+
+  it("redirects a tenant request to its preferred locale", () => {
+    const response = responseFor("http://atelier.localhost:3000/about", { "accept-language": "ar" });
+    expect(response.headers.get("location")).toBe("http://atelier.localhost:3000/ar/about");
+  });
+
+  it("canonicalizes locale casing without a tenant path prefix", () => {
+    const response = responseFor("http://atelier.localhost:3000/AR/about");
+    expect(response.headers.get("location")).toBe("http://atelier.localhost:3000/ar/about");
+  });
+
+  it("sanitizes internal headers and sets them only for resolved tenants", () => {
+    const platform = responseFor("http://localhost:3000/organizations", { "x-site-locale": "ar" });
+    const tenant = responseFor("http://atelier.localhost:3000/ar/about", { "x-site-locale": "en" });
+
+    expect(platform.headers.get("x-middleware-request-x-site-locale")).toBeNull();
+    expect(tenant.headers.get("x-middleware-request-x-site-locale")).toBe("ar");
   });
 });

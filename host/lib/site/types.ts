@@ -15,5 +15,4 @@ export type SiteRequestContext = {
   locale: SiteLocale;
   contentPath: string;
   publicPath: string;
-  siteRootPath: string;
 };

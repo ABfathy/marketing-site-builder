@@ -36,7 +36,6 @@ const context = {
   presentation: "standard" as const,
   blockIndex: 0,
   locale: "en" as const,
-  siteRootPath: "/site",
 };
 
 const cases: Array<{ name: string; section: PageSection; marker: string }> = [

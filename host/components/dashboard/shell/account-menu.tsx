@@ -1,7 +1,7 @@
 "use client";
 
-import BoringAvatar from "boring-avatars";
 import { LogOut } from "lucide-react";
+import { DashboardAvatar } from "@/components/dashboard/shell/dashboard-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,15 +32,7 @@ export function AccountMenu({ email, username, context = "Dashboard workspace", 
           aria-label={`Open account menu for ${email}`}
           className="size-10 rounded-full p-0 hover:bg-[var(--dashboard-surface-hover)]"
         >
-          <span className="grid size-10 place-items-center overflow-hidden rounded-full border border-[var(--dashboard-border-strong)] bg-[var(--dashboard-surface-soft)] shadow-[var(--dashboard-shadow)]">
-            <BoringAvatar
-              name={email.trim().toLowerCase()}
-              variant="beam"
-              size={40}
-              aria-hidden="true"
-              colors={["#243037", "#6f8a98", "#b7cedb", "#e7eee6", "#f0eee8"]}
-            />
-          </span>
+          <DashboardAvatar identity={email} size={40} className="rounded-full shadow-[var(--dashboard-shadow)]" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useInsideDashboardShell } from "@/components/dashboard/shell/dashboard-context";
 import { DashboardShaderBackground } from "@/components/dashboard/shell/shader-background";
-import { useDashboardTheme } from "@/components/dashboard/shell/dashboard-theme";
+import { setDashboardTheme, useDashboardTheme } from "@/components/dashboard/shell/dashboard-theme";
+import { DashboardThemeToggle } from "@/components/dashboard/shell/dashboard-theme-toggle";
+import { DashboardBackButton } from "@/components/dashboard/shell/dashboard-back-button";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
@@ -59,7 +61,11 @@ function DashboardStandaloneStateFrame({ children }: { children: ReactNode }) {
 
   return (
     <main lang="en" dir="ltr" data-dashboard-standalone="true" data-dashboard-theme={theme} className="dashboard-theme relative isolate flex min-h-[100dvh] w-full flex-1 items-center justify-center overflow-hidden bg-[var(--dashboard-bg)] px-5 py-12 font-[var(--font-manrope)] text-[var(--dashboard-fg)] antialiased">
-      <DashboardShaderBackground theme={theme} />
+      <DashboardShaderBackground theme={theme} enabled />
+      <DashboardBackButton className="absolute left-5 top-5 z-20 sm:left-8 sm:top-8" />
+      <div className="absolute right-5 top-5 z-20 sm:right-8 sm:top-8">
+        <DashboardThemeToggle theme={theme} onThemeChange={setDashboardTheme} />
+      </div>
       {children}
     </main>
   );

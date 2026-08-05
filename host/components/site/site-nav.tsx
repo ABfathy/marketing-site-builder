@@ -30,7 +30,7 @@ const linksAlignmentClasses: Record<"left" | "center" | "right", string> = {
   right: styles.linksRight,
 };
 
-export function SiteNav({ site, locale = "en", siteRootPath = "", preview = false }: { site: CmsSite; locale?: SiteLocale; siteRootPath?: string; preview?: boolean }) {
+export function SiteNav({ site, locale = "en", preview = false }: { site: CmsSite; locale?: SiteLocale; preview?: boolean }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigation = site.navigation;
@@ -88,13 +88,13 @@ export function SiteNav({ site, locale = "en", siteRootPath = "", preview = fals
         <nav id="site-menu" className={`${styles.menu} ${open ? styles.isOpen : ""} site-menu ${open ? "is-open" : ""}`} aria-label={labels.navigation}>
           <div className={`${styles.menuLinks} ${linksAlignmentClasses[linksAlignment]} site-menu-links site-menu-links-${linksAlignment}`}>
             {navigationLinks.map((link) => (
-              <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
+              <SiteLink key={`${link.label}-${link.href}`} link={link} className={`${styles.navLink} nav-link`} onClick={closeMenu} locale={locale} />
             ))}
           </div>
           <div className={`${styles.menuActions} site-menu-actions`}>
-            <LanguageSwitcher locale={locale} siteSlug={site.slug} />
-            <SiteLink link={navigation?.secondaryAction} className={`${styles.secondary} nav-action-secondary`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
-            <SiteLink link={navigation?.primaryAction} className={`${styles.primary} nav-action-primary`} onClick={closeMenu} siteRootPath={siteRootPath} locale={locale} />
+            <LanguageSwitcher locale={locale} />
+            <SiteLink link={navigation?.secondaryAction} className={`${styles.secondary} nav-action-secondary`} onClick={closeMenu} locale={locale} />
+            <SiteLink link={navigation?.primaryAction} className={`${styles.primary} nav-action-primary`} onClick={closeMenu} locale={locale} />
           </div>
         </nav>
       </div>

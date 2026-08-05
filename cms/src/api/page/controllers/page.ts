@@ -1,4 +1,5 @@
 import { factories } from '@strapi/strapi';
+import BLOCK_REGISTRY from '../../../block-registry/registry.generated.json';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
@@ -27,53 +28,20 @@ export const SITE_POPULATE = {
   },
 };
 
+function resolvePopulateAliases(value: any): any {
+  if (value === 'articleCard') return ARTICLE_CARD_POPULATE;
+  if (Array.isArray(value)) return value.map(resolvePopulateAliases);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolvePopulateAliases(entry)]));
+}
+
 export const PAGE_POPULATE = {
   seo: { populate: { shareImage: true } },
   sections: {
-    on: {
-      'blocks.hero': {
-        populate: {
-          slides: {
-            populate: {
-              image: true,
-              article: { populate: ARTICLE_CARD_POPULATE },
-              cta: true,
-            },
-          },
-          primaryCta: true,
-          secondaryCta: true,
-        },
-      },
-      'blocks.article-feed': {
-        populate: {
-          articles: { populate: ARTICLE_CARD_POPULATE },
-          featuredArticle: { populate: ARTICLE_CARD_POPULATE },
-          category: { populate: { site: true } },
-          seeAllLink: true,
-        },
-      },
-      'blocks.event-feed': {
-        populate: {
-          events: { populate: { cover: true, site: true } },
-          seeAllLink: true,
-        },
-      },
-      'blocks.people-feed': {
-        populate: {
-          people: { populate: { avatar: true, site: true } },
-          seeAllLink: true,
-        },
-      },
-      'blocks.image-banner': {
-        populate: { image: true, link: true },
-      },
-      'blocks.faq-section': {
-        populate: { items: true },
-      },
-      'blocks.newsletter-cta': {
-        populate: { quote: true },
-      },
-    },
+    on: Object.fromEntries(Object.entries(BLOCK_REGISTRY).map(([component, metadata]) => [
+      component,
+      { populate: resolvePopulateAliases(metadata.populate) },
+    ])),
   },
 };
 
@@ -191,7 +159,10 @@ function section(value: any, siteDocumentId?: string): AnyRecord | null {
 
   const presentation = item.presentation === 'technical' || item.presentation === 'accented' ? item.presentation : 'standard';
 
+  const metadata = BLOCK_REGISTRY[item.__component as keyof typeof BLOCK_REGISTRY];
+  if (!metadata) return null;
   const result: AnyRecord = {
+    ...metadata.defaults,
     __component: item.__component,
     anchorId: item.anchorId,
     presentation,
