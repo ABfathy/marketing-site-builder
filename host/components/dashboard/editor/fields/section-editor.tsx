@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import type { DashboardMediaAsset } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { CmsImage } from "@/lib/cms/types";
 import type { EditableSection, ValidationIssue } from "@/lib/dashboard/editor-validation";
-import { PRESENTATION_OPTIONS, sectionLabel, stringValue } from "./section-config";
+import { PRESENTATION_OPTIONS, sectionLabel, stringValue } from "@/lib/dashboard/editor/section-config";
 import { SelectField, TextField } from "./field-controls";
 import { SectionFields } from "./section-fields";
-import type { SectionFieldsProps } from "./section-types";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function SectionEditor({
   section,

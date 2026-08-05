@@ -1,13 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDeliveryCacheTags, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
-
-type RevalidationPayload = {
-  siteSlug?: unknown;
-  path?: unknown;
-  locale?: unknown;
-  scope?: unknown;
-};
+import { getDeliveryCacheTags, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/cache-tags";
+import type { RevalidationPayload } from "@/lib/cms/revalidation";
 
 function authorized(request: Request): boolean {
   const configured = process.env.REVALIDATE_SECRET?.trim();

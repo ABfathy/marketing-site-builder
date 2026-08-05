@@ -3,7 +3,7 @@ import type { CmsEvent, EventFeedSection } from "@/lib/cms/types";
 import { Media, SectionHeading, formatNumber, sharedStyles } from "../shared";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { localizedSitePath } from "@/lib/site/locale";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import styles from "./event-feed.module.css";
 
 function eventDate(event: CmsEvent, locale: "en" | "ar" = "en") {

@@ -2,9 +2,8 @@
 
 import { useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import type { DashboardThemeMode } from "@/lib/dashboard/types";
 import { Moon, Sun } from "lucide-react";
-
-export type DashboardThemeMode = "dark" | "light";
 
 const RECT_FROM = "inset(0 0 100% 100%)";
 

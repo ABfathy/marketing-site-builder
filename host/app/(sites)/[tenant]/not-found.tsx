@@ -7,11 +7,12 @@ import {
   isSafeSiteHomePath,
   SITE_HOME_HEADER,
 } from "@/lib/tenant/routing";
+import type { TenantRouteParams } from "@/lib/site/types";
 
 export default async function TenantNotFound({
   params,
 }: {
-  params?: Promise<{ tenant: string }>;
+  params?: Promise<Pick<TenantRouteParams, "tenant">>;
 } = {}) {
   const [requestHeaders, routeParams] = await Promise.all([
     headers(),

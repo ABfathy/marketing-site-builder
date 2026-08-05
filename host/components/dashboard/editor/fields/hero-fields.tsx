@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { MediaField } from "./media-field";
 import { EditorItem, isSelectedItem, LinkFields, RelationField } from "./relation-fields";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
-import { recordArray, stringValue } from "./section-config";
-import type { SectionFieldsProps } from "./section-types";
+import { recordArray, stringValue } from "@/lib/dashboard/editor/section-config";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function HeroFields({
   section,

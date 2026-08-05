@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getSitePublicUrl } from "@/lib/cms/client";
 import type { CmsDashboardSite, CmsOrganization } from "@/lib/cms/types";
-import type { DashboardOrganization } from "@/lib/dashboard/client";
+import type { DashboardOrganization } from "@/lib/dashboard/types";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { Card } from "@/components/ui/card";
 import { ChevronRight, Globe2, Layers3 } from "lucide-react";
@@ -74,9 +74,9 @@ function SiteBrandFallback({ site }: { site: CmsDashboardSite }) {
   );
 }
 
-export function SiteCard({ site, organizationSlug, publicView = false }: { site: CmsDashboardSite; organizationSlug: string; publicView?: boolean }) {
-  const displayTarget = site.domain?.trim() || `/${site.slug}`;
-  const href = publicView ? getSitePublicUrl(site) : `/organizations/${organizationSlug}/sites/${site.slug}`;
+export function SiteCard({ site, organizationSlug, publicView = false, publicRootOrigin }: { site: CmsDashboardSite; organizationSlug: string; publicView?: boolean; publicRootOrigin?: string }) {
+  const href = publicView ? getSitePublicUrl(site, publicRootOrigin) : `/organizations/${organizationSlug}/sites/${site.slug}`;
+  const displayTarget = publicView ? href.replace(/\/$/, "") : site.domain?.trim() || `/${site.slug}`;
   const external = publicView && href.startsWith("http");
   const content = (
       <Card className="h-full overflow-hidden transition-[background-color,border-color,transform] duration-200 group-hover:-translate-y-1 group-hover:border-[var(--dashboard-border-strong)] group-hover:bg-[var(--dashboard-surface-hover)] group-active:scale-[0.98]">
@@ -105,5 +105,5 @@ export function SiteCard({ site, organizationSlug, publicView = false }: { site:
         </div>
       </Card>
   );
-  return external ? <a href={href} target="_blank" rel="noreferrer" className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</a> : <Link href={href} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</Link>;
+  return external ? <a href={href} target="_blank" rel="noopener noreferrer" className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</a> : <Link href={href} className="group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</Link>;
 }

@@ -6,8 +6,8 @@ import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import type { HeroSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { SiteLink } from "../../site/site-link";
-import type { BlockRenderProps } from "../types";
-import { articleHref, sharedStyles, type BlockDesignContext } from "../shared";
+import type { BlockDesignContext, BlockRenderProps } from "@/lib/blocks/types";
+import { articleHref, sharedStyles } from "../shared";
 import styles from "./hero.module.css";
 
 const presentationClasses: Record<BlockDesignContext["presentation"], string> = {

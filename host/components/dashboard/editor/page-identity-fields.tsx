@@ -2,12 +2,12 @@
 
 import { Card } from "@/components/ui/card";
 import { Settings2 } from "lucide-react";
-import type { DashboardMediaAsset } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { CmsImage } from "@/lib/cms/types";
 import type { ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { MediaField } from "./fields/media-field";
 import { SelectField, TextAreaField, TextField, ToggleField } from "./fields/field-controls";
-import { stringValue } from "./fields/section-config";
+import { stringValue } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
 
 export function PageIdentityFields({

@@ -1,7 +1,7 @@
 import type { ImageBannerSection } from "@/lib/cms/types";
 import { Media, sharedStyles } from "../shared";
 import { SiteLink } from "../../site/site-link";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import styles from "./image-banner.module.css";
 
 const variantClasses: Record<NonNullable<ImageBannerSection["variant"]>, string> = {

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Layers3, X } from "lucide-react";
-import type { DashboardRole } from "@/lib/dashboard/client";
+import type { DashboardRole } from "@/lib/dashboard/types";
 
 export function NewPageButton({ organizationSlug, siteSlug, role }: { organizationSlug: string; siteSlug: string; role: DashboardRole }) {
   const router = useRouter();

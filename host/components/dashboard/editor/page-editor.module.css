@@ -267,11 +267,43 @@
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgba(8, 12, 20, .58);
+  background: rgba(8, 12, 20, .68);
   backdrop-filter: blur(5px);
 }
 
 .scheduleDialog {
+  /* The dialog is portaled to body, so keep its surface tokens local as a fallback. */
+  color-scheme: dark;
+  --dashboard-surface: #1b1f21;
+  --dashboard-surface-soft: #22282a;
+  --dashboard-fg: #f0eee8;
+  --dashboard-muted-strong: #c6cbc8;
+  --dashboard-muted: #929b99;
+  --dashboard-border: rgba(240, 238, 232, .1);
+  --dashboard-border-strong: rgba(240, 238, 232, .18);
+  --dashboard-accent: #9bb5c6;
+  --dashboard-accent-soft: rgba(155, 181, 198, .13);
+  --dashboard-action: #9bb5c6;
+  --dashboard-action-ink: #101619;
+  --dashboard-ring: rgba(155, 181, 198, .62);
+  --dashboard-danger: #db867e;
+  --dashboard-danger-soft: rgba(219, 134, 126, .14);
+  --background: var(--dashboard-surface);
+  --foreground: var(--dashboard-fg);
+  --popover: var(--dashboard-surface);
+  --popover-foreground: var(--dashboard-fg);
+  --primary: var(--dashboard-action);
+  --primary-foreground: var(--dashboard-action-ink);
+  --secondary: var(--dashboard-surface-soft);
+  --secondary-foreground: var(--dashboard-fg);
+  --muted: var(--dashboard-surface-soft);
+  --muted-foreground: var(--dashboard-muted);
+  --accent: var(--dashboard-accent-soft);
+  --accent-foreground: var(--dashboard-fg);
+  --destructive: var(--dashboard-danger);
+  --border: var(--dashboard-border);
+  --input: var(--dashboard-border-strong);
+  --ring: var(--dashboard-ring);
   position: relative;
   width: min(100%, 480px);
   max-height: min(100%, 640px);
@@ -282,6 +314,31 @@
   background: var(--dashboard-surface);
   box-shadow: 0 28px 90px rgba(0, 0, 0, .32);
   color: var(--dashboard-fg);
+}
+
+:global(body[data-dashboard-theme="light"]) .scheduleDialog,
+:global(html[data-dashboard-theme="light"]) .scheduleDialog {
+  color-scheme: light;
+  --dashboard-surface: #f7f2e8;
+  --dashboard-surface-soft: #e7eee6;
+  --dashboard-fg: #15221e;
+  --dashboard-muted-strong: #52655e;
+  --dashboard-muted: #75877f;
+  --dashboard-border: rgba(21, 34, 30, .11);
+  --dashboard-border-strong: rgba(21, 34, 30, .2);
+  --dashboard-accent: #356b58;
+  --dashboard-accent-soft: rgba(53, 107, 88, .1);
+  --dashboard-action: #6c9682;
+  --dashboard-action-ink: #15221e;
+  --dashboard-ring: rgba(53, 107, 88, .5);
+  --dashboard-danger: #b75f57;
+  --dashboard-danger-soft: rgba(183, 95, 87, .12);
+  box-shadow: 0 28px 90px rgba(33, 60, 49, .18), 0 0 0 1px rgba(33, 60, 49, .08);
+}
+
+:global(body[data-dashboard-theme="light"]) .scheduleBackdrop,
+:global(html[data-dashboard-theme="light"]) .scheduleBackdrop {
+  background: rgba(21, 34, 30, .42);
 }
 
 .scheduleDialogHeader {

@@ -3,18 +3,18 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
-import type { DashboardMediaAsset, DashboardPageEditor, DashboardPageRender, DashboardPageSchedule } from '@/lib/dashboard/client'
+import type { DashboardMediaAsset, DashboardPageEditor, DashboardPageRender, DashboardPageSchedule } from '@/lib/dashboard/types'
 import type { SiteLocale } from '@/lib/site/locale'
 import { sitePublicPageUrl } from '@/lib/site/public-url'
 import type { EditorRegionId } from '@/lib/site/editor-region'
-import { DesktopPreviewCanvas, type PreviewViewport } from '@/components/dashboard/editor/desktop-preview-canvas'
+import { DesktopPreviewCanvas } from '@/components/dashboard/editor/desktop-preview-canvas'
 import styles from '@/components/dashboard/editor/page-editor.module.css'
 import type { CmsImage, CmsSite } from '@/lib/cms/types'
 import { validateEditorDraft, type EditableSection, type ValidationIssue } from '@/lib/dashboard/editor-validation'
-import { RELATION_BACKED_SECTION_TYPES, asRecord, asSections, createSection, scheduledDateLabel, SECTION_TYPES } from '@/components/dashboard/editor/fields/section-config'
+import { RELATION_BACKED_SECTION_TYPES, asRecord, asSections, createSection, scheduledDateLabel, SECTION_TYPES } from '@/lib/dashboard/editor/section-config'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
 import { mergePreviewSections } from '@/lib/dashboard/editor-preview'
-import type { EditorAction, EditorMobileMode } from '@/components/dashboard/editor/editor-types'
+import type { EditorAction, EditorMobileMode, PreviewViewport } from '@/lib/dashboard/editor/types'
 import { EditorInspector } from '@/components/dashboard/editor/editor-inspector'
 import { EditorLayersPanel } from '@/components/dashboard/editor/editor-layers-panel'
 import { EditorStatus } from '@/components/dashboard/editor/editor-status'
@@ -304,8 +304,8 @@ export function PageEditor({
   }
 
   const save = useCallback(
-    async (options?: { silent?: boolean }): Promise<boolean> => {
-      setPendingAction('save')
+    async (options?: { silent?: boolean; pendingAction?: EditorAction }): Promise<boolean> => {
+      setPendingAction(options?.pendingAction ?? 'save')
       setError(null)
       if (!options?.silent) setMessage(null)
       try {
@@ -397,7 +397,7 @@ export function PageEditor({
         )
         return false
       } finally {
-        setPendingAction(null)
+        setPendingAction(options?.pendingAction ?? null)
       }
     },
     [
@@ -426,7 +426,7 @@ export function PageEditor({
       if (publishingScheduledPage && dirty) {
         throw new Error('Cancel the schedule before changing this page.')
       }
-      if (!publishingScheduledPage && (dirty || siteDirty) && !(await save({ silent: true }))) return
+      if (!publishingScheduledPage && (dirty || siteDirty) && !(await save({ silent: true, pendingAction: 'publish' }))) return
       const response = await fetch(
         `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/publish`,
         {

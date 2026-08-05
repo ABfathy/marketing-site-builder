@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ArticleFeedSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { ArticleCard, Media, SectionHeading, articleHref, contentLabel, formatDate, formatNumber, sharedStyles } from "../shared";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import styles from "./article-feed.module.css";
 
 export function ArticleFeedRenderer({ section, context }: { section: ArticleFeedSection; context: BlockRenderProps["context"] }) {

@@ -6,24 +6,11 @@ import { getHostEnvironment } from '@/lib/env'
 import {
   localeFromSegments,
   pathnameWithLocale,
-  type SiteLocale,
 } from '@/lib/site/locale'
 import { buildMetadataForRequest, routePath } from '@/lib/site/metadata'
 import { resolveTenantRequest } from '@/lib/tenant/routing'
 import { SitePage } from '@/components/site/site-page'
-
-type SiteRouteProps = {
-  params: Promise<{ tenant: string; path?: string[] }>
-}
-
-type SiteRequestContext = {
-  headers: Headers
-  tenant: string
-  locale: SiteLocale
-  contentPath: string
-  publicPath: string
-  siteRootPath: string
-}
+import type { SiteRequestContext, SiteRouteProps } from '@/lib/site/types'
 
 async function getSiteRequest({
   tenant,
@@ -44,17 +31,14 @@ async function getSiteRequest({
 
   if (!resolved) notFound()
   const localePath = localeFromSegments(path)
-  const sourcePath =
-    resolved.source === 'path'
-      ? `/${resolved.tenant}${resolved.path === '/' ? '' : resolved.path}`
-      : routePath(path)
+  const sourcePath = routePath(path)
   return {
     headers: requestHeaders,
     tenant: resolved.tenant,
     locale: localePath.locale,
     contentPath: localePath.path,
     publicPath: pathnameWithLocale(sourcePath, resolved.tenant, localePath.locale),
-    siteRootPath: resolved.source === 'path' ? `/${resolved.tenant}` : '',
+    siteRootPath: '',
   }
 }
 

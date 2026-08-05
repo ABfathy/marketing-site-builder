@@ -1,9 +1,9 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import type { DashboardMediaAsset } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
-import { asRecord, booleanValue, PRESENTATION_OPTIONS, stringValue } from "./section-config";
+import { asRecord, booleanValue, PRESENTATION_OPTIONS, stringValue } from "@/lib/dashboard/editor/section-config";
 import { MediaField } from "./media-field";
 import { SelectField, ToggleField } from "./field-controls";
 

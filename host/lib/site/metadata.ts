@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CmsPage, CmsSite, DeliveryData } from "@/lib/cms/types";
+import type { DeliveryData } from "@/lib/cms/types";
 import { pathnameWithLocale, type SiteLocale } from "./locale";
 
 export function routePath(path?: string[]) {
@@ -54,5 +54,3 @@ export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPat
 export function buildMetadataForRequest(data: DeliveryData, requestHost: string | null, publicPath?: string, siteSlug = data.site.slug) {
   return buildSiteMetadata(data, safeOrigin(data.site.domain, requestHost), publicPath, siteSlug);
 }
-
-export type SiteMetadataInput = { site: CmsSite; page: CmsPage };

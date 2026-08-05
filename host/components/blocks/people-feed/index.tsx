@@ -3,7 +3,7 @@ import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import type { PeopleFeedSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
 import { SectionHeading, formatNumber, initials, sharedStyles } from "../shared";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import styles from "./people-feed.module.css";
 
 export function PeopleFeedRenderer({ section, context }: { section: PeopleFeedSection; context: BlockRenderProps["context"] }) {

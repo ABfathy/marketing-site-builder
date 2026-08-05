@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPagePath } from "@/lib/dashboard/routing";
+import { dashboardPagePath, isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
 describe("dashboard page destinations", () => {
   const page = {
@@ -15,5 +15,12 @@ describe("dashboard page destinations", () => {
 
   it("opens a draft in the editor for non-viewers", () => {
     expect(dashboardPagePath({ ...page, role: "editor", hasDraft: true })).toBe("/organizations/marketing%20concepts/sites/atelier/pages/page-1/edit");
+  });
+
+  it("keeps the dashboard proxy inside its route prefix", () => {
+    expect(isSafeDashboardApiPath(["organizations", "acme", "sites"])).toBe(true);
+    expect(isSafeDashboardApiPath(["..", "users"])).toBe(false);
+    expect(isSafeDashboardApiPath(["organizations", "..", "users"])).toBe(false);
+    expect(isSafeDashboardApiPath(["organizations/users"])).toBe(false);
   });
 });

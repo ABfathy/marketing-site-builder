@@ -15,7 +15,6 @@ import {
   isSiteLocale,
 } from '@/lib/site/locale'
 import './globals.css'
-import { TooltipProvider } from '@/components/ui/tooltip'
 
 const playfair = Playfair_Display({
   variable: '--font-playfair',
@@ -85,7 +84,7 @@ export default async function RootLayout({
       className={`${playfair.variable} ${dmSans.variable} ${outfit.variable} ${inter.variable} ${syne.variable} ${manrope.variable} ${dmMono.variable}`}
     >
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        {children}
       </body>
     </html>
   )

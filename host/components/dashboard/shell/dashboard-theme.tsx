@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { DashboardThemeMode } from "@/components/dashboard/shell/dashboard-theme-toggle";
+import type { DashboardThemeMode } from "@/lib/dashboard/types";
 
 export const THEME_STORAGE_KEY = "marketing-sites-dashboard-theme";
 export const DASHBOARD_THEME_EVENT = "dashboard-theme-change";

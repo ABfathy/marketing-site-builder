@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { DashboardPageHeader } from "@/components/dashboard/overview/dashboard-page-header";
 import { dashboardPagePath } from "@/lib/dashboard/routing";
 import { CalendarClock, ExternalLink, Layers3, PanelLeft } from "lucide-react";
-import type { DashboardPageRender, DashboardPageSummary } from "@/lib/dashboard/client";
+import type { DashboardPageRender, DashboardPageSummary } from "@/lib/dashboard/types";
 import { SitePage } from "@/components/site/site-page";
 import { sitePublicPageUrl } from "@/lib/site/public-url";
 
@@ -13,11 +13,13 @@ export function PageDetailView({
   siteSlug,
   page,
   render,
+  publicRootOrigin,
 }: {
   organizationSlug: string;
   siteSlug: string;
   page: DashboardPageSummary;
   render: DashboardPageRender | null;
+  publicRootOrigin?: string;
 }) {
   const hasView = page.hasPublished;
   const canEdit = page.role !== "viewer" && page.hasDraft;
@@ -68,9 +70,9 @@ export function PageDetailView({
         <div className="flex items-center gap-2">
           {page.hasPublished ? (
             <Link
-              href={sitePublicPageUrl(page.site ?? { slug: siteSlug, domain: null }, page.path, "en")}
+              href={sitePublicPageUrl(page.site ?? { slug: siteSlug, domain: null }, page.path, "en", publicRootOrigin)}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--dashboard-border-strong)] px-4 text-sm font-semibold text-[var(--dashboard-muted-strong)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--dashboard-surface-soft)] hover:text-[var(--dashboard-fg)] active:scale-[0.96]"
             >
               <ExternalLink size={15} aria-hidden="true" />

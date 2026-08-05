@@ -43,6 +43,17 @@ function subdomainTenant(host: string, suffix: string): string | null {
   return prefix;
 }
 
+function pathTenant(pathname: string): TenantRequestResolution | null {
+  const parts = pathname.split("/").filter(Boolean);
+  if (!parts.length || isReservedPlatformPath(pathname) || !isTenantKey(parts[0])) return null;
+
+  return {
+    tenant: parts[0].toLowerCase(),
+    path: parts.length === 1 ? "/" : `/${parts.slice(1).join("/")}`,
+    source: "path",
+  };
+}
+
 export type TenantRequestResolution = {
   tenant: string;
   path: string;
@@ -52,7 +63,7 @@ export type TenantRequestResolution = {
 export function getTenantHomePath(resolved: TenantRequestResolution): string | null {
   if (resolved.path === "/") return null;
   const localeSuffix = resolved.path.split("/").filter(Boolean)[0] === "ar" ? "/ar" : "";
-  return resolved.source === "path" ? `/${resolved.tenant}${localeSuffix}` : localeSuffix || "/";
+  return localeSuffix || "/";
 }
 
 export function getTenantHomeRedirectPath(currentPath: string, resolved: TenantRequestResolution): string | null {
@@ -61,16 +72,20 @@ export function getTenantHomeRedirectPath(currentPath: string, resolved: TenantR
 }
 
 export function getTenantNotFoundHomePath(
-  tenant: string,
-  hostHeader: string,
-  rootDomain?: string,
+  _tenant: string,
+  _hostHeader: string,
+  _rootDomain?: string,
   locale: SiteLocale = "en",
 ): string {
-  const resolved = resolveTenantRequest(hostHeader, `/${tenant}`, rootDomain);
-  if (resolved?.source === "path" && resolved.tenant === tenant.toLowerCase()) {
-    return `/${resolved.tenant}${locale === "ar" ? "/ar" : ""}`;
-  }
   return locale === "ar" ? "/ar" : "/";
+}
+
+export function resolveLegacyPathTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
+  const host = withoutPort(hostHeader);
+  const root = withoutPort(rootDomain ?? "");
+  if (!root || host !== root) return null;
+
+  return pathTenant(pathname === "" ? "/" : pathname);
 }
 
 export function resolveTenantRequest(hostHeader: string, pathname: string, rootDomain?: string) {
@@ -81,16 +96,7 @@ export function resolveTenantRequest(hostHeader: string, pathname: string, rootD
   if (isDashboardHost(host, rootDomain)) return null;
 
   if (isLocalHost(host)) {
-    const parts = cleanPath.split("/").filter(Boolean);
-    if (!parts.length) return null;
-    if (isReservedPlatformPath(cleanPath)) return null;
-    if (!isTenantKey(parts[0])) return null;
-
-    return {
-      tenant: parts[0].toLowerCase(),
-      path: parts.length === 1 ? "/" : `/${parts.slice(1).join("/")}`,
-      source: "path" as const,
-    };
+    return pathTenant(cleanPath);
   }
 
   if (host.endsWith(".localhost")) {

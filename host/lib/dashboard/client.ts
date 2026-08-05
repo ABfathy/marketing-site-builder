@@ -4,88 +4,18 @@ import { getHostEnvironment } from "@/lib/env";
 import { readDashboardSession } from "@/lib/auth/session";
 import { getStrapiUser } from "@/lib/auth/strapi";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
-import type { CmsDashboardSite, CmsImage, CmsOrganization, CmsSite, DeliveryData } from "@/lib/cms/types";
 import type { SiteLocale } from "@/lib/site/locale";
-
-export type DashboardRole = "owner" | "admin" | "editor" | "viewer";
-
-export type DashboardUser = {
-  id: number;
-  documentId?: string;
-  username: string;
-  email: string;
-};
-
-export type DashboardOrganization = CmsOrganization & {
-  memberCount: number;
-  role: DashboardRole;
-};
-
-export type DashboardOrganizationDetail = {
-  organization: DashboardOrganization;
-  sites: Array<CmsDashboardSite & { pageCount: number }>;
-};
-
-export type DashboardPageSchedule = {
-  documentId: string;
-  pageDocumentId: string;
-  pagePath: string;
-  locale: SiteLocale;
-  scheduledAt: string;
-  timezone: string;
-  status: "scheduled" | "processing" | "published" | "cancelled" | "failed";
-  attempts: number;
-  createdAt?: string | null;
-  executedAt?: string | null;
-  cancelledAt?: string | null;
-  lastError?: string | null;
-};
-
-export type DashboardPageSummary = {
-  documentId: string;
-  title: string;
-  path: string;
-  pageType?: string;
-  updatedAt?: string | null;
-  publishedAt?: string | null;
-  status: "draft-only" | "published" | "draft-and-published";
-  hasDraft: boolean;
-  hasPublished: boolean;
-  schedule?: DashboardPageSchedule | null;
-  role?: DashboardRole;
-  site?: { slug: string; domain?: string | null };
-};
-
-export type DashboardPageEditor = {
-  documentId: string;
-  title: string;
-  path: string;
-  pageType?: string;
-  locale?: SiteLocale;
-  seo?: Record<string, unknown> | null;
-  sections: unknown[];
-  site?: CmsSite | null;
-  schedule?: DashboardPageSchedule | null;
-};
-
-export type DashboardSiteEditor = CmsSite & { locale: SiteLocale };
-
-export type DashboardMediaAsset = CmsImage;
-
-export type DashboardMember = {
-  documentId: string;
-  userDocumentId?: string;
-  email: string;
-  username?: string;
-  role: DashboardRole;
-  status: "active" | "revoked";
-};
-
-export type DashboardPageRender = DeliveryData;
+import type {
+  DashboardOrganization,
+  DashboardOrganizationDetail,
+  DashboardPageEditor,
+  DashboardPageRender,
+  DashboardPageSummary,
+  DashboardMember,
+  DashboardUser,
+} from "@/lib/dashboard/types";
 
 type DashboardResponse<T> = { data: T; meta?: Record<string, unknown> };
-
-export { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 
 async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T | null> {
   const session = await readDashboardSession();
@@ -107,13 +37,8 @@ async function dashboardFetch<T>(endpoint: string, returnTo: string): Promise<T 
 export const getOptionalDashboardUser = cache(async (): Promise<DashboardUser | null> => {
   const session = await readDashboardSession();
   if (!session) return null;
-  if (session.accessExpiresAt <= Date.now()) {
-    redirect(`/api/auth/refresh?returnTo=${encodeURIComponent("/organizations")}`);
-  }
+  if (session.accessExpiresAt <= Date.now()) return null;
   const user = await getStrapiUser(session);
-  if (!user) {
-    redirect(`/api/auth/refresh?returnTo=${encodeURIComponent("/organizations")}`);
-  }
   return user;
 });
 
@@ -160,13 +85,6 @@ export async function getDashboardPageEditor(organizationSlug: string, siteSlug:
   return dashboardFetch<DashboardPageEditor>(
     `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(pageDocumentId)}/editor?locale=${locale}`,
     `/organizations/${organizationSlug}/sites/${siteSlug}/pages/${pageDocumentId}/edit?locale=${locale}`,
-  );
-}
-
-export async function getDashboardSiteEditor(organizationSlug: string, siteSlug: string, locale: SiteLocale = "en"): Promise<DashboardSiteEditor | null> {
-  return dashboardFetch<DashboardSiteEditor>(
-    `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/editor?locale=${locale}`,
-    `/organizations/${organizationSlug}/sites/${siteSlug}`,
   );
 }
 

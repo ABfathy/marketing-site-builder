@@ -2,8 +2,8 @@
 
 import { QuoteFields } from "./relation-fields";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
-import { PRESENTATION_OPTIONS, stringValue } from "./section-config";
-import type { SectionFieldsProps } from "./section-types";
+import { PRESENTATION_OPTIONS, stringValue } from "@/lib/dashboard/editor/section-config";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function NewsletterFields({ section, onChange }: SectionFieldsProps) {
   return (

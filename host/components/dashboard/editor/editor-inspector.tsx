@@ -2,14 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import type { DashboardMediaAsset } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
 import type { EditableSection, ValidationIssue } from "@/lib/dashboard/editor-validation";
 import { PageIdentityFields } from "./page-identity-fields";
 import { SectionEditor } from "./fields/section-editor";
 import { SiteRegionInspector } from "./fields/site-region-inspector";
-import { sectionLabel } from "./fields/section-config";
+import { sectionLabel } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
 
 export function EditorInspector({

@@ -2,8 +2,8 @@
 
 import { LinkFields, RelationField } from "./relation-fields";
 import { NumberField, SelectField, TextAreaField, TextField, ToggleField } from "./field-controls";
-import { booleanValue, numberValue, stringValue } from "./section-config";
-import type { SectionFieldsProps } from "./section-types";
+import { booleanValue, numberValue, stringValue } from "@/lib/dashboard/editor/section-config";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function FeedFields({
   section,
@@ -254,4 +254,3 @@ export function FeedFields({
       </>
     )
 }
-

@@ -2,16 +2,13 @@
 
 import { useEffect } from 'react'
 import { DashboardErrorState } from '@/components/dashboard/shell/dashboard-state'
+import type { RouteErrorProps } from '@/lib/errors/types'
 
 export default function RootError({
   error,
   reset,
   unstable_retry,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-  unstable_retry?: () => void
-}) {
+}: RouteErrorProps) {
   useEffect(() => {
     console.error(error)
   }, [error])

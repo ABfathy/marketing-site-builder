@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDeliveryCacheTags, getDeliveryPage, getDeliverySite, getOrganizationSites, getOrganizations, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/client";
-import { normalizeDashboardMediaUrls } from "@/lib/dashboard/client";
+import { getDeliveryPage, getDeliverySite, getOrganizationSites, getOrganizations } from "@/lib/cms/client";
+import { getDeliveryCacheTags, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/cache-tags";
+import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 
 describe("CMS delivery client", () => {
   afterEach(() => {

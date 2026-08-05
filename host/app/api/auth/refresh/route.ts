@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
-
-function safeReturnTo(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/organizations";
-}
+import { safeReturnTo } from "@/lib/auth/routing";
 
 export async function GET(request: Request) {
   const session = await readDashboardSession();

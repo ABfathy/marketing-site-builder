@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CircleUserRound } from "lucide-react";
-import type { DashboardMember, DashboardRole } from "@/lib/dashboard/client";
+import type { DashboardMember, DashboardRole } from "@/lib/dashboard/types";
 
 export function MembersPanel({ organizationSlug, members, role }: { organizationSlug: string; members: DashboardMember[]; role: DashboardRole }) {
   const router = useRouter();

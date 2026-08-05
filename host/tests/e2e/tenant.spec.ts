@@ -12,8 +12,9 @@ test("renders the published Atelier tenant through the local subdomain shape", a
   await expect(page.getByRole("heading", { name: "Latest Stories" })).toBeVisible();
 });
 
-test("renders the same tenant through the localhost path fallback", async ({ page }) => {
+test("redirects the localhost path form to the canonical tenant subdomain", async ({ page }) => {
   await page.goto("/atelier");
+  await expect(page).toHaveURL(tenantUrl("atelier"));
   await expect(page.getByRole("heading", { name: "Architecture for the Living City" })).toBeVisible();
 });
 
@@ -119,18 +120,18 @@ test("switches Signal to Arabic, renders RTL content, and restores the choice", 
   const language = page.getByRole("combobox", { name: "Choose language" });
   await language.selectOption("ar");
 
-  await page.waitForURL(/\/signal\/ar$/, { waitUntil: "commit", timeout: 30_000 });
+  await page.waitForURL(/\/ar$/, { waitUntil: "commit", timeout: 30_000 });
   await expect(page.locator('.site[lang="ar"][dir="rtl"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "اختيار اللغة" })).toHaveValue("ar");
   await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === "marketing-site-locale")?.value).toBe("ar");
 
   await page.goto("/signal");
-  await expect(page).toHaveURL(/\/signal\/ar$/);
+  await expect(page).toHaveURL(/\/ar$/);
   await expect(page.getByRole("heading", { name: "اعثر على الإشارة وسط الضجيج." })).toBeVisible();
 
   await page.getByRole("combobox", { name: "اختيار اللغة" }).selectOption("en");
-  await page.waitForURL(/\/signal$/, { waitUntil: "commit", timeout: 30_000 });
+  await page.waitForURL(/\/$/, { waitUntil: "commit", timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Find the signal in the noise." })).toBeVisible();
 });
 

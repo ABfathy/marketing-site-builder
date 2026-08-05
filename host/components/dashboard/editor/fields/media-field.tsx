@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import type { DashboardMediaAsset } from "@/lib/dashboard/client";
+import type { DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { CmsImage } from "@/lib/cms/types";
-import { asRecord } from "./section-config";
+import { asRecord } from "@/lib/dashboard/editor/section-config";
 import { FieldLabel, useEditorFieldId } from "./field-controls";
 import styles from "../page-editor.module.css";
 

@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronRight, Layers3, PanelLeft, PanelRight, Plus, Settings2, X } from "lucide-react";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
-import { ADDABLE_SECTION_TYPES, sectionLabel } from "./fields/section-config";
+import { ADDABLE_SECTION_TYPES, sectionLabel } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
 
 export function EditorLayersPanel({

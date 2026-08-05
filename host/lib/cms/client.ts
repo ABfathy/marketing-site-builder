@@ -4,8 +4,13 @@ import { CmsDeliveryError, createRequestId, logCmsDeliveryError } from "./errors
 import type { CmsDashboardSite, CmsOrganization, CmsOrganizationDetail, CmsSite, DeliveryData } from "./types";
 import type { SiteLocale } from "@/lib/site/locale";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
+import {
+  getDeliveryCacheTags,
+  getSiteCacheTags,
+  normalizeDeliveryPath,
+} from "./cache-tags";
 
-function deploymentCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
+function cacheSeconds(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
   if (stage === "production") return 300;
   if (stage === "staging") return 60;
   return 0;
@@ -54,17 +59,11 @@ function isOrganization(value: unknown): value is CmsOrganization {
   );
 }
 
-function dashboardCache(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
-  if (stage === "production") return 300;
-  if (stage === "staging") return 60;
-  return 0;
-}
-
 async function getDashboardPayload<T>(endpoint: string, context: { path: string }): Promise<T | null> {
   const environment = getHostEnvironment();
   const url = new URL(`${environment.cmsUrl}${endpoint}`);
   const requestId = createRequestId();
-  const revalidate = dashboardCache(environment.cacheStage);
+  const revalidate = cacheSeconds(environment.cacheStage);
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-ID": requestId,
@@ -173,9 +172,42 @@ export function getStrapiAdminUrl() {
   return `${getHostEnvironment().cmsUrl}/admin`;
 }
 
-export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">) {
+export function getSitePublicUrl(
+  site: Pick<CmsDashboardSite, "domain" | "slug">,
+  publicRootOrigin?: string,
+) {
   const domain = site.domain?.trim();
-  if (!domain) return `/${site.slug}`;
+  if (!domain) {
+    if (typeof window !== "undefined") {
+      const currentUrl = new URL(window.location.href);
+      const currentHostname = currentUrl.hostname.toLowerCase();
+      const publicHostname = currentHostname.startsWith("dashboard.")
+        ? `${site.slug}.${currentHostname.slice("dashboard.".length)}`
+        : currentHostname === "localhost" || currentHostname === "dashboard.localhost"
+          ? `${site.slug}.localhost`
+          : `${site.slug}.${currentHostname}`;
+      return `${currentUrl.protocol}//${publicHostname}${currentUrl.port ? `:${currentUrl.port}` : ""}/`;
+    }
+
+    const rootDomain = getHostEnvironment().rootDomain;
+    const rootOrigin = publicRootOrigin ?? (rootDomain ? `https://${rootDomain}/` : undefined);
+    if (rootOrigin) {
+      try {
+        const url = new URL(rootOrigin);
+        const hostname = url.hostname.toLowerCase();
+        url.hostname = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1"
+          ? `${site.slug}.localhost`
+          : `${site.slug}.${hostname}`;
+        url.pathname = "/";
+        url.search = "";
+        url.hash = "";
+        return url.toString();
+      } catch {
+        // Fall through to the canonical local development origin.
+      }
+    }
+    return rootDomain ? `https://${site.slug}.${rootDomain}/` : `http://${site.slug}.localhost/`;
+  }
 
   try {
     const candidate = domain.includes("://")
@@ -183,7 +215,8 @@ export function getSitePublicUrl(site: Pick<CmsDashboardSite, "domain" | "slug">
       : `${domain.includes("localhost") ? "http" : "https"}://${domain}`;
     return new URL(candidate).toString();
   } catch {
-    return `/${site.slug}`;
+    const rootDomain = getHostEnvironment().rootDomain;
+    return rootDomain ? `https://${site.slug}.${rootDomain}/` : `http://${site.slug}.localhost/`;
   }
 }
 
@@ -193,7 +226,7 @@ export const getDeliverySite = cache(async (siteSlug: string, locale: SiteLocale
   if (locale !== "en") url.searchParams.set("locale", locale);
 
   const requestId = createRequestId();
-  const revalidate = deploymentCache(environment.cacheStage);
+  const revalidate = cacheSeconds(environment.cacheStage);
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-ID": requestId,
@@ -279,7 +312,7 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
   if (locale !== "en") url.searchParams.set("locale", locale);
 
   const requestId = createRequestId();
-  const revalidate = deploymentCache(environment.cacheStage);
+  const revalidate = cacheSeconds(environment.cacheStage);
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-ID": requestId,
@@ -349,23 +382,3 @@ export const getDeliveryPage = cache(async (siteSlug: string, path: string, loca
 
   return normalizeDashboardMediaUrls(data as DeliveryData, cmsUrl);
 });
-
-export function getDeliveryCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {
-  return [...getSiteCacheTags(siteSlug, locale), ...getPageCacheTags(siteSlug, path, locale)];
-}
-
-export function normalizeDeliveryPath(value: string): string {
-  const trimmed = value.trim();
-  if (!trimmed) return "/";
-  const withLeadingSlash = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-  const normalized = withLeadingSlash.replace(/\/+$/, "");
-  return normalized || "/";
-}
-
-export function getSiteCacheTags(siteSlug: string, locale: SiteLocale = "en"): string[] {
-  return [`site:${siteSlug}`, `site:${siteSlug}:${locale}`];
-}
-
-export function getPageCacheTags(siteSlug: string, path: string, locale: SiteLocale = "en"): string[] {
-  return [`site-page:${siteSlug}:${locale}:${normalizeDeliveryPath(path)}`];
-}

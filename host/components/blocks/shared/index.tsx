@@ -4,17 +4,9 @@ import type { ArticleFeedSection, CmsArticle, CmsAuthor, CmsImage, CmsLink } fro
 import { shouldUnoptimizeMedia } from "@/lib/cms/media";
 import { localizedSitePath, type SiteLocale } from "@/lib/site/locale";
 import { getSiteCopy } from "@/lib/site/ui-copy";
-import type { BlockPresentation } from "@/lib/cms/types";
-import type { ResolvedThemeTokens } from "@/lib/theme/resolve";
+import type { BlockDesignContext } from "@/lib/blocks/types";
 import { SiteLink } from "../../site/site-link";
 import styles from "./shared.module.css";
-
-export type BlockDesignContext = {
-  theme: ResolvedThemeTokens;
-  presentation: BlockPresentation;
-  locale?: SiteLocale;
-  siteRootPath?: string;
-};
 
 const dateFormatters: Record<SiteLocale, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }),

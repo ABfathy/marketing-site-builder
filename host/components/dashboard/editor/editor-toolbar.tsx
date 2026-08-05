@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Check, CalendarClock, ChevronDown, ChevronLeft, ExternalLink, PanelLeft, PanelRight, Save, Settings2, X } from "lucide-react";
-import type { DashboardPageSchedule } from "@/lib/dashboard/client";
+import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { SiteLocale } from "@/lib/site/locale";
-import type { EditorAction, EditorMobileMode } from "./editor-types";
+import type { EditorAction, EditorMobileMode } from "@/lib/dashboard/editor/types";
 import styles from "./page-editor.module.css";
 
 export function EditorToolbar({
@@ -149,7 +149,7 @@ export function EditorToolbar({
             <Link
               href={publicPath}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={styles.previewLink}
             >
               <ExternalLink size={14} aria-hidden="true" />

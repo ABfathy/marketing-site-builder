@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { FaqSection } from "@/lib/cms/types";
 import { sharedStyles } from "../shared";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import styles from "./faq-section.module.css";
 
 const presentationClasses: Record<BlockRenderProps["context"]["presentation"], string> = {

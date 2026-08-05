@@ -1,12 +1,12 @@
 "use client";
 
 import { CalendarClock } from "lucide-react";
-import type { DashboardPageSchedule } from "@/lib/dashboard/client";
+import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { SiteLocale } from "@/lib/site/locale";
 import type { ValidationIssue } from "@/lib/dashboard/editor-validation";
-import type { EditorAction } from "./editor-types";
+import type { EditorAction } from "@/lib/dashboard/editor/types";
 import { SchedulePublishDialog } from "./schedule-publish-dialog";
-import { scheduledDateLabel } from "./fields/section-config";
+import { scheduledDateLabel } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
 
 export function EditorStatus({

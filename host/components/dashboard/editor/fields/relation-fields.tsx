@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { asRecord, booleanValue, stringValue } from "./section-config";
+import { asRecord, booleanValue, stringValue } from "@/lib/dashboard/editor/section-config";
 import { SelectField, TextAreaField, TextField, ToggleField } from "./field-controls";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 

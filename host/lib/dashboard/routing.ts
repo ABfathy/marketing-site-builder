@@ -2,6 +2,12 @@ export function isEditorRoutePath(pathname: string): boolean {
   return /^\/organizations\/[^/]+\/sites\/[^/]+\/pages\/[^/]+\/edit\/?$/.test(pathname);
 }
 
+export function isSafeDashboardApiPath(path: string[]): boolean {
+  return path.length > 0 && path.every((segment) => (
+    Boolean(segment) && segment !== "." && segment !== ".." && !/[\\/]/.test(segment)
+  ));
+}
+
 export function dashboardPagePath(input: {
   organizationSlug: string;
   siteSlug: string;

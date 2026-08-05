@@ -4,8 +4,7 @@ import { Card } from "@/components/ui/card";
 import { DashboardPageHeader } from "@/components/dashboard/overview/dashboard-page-header";
 import { dashboardPagePath } from "@/lib/dashboard/routing";
 import { ChevronRight } from "lucide-react";
-import type { DashboardPageSummary } from "@/lib/dashboard/client";
-import type { DashboardRole } from "@/lib/dashboard/client";
+import type { DashboardPageSummary, DashboardRole } from "@/lib/dashboard/types";
 import { NewPageButton } from "@/components/dashboard/pages/new-page-button";
 
 function statusLabel(status: DashboardPageSummary["status"]): string {

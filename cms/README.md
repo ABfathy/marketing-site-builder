@@ -1,67 +1,22 @@
-# 🚀 Getting started with Strapi
+# Strapi CMS
 
-## Project status
+`cms/` is the Strapi 5 backend. It provides the admin UI and content API on http://localhost:1337.
 
-~~This project is only the generated Strapi starter.~~ The CMS now contains the Organization/Site/Page model, Site-scoped Articles/Authors/Categories/Events, marketing fixtures for Atelier/Meridian/Signal, the published delivery boundary, draft/publish validation, restricted broad public CRUD permissions, and the authenticated dashboard API. Users & Permissions provides login and invite acceptance; Membership records provide Organization-scoped Viewer/Editor/Admin/Owner authorization.
+## Run locally
 
-For local dashboard accounts, run `DASHBOARD_SEED_PASSWORD='change-me-locally' npm run seed:dashboard` after the marketing seed. Production invitations require `RESEND_API_KEY`, `RESEND_FROM`, and `DASHBOARD_BASE_URL`; production publish invalidation requires `HOST_REVALIDATE_URL` and `REVALIDATE_SECRET`.
+From the repository root:
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
-
-### `develop`
-
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
-
-```
-npm run develop
-# or
-yarn develop
+```bash
+cp cms/.env.example cms/.env
+npm run dev:cms
 ```
 
-### `start`
+Or run `npm run develop` inside `cms/`. Seed local marketing data with `npm run seed` from the root.
 
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
+## Structure
 
-```
-npm run start
-# or
-yarn start
-```
+- `src/api/` contains content types and their schemas.
+- `src/components/` contains reusable Strapi components.
+- `scripts/` contains project seed and verification commands.
 
-### `build`
-
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
-
-```
-npm run build
-# or
-yarn build
-```
-
-## ⚙️ Deployment
-
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
-
-```
-yarn strapi deploy
-```
-
-## 📚 Learn more
-
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
-
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
-
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
+Change the source schemas and components rather than generated admin output. Keep secrets in `cms/.env` and out of source control.

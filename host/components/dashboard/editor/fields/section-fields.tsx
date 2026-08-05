@@ -5,7 +5,7 @@ import { FaqFields } from "./faq-fields";
 import { HeroFields } from "./hero-fields";
 import { ImageBannerFields } from "./image-banner-fields";
 import { NewsletterFields } from "./newsletter-fields";
-import type { SectionFieldsProps } from "./section-types";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function SectionFields(props: SectionFieldsProps) {
   switch (props.section.__component) {

@@ -4,9 +4,8 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Monitor, Ruler, Smartphone, Tablet, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { PreviewViewport } from "@/lib/dashboard/editor/types";
 import styles from "./desktop-preview-canvas.module.css";
-
-export type PreviewViewport = "desktop" | "tablet" | "mobile";
 
 const VIEWPORTS: Record<PreviewViewport, { label: string; width: number; height: number }> = {
   desktop: { label: "Desktop", width: 1280, height: 900 },

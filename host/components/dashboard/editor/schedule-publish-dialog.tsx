@@ -6,7 +6,7 @@ import { CalendarClock, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { DashboardPageSchedule } from '@/lib/dashboard/client'
+import type { DashboardPageSchedule } from '@/lib/dashboard/types'
 import type { SiteLocale } from '@/lib/site/locale'
 import styles from './page-editor.module.css'
 

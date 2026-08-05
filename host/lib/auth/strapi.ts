@@ -1,18 +1,11 @@
 import { getHostEnvironment } from "@/lib/env";
-import type { DashboardSession } from "./session";
+import type {
+  AcceptInvitationInput,
+  AuthResult,
+  DashboardSession,
+  StrapiUser,
+} from "./types";
 import { parseRefreshCookie, refreshCookieHeader } from "./session";
-
-export type StrapiUser = {
-  id: number;
-  documentId?: string;
-  username: string;
-  email: string;
-};
-
-type AuthResult = {
-  session: DashboardSession;
-  user: StrapiUser;
-};
 
 type JsonRecord = Record<string, unknown>;
 
@@ -127,7 +120,7 @@ export async function logoutFromStrapi(session: DashboardSession): Promise<void>
   }).catch(() => undefined);
 }
 
-export async function acceptInvitationWithStrapi(input: { token: string; password: string; passwordConfirmation: string; username?: string }): Promise<AuthResult> {
+export async function acceptInvitationWithStrapi(input: AcceptInvitationInput): Promise<AuthResult> {
   const response = await fetch(authUrl("/api/dashboard/invitations/accept"), {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },

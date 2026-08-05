@@ -4,6 +4,8 @@ import { refreshStrapiSession } from "@/lib/auth/strapi";
 import { clearDashboardSession, readDashboardSession, writeDashboardSession } from "@/lib/auth/session";
 import { dashboardResponseHeaders } from "@/lib/dashboard/response";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
+import type { DashboardApiContext } from "@/lib/dashboard/types";
+import { isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
 function originAllowed(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -33,7 +35,7 @@ async function responseFromUpstream(response: Response, cmsUrl: string): Promise
   return new NextResponse(await response.arrayBuffer(), { status: response.status, headers });
 }
 
-async function handle(request: Request, context: { params: Promise<{ path: string[] }> }) {
+async function handle(request: Request, context: DashboardApiContext) {
   if (request.method !== "GET" && !originAllowed(request)) {
     return NextResponse.json(
       { error: "Invalid request origin." },
@@ -49,6 +51,12 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
   }
 
   const { path } = await context.params;
+  if (!isSafeDashboardApiPath(path)) {
+    return NextResponse.json(
+      { error: "Invalid dashboard path." },
+      { status: 400, headers: dashboardResponseHeaders() },
+    );
+  }
   const query = new URL(request.url).search;
   const endpoint = `/api/dashboard/${path.map((part) => encodeURIComponent(part)).join("/")}${query}`;
   const environment = getHostEnvironment();

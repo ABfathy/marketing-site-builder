@@ -28,7 +28,7 @@ export function DashboardActionCard({
   );
 
   return external ? (
-    <a href={href} target="_blank" rel="noreferrer" className="group block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</a>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="group block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</a>
   ) : (
     <Link href={href} className="group block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-ring)]">{content}</Link>
   );

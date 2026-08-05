@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getTenantHomePath, getTenantHomeRedirectPath, getTenantNotFoundHomePath, resolveTenantRequest } from "@/lib/tenant/routing";
+import {
+  getTenantHomePath,
+  getTenantHomeRedirectPath,
+  getTenantNotFoundHomePath,
+  resolveLegacyPathTenantRequest,
+  resolveTenantRequest,
+} from "@/lib/tenant/routing";
 
 describe("tenant request resolution", () => {
   it("resolves a production-style local subdomain", () => {
@@ -10,12 +16,22 @@ describe("tenant request resolution", () => {
     });
   });
 
-  it("resolves localhost path fallback", () => {
+  it("resolves the legacy localhost path form for canonical redirect", () => {
     expect(resolveTenantRequest("localhost:3000", "/atelier/about", "example.com")).toEqual({
       tenant: "atelier",
       path: "/about",
       source: "path",
     });
+  });
+
+  it("resolves the legacy root-domain path form for canonical redirect", () => {
+    expect(resolveLegacyPathTenantRequest("example.com", "/atelier/about", "example.com")).toEqual({
+      tenant: "atelier",
+      path: "/about",
+      source: "path",
+    });
+    expect(resolveLegacyPathTenantRequest("example.com", "/organizations", "example.com")).toBeNull();
+    expect(resolveLegacyPathTenantRequest("www.other.com", "/atelier/about", "example.com")).toBeNull();
   });
 
   it("handles bracketed IPv6 localhost hosts without losing the address", () => {
@@ -60,14 +76,14 @@ describe("tenant request resolution", () => {
   });
 
   it("maps missing site pages to the correct site homepage", () => {
-    expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "path" })).toBe("/atelier");
+    expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "path" })).toBe("/");
     expect(getTenantHomePath({ tenant: "atelier", path: "/about", source: "subdomain" })).toBe("/");
     expect(getTenantHomePath({ tenant: "atelier", path: "/", source: "path" })).toBeNull();
   });
 
   it("derives a tenant not-found home when the proxy header is missing", () => {
-    expect(getTenantNotFoundHomePath("meridian", "localhost:3000")).toBe("/meridian");
-    expect(getTenantNotFoundHomePath("meridian", "localhost:3000", undefined, "ar")).toBe("/meridian/ar");
+    expect(getTenantNotFoundHomePath("meridian", "localhost:3000")).toBe("/");
+    expect(getTenantNotFoundHomePath("meridian", "localhost:3000", undefined, "ar")).toBe("/ar");
     expect(getTenantNotFoundHomePath("meridian", "meridian.localhost:3000")).toBe("/");
     expect(getTenantNotFoundHomePath("meridian", "meridian.localhost:3000", undefined, "ar")).toBe("/ar");
   });

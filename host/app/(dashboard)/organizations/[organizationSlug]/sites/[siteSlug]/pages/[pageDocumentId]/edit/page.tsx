@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { PageEditor } from "@/components/dashboard/editor/page-editor";
 import { getDashboardPage, getDashboardPageEditor, getDashboardPageRender } from "@/lib/dashboard/client";
+import type { DashboardPageParams } from "@/lib/dashboard/types";
 
-export default async function PageEditorRoute({ params }: { params: Promise<{ organizationSlug: string; siteSlug: string; pageDocumentId: string }> }) {
+export default async function PageEditorRoute({ params }: { params: Promise<DashboardPageParams> }) {
   const { organizationSlug, siteSlug, pageDocumentId } = await params;
   const page = await getDashboardPage(organizationSlug, siteSlug, pageDocumentId);
   if (!page || page.role === "viewer") notFound();

@@ -3,8 +3,8 @@
 import { LinkFields } from "./relation-fields";
 import { MediaField } from "./media-field";
 import { SelectField, TextAreaField, TextField } from "./field-controls";
-import { stringValue } from "./section-config";
-import type { SectionFieldsProps } from "./section-types";
+import { stringValue } from "@/lib/dashboard/editor/section-config";
+import type { SectionFieldsProps } from "@/lib/dashboard/editor/types";
 
 export function ImageBannerFields({
   section,
@@ -109,4 +109,3 @@ export function ImageBannerFields({
       </>
     )
 }
-

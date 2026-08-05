@@ -1,14 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import type { DashboardSession } from "./types";
 
 export const DASHBOARD_SESSION_COOKIE = "marketing_dashboard_session";
 export const STRAPI_REFRESH_COOKIE = "strapi_up_refresh";
-
-export type DashboardSession = {
-  accessToken: string;
-  refreshToken: string;
-  accessExpiresAt: number;
-};
 
 function sessionKey(): Buffer {
   const configured = process.env.DASHBOARD_SESSION_SECRET?.trim();
@@ -86,5 +81,10 @@ export function parseRefreshCookie(response: Response): string | null {
   const setCookies = headers.getSetCookie?.() ?? [];
   const raw = setCookies.join(",") || response.headers.get("set-cookie") || "";
   const match = raw.match(new RegExp(`${STRAPI_REFRESH_COOKIE}=([^;]+)`));
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }

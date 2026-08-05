@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { NewsletterSection } from "@/lib/cms/types";
 import { getSiteCopy } from "@/lib/site/ui-copy";
-import type { BlockRenderProps } from "../types";
+import type { BlockRenderProps } from "@/lib/blocks/types";
 import { sharedStyles } from "../shared";
 import styles from "./newsletter-cta.module.css";
 
