@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { getDeliverySite } from "@/lib/cms/client";
+import { getDeliverySite } from "@/lib/cms/client.server";
 import { CmsDeliveryError } from "@/lib/cms/errors";
 import { getHostEnvironment } from "@/lib/env";
 import { DEFAULT_LOCALE, SITE_LOCALE_HEADER, isSiteLocale } from "@/lib/site/locale";

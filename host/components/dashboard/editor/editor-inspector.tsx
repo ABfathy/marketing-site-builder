@@ -14,6 +14,23 @@ import { SiteRegionInspector } from "./fields/site-region-inspector";
 import { sectionLabel } from "@/lib/dashboard/editor/section-config";
 import styles from "./page-editor.module.css";
 
+export type EditorInspectorActions = {
+  onClose: () => void;
+  updateSection: (index: number, field: string, value: unknown) => void;
+  moveSelectedSection: (direction: -1 | 1) => void;
+  removeSelectedSection: () => void;
+  updateSectionItem: (index: number, field: string, itemIndex: number, itemField: string, value: unknown) => void;
+  addSectionItem: (index: number, field: string, value: Record<string, unknown>) => void;
+  removeSectionItem: (index: number, field: string, itemIndex: number) => void;
+  updateSiteField: (scope: "navigation" | "footer" | "site", field: string, value: unknown) => void;
+  uploadMedia: (file: File) => Promise<CmsImage | null>;
+  refreshMedia: () => Promise<void>;
+  onTitleChange: (value: string) => void;
+  onPathChange: (value: string) => void;
+  onPageTypeChange: (value: string) => void;
+  onSeoChange: (value: SetStateAction<DashboardSeoDraft | null>) => void;
+};
+
 export function EditorInspector({
   rightOpen,
   selectedSection,
@@ -27,21 +44,7 @@ export function EditorInspector({
   path,
   pageType,
   seo,
-  onClose,
-  updateSection,
-  moveSelectedSection,
-  removeSelectedSection,
-  updateSectionItem,
-  addSectionItem,
-  removeSectionItem,
-  updateSiteField,
-  uploadMedia,
-  refreshMedia,
-  onMarkDirty,
-  onTitleChange,
-  onPathChange,
-  onPageTypeChange,
-  onSeoChange,
+  actions,
 }: {
   rightOpen: boolean;
   selectedSection: EditableSection | null;
@@ -55,21 +58,7 @@ export function EditorInspector({
   path: string;
   pageType: string;
   seo: DashboardSeoDraft | null;
-  onClose: () => void;
-  updateSection: (index: number, field: string, value: unknown) => void;
-  moveSelectedSection: (direction: -1 | 1) => void;
-  removeSelectedSection: () => void;
-  updateSectionItem: (index: number, field: string, itemIndex: number, itemField: string, value: unknown) => void;
-  addSectionItem: (index: number, field: string, value: Record<string, unknown>) => void;
-  removeSectionItem: (index: number, field: string, itemIndex: number) => void;
-  updateSiteField: (scope: "navigation" | "footer" | "site", field: string, value: unknown) => void;
-  uploadMedia: (file: File) => Promise<CmsImage | null>;
-  refreshMedia: () => Promise<void>;
-  onMarkDirty: () => void;
-  onTitleChange: (value: string) => void;
-  onPathChange: (value: string) => void;
-  onPageTypeChange: (value: string) => void;
-  onSeoChange: (value: SetStateAction<DashboardSeoDraft | null>) => void;
+  actions: EditorInspectorActions;
 }) {
   return (
         <aside
@@ -109,7 +98,7 @@ export function EditorInspector({
               size="icon"
               className={styles.panelClose}
               aria-label="Close inspector panel"
-              onClick={onClose}
+              onClick={actions.onClose}
             >
               <X size={16} aria-hidden="true" />
             </Button>
@@ -122,12 +111,12 @@ export function EditorInspector({
                 index={selectedIndex ?? 0}
                 total={sections.length}
                 onChange={(field, value) =>
-                  updateSection(selectedIndex ?? 0, field, value)
+                  actions.updateSection(selectedIndex ?? 0, field, value)
                 }
-                onMove={moveSelectedSection}
-                onRemove={removeSelectedSection}
+                onMove={actions.moveSelectedSection}
+                onRemove={actions.removeSelectedSection}
                 onItemChange={(field, itemIndex, itemField, value) =>
-                  updateSectionItem(
+                  actions.updateSectionItem(
                     selectedIndex ?? 0,
                     field,
                     itemIndex,
@@ -136,14 +125,14 @@ export function EditorInspector({
                   )
                 }
                 onItemAdd={(field, value) =>
-                  addSectionItem(selectedIndex ?? 0, field, value)
+                  actions.addSectionItem(selectedIndex ?? 0, field, value)
                 }
                 onItemRemove={(field, itemIndex) =>
-                  removeSectionItem(selectedIndex ?? 0, field, itemIndex)
+                  actions.removeSectionItem(selectedIndex ?? 0, field, itemIndex)
                 }
                 mediaAssets={mediaAssets}
-                onMediaUpload={uploadMedia}
-                onMediaRefresh={refreshMedia}
+                onMediaUpload={actions.uploadMedia}
+                onMediaRefresh={actions.refreshMedia}
                 validationIssues={validationIssues}
               />
             ) : selectedRegion?.kind === 'site-header' ||
@@ -151,10 +140,10 @@ export function EditorInspector({
               <SiteRegionInspector
                 kind={selectedRegion.kind}
                 site={site}
-                onChange={updateSiteField}
+                onChange={actions.updateSiteField}
                 mediaAssets={mediaAssets}
-                onMediaUpload={uploadMedia}
-                onMediaRefresh={refreshMedia}
+                onMediaUpload={actions.uploadMedia}
+                onMediaRefresh={actions.refreshMedia}
               />
             ) : (
               <PageIdentityFields
@@ -164,13 +153,12 @@ export function EditorInspector({
                 seo={seo}
                 validationIssues={validationIssues}
                 mediaAssets={mediaAssets}
-                onMarkDirty={onMarkDirty}
-                onTitleChange={onTitleChange}
-                onPathChange={onPathChange}
-                onPageTypeChange={onPageTypeChange}
-                onSeoChange={onSeoChange}
-                onMediaUpload={uploadMedia}
-                onMediaRefresh={refreshMedia}
+                onTitleChange={actions.onTitleChange}
+                onPathChange={actions.onPathChange}
+                onPageTypeChange={actions.onPageTypeChange}
+                onSeoChange={actions.onSeoChange}
+                onMediaUpload={actions.uploadMedia}
+                onMediaRefresh={actions.refreshMedia}
               />
             )}
           </div>

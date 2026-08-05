@@ -57,7 +57,7 @@ test("renders Arabic site errors RTL without changing dashboard errors", async (
   await expect(page.getByRole("link", { name: "العودة إلى الصفحة الرئيسية" })).toBeVisible();
 
   await page.goto("/organizations/not-a-real-organization");
-  const dashboardState = page.locator('[data-dashboard-standalone="true"]');
+  const dashboardState = page.locator(".dashboard-state");
   await expect(dashboardState).toHaveAttribute("lang", "en");
   await expect(dashboardState).toHaveAttribute("dir", "ltr");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();

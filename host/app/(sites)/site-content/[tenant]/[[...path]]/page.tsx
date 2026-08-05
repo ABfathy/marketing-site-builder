@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { getDeliveryPage } from '@/lib/cms/client'
+import { getDeliveryPage } from '@/lib/cms/client.server'
 import { CmsDeliveryError } from '@/lib/cms/errors'
 import { getHostEnvironment } from '@/lib/env'
 import {

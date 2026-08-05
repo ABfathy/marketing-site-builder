@@ -19,7 +19,6 @@ export function PageIdentityFields({
   seo,
   validationIssues,
   mediaAssets,
-  onMarkDirty,
   onTitleChange,
   onPathChange,
   onPageTypeChange,
@@ -33,7 +32,6 @@ export function PageIdentityFields({
   seo: DashboardSeoDraft | null;
   validationIssues: ValidationIssue[];
   mediaAssets: DashboardMediaAsset[];
-  onMarkDirty: () => void;
   onTitleChange: (value: string) => void;
   onPathChange: (value: string) => void;
   onPageTypeChange: (value: string) => void;
@@ -41,7 +39,6 @@ export function PageIdentityFields({
   onMediaUpload: (file: File) => Promise<CmsImage | null>;
   onMediaRefresh: () => Promise<void>;
 }) {
-  const markDirty = onMarkDirty;
   const setTitle = onTitleChange;
   const setPath = onPathChange;
   const setPageType = onPageTypeChange;
@@ -69,10 +66,7 @@ export function PageIdentityFields({
                     label="Title"
                     id="editor-title"
                     value={title}
-                    onChange={(value) => {
-                      markDirty()
-                      setTitle(value)
-                    }}
+                    onChange={setTitle}
                     required
                     error={
                       validationIssues.find(
@@ -84,10 +78,7 @@ export function PageIdentityFields({
                     label="Path"
                     id="editor-path"
                     value={path}
-                    onChange={(value) => {
-                      markDirty()
-                      setPath(value)
-                    }}
+                    onChange={setPath}
                     hint="Use / for the homepage."
                     required
                     error={
@@ -100,10 +91,7 @@ export function PageIdentityFields({
                     label="Page type"
                     id="editor-page-type"
                     value={pageType}
-                    onChange={(value) => {
-                      markDirty()
-                      setPageType(value)
-                    }}
+                    onChange={setPageType}
                     options={[
                       { value: 'home', label: 'Home' },
                       { value: 'landing', label: 'Landing' },
@@ -132,7 +120,6 @@ export function PageIdentityFields({
                       label="Enable SEO"
                       checked={Boolean(seo)}
                       onChange={(enabled) => {
-                        markDirty()
                         setSeo((current) =>
                           enabled
                             ? (current ?? {
@@ -150,12 +137,11 @@ export function PageIdentityFields({
                           label="Meta title"
                           id="editor-meta-title"
                           value={stringValue(seo.metaTitle)}
-                          onChange={(value) => {
-                            markDirty()
+                          onChange={(value) =>
                             setSeo((current) =>
                               current ? { ...current, metaTitle: value } : current,
                             )
-                          }}
+                          }
                           required
                           error={
                             validationIssues.find(
@@ -167,14 +153,13 @@ export function PageIdentityFields({
                           label="Meta description"
                           id="editor-meta-description"
                           value={stringValue(seo.metaDescription)}
-                          onChange={(value) => {
-                            markDirty()
+                          onChange={(value) =>
                             setSeo((current) =>
                               current
                                 ? { ...current, metaDescription: value }
                                 : current,
                             )
-                          }}
+                          }
                           required
                           error={
                             validationIssues.find(
@@ -187,12 +172,11 @@ export function PageIdentityFields({
                           label="Share image"
                           value={seo.shareImage}
                           assets={mediaAssets}
-                          onChange={(value) => {
-                            markDirty()
+                          onChange={(value) =>
                             setSeo((current) =>
                               current ? { ...current, shareImage: value } : current,
                             )
-                          }}
+                          }
                           onUpload={uploadMedia}
                           onRefresh={refreshMedia}
                         />

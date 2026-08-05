@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getSitePublicUrl } from "@/lib/cms/client";
-import { publicRootOriginFromHeaders, sitePublicPageUrl } from "@/lib/site/public-url";
+import { getSitePublicUrl, publicRootOriginFromHeaders, sitePublicPageUrl } from "@/lib/site/public-url";
 
 describe("site public page URLs", () => {
   afterEach(() => {
@@ -8,9 +7,8 @@ describe("site public page URLs", () => {
     vi.unstubAllGlobals();
   });
 
-  it("uses the configured public root domain for platform-hosted sites", () => {
-    vi.stubEnv("ROOT_DOMAIN", "blahblah.com");
-    expect(sitePublicPageUrl({ slug: "atelier", domain: null }, "/about", "ar")).toBe("https://atelier.blahblah.com/ar/about");
+  it("uses the provided public root origin for platform-hosted sites", () => {
+    expect(sitePublicPageUrl({ slug: "atelier", domain: null }, "/about", "ar", "https://blahblah.com/")).toBe("https://atelier.blahblah.com/ar/about");
   });
 
   it("derives the public root domain from the dashboard host in the browser", () => {

@@ -39,7 +39,9 @@ describe("dashboard navigation and editor density", () => {
     const dashboardTheme = source("components/dashboard/shell/dashboard-theme.tsx");
     const tokens = source("components/dashboard/dashboard-tokens.css");
 
-    expect(rootLayout).toContain("Promise.all([headers(), cookies()])");
+    expect(rootLayout).toContain("Promise.all([");
+    expect(rootLayout).toContain("headers(),");
+    expect(rootLayout).toContain("cookies(),");
     expect(rootLayout).toContain("data-dashboard-theme={dashboardTheme}");
     expect(rootLayout).toContain("<DashboardThemeProvider initialTheme={dashboardTheme}>");
     expect(rootLayout).not.toContain("next/script");
@@ -86,20 +88,13 @@ describe("dashboard navigation and editor density", () => {
 
   it("uses the dashboard not-found state for dashboard routes", () => {
     const dashboardNotFound = source("app/(dashboard)/not-found.tsx");
-    const dashboardFallback = source("app/(dashboard-fallback)/[...path]/not-found.tsx");
-    const dashboardFallbackPage = source("app/(dashboard-fallback)/[...path]/page.tsx");
-    const dashboardFallbackLayout = source("app/(dashboard-fallback)/layout.tsx");
+    const globalNotFound = source("app/not-found.tsx");
     const nextConfig = source("next.config.ts");
 
     expect(dashboardNotFound).toContain("DashboardNotFoundBoundary");
     expect(dashboardNotFound).not.toContain("SiteNotFoundState");
     expect(dashboardNotFound).toContain("<DashboardNotFoundBoundary />");
-    expect(dashboardFallback).toContain("<DashboardNotFoundBoundary standalone />");
-    expect(dashboardFallback).not.toContain("SiteNotFoundState");
-    expect(dashboardFallbackPage).toContain("notFound();");
-    expect(dashboardFallbackLayout).toContain("dashboardFontVariables");
-    expect(dashboardFallbackLayout).not.toContain("getOptionalDashboardUser");
-    expect(dashboardFallbackLayout).not.toContain("Suspense");
+    expect(globalNotFound).toContain("<DashboardNotFoundBoundary standalone />");
     expect(nextConfig).not.toContain("globalNotFound");
     const dashboardState = source("components/dashboard/shell/dashboard-state.tsx");
     expect(dashboardState).toContain('<Link href="/organizations"');

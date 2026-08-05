@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDeliveryPage, getDeliverySite, getOrganizationSites, getOrganizations } from "@/lib/cms/client";
+import { getDeliveryPage, getDeliverySite, getOrganizationSites, getOrganizations } from "@/lib/cms/client.server";
 import { getDeliveryCacheTags, getPageCacheTags, getSiteCacheTags, normalizeDeliveryPath } from "@/lib/cms/cache-tags";
 import { normalizeDashboardMediaUrls } from "@/lib/dashboard/media";
 

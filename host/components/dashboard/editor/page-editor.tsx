@@ -1,20 +1,18 @@
 'use client'
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useReducer, useState } from 'react'
 import { Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
-import type { DashboardPageEditor, DashboardPageRender, DashboardPageSchedule, DashboardSeoDraft } from '@/lib/dashboard/types'
-import type { SiteLocale } from '@/lib/site/locale'
+import type { DashboardPageEditor, DashboardPageRender } from '@/lib/dashboard/types'
 import { sitePublicPageUrl } from '@/lib/site/public-url'
 import type { EditorRegionId } from '@/lib/site/editor-region'
 import { DesktopPreviewCanvas } from '@/components/dashboard/editor/desktop-preview-canvas'
 import styles from '@/components/dashboard/editor/page-editor.module.css'
 import type { CmsSite } from '@/lib/cms/types'
-import { RELATION_BACKED_SECTION_TYPES, asRecord, asSections, createSection, SECTION_TYPES } from '@/lib/dashboard/editor/section-config'
-import type { EditableSection, ValidationIssue } from '@/lib/dashboard/editor-validation'
-import { applyEditorFieldUpdate } from '@/lib/dashboard/editor-state'
+import { RELATION_BACKED_SECTION_TYPES, asRecord, createSection, SECTION_TYPES } from '@/lib/dashboard/editor/section-config'
+import { applyEditorFieldUpdate, createEditorState, editorReducer } from '@/lib/dashboard/editor-state'
 import { mergePreviewSections } from '@/lib/dashboard/editor-preview'
-import type { EditorAction, EditorMobileMode, PreviewViewport } from '@/lib/dashboard/editor/types'
+import type { EditorMobileMode, PreviewViewport } from '@/lib/dashboard/editor/types'
 import { EditorInspector } from '@/components/dashboard/editor/editor-inspector'
 import { EditorLayersPanel } from '@/components/dashboard/editor/editor-layers-panel'
 import { EditorStatus } from '@/components/dashboard/editor/editor-status'
@@ -29,52 +27,47 @@ export function PageEditor({
   editor,
   draftRender,
   hasPublished,
+  publicRootOrigin,
 }: {
   organizationSlug: string
   siteSlug: string
   editor: DashboardPageEditor
   draftRender: DashboardPageRender | null
   hasPublished: boolean
+  publicRootOrigin?: string
 }) {
-  const [title, setTitle] = useState(editor.title)
-  const [path, setPath] = useState(editor.path)
-  const [pageType, setPageType] = useState(editor.pageType ?? 'landing')
-  const [seo, setSeo] = useState<DashboardSeoDraft | null>(editor.seo ?? null)
-  const [sections, setSections] = useState<EditableSection[]>(() =>
-    asSections(editor.sections),
+  const [state, dispatch] = useReducer(
+    editorReducer,
+    { editor, draftRender },
+    createEditorState,
   )
-  const [site, setSite] = useState<CmsSite | null>(
-    editor.site ?? draftRender?.site ?? null,
-  )
+  const {
+    title,
+    path,
+    pageType,
+    seo,
+    sections,
+    site,
+    locale,
+    previewData,
+    schedule,
+    dirty,
+    siteDirty,
+    message,
+    error,
+    validationIssues,
+    pendingAction,
+    selectedIndex,
+    selectedRegion,
+  } = state
   const [newSectionType, setNewSectionType] = useState<BlockType>(
     SECTION_TYPES[0].value,
-  )
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
-  const [selectedRegion, setSelectedRegion] = useState<EditorRegionId | null>(
-    null,
-  )
-  const [locale, setLocale] = useState<SiteLocale>(editor.locale ?? 'en')
-  const [previewData, setPreviewData] = useState<DashboardPageRender | null>(
-    draftRender,
   )
   const [viewport, setViewport] = useState<PreviewViewport>('desktop')
   const [mobileMode, setMobileMode] = useState<EditorMobileMode>('preview')
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>(
-    [],
-  )
-  const [siteDirty, setSiteDirty] = useState(false)
-  const [pendingAction, setPendingAction] = useState<EditorAction | null>(null)
-  const [schedule, setSchedule] = useState<DashboardPageSchedule | null>(
-    editor.schedule ?? null,
-  )
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false)
-  const pageRevision = useRef(0)
-  const siteRevision = useRef(0)
 
   const deferredTitle = useDeferredValue(title)
   const deferredPath = useDeferredValue(path)
@@ -105,45 +98,34 @@ export function PageEditor({
 
   const selectedSection =
     selectedIndex == null ? null : (sections[selectedIndex] ?? null)
-  const publicPath = sitePublicPageUrl(site ?? { slug: siteSlug, domain: null }, path, locale)
+  const publicPath = sitePublicPageUrl(site ?? { slug: siteSlug, domain: null }, path, locale, publicRootOrigin)
 
   const mediaEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/media`
 
   const { mediaAssets, refreshMedia, uploadMedia } = useEditorMedia({
     mediaEndpoint,
-    onError: (message) => setError(message),
+    onError: (message) => dispatch({ type: 'STATUS_ERROR', message }),
   })
 
   useEffect(() => {
     if (!message && !error) return
     const timeout = window.setTimeout(() => {
-      setMessage(null)
-      setError(null)
+      dispatch({ type: 'STATUS_CLEARED' })
     }, 3500)
     return () => window.clearTimeout(timeout)
   }, [error, message])
 
   function selectRegion(region: EditorRegionId) {
-    setSelectedRegion(region)
-    if (region.kind === 'page-section' || region.kind === 'content-item')
-      setSelectedIndex(region.sectionIndex)
-    else setSelectedIndex(null)
+    dispatch({
+      type: 'SELECTION_CHANGED',
+      selectedRegion: region,
+      selectedIndex:
+        region.kind === 'page-section' || region.kind === 'content-item'
+          ? region.sectionIndex
+          : null,
+    })
     setRightOpen(true)
     setMobileMode('edit')
-  }
-
-  function markDirty() {
-    pageRevision.current += 1
-    setDirty(true)
-    setMessage(null)
-    setValidationIssues([])
-  }
-
-  function markSiteDirty() {
-    siteRevision.current += 1
-    setSiteDirty(true)
-    setMessage(null)
-    setValidationIssues([])
   }
 
   function updateSiteField(
@@ -151,26 +133,30 @@ export function PageEditor({
     field: string,
     value: unknown,
   ) {
-    markSiteDirty()
-    setSite((current) => {
-      if (!current) return current
-      if (scope === 'site') return { ...current, [field]: value }
-      return {
-        ...current,
-        [scope]: { ...asRecord(current[scope]), [field]: value },
-      } as CmsSite
+    dispatch({
+      type: 'SITE_CHANGED',
+      update: (current) => {
+        if (!current) return current
+        if (scope === 'site') return { ...current, [field]: value }
+        return {
+          ...current,
+          [scope]: { ...asRecord(current[scope]), [field]: value },
+        } as CmsSite
+      },
     })
   }
 
   function updateSection(index: number, field: string, value: unknown) {
-    markDirty()
-    setSections((current) =>
-      current.map((section, sectionIndex) =>
-        sectionIndex === index
-          ? { ...section, [field]: applyEditorFieldUpdate(section[field], value) }
-          : section,
-      ),
-    )
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: page.sections.map((section, sectionIndex) =>
+          sectionIndex === index
+            ? { ...section, [field]: applyEditorFieldUpdate(section[field], value) }
+            : section,
+        ),
+      }),
+    })
   }
 
   function updateSectionItem(
@@ -180,26 +166,28 @@ export function PageEditor({
     itemField: string,
     value: unknown,
   ) {
-    markDirty()
-    setSections((current) =>
-      current.map((section, sectionIndex) => {
-        if (sectionIndex !== index) return section
-        const items = Array.isArray(section[field])
-          ? (section[field] as unknown[])
-          : []
-        return {
-          ...section,
-          [field]: items.map((item, currentItemIndex) =>
-            currentItemIndex === itemIndex
-              ? {
-                  ...asRecord(item),
-                  [itemField]: applyEditorFieldUpdate(asRecord(item)[itemField], value),
-                }
-              : item,
-          ),
-        }
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: page.sections.map((section, sectionIndex) => {
+          if (sectionIndex !== index) return section
+          const items = Array.isArray(section[field])
+            ? (section[field] as unknown[])
+            : []
+          return {
+            ...section,
+            [field]: items.map((item, currentItemIndex) =>
+              currentItemIndex === itemIndex
+                ? {
+                    ...asRecord(item),
+                    [itemField]: applyEditorFieldUpdate(asRecord(item)[itemField], value),
+                  }
+                : item,
+            ),
+          }
+        }),
       }),
-    )
+    })
   }
 
   function addSectionItem(
@@ -207,64 +195,78 @@ export function PageEditor({
     field: string,
     value: Record<string, unknown>,
   ) {
-    markDirty()
-    setSections((current) =>
-      current.map((section, sectionIndex) =>
-        sectionIndex === index
-          ? {
-              ...section,
-              [field]: [
-                ...(Array.isArray(section[field])
-                  ? (section[field] as unknown[])
-                  : []),
-                value,
-              ],
-            }
-          : section,
-      ),
-    )
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: page.sections.map((section, sectionIndex) =>
+          sectionIndex === index
+            ? {
+                ...section,
+                [field]: [
+                  ...(Array.isArray(section[field])
+                    ? (section[field] as unknown[])
+                    : []),
+                  value,
+                ],
+              }
+            : section,
+        ),
+      }),
+    })
   }
 
   function removeSectionItem(index: number, field: string, itemIndex: number) {
-    markDirty()
-    setSections((current) =>
-      current.map((section, sectionIndex) =>
-        sectionIndex === index
-          ? {
-              ...section,
-              [field]: (Array.isArray(section[field])
-                ? (section[field] as unknown[])
-                : []
-              ).filter((_, currentItemIndex) => currentItemIndex !== itemIndex),
-            }
-          : section,
-      ),
-    )
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: page.sections.map((section, sectionIndex) =>
+          sectionIndex === index
+            ? {
+                ...section,
+                [field]: (Array.isArray(section[field])
+                  ? (section[field] as unknown[])
+                  : []
+                ).filter((_, currentItemIndex) => currentItemIndex !== itemIndex),
+              }
+            : section,
+        ),
+      }),
+    })
   }
 
   function moveSection(index: number, direction: -1 | 1) {
-    markDirty()
-    setSections((current) => {
-      const nextIndex = index + direction
-      if (nextIndex < 0 || nextIndex >= current.length) return current
-      const next = [...current]
-      ;[next[index], next[nextIndex]] = [next[nextIndex], next[index]]
-      return next
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => {
+        const nextIndex = index + direction
+        if (nextIndex < 0 || nextIndex >= page.sections.length) return {}
+        const next = [...page.sections]
+        ;[next[index], next[nextIndex]] = [next[nextIndex], next[index]]
+        return { sections: next }
+      },
     })
   }
 
   function addSection() {
     if (RELATION_BACKED_SECTION_TYPES.has(newSectionType)) {
-      setError(
-        'Feed blocks must be created in the CMS until relation selectors are available.',
-      )
+      dispatch({
+        type: 'STATUS_ERROR',
+        message: 'Feed blocks must be created in the CMS until relation selectors are available.',
+      })
       return
     }
-    markDirty()
     const nextIndex = sections.length
-    setSections((current) => [...current, createSection(newSectionType)])
-    setSelectedIndex(nextIndex)
-    setSelectedRegion({ kind: 'page-section', sectionIndex: nextIndex })
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: [...page.sections, createSection(newSectionType)],
+      }),
+    })
+    dispatch({
+      type: 'SELECTION_CHANGED',
+      selectedIndex: nextIndex,
+      selectedRegion: { kind: 'page-section', sectionIndex: nextIndex },
+    })
     setRightOpen(true)
   }
 
@@ -272,56 +274,30 @@ export function PageEditor({
     organizationSlug,
     siteSlug,
     documentId: editor.documentId,
-    locale,
-    title,
-    path,
-    pageType,
-    seo,
-    sections,
-    site,
-    dirty,
-    siteDirty,
-    pendingAction,
-    schedule,
-    scheduleLocked,
-    pageRevision,
-    siteRevision,
+    state,
+    dispatch,
     refreshMedia,
-    setTitle,
-    setPath,
-    setPageType,
-    setSeo,
-    setSections,
-    setSite,
-    setLocale,
-    setPreviewData,
-    setSelectedIndex,
-    setSelectedRegion,
-    setDirty,
-    setSiteDirty,
-    setMessage,
-    setError,
-    setValidationIssues,
-    setPendingAction,
-    setSchedule,
-    setScheduleDialogOpen,
   })
 
 
   function removeSelectedSection() {
     if (selectedIndex == null) return
-    markDirty()
     const nextSelectedIndex =
       sections.length <= 1 ? null : Math.min(selectedIndex, sections.length - 2)
-    setSections((current) =>
-      current.filter((_, index) => index !== selectedIndex),
-    )
-    setSelectedIndex(nextSelectedIndex)
-    setSelectedRegion(
-      nextSelectedIndex == null
-        ? null
-        : { kind: 'page-section', sectionIndex: nextSelectedIndex },
-    )
+    dispatch({
+      type: 'PAGE_CHANGED',
+      update: (page) => ({
+        sections: page.sections.filter((_, index) => index !== selectedIndex),
+      }),
+    })
+    dispatch({
+      type: 'SELECTION_CHANGED',
+      selectedIndex: nextSelectedIndex,
+      selectedRegion:
+        nextSelectedIndex == null
+          ? null
+          : { kind: 'page-section', sectionIndex: nextSelectedIndex },
+    })
   }
 
   function moveSelectedSection(direction: -1 | 1) {
@@ -329,8 +305,21 @@ export function PageEditor({
     const nextIndex = selectedIndex + direction
     if (nextIndex < 0 || nextIndex >= sections.length) return
     moveSection(selectedIndex, direction)
-    setSelectedIndex(nextIndex)
-    setSelectedRegion({ kind: 'page-section', sectionIndex: nextIndex })
+    dispatch({
+      type: 'SELECTION_CHANGED',
+      selectedIndex: nextIndex,
+      selectedRegion: { kind: 'page-section', sectionIndex: nextIndex },
+    })
+  }
+
+  function openPageSettings() {
+    dispatch({
+      type: 'SELECTION_CHANGED',
+      selectedIndex: null,
+      selectedRegion: null,
+    })
+    setMobileMode('edit')
+    setRightOpen(true)
   }
 
   useEffect(() => {
@@ -387,12 +376,7 @@ export function PageEditor({
         onCloseInspector={() => setRightOpen(false)}
         onMobileModeChange={(mode) => setMobileMode(mode)}
         onLocaleChange={(nextLocale) => void changeLocale(nextLocale)}
-        onOpenPageSettings={() => {
-          setSelectedRegion(null)
-          setSelectedIndex(null)
-          setMobileMode('edit')
-          setRightOpen(true)
-        }}
+        onOpenPageSettings={openPageSettings}
         onSave={() => void save()}
         onPublish={() => void publishDraft()}
         onOpenSchedule={() => setScheduleDialogOpen(true)}
@@ -410,7 +394,11 @@ export function PageEditor({
         validationIssues={validationIssues}
         onOpenSchedule={() => setScheduleDialogOpen(true)}
         onCloseSchedule={() => setScheduleDialogOpen(false)}
-        onScheduleSubmit={(scheduledAt, timezone) => void schedulePublish(scheduledAt, timezone)}
+        onScheduleSubmit={(scheduledAt, timezone) => {
+          void schedulePublish(scheduledAt, timezone).then((succeeded) => {
+            if (succeeded) setScheduleDialogOpen(false)
+          })
+        }}
       />
 
       {leftOpen || rightOpen ? (
@@ -434,11 +422,7 @@ export function PageEditor({
             selectedIndex={selectedIndex}
             newSectionType={newSectionType}
             onClose={() => setLeftOpen(false)}
-            onOpenPageSettings={() => {
-              setSelectedRegion(null)
-              setSelectedIndex(null)
-              setRightOpen(true)
-            }}
+            onOpenPageSettings={openPageSettings}
             onSelectSection={(index) => selectRegion({ kind: 'page-section', sectionIndex: index })}
             onNewSectionTypeChange={setNewSectionType}
             onAddSection={addSection}
@@ -485,32 +469,28 @@ export function PageEditor({
             path={path}
             pageType={pageType}
             seo={seo}
-            onClose={() => setRightOpen(false)}
-            updateSection={updateSection}
-            moveSelectedSection={moveSelectedSection}
-            removeSelectedSection={removeSelectedSection}
-            updateSectionItem={updateSectionItem}
-            addSectionItem={addSectionItem}
-            removeSectionItem={removeSectionItem}
-            updateSiteField={updateSiteField}
-            uploadMedia={uploadMedia}
-            refreshMedia={refreshMedia}
-            onMarkDirty={markDirty}
-            onTitleChange={(value) => {
-              markDirty()
-              setTitle(value)
-            }}
-            onPathChange={(value) => {
-              markDirty()
-              setPath(value)
-            }}
-            onPageTypeChange={(value) => {
-              markDirty()
-              setPageType(value)
-            }}
-            onSeoChange={(value) => {
-              markDirty()
-              setSeo(value)
+            actions={{
+              onClose: () => setRightOpen(false),
+              updateSection,
+              moveSelectedSection,
+              removeSelectedSection,
+              updateSectionItem,
+              addSectionItem,
+              removeSectionItem,
+              updateSiteField,
+              uploadMedia,
+              refreshMedia,
+              onTitleChange: (value) =>
+                dispatch({ type: 'PAGE_CHANGED', update: { title: value } }),
+              onPathChange: (value) =>
+                dispatch({ type: 'PAGE_CHANGED', update: { path: value } }),
+              onPageTypeChange: (value) =>
+                dispatch({ type: 'PAGE_CHANGED', update: { pageType: value } }),
+              onSeoChange: (value) =>
+                dispatch({
+                  type: 'PAGE_CHANGED',
+                  update: (page) => ({ seo: applyEditorFieldUpdate(page.seo, value) }),
+                }),
             }}
           />
         </div>

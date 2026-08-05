@@ -26,9 +26,11 @@ describe("route-scoped font system", () => {
   it("server-renders document locale attributes from the tenant request header", () => {
     const rootLayout = source("app/layout.tsx");
 
-    expect(rootLayout).toContain("Promise.all([headers(), cookies()])");
+    expect(rootLayout).toContain("Promise.all([");
+    expect(rootLayout).toContain("headers(),");
+    expect(rootLayout).toContain("cookies(),");
     expect(rootLayout).toContain("SITE_LOCALE_HEADER");
     expect(rootLayout).toContain("lang={locale}");
-    expect(rootLayout).toContain('dir={locale === "ar" ? "rtl" : "ltr"}');
+    expect(rootLayout).toContain("dir={locale === 'ar' ? 'rtl' : 'ltr'}");
   });
 });

@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { getSitePublicUrl } from "@/lib/cms/client";
 import type { CmsDashboardSite, CmsOrganization } from "@/lib/cms/types";
 import type { DashboardOrganization } from "@/lib/dashboard/types";
+import { getSitePublicUrl } from "@/lib/site/public-url";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { Card } from "@/components/ui/card";
 import { ChevronRight, Globe2, Layers3 } from "lucide-react";

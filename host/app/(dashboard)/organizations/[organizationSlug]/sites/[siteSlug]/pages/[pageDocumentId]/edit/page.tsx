@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { PageEditor } from "@/components/dashboard/editor/page-editor";
 import { getDashboardPage, getDashboardPageEditor, getDashboardPageRender } from "@/lib/dashboard/client";
+import { publicRootOriginFromHeaders } from "@/lib/site/public-url";
 import type { DashboardPageParams } from "@/lib/dashboard/types";
 
 export default async function PageEditorRoute({ params }: { params: Promise<DashboardPageParams> }) {
@@ -12,5 +14,5 @@ export default async function PageEditorRoute({ params }: { params: Promise<Dash
     getDashboardPageRender(organizationSlug, siteSlug, pageDocumentId, "draft", "en"),
   ]);
   if (!editor) notFound();
-  return <PageEditor organizationSlug={organizationSlug} siteSlug={siteSlug} editor={editor} draftRender={draftRender} hasPublished={page.hasPublished} />;
+  return <PageEditor organizationSlug={organizationSlug} siteSlug={siteSlug} editor={editor} draftRender={draftRender} hasPublished={page.hasPublished} publicRootOrigin={publicRootOriginFromHeaders(await headers())} />;
 }

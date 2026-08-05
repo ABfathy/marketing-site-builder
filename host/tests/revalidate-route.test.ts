@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPageCacheTags } from "@/lib/cms/cache-tags";
 
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 
@@ -37,6 +38,19 @@ describe("host cache revalidation route", () => {
     expect(revalidateTag).toHaveBeenCalledTimes(1);
     expect(revalidateTag).toHaveBeenCalledWith("site-page:atelier:ar:/about", "max");
     await expect(response.json()).resolves.toMatchObject({ siteSlug: "atelier", path: "/about", locale: "ar", scope: "page" });
+  });
+
+  it("revalidates the same bounded tag used for a long localized page path", async () => {
+    const path = `/section/${"a".repeat(600)}`;
+    const response = await POST(new Request("http://host.test/api/revalidate", {
+      method: "POST",
+      headers: { Authorization: "Bearer secret", "Content-Type": "application/json" },
+      body: JSON.stringify({ siteSlug: " Atelier ", path, locale: "AR", scope: "page" }),
+    }));
+
+    expect(response.status).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledWith(getPageCacheTags("atelier", path, "ar")[0], "max");
+    await expect(response.json()).resolves.toMatchObject({ siteSlug: "atelier", path, locale: "ar", scope: "page" });
   });
 
   it("invalidates both localized Site tags for a shell change", async () => {

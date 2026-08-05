@@ -2,7 +2,7 @@ import { DashboardActionCard } from "@/components/dashboard/overview/dashboard-a
 import { PublicCatalogShell } from "@/components/dashboard/shell/public-catalog-shell";
 import { DashboardShell } from "@/components/dashboard/shell/dashboard-shell";
 import { ChromaticTextReveal } from "@/components/motion/dia-text-animation";
-import { getStrapiAdminUrl } from "@/lib/cms/client";
+import { getStrapiAdminUrl } from "@/lib/cms/client.server";
 import type { DashboardUser } from "@/lib/dashboard/types";
 import { dashboardFontClassName, dashboardFontVariables } from "@/app/fonts/dashboard";
 
