@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { DeliveryData } from "@/lib/cms/types";
 import { renderPageSection } from "../blocks/registry";
 import { resolveTheme } from "@/lib/theme/resolve";
@@ -9,9 +9,11 @@ import styles from "./site-page.module.css";
 export function SitePage({
   data,
   preview = false,
+  sectionAnchorPrefix,
 }: {
   data: DeliveryData;
   preview?: boolean;
+  sectionAnchorPrefix?: string;
 }) {
   const theme = resolveTheme(data.site.brandTheme);
   const navigationVariant = data.site.navigation?.variant ?? "standard";
@@ -34,9 +36,14 @@ export function SitePage({
       <SiteNav site={data.site} locale={data.locale} preview={preview} />
       <main>
         {data.page.sections.map((section, index) => (
-          <Fragment key={`${section.__component}-${section.anchorId ?? "section"}-${index}`}>
+          <div
+            key={`${section.__component}-${section.anchorId ?? "section"}-${index}`}
+            id={sectionAnchorPrefix ? `${sectionAnchorPrefix}-${index}` : undefined}
+            data-site-page-section-index={sectionAnchorPrefix ? index : undefined}
+            className={sectionAnchorPrefix ? styles.sectionAnchor : undefined}
+          >
             {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale })}
-          </Fragment>
+          </div>
         ))}
       </main>
       <SiteFooter site={data.site} locale={data.locale} />

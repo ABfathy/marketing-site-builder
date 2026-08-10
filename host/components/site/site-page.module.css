@@ -32,6 +32,10 @@
   overflow: visible;
 }
 
+.sectionAnchor {
+  scroll-margin-top: 24px;
+}
+
 .root :global([id]) {
   scroll-margin-top: var(--site-nav-scroll-offset);
 }

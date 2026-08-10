@@ -422,9 +422,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     ]);
     const drafts = new Map(draft.map((page: any) => [page.documentId, page]));
     const publishedPages = new Map(published.map((page: any) => [page.documentId, page]));
-    const documentIds = authorization.membership.role === 'viewer'
-      ? [...publishedPages.keys()]
-      : [...new Set([...drafts.keys(), ...publishedPages.keys()])];
+    const documentIds = [...new Set([...drafts.keys(), ...publishedPages.keys()])];
 
     ctx.body = {
       data: documentIds.map((documentId) => dashboardPageSummary(
@@ -460,8 +458,6 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         : findPageSchedule(strapi, documentId, 'en', ['scheduled', 'processing', 'failed']),
     ]);
     if (!draft && !published) return ctx.notFound('Page not found.');
-    if (authorization.membership.role === 'viewer' && !published) return ctx.notFound('Page not found.');
-
     ctx.body = {
       data: {
         ...dashboardPageSummary(draft, published, schedule),
@@ -483,9 +479,6 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     );
     if (!authorization) return;
     const status = ctx.query.status === 'published' ? 'published' : 'draft';
-    if (status === 'draft' && authorization.membership.role === 'viewer') {
-      return ctx.forbidden('Viewers cannot preview draft content.');
-    }
     const locale = ctx.query.locale === 'ar' ? 'ar' : 'en';
     const localizedSite = await findSite(
       strapi,

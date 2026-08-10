@@ -148,6 +148,7 @@ test.describe("authenticated editor workbench", () => {
   test("isolates the private draft canvas from published delivery", async ({ page, browser, request }) => {
     test.setTimeout(60_000);
     await signInAndOpenEditor(page);
+    await page.getByRole("button", { name: "Page", exact: true }).click();
 
     const marker = process.env.DASHBOARD_DRAFT_MARKER ?? "[DRAFT FIXTURE]";
     const markerPattern = new RegExp(escapeRegExp(marker));
@@ -258,8 +259,32 @@ test.describe("authenticated editor workbench", () => {
           const response = await fetch(url);
           return { status: response.status, payload: await response.json() };
         }, renderPath);
-        expect(viewerResult.status).toBe(403);
-        expect(viewerResult.payload.error?.message ?? viewerResult.payload.error).toContain("cannot preview draft");
+        expect(viewerResult.status).toBe(200);
+        expect(viewerResult.payload.data.page.title).toContain(marker);
+
+        await viewerPage.goto(`/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}`);
+        await expect(viewerPage.locator('[data-page-preview-version="draft"]')).toBeVisible();
+        await expect(viewerPage.locator('[data-page-viewer-workspace="true"]')).toBeVisible();
+        await expect(viewerPage.getByText("Draft preview", { exact: true })).toBeVisible();
+        const previewCanvas = viewerPage.locator('[data-page-viewer-canvas="true"]');
+        await expect(previewCanvas).toBeVisible();
+        const scrollMetrics = await previewCanvas.evaluate((element) => {
+          const site = element.querySelector<HTMLElement>('[data-site-preview="true"]');
+          return {
+            clientHeight: element.clientHeight,
+            scrollHeight: element.scrollHeight,
+            siteOverflowY: site ? getComputedStyle(site).overflowY : null,
+            siteScrollHeight: site?.scrollHeight ?? 0,
+            siteClientHeight: site?.clientHeight ?? 0,
+            documentScrollHeight: document.scrollingElement?.scrollHeight ?? 0,
+            viewportHeight: window.innerHeight,
+          };
+        });
+        expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight);
+        expect(scrollMetrics.siteScrollHeight).toBeGreaterThan(scrollMetrics.siteClientHeight);
+        expect(scrollMetrics.siteOverflowY).toBe("visible");
+        expect(scrollMetrics.documentScrollHeight).toBeLessThanOrEqual(scrollMetrics.viewportHeight + 1);
+        expect(await viewerPage.locator('aside[aria-label="Page sections"] button').count()).toBeGreaterThan(1);
 
         const crossTenantResult = await viewerPage.evaluate(async (url) => {
           const response = await fetch(url);

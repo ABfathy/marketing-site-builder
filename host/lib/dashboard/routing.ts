@@ -2,6 +2,10 @@ export function isEditorRoutePath(pathname: string): boolean {
   return /^\/organizations\/[^/]+\/sites\/[^/]+\/pages\/[^/]+\/edit\/?$/.test(pathname);
 }
 
+export function isDashboardPageDetailPath(pathname: string): boolean {
+  return /^\/organizations\/[^/]+\/sites\/[^/]+\/pages\/[^/]+\/?$/.test(pathname);
+}
+
 export function dashboardParentHref(pathname: string): string | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return null;

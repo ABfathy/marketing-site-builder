@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPagePath, dashboardParentHref, isSafeDashboardApiPath } from "@/lib/dashboard/routing";
+import { dashboardPagePath, dashboardParentHref, isDashboardPageDetailPath, isSafeDashboardApiPath } from "@/lib/dashboard/routing";
 
 describe("dashboard page destinations", () => {
   const page = {
@@ -11,6 +11,15 @@ describe("dashboard page destinations", () => {
   it("opens published-only pages in the detail view for every role", () => {
     expect(dashboardPagePath({ ...page, role: "viewer", hasDraft: false })).toBe("/organizations/marketing%20concepts/sites/atelier/pages/page-1");
     expect(dashboardPagePath({ ...page, role: "admin", hasDraft: false })).toBe("/organizations/marketing%20concepts/sites/atelier/pages/page-1");
+  });
+
+  it("keeps viewer drafts in the read-only detail view", () => {
+    expect(dashboardPagePath({ ...page, role: "viewer", hasDraft: true })).toBe("/organizations/marketing%20concepts/sites/atelier/pages/page-1");
+  });
+
+  it("recognizes detail routes for compact page chrome", () => {
+    expect(isDashboardPageDetailPath("/organizations/acme/sites/atelier/pages/page-1")).toBe(true);
+    expect(isDashboardPageDetailPath("/organizations/acme/sites/atelier/pages/page-1/edit")).toBe(false);
   });
 
   it("opens a draft in the editor for non-viewers", () => {

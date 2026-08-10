@@ -13,8 +13,9 @@ export default async function DashboardPageDetail({ params }: { params: Promise<
   if (page.role !== "viewer" && page.hasDraft) {
     redirect(dashboardPagePath({ organizationSlug, siteSlug, pageDocumentId, role: page.role, hasDraft: page.hasDraft }));
   }
-  const render = page.hasPublished
-    ? await getDashboardPageRender(organizationSlug, siteSlug, pageDocumentId, "published")
+  const renderStatus = page.hasDraft ? "draft" : page.hasPublished ? "published" : null;
+  const render = renderStatus
+    ? await getDashboardPageRender(organizationSlug, siteSlug, pageDocumentId, renderStatus)
     : null;
-  return <PageDetailView organizationSlug={organizationSlug} siteSlug={siteSlug} page={page} render={render} publicRootOrigin={publicRootOriginFromHeaders(await headers())} />;
+  return <PageDetailView siteSlug={siteSlug} page={page} render={render} renderStatus={renderStatus} publicRootOrigin={publicRootOriginFromHeaders(await headers())} />;
 }

@@ -57,6 +57,7 @@ function startCms() {
   const child = spawn(npmCommand, ['--prefix', 'cms', 'run', 'start'], {
     cwd: root,
     env: runtimeEnv,
+    detached: process.platform !== 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let output = ''
@@ -66,6 +67,25 @@ function startCms() {
   child.stdout.on('data', append)
   child.stderr.on('data', append)
   return { child, output: () => output }
+}
+
+function signalProcessTree(child, signal) {
+  if (!child?.pid) return
+
+  if (process.platform === 'win32') {
+    const taskkill = spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    })
+    taskkill.on('error', () => undefined)
+    return
+  }
+
+  try {
+    process.kill(-child.pid, signal)
+  } catch (error) {
+    if (error?.code !== 'ESRCH') throw error
+  }
 }
 
 async function waitForCms(server) {
@@ -89,13 +109,26 @@ async function waitForCms(server) {
 }
 
 async function stopCms(server) {
-  if (!server || server.child.exitCode !== null) return
-  server.child.kill('SIGTERM')
-  await Promise.race([
-    new Promise((resolve) => server.child.once('exit', resolve)),
-    new Promise((resolve) => setTimeout(resolve, 10_000)),
-  ])
-  if (server.child.exitCode === null) server.child.kill('SIGKILL')
+  if (!server) return
+
+  let timedOut = false
+  signalProcessTree(server.child, 'SIGTERM')
+  if (server.child.exitCode === null) {
+    let timeoutId
+    await Promise.race([
+      new Promise((resolve) => server.child.once('exit', resolve)),
+      new Promise((resolve) => {
+        timeoutId = setTimeout(() => {
+          timedOut = true
+          resolve()
+        }, 10_000)
+      }),
+    ])
+    clearTimeout(timeoutId)
+  }
+  if (timedOut) signalProcessTree(server.child, 'SIGKILL')
+  server.child.stdout?.destroy()
+  server.child.stderr?.destroy()
 }
 
 let server

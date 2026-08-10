@@ -82,15 +82,19 @@ describe("dashboard navigation and editor density", () => {
     );
   });
 
-  it("preserves the dashboard breadcrumb trail", () => {
+  it("preserves dashboard breadcrumbs outside compact page detail chrome", () => {
     const organizationSites = source("components/dashboard/organizations/organization-sites-view.tsx");
     const sitePages = source("components/dashboard/pages/site-pages-view.tsx");
     const pageDetail = source("components/dashboard/pages/page-detail-view.tsx");
+    const pageWorkspace = source("components/dashboard/pages/page-detail-workspace.tsx");
 
     expect(organizationSites).toContain('label: "Overview"');
     expect(organizationSites).toContain('label: "Organizations"');
     expect(sitePages).toContain('label: "Organizations"');
-    expect(pageDetail).toContain('label: "Organizations"');
+    expect(pageWorkspace).toContain("DashboardBackButton");
+    expect(pageDetail).not.toContain('label: "Organizations"');
+    expect(pageWorkspace).not.toContain('<span className={styles.sectionLabel}>Overview</span>');
+    expect(pageWorkspace).not.toContain('scrollToSection(-1)');
   });
 
   it("uses the dashboard not-found state for dashboard routes", () => {
