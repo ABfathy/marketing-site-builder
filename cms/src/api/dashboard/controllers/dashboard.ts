@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { factories } from '@strapi/strapi';
-import { PAGE_POPULATE, SITE_POPULATE, sanitizeDocument, siteResponse } from '../../../utils/page-delivery';
+import { PAGE_POPULATE, PAGE_SECTION_ID_POPULATE, SITE_POPULATE, sanitizeDocument, siteResponse } from '../../../utils/page-delivery';
 import { ensureMediaFolder, mediaAsset, normalizePageMedia, normalizeSiteMedia, scopedMedia } from '../../../utils/dashboard-media';
 import { mergeEditorRelationReferences, normalizePageRelations } from '../../../utils/dashboard-relations';
 import { allOrganizationSites, allSitePages, pageSchedulesByDocumentId } from '../../../utils/dashboard-queries';
@@ -26,6 +27,7 @@ import {
 } from '../../../utils/dashboard';
 import {
   SCHEDULE_UID,
+  ACTIVE_SCHEDULE_STATUSES,
   buildPageSnapshot,
   cancelPendingSchedule,
   findPageSchedule,
@@ -34,22 +36,36 @@ import {
 } from '../../scheduled-publication/services/scheduled-publication';
 import {
   acquireEditLock,
+  acquireEditLocks,
   assertNoForeignEditLocks,
-  assertOwnedEditLock,
+  assertOwnedEditLocks,
+  editLockKey,
+  editLockNow,
   EditLockConflictError,
   EditLockNotOwnedError,
+  heartbeatEditLocks,
   heartbeatEditLock,
   isValidEditRegionKey,
+  listEditLocksForResources,
   listEditLocks,
+  MAX_EDITOR_LOCK_HEARTBEAT_ENTRIES,
   releaseEditLock,
   type EditLockLocale,
+  type EditLockInput,
   type EditLockResource,
+  type OwnedEditLockInput,
 } from '../../../utils/dashboard-locks';
 import {
   pageEditorRegionVersions,
   siteEditorRegionVersions,
   withLockedDraftRow,
 } from '../../../utils/dashboard-editor';
+import { normalizeEditRevision } from '../../../utils/revisions';
+import { ensureSectionIds, isValidSectionId, sectionIdForValue } from '../../../utils/section-identity';
+import {
+  acceptDashboardInvitation,
+  InvitationAcceptanceError,
+} from '../../../utils/dashboard-invitations';
 
 const ORGANIZATION_UID = 'api::organization.organization';
 
@@ -57,9 +73,37 @@ function lockLocale(value: unknown): EditLockLocale {
   return value === 'ar' ? 'ar' : 'en';
 }
 
+function lockLeaseToken(value: unknown): string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 256 ? value : '';
+}
+
 function lockBody(ctx: any): Record<string, any> {
   const body = ctx.request.body ?? {};
-  return body.data && typeof body.data === 'object' ? body.data : body;
+  const data = body.data && typeof body.data === 'object' && !Array.isArray(body.data)
+    ? body.data
+    : body && typeof body === 'object' && !Array.isArray(body)
+      ? body
+      : {};
+  const query = ctx.query ?? {};
+  return {
+    ...data,
+    locale: data.locale ?? query.locale,
+    regionKey: data.regionKey ?? query.regionKey,
+    leaseToken: data.leaseToken ?? query.leaseToken,
+  };
+}
+
+function lockBatchBody(ctx: any): { locale: EditLockLocale; locks: any[] } {
+  const body = ctx.request.body ?? {};
+  const data = body.data && typeof body.data === 'object' && !Array.isArray(body.data)
+    ? body.data
+    : body && typeof body === 'object' && !Array.isArray(body)
+      ? body
+      : {};
+  return {
+    locale: lockLocale(data.locale ?? ctx.query?.locale),
+    locks: Array.isArray(data.locks) ? data.locks : [],
+  };
 }
 
 function lockResponseError(ctx: any, error: unknown): boolean {
@@ -85,9 +129,18 @@ function lockResponseError(ctx: any, error: unknown): boolean {
   return false;
 }
 
-function pageSectionIndex(regionKey: string): number | null {
-  const match = regionKey.match(/^page-section:(\d+)$/);
-  return match ? Number(match[1]) : null;
+function pageSectionId(regionKey: string): string | null {
+  const match = regionKey.match(/^page-section:(.+)$/);
+  return match && isValidSectionId(match[1]) ? match[1] : null;
+}
+
+function pageSectionIndex(sections: unknown, regionKey: string): number | null {
+  const sectionId = pageSectionId(regionKey);
+  if (!sectionId || !Array.isArray(sections)) return null;
+  const index = sections.findIndex((section: any, sectionIndex: number) => (
+    section?.sectionId === sectionId || sectionIdForValue(section, sectionIndex) === sectionId
+  ));
+  return index >= 0 ? index : null;
 }
 
 function checkLockRegion(
@@ -123,6 +176,7 @@ function editConflictResponse(ctx: any, error: unknown): boolean {
 
 type DashboardEditChange = {
   regionKey: string;
+  leaseToken?: string;
   baseRevision?: number;
   baseRegionVersion?: string;
   expectedComponent?: string;
@@ -174,6 +228,10 @@ function ensureValidChanges(
   const seen = new Set<string>();
   for (const change of changes) {
     if (!checkLockRegion(ctx, resourceType, change?.regionKey)) return false;
+    if (!lockLeaseToken(change?.leaseToken)) {
+      ctx.badRequest('Each editing region requires its current editing lease. Reload the editor and try again.');
+      return false;
+    }
     if (seen.has(change.regionKey)) {
       ctx.badRequest('Each editing region may only be saved once per request.');
       return false;
@@ -197,15 +255,27 @@ async function assertChangeLocks(
   locale: EditLockLocale,
   ownerUserId: number,
   changes: DashboardEditChange[],
+  now?: Date,
 ) {
-  for (const change of changes) {
-    await assertOwnedEditLock(strapi, {
-      resourceType,
-      resourceDocumentId,
-      locale,
-      regionKey: change.regionKey,
-      ownerUserId,
-    });
+  await assertOwnedEditLocks(strapi, changes.map((change) => ({
+    resourceType,
+    resourceDocumentId,
+    locale,
+    regionKey: change.regionKey,
+    ownerUserId,
+    leaseToken: lockLeaseToken(change.leaseToken),
+  })), now);
+}
+
+async function assertPageNotBeingPublished(
+  strapi: any,
+  documentId: string,
+  locale: EditLockLocale,
+  siteDocumentId: string,
+): Promise<void> {
+  const schedule = await findPageSchedule(strapi, documentId, locale, ACTIVE_SCHEDULE_STATUSES);
+  if (schedule && String(schedule.siteDocumentId) === String(siteDocumentId)) {
+    throw new DashboardPublishBlockedError('This page is locked by a scheduled publication. Cancel the schedule before editing it.');
   }
 }
 
@@ -472,12 +542,12 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       data: {
         ...editorPage,
         currentUserId: userId(ctx),
-        editRevision: Number((draft as any).editRevision ?? 0),
+        editRevision: normalizeEditRevision((draft as any).editRevision),
         locale,
         regionVersions: pageEditorRegionVersions(editorPage),
         site: {
           ...editorSite,
-          editRevision: Number((localizedSite ?? authorization.site).editRevision ?? 0),
+          editRevision: normalizeEditRevision((localizedSite ?? authorization.site).editRevision),
           editRegionVersions: siteEditorRegionVersions(editorSite),
         },
         schedule: dashboardScheduleSummary(schedule),
@@ -494,6 +564,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       String(ctx.params.siteSlug ?? ''),
     );
     if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
     const locale = lockLocale(ctx.query.locale);
     const draft = await strapi.documents(PAGE_UID).findFirst({
@@ -508,9 +579,181 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         resourceType: 'page',
         resourceDocumentId: documentId,
         locale,
+        ownerUserId: currentUserId ?? undefined,
       }),
       meta: { resource: 'dashboard-page-edit-locks' },
     };
+  },
+
+  async editorLocks(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+      { lightweight: true, locale: ctx.query.locale === 'ar' ? 'ar' : 'en' },
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    const locale = lockLocale(ctx.query.locale);
+    const draft = await strapi.documents(PAGE_UID).findFirst({
+      locale,
+      status: 'draft',
+      filters: { documentId, site: { documentId: authorization.site.documentId } },
+      fields: ['documentId'],
+    });
+    if (!draft) return ctx.notFound('Draft page not found.');
+
+    const serverNow = await editLockNow(strapi);
+    const locks = await listEditLocksForResources(strapi, [
+      {
+        resourceType: 'page',
+        resourceDocumentId: documentId,
+        locale,
+        ownerUserId: currentUserId ?? undefined,
+      },
+      {
+        resourceType: 'site',
+        resourceDocumentId: authorization.site.documentId,
+        locale,
+        ownerUserId: currentUserId ?? undefined,
+      },
+    ], serverNow);
+    ctx.set('Cache-Control', 'private, no-store');
+    ctx.body = {
+      data: {
+        page: locks.filter((lock) => lock.resourceType === 'page'),
+        site: locks.filter((lock) => lock.resourceType === 'site'),
+      },
+      meta: { resource: 'dashboard-editor-locks', serverNow: serverNow.toISOString() },
+    };
+  },
+
+  async acquireEditorLocks(ctx) {
+    const input = lockBatchBody(ctx);
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+      { lightweight: true, locale: input.locale },
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    if (input.locks.length === 0) return ctx.badRequest('At least one editing lock is required.');
+    if (input.locks.length > MAX_EDITOR_LOCK_HEARTBEAT_ENTRIES * 2) {
+      return ctx.badRequest('Too many editing locks were supplied.');
+    }
+    const page: any = await strapi.documents(PAGE_UID).findFirst({
+      locale: input.locale,
+      status: 'draft',
+      filters: { documentId, site: { documentId: authorization.site.documentId } },
+      populate: PAGE_SECTION_ID_POPULATE as any,
+    });
+    if (!page) return ctx.notFound('Draft page not found.');
+
+    const locksByKey = new Map<string, EditLockInput>();
+    for (const lock of input.locks) {
+      const resourceType = lock?.resourceType as EditLockResource;
+      if (resourceType !== 'page' && resourceType !== 'site') {
+        return ctx.badRequest('This editing resource is not supported.');
+      }
+      if (!checkLockRegion(ctx, resourceType, lock?.regionKey)) return;
+      if (resourceType === 'page') {
+        const sectionId = pageSectionId(lock.regionKey);
+        if (sectionId && pageSectionIndex(page.sections, lock.regionKey) === null) {
+          return ctx.badRequest('This page section no longer exists.');
+        }
+      }
+      const inputValue = {
+        resourceType,
+        resourceDocumentId: resourceType === 'page' ? documentId : authorization.site.documentId,
+        locale: input.locale,
+        regionKey: lock.regionKey,
+        ownerUserId: currentUserId,
+      };
+      locksByKey.set(editLockKey(inputValue), inputValue);
+    }
+    if (locksByKey.size > MAX_EDITOR_LOCK_HEARTBEAT_ENTRIES) {
+      return ctx.badRequest('Too many editing locks were supplied.');
+    }
+
+    try {
+      const locks = await acquireEditLocks(strapi, [...locksByKey.values()]);
+      const lockTimestamp = locks[0] ? new Date(locks[0].lastSeenAt) : null;
+      const serverNow = lockTimestamp && Number.isFinite(lockTimestamp.getTime())
+        ? lockTimestamp
+        : await editLockNow(strapi);
+      ctx.body = {
+        data: { locks },
+        meta: { resource: 'dashboard-editor-locks', serverNow: serverNow.toISOString() },
+      };
+    } catch (error) {
+      if (lockResponseError(ctx, error)) return;
+      return ctx.badRequest(error instanceof Error ? error.message : 'Unable to acquire the editing locks.');
+    }
+  },
+
+  async heartbeatEditorLocks(ctx) {
+    const authorization = await authorizeSite(
+      strapi,
+      ctx,
+      String(ctx.params.organizationSlug ?? ''),
+      String(ctx.params.siteSlug ?? ''),
+      { lightweight: true, locale: ctx.request.body?.data?.locale === 'ar' ? 'ar' : 'en' },
+    );
+    if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
+
+    const documentId = String(ctx.params.pageDocumentId ?? '').trim();
+    const page: any = await strapi.documents(PAGE_UID).findFirst({
+      locale: lockLocale(ctx.request.body?.data?.locale ?? ctx.query?.locale),
+      status: 'draft',
+      filters: { documentId, site: { documentId: authorization.site.documentId } },
+      fields: ['documentId'],
+    });
+    if (!page) return ctx.notFound('Draft page not found.');
+
+    const input = lockBatchBody(ctx);
+    if (input.locks.length === 0) return ctx.badRequest('At least one editing lock is required.');
+    if (input.locks.length > MAX_EDITOR_LOCK_HEARTBEAT_ENTRIES * 2) return ctx.badRequest('Too many editing locks were supplied.');
+
+    const locksByKey = new Map<string, OwnedEditLockInput>();
+    for (const lock of input.locks) {
+      const resourceType = lock?.resourceType as EditLockResource;
+      if (resourceType !== 'page' && resourceType !== 'site') {
+        return ctx.badRequest('This editing resource is not supported.');
+      }
+      if (!checkLockRegion(ctx, resourceType, lock?.regionKey)) return;
+      const leaseToken = lockLeaseToken(lock?.leaseToken);
+      if (!leaseToken) return ctx.badRequest('A valid editing lease token is required.');
+      const normalized = {
+        resourceType,
+        resourceDocumentId: resourceType === 'page' ? documentId : authorization.site.documentId,
+        locale: input.locale,
+        regionKey: lock.regionKey,
+        ownerUserId: currentUserId,
+        leaseToken,
+      } satisfies OwnedEditLockInput;
+      locksByKey.set(editLockKey(normalized), normalized);
+    }
+    const locks = [...locksByKey.values()];
+    if (locks.length > MAX_EDITOR_LOCK_HEARTBEAT_ENTRIES) return ctx.badRequest('Too many editing locks were supplied.');
+
+    try {
+      ctx.body = {
+        data: await heartbeatEditLocks(strapi, locks),
+        meta: { resource: 'dashboard-editor-locks' },
+      };
+    } catch (error) {
+      if (lockResponseError(ctx, error)) return;
+      return ctx.badRequest(error instanceof Error ? error.message : 'Unable to renew the editing locks.');
+    }
   },
 
   async acquirePageLock(ctx) {
@@ -528,15 +771,16 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const locale = lockLocale(input.locale);
     const regionKey = input.regionKey;
     if (!checkLockRegion(ctx, 'page', regionKey)) return;
-    const page = await strapi.documents(PAGE_UID).findFirst({
+    const page: any = await strapi.documents(PAGE_UID).findFirst({
       locale,
       status: 'draft',
       filters: { documentId, site: { documentId: authorization.site.documentId } },
-      populate: PAGE_POPULATE,
+      populate: PAGE_SECTION_ID_POPULATE as any,
     });
     if (!page) return ctx.notFound('Draft page not found.');
-    const sectionIndex = pageSectionIndex(regionKey);
-    if (sectionIndex !== null && (!Array.isArray(page.sections) || sectionIndex >= page.sections.length)) {
+    const sectionId = pageSectionId(regionKey);
+    const sectionIndex = pageSectionIndex(page.sections, regionKey);
+    if (sectionId && sectionIndex === null) {
       return ctx.badRequest('This page section no longer exists.');
     }
     try {
@@ -574,6 +818,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         locale: lockLocale(input.locale),
         regionKey,
         ownerUserId: currentUserId,
+        leaseToken: lockLeaseToken(input.leaseToken),
       });
       ctx.body = { data: lock, meta: { resource: 'dashboard-page-edit-lock' } };
     } catch (error) {
@@ -601,6 +846,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       locale: lockLocale(input.locale),
       regionKey,
       ownerUserId: currentUserId,
+      leaseToken: lockLeaseToken(input.leaseToken),
     });
     ctx.body = { data: { released }, meta: { resource: 'dashboard-page-edit-lock' } };
   },
@@ -625,7 +871,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const sanitized = await sanitizeDocument(strapi, SITE_UID, site, ctx.state.auth);
     ctx.set('Cache-Control', 'private, no-store');
     ctx.body = {
-      data: { ...siteResponse(sanitized), editRevision: Number(site.editRevision ?? 0), locale },
+      data: { ...siteResponse(sanitized), editRevision: normalizeEditRevision(site.editRevision), locale },
       meta: { resource: 'dashboard-site-editor', role: authorization.membership.role },
     };
   },
@@ -638,12 +884,14 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       String(ctx.params.siteSlug ?? ''),
     );
     if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
     const locale = lockLocale(ctx.query.locale);
     ctx.body = {
       data: await listEditLocks(strapi, {
         resourceType: 'site',
         resourceDocumentId: authorization.site.documentId,
         locale,
+        ownerUserId: currentUserId ?? undefined,
       }),
       meta: { resource: 'dashboard-site-edit-locks' },
     };
@@ -697,6 +945,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         locale: lockLocale(input.locale),
         regionKey,
         ownerUserId: currentUserId,
+        leaseToken: lockLeaseToken(input.leaseToken),
       });
       ctx.body = { data: lock, meta: { resource: 'dashboard-site-edit-lock' } };
     } catch (error) {
@@ -724,6 +973,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       locale: lockLocale(input.locale),
       regionKey,
       ownerUserId: currentUserId,
+      leaseToken: lockLeaseToken(input.leaseToken),
     });
     ctx.body = { data: { released }, meta: { resource: 'dashboard-site-edit-lock' } };
   },
@@ -748,10 +998,10 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     let editRegionVersions: Record<string, string> = {};
     const fields = new Set<string>();
     try {
-      await assertChangeLocks(strapi, 'site', siteDocumentId, locale, currentUserId, changes);
       const assets = await scopedMedia(strapi, authorization.site);
-      updated = await withLockedDraftRow(strapi, SITE_UID, siteDocumentId, locale, async ({ revision: currentRevision }) => {
-        await assertChangeLocks(strapi, 'site', siteDocumentId, locale, currentUserId, changes);
+      updated = await withLockedDraftRow(strapi, SITE_UID, siteDocumentId, locale, async ({ revision: currentRevision, trx }) => {
+        const lockNow = await editLockNow(strapi, undefined, trx);
+        await assertChangeLocks(strapi, 'site', siteDocumentId, locale, currentUserId, changes, lockNow);
         const currentSite = await strapi.documents(SITE_UID).findFirst({
           locale,
           status: 'draft',
@@ -829,7 +1079,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     ctx.body = {
       data: {
         ...siteResponse(updated),
-        editRevision: Number(updated?.editRevision ?? revision),
+        editRevision: normalizeEditRevision(updated?.editRevision, revision),
         editRegionVersions,
       },
       meta: { resource: 'dashboard-site-editor' },
@@ -855,23 +1105,35 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     });
     if (!draft) return ctx.notFound('Site draft not found.');
     let published: any;
+    let didPublish = false;
     try {
-      published = await withLockedDraftRow(strapi, SITE_UID, authorization.site.documentId, locale, async ({ revision }) => {
+      published = await withLockedDraftRow(strapi, SITE_UID, authorization.site.documentId, locale, async ({ revision, trx }) => {
+        const lockNow = await editLockNow(strapi, undefined, trx);
         await assertNoForeignEditLocks(strapi, {
           resourceType: 'site',
           resourceDocumentId: authorization.site.documentId,
           locale,
           ownerUserId: currentUserId,
-        });
+        }, lockNow);
         const conflict = revisionConflict(expectedEditRevision(ctx), revision, 'site shell');
         if (conflict) throw conflict;
+        const currentPublished = await strapi.documents(SITE_UID).findFirst({
+          locale,
+          status: 'published',
+          filters: { documentId: authorization.site.documentId },
+          populate: SITE_POPULATE,
+        });
+        if (currentPublished && normalizeEditRevision(currentPublished.editRevision) === revision) {
+          return currentPublished;
+        }
+        didPublish = true;
         return strapi.documents(SITE_UID).publish({ documentId: authorization.site.documentId, locale });
       });
     } catch (error) {
       if (lockResponseError(ctx, error) || editConflictResponse(ctx, error)) return;
       throw error;
     }
-    try {
+    if (didPublish) try {
       await audit(strapi, {
         action: 'site.updated',
         actor: currentUserId,
@@ -943,14 +1205,18 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const input = ctx.request.body?.data ?? ctx.request.body ?? {};
     let pageData: Record<string, any>;
     try {
-      pageData = await normalizePageRelations(pickPageData(input), strapi, authorization.site.documentId);
+      const suppliedPageData = pickPageData(input);
+      if (Array.isArray(suppliedPageData.sections)) {
+        suppliedPageData.sections = ensureSectionIds(suppliedPageData.sections);
+      }
+      pageData = await normalizePageRelations(suppliedPageData, strapi, authorization.site.documentId);
     } catch (error) {
       return ctx.badRequest(error instanceof Error ? error.message : 'The selected relation is not available in this site.');
     }
     const page = await strapi.documents(PAGE_UID).create({
       locale: input.locale === 'ar' ? 'ar' : 'en',
       status: 'draft',
-      data: { ...pageData, site: authorization.site.documentId } as any,
+      data: { ...pageData, editRevision: 0, site: authorization.site.documentId } as any,
     });
     await audit(strapi, { action: 'page.created', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: page.documentId, site: authorization.site.documentId, page: page.documentId });
     ctx.created({ data: dashboardPageSummary(page, null), meta: { resource: 'dashboard-page' } });
@@ -976,7 +1242,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       fields: ['documentId'],
     });
     if (!existing) return ctx.notFound('Draft page not found.');
-    const lockedSchedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+    const lockedSchedule = await findPageSchedule(strapi, documentId, locale, ACTIVE_SCHEDULE_STATUSES);
     if (lockedSchedule && String(lockedSchedule.siteDocumentId) === String(authorization.site.documentId)) {
       return ctx.badRequest('This page is locked by a scheduled publication. Cancel the schedule before editing it.');
     }
@@ -988,9 +1254,10 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const savedRegions = changes.map((change) => change.regionKey);
     try {
       const assets = await scopedMedia(strapi, authorization.site);
-      await assertChangeLocks(strapi, 'page', documentId, locale, currentUserId, changes);
-      page = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision: currentRevision }) => {
-        await assertChangeLocks(strapi, 'page', documentId, locale, currentUserId, changes);
+      page = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision: currentRevision, trx }) => {
+        await assertPageNotBeingPublished(strapi, documentId, locale, authorization.site.documentId);
+        const lockNow = await editLockNow(strapi, undefined, trx);
+        await assertChangeLocks(strapi, 'page', documentId, locale, currentUserId, changes, lockNow);
         const currentPage = await strapi.documents(PAGE_UID).findFirst({
           locale,
           status: 'draft',
@@ -1000,6 +1267,7 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         if (!currentPage) throw new Error('The page draft no longer exists.');
         const currentEditorPage = await pageEditorData(strapi, currentPage, ctx.state.auth);
         const currentRegionVersions = pageEditorRegionVersions(currentEditorPage);
+        const currentSections = ensureSectionIds(Array.isArray(currentPage.sections) ? currentPage.sections : []);
 
         const pageData: Record<string, any> = {};
         let nextSections: any[] | null = null;
@@ -1015,12 +1283,14 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
             const conflict = revisionConflict(change.baseRevision, currentRevision, 'page layout');
             if (conflict) throw conflict;
             if (!Array.isArray(data.sections)) throw new Error('The page layout change is invalid.');
-            nextSections = data.sections;
+            nextSections = ensureSectionIds(data.sections);
             continue;
           }
-          const sectionIndex = pageSectionIndex(change.regionKey);
+          const sectionIndex = pageSectionIndex(currentSections, change.regionKey);
+          const sectionId = pageSectionId(change.regionKey);
           if (sectionIndex === null) throw new Error('The page editing region is invalid.');
-          const currentSection = Array.isArray(currentPage.sections) ? currentPage.sections[sectionIndex] : null;
+          if (!sectionId) throw new Error('The page editing region is invalid.');
+          const currentSection = currentSections[sectionIndex];
           const nextSection = data.section;
           const versionError = regionVersionConflict(
             change.baseRegionVersion,
@@ -1037,7 +1307,10 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
           if (nextSection.__component !== currentSection.__component) {
             throw new DashboardEditConflictError('This page section changed type while you were editing. Reload it before saving.');
           }
-          nextSections = Array.isArray(nextSections) ? nextSections : [...(currentPage.sections ?? [])];
+          if (nextSection.sectionId !== sectionId) {
+            throw new DashboardEditConflictError('This page section identity changed while you were editing. Reload it before saving.');
+          }
+          nextSections = Array.isArray(nextSections) ? nextSections : [...currentSections];
           nextSections[sectionIndex] = nextSection;
         }
 
@@ -1120,13 +1393,14 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       // withLockedDraftRow delegates to strapi.db.transaction so scheduling
       // observes the same serialized draft revision as normal saves.
       const assets = suppliedPageData ? null : await scopedMedia(strapi, authorization.site);
-      ({ page, schedule } = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision: currentRevision }) => {
+      ({ page, schedule } = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision: currentRevision, trx }) => {
+        const lockNow = await editLockNow(strapi, undefined, trx);
         await assertNoForeignEditLocks(strapi, {
           resourceType: 'page',
           resourceDocumentId: documentId,
           locale,
           ownerUserId: currentUserId,
-        });
+        }, lockNow);
         const currentDraft = await strapi.documents(PAGE_UID).findFirst({
           locale,
           status: 'draft',
@@ -1136,6 +1410,11 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         if (!currentDraft) throw new Error('The draft no longer exists.');
         const revisionError = revisionConflict(expectedRevision, currentRevision, 'page');
         if (revisionError) throw revisionError;
+
+        const activeSchedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+        if (activeSchedule && String(activeSchedule.siteDocumentId) === String(authorization.site.documentId)) {
+          throw new Error('This page already has a scheduled publication. Reschedule or cancel it first.');
+        }
 
         const pageData = suppliedPageData ?? await normalizePageRelations(
           normalizePageMedia(pickPageData(currentDraft), assets ?? new Map()),
@@ -1209,7 +1488,16 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     } catch (error) {
       return ctx.badRequest(error instanceof Error ? error.message : 'A valid future publication time is required.');
     }
-    const updated = await updateSchedule(strapi, schedule.id, { scheduledAt: timing.scheduledAt, timezone: timing.timezone, lastError: null });
+    const updated = await updateSchedule(strapi, schedule.id, {
+      scheduledAt: timing.scheduledAt,
+      timezone: timing.timezone,
+      activeKey: randomUUID(),
+      lastError: null,
+    }, {
+      status: 'scheduled',
+      activeKey: typeof schedule.activeKey === 'string' && schedule.activeKey.length > 0 ? schedule.activeKey : null,
+    });
+    if (!updated) return ctx.badRequest('This scheduled publication changed while you were updating it. Reload and try again.');
     try {
       await audit(strapi, {
         action: 'page.scheduled',
@@ -1268,15 +1556,18 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const publishSite = shouldPublishSiteWithPage(ctx);
     let published: any;
     let publishedSite: any = null;
+    let didPublishPage = false;
+    let didPublishSite = false;
     let cancelledScheduleId: string | null = null;
     try {
-      const result = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision }) => {
+      const result = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ revision, trx }) => {
+        const lockNow = await editLockNow(strapi, undefined, trx);
         await assertNoForeignEditLocks(strapi, {
           resourceType: 'page',
           resourceDocumentId: documentId,
           locale,
           ownerUserId: currentUserId,
-        });
+        }, lockNow);
         const conflict = revisionConflict(expectedEditRevision(ctx), revision, 'page');
         if (conflict) throw conflict;
 
@@ -1286,29 +1577,62 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
             throw new DashboardPublishBlockedError('This page is already being published by its schedule.');
           }
           const cancelled = await cancelPendingSchedule(strapi, documentId, locale);
-          if (cancelled) cancelledScheduleId = String(schedule.documentId ?? schedule.id);
+          if (cancelled) {
+            cancelledScheduleId = String(schedule.documentId ?? schedule.id);
+          } else {
+            const currentSchedule = await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing']);
+            if (currentSchedule?.status === 'processing') {
+              throw new DashboardPublishBlockedError('This page is already being published by its schedule.');
+            }
+          }
         }
+
+        const currentPublishedPage = await strapi.documents(PAGE_UID).findFirst({
+          locale,
+          status: 'published',
+          filters: { documentId, site: { documentId: authorization.site.documentId } },
+          populate: PAGE_POPULATE,
+        });
+        const pageAlreadyPublished = Boolean(
+          currentPublishedPage && normalizeEditRevision(currentPublishedPage.editRevision) === revision,
+        );
 
         if (publishSite) {
           return withLockedDraftRow(strapi, SITE_UID, authorization.site.documentId, locale, async ({ revision: siteRevision }) => {
             await assertNoForeignEditLocks(strapi, {
-            resourceType: 'site',
-            resourceDocumentId: authorization.site.documentId,
-            locale,
-            ownerUserId: currentUserId,
-            });
+              resourceType: 'site',
+              resourceDocumentId: authorization.site.documentId,
+              locale,
+              ownerUserId: currentUserId,
+            }, lockNow);
             const siteConflict = revisionConflict(expectedSiteEditRevision(ctx), siteRevision, 'site shell');
             if (siteConflict) throw siteConflict;
-            const site = await strapi.documents(SITE_UID).publish({ documentId: authorization.site.documentId, locale });
-            const page = await strapi.documents(PAGE_UID).publish({ documentId, locale });
+            const currentPublishedSite = await strapi.documents(SITE_UID).findFirst({
+              locale,
+              status: 'published',
+              filters: { documentId: authorization.site.documentId },
+              populate: SITE_POPULATE,
+            });
+            const siteAlreadyPublished = Boolean(
+              currentPublishedSite && normalizeEditRevision(currentPublishedSite.editRevision) === siteRevision,
+            );
+            let site: any = currentPublishedSite;
+            if (!siteAlreadyPublished) {
+              didPublishSite = true;
+              site = await strapi.documents(SITE_UID).publish({ documentId: authorization.site.documentId, locale });
+            }
+            let page: any = currentPublishedPage;
+            if (!pageAlreadyPublished) {
+              didPublishPage = true;
+              page = await strapi.documents(PAGE_UID).publish({ documentId, locale });
+            }
             return { page, site };
           });
         }
 
-        return {
-          page: await strapi.documents(PAGE_UID).publish({ documentId, locale }),
-          site: null,
-        };
+        if (pageAlreadyPublished) return { page: currentPublishedPage, site: null };
+        didPublishPage = true;
+        return { page: await strapi.documents(PAGE_UID).publish({ documentId, locale }), site: null };
       });
       published = result.page;
       publishedSite = result.site;
@@ -1333,12 +1657,12 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         strapi.log.warn(`[scheduled-publication] Could not write publish-now cancellation audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
       }
     }
-    try {
+    if (didPublishPage) try {
       await audit(strapi, { action: 'page.published', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     } catch (error) {
       strapi.log.warn(`[dashboard] Could not write page publish audit event: ${error instanceof Error ? error.message : 'unknown error'}.`);
     }
-    if (publishedSite) {
+    if (didPublishSite) {
       try {
         await audit(strapi, {
           action: 'site.updated',
@@ -1363,23 +1687,38 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const documentId = String(ctx.params.pageDocumentId ?? '').trim();
     const locale = ctx.request.body?.locale === 'ar' ? 'ar' : 'en';
-    const publishedPage = await strapi.documents(PAGE_UID).findFirst({ locale, status: 'published', filters: { documentId, site: { documentId: authorization.site.documentId } }, fields: ['documentId', 'path'] });
-    if (!publishedPage) return ctx.notFound('Published page not found.');
     let draft: any;
     try {
-      draft = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async () => {
+      draft = await withLockedDraftRow(strapi, PAGE_UID, documentId, locale, async ({ trx }) => {
+        await assertPageNotBeingPublished(strapi, documentId, locale, authorization.site.documentId);
+        const publishedPage = await strapi.documents(PAGE_UID).findFirst({
+          locale,
+          status: 'published',
+          filters: { documentId, site: { documentId: authorization.site.documentId } },
+          fields: ['documentId'],
+        });
+        if (!publishedPage) return null;
+        const lockNow = await editLockNow(strapi, undefined, trx);
         await assertNoForeignEditLocks(strapi, {
           resourceType: 'page',
           resourceDocumentId: documentId,
           locale,
           ownerUserId: currentUserId,
+        }, lockNow);
+        await strapi.documents(PAGE_UID).unpublish({ documentId, locale });
+        return strapi.documents(PAGE_UID).findFirst({
+          locale,
+          status: 'draft',
+          filters: { documentId, site: { documentId: authorization.site.documentId } },
+          populate: PAGE_POPULATE,
         });
-        return strapi.documents(PAGE_UID).unpublish({ documentId, locale });
       });
     } catch (error) {
       if (lockResponseError(ctx, error)) return;
+      if (error instanceof DashboardPublishBlockedError) return ctx.badRequest(error.message);
       throw error;
     }
+    if (!draft) return ctx.notFound('Published page not found.');
     try {
       await audit(strapi, { action: 'page.unpublished', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     } catch (error) {
@@ -1479,22 +1818,36 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     const passwordConfirmation = typeof input.passwordConfirmation === 'string' ? input.passwordConfirmation : '';
     if (!token || password.length < 8 || password !== passwordConfirmation) return ctx.badRequest('A valid invitation and matching password of at least 8 characters are required.');
 
-    const invitation = await strapi.db.query('api::invitation.invitation').findOne({
-      where: { tokenHash: hashInvitationToken(token), acceptedAt: null, expiresAt: { $gt: new Date() } },
-      populate: { organization: true },
-    });
-    if (!invitation) return ctx.badRequest('This invitation is invalid or has expired.');
-    const existingUser = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email: invitation.email } });
-    if (existingUser) return ctx.conflict('An account already exists for this email. Sign in before accepting the invitation.');
-    const authenticatedRole = await strapi.db.query('plugin::users-permissions.role').findOne({ where: { type: 'authenticated' } });
-    const username = typeof input.username === 'string' && input.username.trim() ? input.username.trim() : invitation.email.split('@')[0];
-    const user = await strapi.plugin('users-permissions').service('user').add({ username, email: invitation.email, password, provider: 'local', confirmed: true, role: authenticatedRole.id });
-    const membership = await strapi.documents('api::membership.membership' as any).create({ data: { user: user.id, organization: invitation.organization.documentId, role: invitation.role, status: 'active' } as any });
-    await strapi.db.query('api::invitation.invitation').update({ where: { id: invitation.id }, data: { acceptedAt: new Date(), acceptedBy: user.id } });
-    const refresh = await strapi.sessionManager('users-permissions').generateRefreshToken(String(user.id), undefined, { type: 'refresh' });
-    const access = await strapi.sessionManager('users-permissions').generateAccessToken(refresh.token);
-    if ('error' in access) return ctx.internalServerError('Unable to create a session.');
-    await audit(strapi, { action: 'membership.accepted', actor: user.id, organization: invitation.organization.documentId, targetType: 'membership', targetDocumentId: membership.documentId, metadata: { email: invitation.email, role: invitation.role } });
-    ctx.body = { data: { jwt: access.token, refreshToken: refresh.token, user: { id: user.id, documentId: user.documentId, username: user.username, email: user.email } }, meta: { resource: 'dashboard-invitation-accept' } };
+    try {
+      const accepted = await acceptDashboardInvitation(strapi, {
+        tokenHash: hashInvitationToken(token),
+        password,
+        username: typeof input.username === 'string' ? input.username : undefined,
+      }, async (event) => {
+        await audit(strapi, {
+          action: 'membership.accepted',
+          actor: event.actor,
+          organization: event.organizationDocumentId,
+          targetType: 'membership',
+          targetDocumentId: event.membershipDocumentId,
+          metadata: { email: event.email, role: event.role },
+        });
+      });
+      ctx.body = {
+        data: {
+          jwt: accepted.accessToken,
+          refreshToken: accepted.refreshToken,
+          user: accepted.user,
+        },
+        meta: { resource: 'dashboard-invitation-accept' },
+      };
+    } catch (error) {
+      if (error instanceof InvitationAcceptanceError) {
+        return error.reason === 'existing-account'
+          ? ctx.conflict(error.message)
+          : ctx.badRequest(error.message);
+      }
+      throw error;
+    }
   },
 }));

@@ -9,7 +9,7 @@ import { ADDABLE_SECTION_TYPES, sectionLabel } from "@/lib/dashboard/editor/sect
 import styles from "./page-editor.module.css";
 import type { BlockType } from "@/lib/blocks/metadata";
 import type { DashboardEditLock } from "@/lib/dashboard/types";
-import type { EditorLockResource } from "@/lib/dashboard/editor/locks";
+import { editorLockDescriptor, type EditorLockResource } from "@/lib/dashboard/editor/locks";
 
 export function EditorLayersPanel({
   leftOpen,
@@ -97,10 +97,13 @@ export function EditorLayersPanel({
             </div>
             <div className="space-y-1.5" aria-label="Page sections">
               {sections.map((section, index) => {
-                const lock = getLock('page', `page-section:${index}`)
+                const lock = getLock(
+                  'page',
+                  editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, sections).regionKey,
+                )
                 return (
                   <Button
-                    key={`${section.__component}-${index}`}
+                    key={section.sectionId ?? `${section.__component}-${index}`}
                     type="button"
                     variant="ghost"
                     onClick={() => onSelectSection(index)}

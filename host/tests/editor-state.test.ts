@@ -136,6 +136,31 @@ describe("dashboard editor state updates", () => {
     expect(saved.dirty).toBe(false);
   });
 
+  it("normalizes missing or invalid server revisions to zero", () => {
+    const initial = createEditorState({
+      editor: {
+        documentId: "page-1",
+        currentUserId: 1,
+        title: "Home",
+        path: "/",
+        pageType: "home",
+        editRevision: Number.NaN,
+        locale: "en",
+        sections: [],
+        site: {
+          name: "Signal",
+          slug: "signal",
+          editRevision: Number.NaN,
+        },
+        schedule: null,
+      },
+      draftRender: null,
+    });
+
+    expect(initial.pageServerRevision).toBe(0);
+    expect(initial.siteServerRevision).toBe(0);
+  });
+
   it("clears only revisions that were included in a successful save", () => {
     const initial = createInitialEditorState();
     const started = editorReducer(initial, {

@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [strapisetup-abdallah]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cms/package-lock.json
+            host/package-lock.json
+      - run: npm ci
+      - run: npm --prefix cms ci
+      - run: npm --prefix host ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:host

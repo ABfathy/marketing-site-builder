@@ -10,6 +10,12 @@
   "options": {
     "draftAndPublish": false
   },
+  "indexes": [
+    {
+      "name": "dashboard_edit_locks_scope_expiry_index",
+      "columns": ["resource_type", "resource_document_id", "locale", "expires_at"]
+    }
+  ],
   "pluginOptions": {},
   "attributes": {
     "resourceType": {
@@ -39,17 +45,11 @@
       "type": "integer",
       "required": true
     },
-    "sessionId": {
+    "leaseToken": {
       "type": "string",
-      "required": true,
+      "required": false,
       "private": true,
-      "description": "Legacy compatibility value; lock ownership is user-scoped."
-    },
-    "tokenHash": {
-      "type": "string",
-      "required": true,
-      "private": true,
-      "description": "Legacy compatibility value; lock authorization uses the authenticated user."
+      "description": "Opaque token shared by the authenticated owner's active lease and used to authorize heartbeats and releases."
     },
     "lastSeenAt": {
       "type": "datetime",

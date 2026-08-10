@@ -1,6 +1,7 @@
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
 import { blockMetadata, blockTypes, getBlockMetadata, isBlockType, type BlockType } from "@/lib/blocks/metadata";
+import { ensureSectionId, ensureSectionIds } from "@/lib/dashboard/editor/section-identity";
 
 export const SECTION_TYPES = blockTypes.map((value) => ({ value, label: blockMetadata[value].label }));
 
@@ -25,10 +26,13 @@ export function asRecord(value: unknown): Record<string, unknown> {
 }
 
 export function asSections(values: unknown[]): EditableSection[] {
-  return values.flatMap((value) => {
+  const sections = values.flatMap((value) => {
     const record = asRecord(value);
-    return isBlockType(record.__component) ? [{ ...record, __component: record.__component }] : [];
+    return isBlockType(record.__component)
+      ? [{ ...record, __component: record.__component }]
+      : [];
   });
+  return ensureSectionIds(sections) as EditableSection[];
 }
 
 export function stringValue(value: unknown): string { return typeof value === "string" ? value : ""; }
@@ -47,5 +51,5 @@ export function isSectionAddable(value: unknown): value is BlockType {
 export function createSection(component: string): EditableSection {
   const metadata = getBlockMetadata(component);
   if (!metadata) throw new Error(`Unsupported block type: ${component}`);
-  return structuredClone({ __component: component, ...metadata.defaults }) as EditableSection;
+  return ensureSectionId(structuredClone({ __component: component, ...metadata.defaults })) as EditableSection;
 }

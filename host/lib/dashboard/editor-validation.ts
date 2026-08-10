@@ -4,7 +4,7 @@ import type { DashboardSeoDraft } from "@/lib/dashboard/types";
 import { getSchemaFieldValues } from "@/lib/dashboard/editor/options";
 import { getPathMatches, type PathMatch } from "./relation-path";
 
-export type EditableSection = Record<string, unknown> & { __component: BlockType };
+export type EditableSection = Record<string, unknown> & { __component: BlockType; sectionId?: string };
 
 export type ValidationIssue = { path: string; message: string };
 

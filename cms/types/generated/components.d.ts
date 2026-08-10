@@ -48,6 +48,11 @@ export interface BlocksArticleFeed extends Struct.ComponentSchema {
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showAuthor: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     showCategory: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
@@ -100,6 +105,11 @@ export interface BlocksEventFeed extends Struct.ComponentSchema {
     rowTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
   };
 }
@@ -140,6 +150,11 @@ export interface BlocksFaqSection extends Struct.ComponentSchema {
     questionTreatment: Schema.Attribute.Enumeration<['standard', 'accented']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
   };
 }
 
@@ -172,6 +187,11 @@ export interface BlocksHero extends Struct.ComponentSchema {
       Schema.Attribute.DefaultTo<'standard'>;
     primaryCta: Schema.Attribute.Component<'shared.link', false>;
     secondaryCta: Schema.Attribute.Component<'shared.link', false>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     slides: Schema.Attribute.Component<'blocks.hero-slide', true>;
     variant: Schema.Attribute.Enumeration<['full-bleed', 'split', 'orbit']> &
       Schema.Attribute.Required &
@@ -227,6 +247,11 @@ export interface BlocksImageBanner extends Struct.ComponentSchema {
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     variant: Schema.Attribute.Enumeration<
       ['editorial', 'report', 'field-guide']
     > &
@@ -272,6 +297,11 @@ export interface BlocksNewsletterCta extends Struct.ComponentSchema {
     quoteTreatment: Schema.Attribute.Enumeration<['standard', 'editorial']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     successMessage: Schema.Attribute.String;
   };
 }
@@ -316,6 +346,11 @@ export interface BlocksPeopleFeed extends Struct.ComponentSchema {
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'standard'>;
+    sectionId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 96;
+      }>;
     seeAllLink: Schema.Attribute.Component<'shared.link', false>;
     showCoverage: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
   };

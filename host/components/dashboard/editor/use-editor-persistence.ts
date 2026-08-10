@@ -9,15 +9,18 @@ import { validateEditorDraft } from '@/lib/dashboard/editor-validation'
 import type { EditableSection } from '@/lib/dashboard/editor-validation'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
 import type { EditorAction } from '@/lib/dashboard/editor/types'
-import type { DashboardPageSchedule, DashboardPageRender } from '@/lib/dashboard/types'
+import type { DashboardEditLock, DashboardPageSchedule, DashboardPageRender } from '@/lib/dashboard/types'
 import type { CmsSite } from '@/lib/cms/types'
 import type { SiteLocale } from '@/lib/site/locale'
 import type { EditorLockDescriptor } from '@/lib/dashboard/editor/locks'
 import { editorLockDescriptor, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
+import { isStableSectionId } from '@/lib/dashboard/editor/section-identity'
+import { normalizeEditRevision } from '@/lib/dashboard/editor/revisions'
 import type { useEditorLocks } from './use-editor-locks'
 
 type EditorDispatch = Dispatch<EditorReducerAction>
 type EditorLocks = ReturnType<typeof useEditorLocks>
+type EditorLeaseLock = DashboardEditLock & { leaseToken: string }
 
 type EditorSaveBaseline = {
   title: string;
@@ -120,11 +123,15 @@ function pageChanges(state: EditorState, baseline: EditorSaveBaseline): PageSave
   }
 
   state.sections.forEach((section, index) => {
-    if (equal(section, baseline.sections[index])) return
+    const sectionId = isStableSectionId(section.sectionId) ? section.sectionId : null
+    const baselineSection = sectionId
+      ? baseline.sections.find((candidate) => candidate.sectionId === sectionId)
+      : baseline.sections[index]
+    if (equal(section, baselineSection)) return
     changes.push({
       descriptor: editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, state.sections),
-      baseRegionVersion: baseline.pageRegionVersions[`page-section:${index}`],
-      expectedComponent: baseline.sections[index]?.__component,
+      baseRegionVersion: sectionId ? baseline.pageRegionVersions[`page-section:${sectionId}`] : undefined,
+      expectedComponent: baselineSection?.__component,
       data: { section: normalizeSectionsForSave([clone(section)])[0] },
     })
   })
@@ -177,8 +184,12 @@ function mergePageBaseline(
       next.sections = clone(state.sections)
       next.layoutRevision = state.layoutRevision
     } else {
-      const match = change.descriptor.regionKey.match(/^page-section:(\d+)$/)
-      if (match) next.sections[Number(match[1])] = clone(state.sections[Number(match[1])])
+      const match = change.descriptor.regionKey.match(/^page-section:(.+)$/)
+      if (match) {
+        const index = next.sections.findIndex((section) => section.sectionId === match[1])
+        const currentIndex = state.sections.findIndex((section) => section.sectionId === match[1])
+        if (index >= 0 && currentIndex >= 0) next.sections[index] = clone(state.sections[currentIndex])
+      }
     }
   }
   next.pageServerRevision = nextRevision
@@ -243,6 +254,8 @@ export function useEditorPersistence({
   const editorStateRef = useRef(state)
   const baselineRef = useRef<EditorSaveBaseline | null>(null)
   const baselineLocaleRef = useRef(state.locale)
+  const saveInFlightRef = useRef<Promise<boolean> | null>(null)
+  const publishInFlightRef = useRef<Promise<void> | null>(null)
   const releaseLock = locks.release
 
   useEffect(() => {
@@ -253,16 +266,21 @@ export function useEditorPersistence({
     }
   }, [state])
 
-  const lockForChange = useCallback(async (descriptor: EditorLockDescriptor) => {
-    if (!(await locks.ensureLock(descriptor))) {
-      throw new Error(`${descriptor.label} is currently being edited by another user.`)
+  const locksForChanges = useCallback(async (descriptors: EditorLockDescriptor[]): Promise<Map<string, EditorLeaseLock>> => {
+    const result = await locks.ensureLocks(descriptors)
+    const leases = new Map<string, EditorLeaseLock>()
+    for (const descriptor of descriptors) {
+      const key = `${descriptor.resourceType}:${descriptor.regionKey}`
+      const lock = result.get(key)
+      if (!lock?.leaseToken) {
+        throw new Error(`${descriptor.label} is currently being edited by another user.`)
+      }
+      leases.set(key, lock as EditorLeaseLock)
     }
-    const lock = locks.getLock(descriptor.resourceType, descriptor.regionKey)
-    if (!lock) throw new Error(`${descriptor.label} is no longer locked for this user.`)
-    return lock
+    return leases
   }, [locks])
 
-  const save = useCallback(async (options?: {
+  const performSave = useCallback(async (options?: {
     silent?: boolean
     pendingAction?: EditorAction
     includeSite?: boolean
@@ -322,14 +340,23 @@ export function useEditorPersistence({
       let nextSiteServerRevision = current.siteServerRevision
       let nextPageRegionVersions = { ...current.pageRegionVersions }
       let nextSiteRegionVersions = { ...current.siteRegionVersions }
+      const requestedLockDescriptors = [
+        ...pageDraftChanges.map((change) => change.descriptor),
+        ...siteDraftChanges.map((change) => change.descriptor),
+      ]
+      const lockByKey = await locksForChanges(requestedLockDescriptors)
+      for (const descriptor of requestedLockDescriptors) {
+        acquiredLocks.set(`${descriptor.resourceType}:${descriptor.regionKey}`, descriptor)
+      }
 
       if (pageDraftChanges.length) {
         const changes = []
         for (const change of pageDraftChanges) {
-          await lockForChange(change.descriptor)
-          acquiredLocks.set(`${change.descriptor.resourceType}:${change.descriptor.regionKey}`, change.descriptor)
+          const key = `${change.descriptor.resourceType}:${change.descriptor.regionKey}`
+          const lock = lockByKey.get(key) as EditorLeaseLock
           changes.push({
             regionKey: change.descriptor.regionKey,
+            leaseToken: lock.leaseToken,
             ...(change.baseRevision !== undefined ? { baseRevision: change.baseRevision } : {}),
             ...(change.baseRegionVersion ? { baseRegionVersion: change.baseRegionVersion } : {}),
             ...(change.expectedComponent ? { expectedComponent: change.expectedComponent } : {}),
@@ -346,7 +373,7 @@ export function useEditorPersistence({
             },
           }),
         }), 'Unable to save draft.')
-        nextPageServerRevision = Number(payload?.data?.editRevision ?? current.pageServerRevision)
+        nextPageServerRevision = normalizeEditRevision(payload?.data?.editRevision, current.pageServerRevision)
         nextPageRegionVersions = mergeSavedRegionVersions(
           nextPageRegionVersions,
           payload?.data?.regionVersions,
@@ -364,10 +391,11 @@ export function useEditorPersistence({
       if (siteDraftChanges.length && current.site) {
         const changes = []
         for (const change of siteDraftChanges) {
-          await lockForChange(change.descriptor)
-          acquiredLocks.set(`${change.descriptor.resourceType}:${change.descriptor.regionKey}`, change.descriptor)
+          const key = `${change.descriptor.resourceType}:${change.descriptor.regionKey}`
+          const lock = lockByKey.get(key) as EditorLeaseLock
           changes.push({
             regionKey: change.descriptor.regionKey,
+            leaseToken: lock.leaseToken,
             ...(change.baseRegionVersion ? { baseRegionVersion: change.baseRegionVersion } : {}),
             data: change.data,
           })
@@ -382,7 +410,7 @@ export function useEditorPersistence({
             },
           }),
         }), 'Unable to save site shell.')
-        nextSiteServerRevision = Number(payload?.data?.editRevision ?? current.siteServerRevision)
+        nextSiteServerRevision = normalizeEditRevision(payload?.data?.editRevision, current.siteServerRevision)
         nextSiteRegionVersions = mergeSavedRegionVersions(
           nextSiteRegionVersions,
           payload?.data?.editRegionVersions,
@@ -433,9 +461,24 @@ export function useEditorPersistence({
     } finally {
       await Promise.all([...acquiredLocks.values()].map((descriptor) => releaseLock(descriptor)))
     }
-  }, [dispatch, documentId, lockForChange, organizationSlug, releaseLock, siteSlug])
+  }, [dispatch, documentId, locksForChanges, organizationSlug, releaseLock, siteSlug])
 
-  const publishDraft = useCallback(async () => {
+  const save = useCallback((options?: Parameters<typeof performSave>[0]): Promise<boolean> => {
+    if (saveInFlightRef.current) return saveInFlightRef.current
+    const request = performSave(options)
+    saveInFlightRef.current = request
+    void request.then(
+      () => {
+        if (saveInFlightRef.current === request) saveInFlightRef.current = null
+      },
+      () => {
+        if (saveInFlightRef.current === request) saveInFlightRef.current = null
+      },
+    )
+    return request
+  }, [performSave])
+
+  const performPublish = useCallback(async () => {
     const pageRevisionAtStart = editorStateRef.current.pageRevision
     const siteRevisionAtStart = editorStateRef.current.siteRevision
     const current = editorStateRef.current
@@ -477,6 +520,21 @@ export function useEditorPersistence({
       dispatch({ type: 'ACTION_FINISHED' })
     }
   }, [dispatch, documentId, organizationSlug, save, siteSlug])
+
+  const publishDraft = useCallback((): Promise<void> => {
+    if (publishInFlightRef.current) return publishInFlightRef.current
+    const request = performPublish()
+    publishInFlightRef.current = request
+    void request.then(
+      () => {
+        if (publishInFlightRef.current === request) publishInFlightRef.current = null
+      },
+      () => {
+        if (publishInFlightRef.current === request) publishInFlightRef.current = null
+      },
+    )
+    return request
+  }, [performPublish])
 
   const schedulePublish = useCallback(async (scheduledAt: string, timezone: string): Promise<boolean> => {
     const current = editorStateRef.current
@@ -612,8 +670,8 @@ export function useEditorPersistence({
         previewData: nextRender.data as DashboardPageRender,
         site: nextEditor.data.site ?? nextRender.data.site ?? null,
         schedule: nextEditor.data.schedule ?? null,
-        pageServerRevision: Number(nextEditor.data.editRevision ?? 0),
-        siteServerRevision: Number(nextEditor.data.site?.editRevision ?? 0),
+        pageServerRevision: normalizeEditRevision(nextEditor.data.editRevision),
+        siteServerRevision: normalizeEditRevision(nextEditor.data.site?.editRevision ?? nextRender.data.site?.editRevision),
         pageRegionVersions: regionVersionsFromPayload(nextEditor.data.regionVersions, {}),
         siteRegionVersions: regionVersionsFromPayload(nextEditor.data.site?.editRegionVersions, {}),
       })

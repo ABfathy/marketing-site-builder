@@ -3,10 +3,10 @@ import { errors } from '@strapi/utils';
 import { validatePageDocument } from './api/page/validation';
 import { findPageSchedule } from './api/scheduled-publication/services/scheduled-publication';
 import { notifyHostRevalidation } from './utils/dashboard';
+import { withLockedDraftRow } from './utils/dashboard-editor';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
-const EDIT_LOCK_UID = 'api::edit-lock.edit-lock';
 const RELATED_CONTENT_UIDS = new Set([
   'api::article.article',
   'api::author.author',
@@ -78,6 +78,29 @@ async function revalidatePublishedChange(strapi: Core.Strapi, context: any, resu
   }
 }
 
+async function revalidateAfterCommit(
+  strapi: Core.Strapi,
+  context: any,
+  result: any,
+  previous: RevalidationSnapshot | null,
+): Promise<void> {
+  if (!strapi.db.inTransaction()) {
+    await revalidatePublishedChange(strapi, context, result, previous);
+    return;
+  }
+
+  // Publishing holds the draft row lock until the document-service middleware
+  // returns. Do not keep that lock while waiting on the host revalidation HTTP
+  // call; enqueue the notification on the surrounding transaction instead.
+  await strapi.db.transaction(async ({ onCommit }) => {
+    onCommit(() => {
+      void revalidatePublishedChange(strapi, context, result, previous).catch((error) => {
+        strapi.log.warn(`[revalidation] Deferred notification failed: ${error instanceof Error ? error.message : 'unknown error'}.`);
+      });
+    });
+  });
+}
+
 export default {
   /**
    * An asynchronous register function that runs before
@@ -87,60 +110,61 @@ export default {
    */
   register({ strapi }: { strapi: Core.Strapi }) {
     strapi.documents.use(async (context, next) => {
-      if (
-        context.uid === PAGE_UID &&
-        (context.action === 'update' || context.action === 'publish' || context.action === 'unpublish')
-      ) {
-        const documentId = documentIdFromContext(context);
-        const schedule = documentId
-          ? await findPageSchedule(strapi, documentId, localeFromContext(context), ['scheduled'])
-          : null;
-        if (schedule) {
-          throw new errors.ForbiddenError('This page is locked by a scheduled publication. Cancel it from the dashboard before changing or publishing it.');
+      const pageDraftMutation = context.uid === PAGE_UID
+        && (context.action === 'update' || context.action === 'publish' || context.action === 'unpublish');
+      const documentId = documentIdFromContext(context);
+      const locale = localeFromContext(context);
+
+      const execute = async () => {
+        if (pageDraftMutation) {
+          const schedule = documentId
+            ? await findPageSchedule(strapi, documentId, locale, ['scheduled', 'processing'])
+            : null;
+          if (schedule && (context.params as any)?.__scheduledPublication !== true) {
+            throw new errors.ForbiddenError('This page is locked by a scheduled publication. Cancel it from the dashboard before changing or publishing it.');
+          }
         }
-      }
 
-      if (
-        context.uid === PAGE_UID &&
-        (context.action === 'create' || context.action === 'update' || context.action === 'publish')
-      ) {
-        await validatePageDocument(context, strapi);
-      }
+        if (
+          context.uid === PAGE_UID &&
+          (context.action === 'create' || context.action === 'update' || context.action === 'publish')
+        ) {
+          await validatePageDocument(context, strapi);
+        }
 
-      const shouldRevalidate = context.action === 'publish' || context.action === 'unpublish' || context.action === 'delete';
-      let previous: RevalidationSnapshot | null = null;
-      if (shouldRevalidate) {
-        const documentId = documentIdFromContext(context);
-        if (documentId) {
+        const shouldRevalidate = context.action === 'publish' || context.action === 'unpublish' || context.action === 'delete';
+        let previous: RevalidationSnapshot | null = null;
+        if (shouldRevalidate && documentId) {
           try {
-            previous = await snapshotDocument(strapi, context.uid, documentId, localeFromContext(context), 'published');
+            previous = await snapshotDocument(strapi, context.uid, documentId, locale, 'published');
           } catch (error) {
             strapi.log.warn(`[revalidation] Could not read the previous ${context.uid} document: ${error instanceof Error ? error.message : 'unknown error'}.`);
           }
         }
+        const result = await next();
+        if (shouldRevalidate) await revalidateAfterCommit(strapi, context, result, previous);
+        return result;
+      };
+
+      // Direct document-service callers do not otherwise serialize their page
+      // mutation with the scheduler. Reuse the same draft-row lock used by the
+      // dashboard so a schedule claim cannot slip between the guard and write.
+      // Strapi also represents creation of a new localization as `update` on
+      // the shared documentId; there is no localized draft row to lock yet.
+      if (pageDraftMutation && documentId && !strapi.db.inTransaction()) {
+        if (context.action === 'update') {
+          const existingDraft = await strapi.documents(PAGE_UID).findFirst({
+            locale,
+            status: 'draft',
+            filters: { documentId },
+            fields: ['documentId'],
+          });
+          if (!existingDraft) return execute();
+        }
+        return withLockedDraftRow(strapi, PAGE_UID, documentId, locale, execute);
       }
-      const result = await next();
-      if (shouldRevalidate) await revalidatePublishedChange(strapi, context, result, previous);
-      return result;
+      return execute();
     });
   },
 
-  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
-    // Strapi validates `unique` attributes at the query layer, but the lock
-    // acquisition race must also have a database-level final guard when two
-    // CMS instances create the first lease for a region simultaneously.
-    const metadata = strapi.db.metadata.get(EDIT_LOCK_UID) as any;
-    const tableName = metadata?.tableName;
-    if (!tableName) return;
-    try {
-      await strapi.db.getConnection().schema.alterTable(tableName, (table: any) => {
-        table.unique(['lock_key'], 'dashboard_edit_locks_lock_key_unique');
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (!/already exists|duplicate|already defined/i.test(message)) {
-        strapi.log.warn(`[dashboard-locks] Could not ensure the lock uniqueness index: ${message}.`);
-      }
-    }
-  },
 };

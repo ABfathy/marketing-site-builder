@@ -13,14 +13,24 @@ npm test
 npm run build
 ```
 
+`npm test` runs both the fast Vitest suite and a self-contained CMS runtime
+suite. The runtime suite creates an ignored disposable SQLite database, rebuilds
+and seeds all marketing and dashboard fixtures, starts Strapi, and executes the
+M1-M6 delivery, dashboard, scheduling, extensibility, lock, and invitation
+concurrency checks. Use `npm run test:unit` only when intentionally requesting
+the fast subset.
+
 ## CMS-backed checks
 
-With the CMS running and its fixtures seeded:
+To rerun one CMS-backed check while a seeded CMS is already running:
 
 ```bash
 npm --prefix cms run verify:m1
 npm --prefix cms run verify:m2
 npm --prefix cms run verify:m3
+npm --prefix cms run verify:m4
+npm --prefix cms run verify:m5
+npm --prefix cms run verify:m6
 ```
 
 These checks cover published delivery, renderer fixtures, dashboard draft isolation, and cross-Site relation safety.

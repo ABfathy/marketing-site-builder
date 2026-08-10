@@ -10,6 +10,20 @@
   "options": {
     "draftAndPublish": false
   },
+  "indexes": [
+    {
+      "name": "scheduled_publications_page_status_scheduled_at_index",
+      "columns": ["page_document_id", "locale", "status", "scheduled_at"]
+    },
+    {
+      "name": "scheduled_publications_status_locked_at_index",
+      "columns": ["status", "locked_at"]
+    },
+    {
+      "name": "scheduled_publications_site_status_scheduled_at_index",
+      "columns": ["site_document_id", "status", "scheduled_at"]
+    }
+  ],
   "pluginOptions": {},
   "attributes": {
     "organizationDocumentId": {

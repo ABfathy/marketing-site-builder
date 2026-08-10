@@ -22,8 +22,14 @@ describe("scheduled publication architecture", () => {
     const service = source("../cms/src/api/scheduled-publication/services/scheduled-publication.ts");
     const cron = source("../cms/config/cron-tasks.ts");
     expect(service).toContain("status: 'scheduled', scheduledAt: { $lte: now }");
-    expect(service).toContain("where: { id, status: 'scheduled' }");
-    expect(service).toContain("await strapi.documents(PAGE_UID).publish({ documentId: schedule.pageDocumentId, locale })");
+    expect(service).toContain("where: { id, status: 'scheduled', activeKey: expectedActiveKey }");
+    expect(service).toContain("withLockedDraftRow(strapi, PAGE_UID, schedule.pageDocumentId, locale");
+    expect(service).toContain("status: 'processing'");
+    expect(service).toContain("await strapi.documents(PAGE_UID).publish({");
+    expect(service).toContain("__scheduledPublication: true");
+    expect(service).toContain("if (!renewed) recordClaimLoss()");
+    expect(service).toContain("await requireScheduledClaim(trx)");
+    expect(service).toContain(".transacting(trx)");
     expect(service).not.toContain("documents(SITE_UID).publish");
     expect(service).toContain("data: cloneJson(schedule.snapshot)");
     expect(cron).toContain("'scheduled-publications'");

@@ -43,9 +43,21 @@ export const PAGE_POPULATE = {
   },
 };
 
+export const PAGE_SECTION_ID_POPULATE = {
+  sections: {
+    on: Object.fromEntries(Object.keys(BLOCK_REGISTRY).map((component) => [
+      component,
+      // Dynamic-zone fragments return their scalar component fields by
+      // default. Strapi rejects `fields` here, so omit relation population
+      // while still receiving sectionId and __component.
+      { populate: {} },
+    ])),
+  },
+};
+
 type AnyRecord = Record<string, any>;
 
-const PRIVATE_FIELDS = new Set(['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'locale', 'localizations']);
+const PRIVATE_FIELDS = new Set(['id', 'documentId', 'sectionId', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'locale', 'localizations']);
 
 function publicValue(value: any): any {
   if (Array.isArray(value)) return value.map(publicValue);

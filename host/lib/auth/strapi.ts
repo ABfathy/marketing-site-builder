@@ -72,6 +72,57 @@ function sessionFromPayload(payload: JsonRecord | null, response: Response, prev
   };
 }
 
+const REFRESH_RESULT_GRACE_MS = 30_000;
+const refreshInFlight = new Map<string, Promise<DashboardSession | null>>();
+
+function expireRefreshResult(refreshToken: string, shared: Promise<DashboardSession | null>): void {
+  const timer = setTimeout(() => {
+    if (refreshInFlight.get(refreshToken) === shared) refreshInFlight.delete(refreshToken);
+  }, REFRESH_RESULT_GRACE_MS);
+  // A cached refresh result must not keep a short-lived server process open.
+  (timer as { unref?: () => void }).unref?.();
+}
+
+function withAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new Error("The authentication refresh was aborted."));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      cleanup();
+      reject(new Error("The authentication refresh was aborted."));
+    };
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        cleanup();
+        resolve(value);
+      },
+      (error) => {
+        cleanup();
+        reject(error);
+      },
+    );
+  });
+}
+
+async function performRefresh(session: DashboardSession): Promise<DashboardSession | null> {
+  const response = await fetch(authUrl("/api/auth/refresh"), {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-Strapi-Refresh-Cookie": "httpOnly",
+      Cookie: refreshCookieHeader(session.refreshToken),
+    },
+    body: JSON.stringify({}),
+    cache: "no-store",
+  });
+  const payload = await jsonResponse(response);
+  if (!response.ok) return null;
+  return sessionFromPayload(payload, response, session.refreshToken);
+}
+
 export async function loginWithStrapi(identifier: string, password: string): Promise<AuthResult> {
   const response = await fetch(authUrl("/api/auth/local"), {
     method: "POST",
@@ -91,21 +142,31 @@ export async function loginWithStrapi(identifier: string, password: string): Pro
   return { session, user };
 }
 
-export async function refreshStrapiSession(session: DashboardSession): Promise<DashboardSession | null> {
-  const response = await fetch(authUrl("/api/auth/refresh"), {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "X-Strapi-Refresh-Cookie": "httpOnly",
-      Cookie: refreshCookieHeader(session.refreshToken),
-    },
-    body: JSON.stringify({}),
-    cache: "no-store",
-  });
-  const payload = await jsonResponse(response);
-  if (!response.ok) return null;
-  return sessionFromPayload(payload, response, session.refreshToken);
+export async function refreshStrapiSession(
+  session: DashboardSession,
+  signal?: AbortSignal,
+): Promise<DashboardSession | null> {
+  let shared = refreshInFlight.get(session.refreshToken);
+  if (!shared) {
+    const refresh = performRefresh(session);
+    shared = refresh;
+    refreshInFlight.set(session.refreshToken, refresh);
+    void refresh.then(
+      (refreshed) => {
+        if (refreshed) {
+          expireRefreshResult(session.refreshToken, refresh);
+        } else if (refreshInFlight.get(session.refreshToken) === refresh) {
+          refreshInFlight.delete(session.refreshToken);
+        }
+      },
+      () => {
+        if (refreshInFlight.get(session.refreshToken) === refresh) refreshInFlight.delete(session.refreshToken);
+      },
+    );
+  }
+  // The underlying refresh is intentionally not tied to one dashboard request:
+  // another simultaneous polling request may be waiting on the same rotation.
+  return withAbort(shared, signal);
 }
 
 export async function getStrapiUser(session: DashboardSession): Promise<StrapiUser | null> {

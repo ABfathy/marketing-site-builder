@@ -49,6 +49,64 @@ describe("Strapi dashboard auth adapter", () => {
     }));
   });
 
+  it("coalesces concurrent refreshes for the same user-scoped refresh token", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    let resolveRefresh!: (response: Response) => void;
+    const fetchMock = vi.fn().mockImplementation(() => new Promise<Response>((resolve) => {
+      resolveRefresh = resolve;
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const session = {
+      accessToken: "expired",
+      refreshToken: "concurrent-refresh-token",
+      accessExpiresAt: 0,
+    };
+    const first = refreshStrapiSession(session);
+    const second = refreshStrapiSession(session);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    resolveRefresh(new Response(JSON.stringify({
+      jwt: "shared-access-token",
+      refreshToken: "shared-refresh-token",
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+
+    const [firstResult, secondResult] = await Promise.all([first, second]);
+    expect(firstResult).toEqual(secondResult);
+    expect(firstResult).toMatchObject({
+      accessToken: "shared-access-token",
+      refreshToken: "shared-refresh-token",
+    });
+
+    // A request that started concurrently can reach refresh after the first
+    // rotation has settled. It must still reuse the replacement session.
+    await expect(refreshStrapiSession(session)).resolves.toEqual(firstResult);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not cache failed refresh attempts", async () => {
+    vi.stubEnv("STRAPI_URL", "http://cms.test");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        jwt: "retry-access-token",
+        refreshToken: "retry-refresh-token",
+      }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const session = {
+      accessToken: "expired",
+      refreshToken: "failed-refresh-token",
+      accessExpiresAt: 0,
+    };
+    await expect(refreshStrapiSession(session)).resolves.toBeNull();
+    await expect(refreshStrapiSession(session)).resolves.toMatchObject({
+      accessToken: "retry-access-token",
+      refreshToken: "retry-refresh-token",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not turn upstream CMS failures into anonymous sessions", async () => {
     vi.stubEnv("STRAPI_URL", "http://cms.test");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));

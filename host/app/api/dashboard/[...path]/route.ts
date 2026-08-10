@@ -113,9 +113,10 @@ async function handle(request: Request, context: DashboardApiContext) {
     method: request.method,
     body,
     contentType,
+    signal: request.signal,
   })
   if (upstream.status === 401) {
-    const refreshed = await refreshStrapiSession(session)
+    const refreshed = await refreshStrapiSession(session, request.signal)
     if (!refreshed) {
       await clearDashboardSession()
       return NextResponse.json(
@@ -130,6 +131,7 @@ async function handle(request: Request, context: DashboardApiContext) {
       method: request.method,
       body,
       contentType,
+      signal: request.signal,
     })
   }
   return responseFromUpstream(upstream)

@@ -731,6 +731,7 @@ export interface ApiEditLockEditLock extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
     lastSeenAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    leaseToken: Schema.Attribute.String & Schema.Attribute.Private;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -746,12 +747,6 @@ export interface ApiEditLockEditLock extends Struct.CollectionTypeSchema {
     resourceDocumentId: Schema.Attribute.String & Schema.Attribute.Required;
     resourceType: Schema.Attribute.Enumeration<['page', 'site']> &
       Schema.Attribute.Required;
-    sessionId: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.Private;
-    tokenHash: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.Private;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

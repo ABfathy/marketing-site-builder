@@ -210,6 +210,7 @@ test.describe("authenticated editor workbench", () => {
               locale: "en",
               changes: [{
                 regionKey: "page-layout",
+                leaseToken: lockPayload.data.leaseToken,
                 baseRevision: revision,
                 data: { sections: data.sections },
               }],
@@ -220,7 +221,11 @@ test.describe("authenticated editor workbench", () => {
           await fetch(locksUrl, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: { locale: "en", regionKey: "page-layout" } }),
+            body: JSON.stringify({ data: {
+              locale: "en",
+              regionKey: "page-layout",
+              leaseToken: lockPayload.data.leaseToken,
+            } }),
           });
         }
       }, {

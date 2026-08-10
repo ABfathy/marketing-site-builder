@@ -176,15 +176,17 @@
 
 .toggle {
   display: none;
-  width: 28px;
+  width: 40px;
   min-width: 40px;
+  height: 40px;
   min-height: 40px;
   flex-shrink: 0;
   margin-inline-start: auto;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 6px 0;
+  padding: 8px 6px;
   border: 0;
   background: transparent;
   color: var(--site-text);
@@ -192,7 +194,7 @@
 
 .toggle > span:not(.srOnly) {
   display: block;
-  width: 100%;
+  width: 28px;
   height: 1px;
   background: currentColor;
   transform-origin: center;

@@ -19,6 +19,8 @@ export type DashboardEditLock = {
   resourceDocumentId: string;
   locale: SiteLocale;
   regionKey: string;
+  /** Present only for the current user's owned lease. */
+  leaseToken?: string;
   ownerUserId: number;
   ownerName: string;
   lastSeenAt: string;

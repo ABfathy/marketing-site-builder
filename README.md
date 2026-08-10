@@ -22,6 +22,10 @@ npm run dev
 - CMS admin: http://localhost:1337/admin
 - Frontend: http://localhost:3000
 
-Seed local marketing data with `npm run seed`.
+Seed local marketing data with `npm run seed`. On a fresh checkout this creates
+the ignored `cms/.tmp/data.db`, initializes the content types, and rebuilds the
+Organizations, Sites, Pages, related content, and uploaded media from the
+tracked fixtures under `cms/data/`. Run `npm run seed:dashboard` afterward when
+you also need the local dashboard users and memberships.
 
 Read [docs/README.md](docs/README.md) for the documentation map.

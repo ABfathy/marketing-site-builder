@@ -10,6 +10,7 @@ import type { EditorAction } from "@/lib/dashboard/editor/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { SiteLocale } from "@/lib/site/locale";
 import { asSections } from "@/lib/dashboard/editor/section-config";
+import { normalizeEditRevision } from "@/lib/dashboard/editor/revisions";
 
 export type EditorFieldUpdate<T> = T | ((current: T) => T)
 
@@ -172,8 +173,8 @@ export function createEditorState({
     pendingAction: null,
     pageRevision: 0,
     siteRevision: 0,
-    pageServerRevision: Number(editor.editRevision ?? 0),
-    siteServerRevision: Number(editor.site?.editRevision ?? draftRender?.site?.editRevision ?? 0),
+    pageServerRevision: normalizeEditRevision(editor.editRevision),
+    siteServerRevision: normalizeEditRevision(editor.site?.editRevision ?? draftRender?.site?.editRevision),
     pageRegionVersions: { ...(editor.regionVersions ?? {}) },
     siteRegionVersions: { ...(editor.site?.editRegionVersions ?? draftRender?.site?.editRegionVersions ?? {}) },
     layoutRevision: 0,

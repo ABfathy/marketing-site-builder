@@ -7,6 +7,12 @@
   },
   "options": {},
   "attributes": {
+    "sectionId": {
+      "type": "string",
+      "maxLength": 96,
+      "private": true,
+      "description": "Stable identity for collaborative editing locks."
+    },
     "layout": {
       "type": "enumeration",
       "enum": ["split", "centered", "full-width"],

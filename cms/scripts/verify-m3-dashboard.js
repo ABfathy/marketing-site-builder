@@ -55,10 +55,15 @@ async function acquirePageLock(site, pageDocumentId, token, regionKey) {
 }
 
 async function releasePageLock(site, pageDocumentId, token, lock) {
-  await dashboard(pageLocksPath(site, pageDocumentId), token, {
+  const releasePath = `${pageLocksPath(site, pageDocumentId)}&regionKey=${encodeURIComponent(lock.regionKey)}&leaseToken=${encodeURIComponent(lock.leaseToken || '')}`;
+  await dashboard(releasePath, token, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ data: { locale: 'en', regionKey: lock.regionKey } }),
+    body: JSON.stringify({ data: {
+      locale: 'en',
+      regionKey: lock.regionKey,
+      leaseToken: lock.leaseToken,
+    } }),
   });
 }
 
@@ -71,6 +76,7 @@ async function scopedPageSave(site, pageDocumentId, token, revision, regionVersi
       locks.push(lock);
       requestChanges.push({
         regionKey: change.regionKey,
+        leaseToken: lock.leaseToken,
         ...(change.baseRevision === undefined ? {} : { baseRevision: change.baseRevision }),
         ...(change.baseRegionVersion === undefined && regionVersions[change.regionKey] === undefined
           ? {}
@@ -177,9 +183,11 @@ async function main() {
   const targetArticleFeedIndex = maliciousSections.findIndex((section) => section.__component === 'blocks.article-feed');
   const targetArticleFeed = maliciousSections[targetArticleFeedIndex];
   assert.ok(targetArticleFeed, 'The seeded Atelier article feed is missing.');
+  assert.ok(targetArticleFeed.sectionId, 'The seeded article feed is missing a stable section id.');
+  const targetArticleFeedRegionKey = `page-section:${targetArticleFeed.sectionId}`;
   targetArticleFeed.articles = [foreignArticle];
   const maliciousSave = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
-    regionKey: `page-section:${targetArticleFeedIndex}`,
+    regionKey: targetArticleFeedRegionKey,
     expectedComponent: targetArticleFeed.__component,
     data: { section: targetArticleFeed },
   }]);
@@ -187,7 +195,7 @@ async function main() {
   assert.match(JSON.stringify(maliciousSave.payload), /outside the current Site|unknown record/i);
 
   const restore = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
-    regionKey: `page-section:${targetArticleFeedIndex}`,
+    regionKey: targetArticleFeedRegionKey,
     expectedComponent: data.sections[targetArticleFeedIndex].__component,
     data: { section: data.sections[targetArticleFeedIndex] },
   }]);

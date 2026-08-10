@@ -1,6 +1,6 @@
 'use client'
 
-import { useDeferredValue, useEffect, useMemo, useReducer, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
 import type { DashboardPageEditor, DashboardPageRender } from '@/lib/dashboard/types'
@@ -21,7 +21,7 @@ import type { BlockType } from '@/lib/blocks/metadata'
 import { useEditorMedia } from '@/components/dashboard/editor/use-editor-media'
 import { useEditorPersistence } from '@/components/dashboard/editor/use-editor-persistence'
 import { useEditorLocks } from '@/components/dashboard/editor/use-editor-locks'
-import { editorLockDescriptor, editorLockDescriptorForKey, isLockActive, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
+import { editorLockDescriptor, editorLockDescriptorForKey, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
 
 export function PageEditor({
   organizationSlug,
@@ -70,6 +70,7 @@ export function PageEditor({
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false)
+  const foreignLockNoticeRef = useRef('')
 
   const deferredTitle = useDeferredValue(title)
   const deferredPath = useDeferredValue(path)
@@ -104,6 +105,7 @@ export function PageEditor({
 
   const mediaEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/media`
   const pageLocksEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/locks`
+  const editorLocksEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/editor-locks`
   const siteLocksEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/locks`
 
   const { mediaAssets, refreshMedia, uploadMedia } = useEditorMedia({
@@ -112,12 +114,14 @@ export function PageEditor({
   })
 
   const editorLocks = useEditorLocks({
+    lockStateEndpoint: editorLocksEndpoint,
     pageEndpoint: pageLocksEndpoint,
     siteEndpoint: siteLocksEndpoint,
     locale,
     currentUserId: editor.currentUserId,
     onError: (message) => dispatch({ type: 'STATUS_ERROR', message }),
   })
+  const isEditorLockActive = editorLocks.isLockActive
 
   const selectedLockDescriptor = selectedRegion ? editorLockDescriptor(selectedRegion, sections) : null
   const selectedLockByOther = selectedLockDescriptor && editorLocks.isLockedByOther(selectedLockDescriptor)
@@ -127,13 +131,26 @@ export function PageEditor({
     editorLocks.isLockedByOther(editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, sections))
   ))
   const publishBlockedBy = useMemo(() => editorLocks.locks
-    .filter((lock) => !lock.owned && isLockActive(lock))
+    .filter((lock) => !lock.owned && isEditorLockActive(lock))
     .map((lock) => ({
       lock,
       descriptor: editorLockDescriptorForKey(lock, sections),
-    })), [editorLocks.locks, sections])
+    })), [editorLocks.locks, isEditorLockActive, sections])
   const ownedLockCount = useMemo(() => editorLocks.locks
-    .filter((lock) => lock.owned && isLockActive(lock)).length, [editorLocks.locks])
+    .filter((lock) => lock.owned && isEditorLockActive(lock)).length, [editorLocks.locks, isEditorLockActive])
+  const foreignLockSignature = useMemo(() => publishBlockedBy
+    .map(({ lock }) => `${lock.resourceType}:${lock.regionKey}:${lock.ownerUserId}`)
+    .sort()
+    .join('|'), [publishBlockedBy])
+  const foreignLockNotice = useMemo(() => {
+    const collaborators = [...new Set(publishBlockedBy.map(({ lock }) => lock.ownerName || 'Another editor'))]
+    const regions = [...new Set(publishBlockedBy.map(({ descriptor }) => descriptor.label))]
+    const collaboratorText = collaborators.length === 1
+      ? collaborators[0]
+      : `${collaborators.slice(0, 2).join(', ')}${collaborators.length > 2 ? ` +${collaborators.length - 2}` : ''}`
+    const regionText = regions.length === 1 ? regions[0] : 'these editing regions'
+    return `${collaboratorText}${collaborators.length === 1 ? ' is' : ' are'} editing ${regionText}. Publishing is paused until the lock is released.`
+  }, [publishBlockedBy])
 
   useEffect(() => {
     if (!message && !error) return
@@ -142,6 +159,16 @@ export function PageEditor({
     }, 3500)
     return () => window.clearTimeout(timeout)
   }, [error, message])
+
+  useEffect(() => {
+    if (!foreignLockSignature) {
+      foreignLockNoticeRef.current = ''
+      return
+    }
+    if (foreignLockNoticeRef.current === foreignLockSignature) return
+    foreignLockNoticeRef.current = foreignLockSignature
+    dispatch({ type: 'STATUS_ERROR', message: foreignLockNotice })
+  }, [dispatch, foreignLockNotice, foreignLockSignature])
 
   async function selectRegion(region: EditorRegionId) {
     const descriptor = editorLockDescriptor(region, sections)
@@ -425,7 +452,6 @@ export function PageEditor({
         message={message}
         error={error}
         validationIssues={validationIssues}
-        publishBlockedBy={publishBlockedBy}
         ownedLockCount={ownedLockCount}
         onReleaseLocks={() => void editorLocks.releaseAll()}
         onOpenSchedule={() => setScheduleDialogOpen(true)}

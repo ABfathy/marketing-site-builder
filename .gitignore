@@ -81,11 +81,16 @@ web_modules/
 # Next.js build output
 .next
 out
+host/next-env.d.ts
 **/test-results/
 **/playwright-report/
 
 # Strapi local upload-provider output; source fixtures live under cms/data/uploads
 cms/public/uploads/
+
+# Strapi local database and other generated runtime state. The seed commands
+# recreate the required sites, pages, content, users, and media from source.
+cms/.tmp/
 
 # Nuxt.js build / generate output
 .nuxt

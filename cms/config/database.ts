@@ -48,6 +48,12 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database 
         filename: path.join(__dirname, '..', '..', env('DATABASE_FILENAME', '.tmp/data.db')),
       },
       useNullAsDefault: true,
+      pool: {
+        afterCreate(connection: any, done: (error: Error | null, createdConnection: any) => void) {
+          connection.pragma(`busy_timeout = ${env.int('DATABASE_SQLITE_BUSY_TIMEOUT_MS', 5000)}`);
+          done(null, connection);
+        },
+      },
     },
   };
 

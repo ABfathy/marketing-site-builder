@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Core } from '@strapi/strapi';
+import { normalizeEditRevision } from './revisions';
+import { sectionIdForValue } from './section-identity';
 
 export type EditorRegionVersions = Record<string, string>;
 
@@ -8,6 +10,7 @@ const VERSION_IGNORED_FIELDS = new Set([
   'createdAt',
   'updatedAt',
   'publishedAt',
+  'sectionId',
   'createdBy',
   'updatedBy',
   'locale',
@@ -49,7 +52,7 @@ export function pageEditorRegionVersions(input: {
   };
   if (Array.isArray(input.sections)) {
     input.sections.forEach((section, index) => {
-      versions[`page-section:${index}`] = versionFor(section);
+      versions[`page-section:${sectionIdForValue(section, index)}`] = versionFor(section);
     });
   }
   return versions;
@@ -69,6 +72,7 @@ export function siteEditorRegionVersions(input: any): EditorRegionVersions {
 export type LockedDraftRow = {
   row: Record<string, unknown>;
   revision: number;
+  trx: any;
 };
 
 function columnName(strapi: Core.Strapi, uid: string, attribute: string): string {
@@ -119,9 +123,15 @@ export async function withLockedDraftRow<T>(
 
     if (!row) throw new Error('The draft no longer exists.');
 
-    return callback({
-      row,
-      revision: Number(row[revisionColumn] ?? 0),
-    });
+    const revision = normalizeEditRevision(row[revisionColumn]);
+    if (row[revisionColumn] !== revision) {
+      await table()
+        .where(where)
+        .update({ [revisionColumn]: revision })
+        .transacting(trx);
+      row[revisionColumn] = revision;
+    }
+
+    return callback({ row, revision, trx });
   });
 }

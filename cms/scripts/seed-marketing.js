@@ -616,7 +616,12 @@ function buildPageSections(definition, records, media) {
     throw new Error(`Invalid section order for ${definition.key}. Unknown: ${unknownKeys.join(', ') || 'none'}; missing: ${missingKeys.join(', ') || 'none'}.`);
   }
 
-  return sectionOrder.map((key) => sectionByKey.get(key));
+  return sectionOrder.map((key) => ({
+    ...sectionByKey.get(key),
+    // Keep fixture-created sections stable across reruns and locales. The
+    // dashboard uses the same identity for lock and region-version keys.
+    sectionId: `seed_${slugify(definition.key)}_${slugify(key)}`.slice(0, 96),
+  }));
 }
 
 async function findHomepage(site, locale = DEFAULT_LOCALE) {

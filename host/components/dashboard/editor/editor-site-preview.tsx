@@ -66,7 +66,7 @@ export const EditorSitePreview = memo(function EditorSitePreview({ data, selecte
       </EditorRegion>
       <div className={styles.pageContent}>
         {data.page.sections.map((section, index) => (
-          <EditorRegion key={`${section.__component}-${section.anchorId ?? "section"}-${index}`} region={{ kind: "page-section", sectionIndex: index }} selectedRegion={selectedRegion} onSelect={onSelect}>
+          <EditorRegion key={section.sectionId ?? `${section.__component}-${section.anchorId ?? "section"}-${index}`} region={{ kind: "page-section", sectionIndex: index }} selectedRegion={selectedRegion} onSelect={onSelect}>
             <div data-editor-section-index={index}>
               {renderPageSection(section, { theme, presentation: "standard", blockIndex: index, locale: data.locale, editor: true })}
             </div>

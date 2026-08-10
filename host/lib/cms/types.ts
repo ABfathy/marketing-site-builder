@@ -79,6 +79,7 @@ export type HeroSlide = {
 
 export type HeroSection = {
   __component: "blocks.hero";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   headingTreatment?: "standard" | "accented";
@@ -96,6 +97,7 @@ export type HeroSection = {
 
 export type ArticleFeedSection = {
   __component: "blocks.article-feed";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   cardTreatment?: "standard" | "technical" | "accented";
@@ -123,6 +125,7 @@ export type ArticleFeedSection = {
 
 export type EventFeedSection = {
   __component: "blocks.event-feed";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   rowTreatment?: "standard" | "accented";
@@ -137,6 +140,7 @@ export type EventFeedSection = {
 
 export type PeopleFeedSection = {
   __component: "blocks.people-feed";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   cardTreatment?: "standard" | "technical" | "accented";
@@ -153,6 +157,7 @@ export type PeopleFeedSection = {
 
 export type ImageBannerSection = {
   __component: "blocks.image-banner";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   patternTreatment?: "none" | "grid" | "rings";
@@ -170,6 +175,7 @@ export type ImageBannerSection = {
 
 export type FaqSection = {
   __component: "blocks.faq-section";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   questionTreatment?: "standard" | "accented";
@@ -182,6 +188,7 @@ export type FaqSection = {
 
 export type NewsletterSection = {
   __component: "blocks.newsletter-cta";
+  sectionId?: string | null;
   anchorId?: string | null;
   presentation?: BlockPresentation;
   formTreatment?: "standard" | "technical" | "accented";

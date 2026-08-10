@@ -62,6 +62,10 @@ export function EditorInspector({
   seo: DashboardSeoDraft | null;
   actions: EditorInspectorActions;
 }) {
+  const lockNoticeKey = lockedByOther
+    ? `${lockedByOther.lockId}:${lockedByOther.ownerUserId}:${lockedByOther.regionKey}`
+    : '';
+
   return (
         <aside
           className={`${styles.panel} ${styles.inspectorPanel} ${rightOpen ? styles.panelOpen : ''}`}
@@ -112,7 +116,7 @@ export function EditorInspector({
             </Button>
           </div>
           {lockedByOther ? (
-            <div className="mx-4 mt-3 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100" role="status">
+            <div key={lockNoticeKey} className={`${styles.editorLockNotice} mx-4 mt-3 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100`} role="status">
               <LockKeyhole size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span><strong>{lockedByOther.ownerName}</strong> is editing this region. It is read-only until their lock expires or they leave.</span>
             </div>

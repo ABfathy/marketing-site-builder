@@ -7,6 +7,8 @@ import {
   sanitizeDocument,
   siteResponse,
 } from './page-delivery';
+import { normalizeEditRevision } from './revisions';
+import { escapeHtml } from './html';
 
 export const ORGANIZATION_UID = 'api::organization.organization';
 export const SITE_UID = 'api::site.site';
@@ -49,38 +51,60 @@ export function userId(ctx: any): number | null {
   return typeof id === 'number' || (typeof id === 'string' && /^\d+$/.test(id)) ? Number(id) : null;
 }
 
-export async function findOrganization(strapi: Core.Strapi, slug: string): Promise<any | null> {
-  return strapi.db.query(ORGANIZATION_UID).findOne({
-    where: { slug: slug.trim() },
-    populate: { memberships: true },
-  });
+export async function findOrganization(
+  strapi: Core.Strapi,
+  slug: string,
+  options: { includeMemberships?: boolean } = {},
+): Promise<any | null> {
+  const query: Record<string, unknown> = { where: { slug: slug.trim() } };
+  if (options.includeMemberships !== false) query.populate = { memberships: true };
+  return strapi.db.query(ORGANIZATION_UID).findOne(query);
 }
 
-export async function findMembership(strapi: Core.Strapi, organizationDocumentId: string, currentUserId: number): Promise<any | null> {
-  return strapi.db.query(MEMBERSHIP_UID).findOne({
+export async function findMembership(
+  strapi: Core.Strapi,
+  organizationDocumentId: string,
+  currentUserId: number,
+  options: { includeRelations?: boolean } = {},
+): Promise<any | null> {
+  const query: Record<string, unknown> = {
     where: {
       user: { id: currentUserId },
       organization: { documentId: organizationDocumentId },
       status: 'active',
     },
-    populate: { organization: true, user: true },
-  });
+  };
+  if (options.includeRelations !== false) {
+    query.populate = { organization: true, user: true };
+  } else {
+    query.select = ['role'];
+  }
+  return strapi.db.query(MEMBERSHIP_UID).findOne(query);
 }
 
-export async function authorizeOrganization(strapi: Core.Strapi, ctx: any, organizationSlug: string): Promise<{ organization: any; membership: any } | null> {
+export async function authorizeOrganization(
+  strapi: Core.Strapi,
+  ctx: any,
+  organizationSlug: string,
+  options: { lightweight?: boolean } = {},
+): Promise<{ organization: any; membership: any } | null> {
   const currentUserId = userId(ctx);
   if (!currentUserId) {
     ctx.unauthorized('Authentication is required.');
     return null;
   }
 
-  const organization = await findOrganization(strapi, organizationSlug);
+  const organization = await findOrganization(strapi, organizationSlug, {
+    includeMemberships: !options.lightweight,
+  });
   if (!organization) {
     ctx.notFound('Organization not found.');
     return null;
   }
 
-  const membership = await findMembership(strapi, organization.documentId, currentUserId);
+  const membership = await findMembership(strapi, organization.documentId, currentUserId, {
+    includeRelations: !options.lightweight,
+  });
   if (!membership) {
     ctx.notFound('Organization not found.');
     return null;
@@ -147,10 +171,35 @@ export async function findSite(
   return null;
 }
 
-export async function authorizeSite(strapi: Core.Strapi, ctx: any, organizationSlug: string, siteSlug: string): Promise<{ organization: any; membership: any; site: any } | null> {
-  const authorization = await authorizeOrganization(strapi, ctx, organizationSlug);
+export async function findSiteIdentity(
+  strapi: Core.Strapi,
+  organizationDocumentId: string,
+  siteSlug: string,
+  locale: 'en' | 'ar' = 'en',
+): Promise<any | null> {
+  const query: any = {
+    locale,
+    status: 'draft' as const,
+    filters: { slug: siteSlug, organization: { documentId: organizationDocumentId } },
+    fields: ['documentId', 'slug'],
+  };
+  const site = await strapi.documents(SITE_UID).findFirst(query);
+  if (site) return site;
+  return strapi.documents(SITE_UID).findFirst({ ...query, status: 'published' });
+}
+
+export async function authorizeSite(
+  strapi: Core.Strapi,
+  ctx: any,
+  organizationSlug: string,
+  siteSlug: string,
+  options: { lightweight?: boolean; locale?: 'en' | 'ar' } = {},
+): Promise<{ organization: any; membership: any; site: any } | null> {
+  const authorization = await authorizeOrganization(strapi, ctx, organizationSlug, options);
   if (!authorization) return null;
-  const site = await findSite(strapi, authorization.organization.documentId, siteSlug);
+  const site = options.lightweight
+    ? await findSiteIdentity(strapi, authorization.organization.documentId, siteSlug, options.locale ?? 'en')
+    : await findSite(strapi, authorization.organization.documentId, siteSlug);
   if (!site) {
     ctx.notFound('Site not found.');
     return null;
@@ -212,7 +261,7 @@ export function dashboardPageSummary(draft: any | null, published: any | null, s
     title: current?.title,
     path: current?.path,
     pageType: current?.pageType,
-    editRevision: Number(current?.editRevision ?? 0),
+    editRevision: normalizeEditRevision(current?.editRevision),
     updatedAt: current?.updatedAt ?? null,
     publishedAt: published?.publishedAt ?? null,
     status: draft && published ? 'draft-and-published' : draft ? 'draft-only' : 'published',
@@ -285,7 +334,7 @@ export async function sendInvitationEmail(strapi: Core.Strapi, input: { email: s
       to: [input.email],
       subject: `You have been invited to ${input.organizationName}`,
       text: `You have been invited as ${input.role} to ${input.organizationName}. Accept your invitation: ${invitationUrl}`,
-      html: `<p>You have been invited as <strong>${input.role}</strong> to <strong>${input.organizationName}</strong>.</p><p><a href="${invitationUrl}">Accept invitation</a></p>`,
+      html: `<p>You have been invited as <strong>${escapeHtml(input.role)}</strong> to <strong>${escapeHtml(input.organizationName)}</strong>.</p><p><a href="${escapeHtml(invitationUrl)}">Accept invitation</a></p>`,
     }),
   });
   if (!response.ok) throw new Error('The invitation email could not be sent.');

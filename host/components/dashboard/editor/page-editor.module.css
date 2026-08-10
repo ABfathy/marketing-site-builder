@@ -210,52 +210,43 @@
   font-weight: 700;
 }
 
-.collaborationBanner {
+.lockControl {
   position: relative;
   z-index: 35;
   display: flex;
-  min-height: 42px;
+  min-height: 34px;
   align-items: center;
-  gap: 9px;
-  border-bottom: 1px solid rgba(245, 190, 72, .28);
-  background: color-mix(in srgb, rgba(245, 190, 72, .14) 72%, var(--dashboard-surface));
-  color: var(--dashboard-muted-strong);
-  padding: 8px 20px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.lockControlBanner {
-  position: relative;
-  z-index: 35;
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 9px;
+  gap: 7px;
   border-bottom: 1px solid color-mix(in srgb, var(--dashboard-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--dashboard-accent-soft) 76%, var(--dashboard-surface));
+  background: color-mix(in srgb, var(--dashboard-accent-soft) 42%, var(--dashboard-surface));
   color: var(--dashboard-muted-strong);
-  padding: 4px 20px;
-  font-size: 11px;
+  padding: 3px 20px;
+  font-size: 10px;
   font-weight: 700;
 }
 
-.lockControlBanner svg {
+.lockControl > svg {
   flex: 0 0 auto;
   color: var(--dashboard-accent);
 }
 
-.collaborationBanner svg {
-  flex: 0 0 auto;
-  color: #e7b94c;
+.lockCount {
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--dashboard-accent);
+  color: var(--dashboard-surface);
+  font-family: var(--font-dm-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
 }
 
-.collaborationBannerText {
-  text-wrap: pretty;
-}
-
-.collaborationBannerText strong {
-  color: var(--dashboard-fg);
+.lockControlLabel {
+  color: var(--dashboard-muted);
+  letter-spacing: .02em;
 }
 
 .scheduleBanner svg {
@@ -305,6 +296,11 @@
 .lockControlAction:hover {
   background: var(--dashboard-accent-soft);
   color: var(--dashboard-fg);
+}
+
+.lockControlAction:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
 .lockControlAction:active {
@@ -495,6 +491,25 @@
 .editorError {
   background: var(--dashboard-danger-soft);
   color: var(--dashboard-danger);
+}
+
+.editorLockNotice {
+  animation: editor-lock-notice-exit 4s cubic-bezier(.2, 0, 0, 1) forwards;
+}
+
+@keyframes editor-lock-notice-exit {
+  0%,
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+    visibility: hidden;
+  }
 }
 
 .workbench {
@@ -1096,5 +1111,9 @@
   .layersPanel,
   .inspectorPanel {
     transition-duration: 1ms;
+  }
+
+  .editorLockNotice {
+    animation-duration: 1ms;
   }
 }

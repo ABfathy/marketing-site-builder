@@ -1,5 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type { Core } from '@strapi/strapi';
 import { PAGE_UID, audit } from '../../../utils/dashboard';
+import { withLockedDraftRow } from '../../../utils/dashboard-editor';
+import { editLockNow } from '../../../utils/dashboard-locks';
 
 export const SCHEDULE_UID = 'api::scheduled-publication.scheduled-publication';
 export const ACTIVE_SCHEDULE_STATUSES = ['scheduled', 'processing'] as const;
@@ -21,6 +24,10 @@ export type ScheduledPublicationView = {
   cancelledAt?: string | null;
   lastError?: string | null;
 };
+
+function scheduleActiveKey(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
 
 type ScheduleInput = {
   scheduledAt: string;
@@ -131,16 +138,28 @@ export async function findSiteSchedules(
   });
 }
 
-export async function updateSchedule(strapi: Core.Strapi, id: number, data: Record<string, unknown>): Promise<any> {
-  return strapi.db.query(SCHEDULE_UID).update({ where: { id }, data });
+export async function updateSchedule(
+  strapi: Core.Strapi,
+  id: number,
+  data: Record<string, unknown>,
+  expected: Record<string, unknown> = {},
+): Promise<any> {
+  return strapi.db.query(SCHEDULE_UID).update({ where: { id, ...expected }, data });
 }
 
-async function claimScheduledPublication(strapi: Core.Strapi, id: number, now: Date, attempts: number): Promise<any | null> {
+async function claimScheduledPublication(
+  strapi: Core.Strapi,
+  id: number,
+  expectedActiveKey: string | null,
+  now: Date,
+  attempts: number,
+): Promise<any | null> {
   // The status predicate makes overlapping cron invocations safe: only the
   // first worker that sees `scheduled` can claim this row.
+  const workerKey = randomUUID();
   return strapi.db.query(SCHEDULE_UID).update({
-    where: { id, status: 'scheduled' },
-    data: { status: 'processing', lockedAt: now, attempts, lastError: null },
+    where: { id, status: 'scheduled', activeKey: expectedActiveKey },
+    data: { status: 'processing', lockedAt: now, activeKey: workerKey, attempts, lastError: null },
   });
 }
 
@@ -157,46 +176,154 @@ export async function cancelPendingSchedule(
     cancelledAt: now,
     lockedAt: null,
     activeKey: null,
+  }, {
+    status: 'scheduled',
+    activeKey: scheduleActiveKey(schedule.activeKey),
   });
 }
 
 async function recoverStaleClaims(strapi: Core.Strapi, now: Date): Promise<void> {
   const staleBefore = new Date(now.getTime() - 10 * 60_000);
-  await strapi.db.query(SCHEDULE_UID).update({
+  const stale = await strapi.db.query(SCHEDULE_UID).findMany({
     where: { status: 'processing', lockedAt: { $lt: staleBefore } },
-    data: { status: 'scheduled', lockedAt: null, lastError: 'Recovered after an interrupted publication attempt.' },
+    select: ['id', 'activeKey'],
+    limit: 100,
   });
-}
-
-async function publishOne(strapi: Core.Strapi, schedule: any, now: Date): Promise<void> {
-  const locale = schedule.locale === 'ar' ? 'ar' : 'en';
-  const page = await strapi.documents(PAGE_UID).findFirst({
-    locale,
-    status: 'draft',
-    filters: { documentId: schedule.pageDocumentId, site: { documentId: schedule.siteDocumentId } },
-    fields: ['documentId', 'updatedAt'],
-  });
-  if (!page) throw new Error('The scheduled page draft no longer exists in its Site.');
-
-  // The dashboard locks the draft as soon as the snapshot is created. This
-  // comparison is a second line of defense for edits made through another
-  // CMS client: restore the immutable snapshot before publishing.
-  if (
-    schedule.draftUpdatedAt &&
-    page.updatedAt &&
-    new Date(page.updatedAt).getTime() !== new Date(schedule.draftUpdatedAt).getTime()
-  ) {
-    await strapi.documents(PAGE_UID).update({
-      documentId: schedule.pageDocumentId,
-      locale,
-      status: 'draft',
-      data: cloneJson(schedule.snapshot),
+  for (const schedule of stale) {
+    await updateSchedule(strapi, schedule.id, {
+      status: 'scheduled',
+      lockedAt: null,
+      activeKey: randomUUID(),
+      lastError: 'Recovered after an interrupted publication attempt.',
+    }, {
+      status: 'processing',
+      activeKey: scheduleActiveKey(schedule.activeKey),
+      lockedAt: { $lt: staleBefore },
     });
   }
+}
 
-  // Deliberately publish only PAGE_UID. The Site shell and related records
-  // remain untouched by a scheduled page publication.
-  await strapi.documents(PAGE_UID).publish({ documentId: schedule.pageDocumentId, locale });
+const SCHEDULE_CLAIM_HEARTBEAT_MS = 60_000;
+
+class ScheduledPublicationClaimLostError extends Error {}
+
+function scheduleColumnName(strapi: Core.Strapi, attribute: string): string {
+  const metadata = strapi.db.metadata.get(SCHEDULE_UID) as any;
+  return metadata.attributes?.[attribute]?.columnName ?? attribute;
+}
+
+async function renewScheduledClaim(
+  strapi: Core.Strapi,
+  schedule: any,
+  now: Date,
+  trx?: any,
+): Promise<boolean> {
+  if (trx) {
+    const metadata = strapi.db.metadata.get(SCHEDULE_UID) as any;
+    const renewed = await strapi.db.getConnection(metadata.tableName)
+      .where({
+        [scheduleColumnName(strapi, 'id')]: schedule.id,
+        [scheduleColumnName(strapi, 'status')]: 'processing',
+        [scheduleColumnName(strapi, 'activeKey')]: schedule.activeKey,
+      })
+      .update({ [scheduleColumnName(strapi, 'lockedAt')]: now })
+      .transacting(trx);
+    return renewed === 1;
+  }
+  const renewed = await updateSchedule(strapi, schedule.id, { lockedAt: now }, {
+    status: 'processing',
+    activeKey: schedule.activeKey,
+  });
+  return Boolean(renewed);
+}
+
+async function publishOne(strapi: Core.Strapi, schedule: any, now: Date): Promise<boolean> {
+  const locale = schedule.locale === 'ar' ? 'ar' : 'en';
+  let claimLost = false;
+  const recordClaimLoss = () => {
+    if (!claimLost) {
+      strapi.log.warn(`[scheduled-publication] Claim lost for ${schedule.pageDocumentId}; stopping the stale worker.`);
+    }
+    claimLost = true;
+  };
+  const requireScheduledClaim = async (trx: any) => {
+    if (claimLost) throw new ScheduledPublicationClaimLostError();
+    const claimNow = await editLockNow(strapi, undefined, trx);
+    if (!await renewScheduledClaim(strapi, schedule, claimNow, trx)) {
+      recordClaimLoss();
+      throw new ScheduledPublicationClaimLostError();
+    }
+  };
+  let heartbeatTimer: ReturnType<typeof setInterval> | null = setInterval(() => {
+    void editLockNow(strapi)
+      .then((heartbeatNow) => renewScheduledClaim(strapi, schedule, heartbeatNow))
+      .then((renewed) => {
+        if (!renewed) recordClaimLoss();
+      })
+      .catch((error) => {
+        strapi.log.warn(`[scheduled-publication] Claim heartbeat failed for ${schedule.pageDocumentId}: ${error instanceof Error ? error.message : 'unknown error'}.`);
+      });
+  }, SCHEDULE_CLAIM_HEARTBEAT_MS);
+
+  try {
+    await withLockedDraftRow(strapi, PAGE_UID, schedule.pageDocumentId, locale, async ({ trx }) => {
+      const page = await strapi.documents(PAGE_UID).findFirst({
+        locale,
+        status: 'draft',
+        filters: { documentId: schedule.pageDocumentId, site: { documentId: schedule.siteDocumentId } },
+        fields: ['documentId', 'updatedAt'],
+      });
+      if (!page) throw new Error('The scheduled page draft no longer exists in its Site.');
+
+      // The dashboard locks the draft as soon as the snapshot is created. This
+      // comparison is a second line of defense for edits made through another
+      // CMS client: restore the immutable snapshot before publishing.
+      if (
+        schedule.draftUpdatedAt
+        && page.updatedAt
+        && new Date(page.updatedAt).getTime() !== new Date(schedule.draftUpdatedAt).getTime()
+      ) {
+        await requireScheduledClaim(trx);
+        await strapi.documents(PAGE_UID).update({
+          documentId: schedule.pageDocumentId,
+          locale,
+          status: 'draft',
+          __scheduledPublication: true,
+          data: cloneJson(schedule.snapshot),
+        } as any);
+      }
+
+      // Deliberately publish only PAGE_UID. The Site shell and related records
+      // remain untouched by a scheduled page publication.
+      await requireScheduledClaim(trx);
+      await strapi.documents(PAGE_UID).publish({
+        documentId: schedule.pageDocumentId,
+        locale,
+        __scheduledPublication: true,
+      } as any);
+    });
+  } catch (error) {
+    if (error instanceof ScheduledPublicationClaimLostError) return false;
+    throw error;
+  } finally {
+    if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+
+  const published = await updateSchedule(strapi, schedule.id, {
+    status: 'published',
+    executedAt: now,
+    lockedAt: null,
+    activeKey: null,
+    lastError: null,
+  }, {
+    status: 'processing',
+    activeKey: schedule.activeKey,
+  });
+  if (!published) {
+    strapi.log.warn(`[scheduled-publication] Claim lost before completing ${schedule.pageDocumentId}; leaving terminal state to the active worker.`);
+    return false;
+  }
 
   try {
     await audit(strapi, {
@@ -216,16 +343,11 @@ async function publishOne(strapi: Core.Strapi, schedule: any, now: Date): Promis
     strapi.log.warn(`[scheduled-publication] Audit write failed after publishing ${schedule.pageDocumentId}: ${error instanceof Error ? error.message : 'unknown error'}.`);
   }
 
-  await updateSchedule(strapi, schedule.id, {
-    status: 'published',
-    executedAt: now,
-    lockedAt: null,
-    activeKey: null,
-    lastError: null,
-  });
+  return true;
 }
 
-export async function runDueScheduledPublications(strapi: Core.Strapi, now = new Date()): Promise<RunnerResult> {
+export async function runDueScheduledPublications(strapi: Core.Strapi, providedNow?: Date): Promise<RunnerResult> {
+  const now = await editLockNow(strapi, providedNow);
   await recoverStaleClaims(strapi, now);
   const due = await strapi.db.query(SCHEDULE_UID).findMany({
     where: { status: 'scheduled', scheduledAt: { $lte: now } },
@@ -238,23 +360,30 @@ export async function runDueScheduledPublications(strapi: Core.Strapi, now = new
     const claimed = await claimScheduledPublication(
       strapi,
       schedule.id,
+      scheduleActiveKey(schedule.activeKey),
       now,
       Number(schedule.attempts ?? 0) + 1,
     );
     if (!claimed) continue;
     result.processed += 1;
     try {
-      await publishOne(strapi, schedule, now);
-      result.published += 1;
+      if (await publishOne(strapi, claimed, now)) result.published += 1;
     } catch (error) {
-      result.failed += 1;
       const message = error instanceof Error ? error.message : 'Unknown publication error.';
-      await updateSchedule(strapi, schedule.id, {
+      const failed = await updateSchedule(strapi, claimed.id, {
         status: 'failed',
         lockedAt: null,
         activeKey: null,
         lastError: message.slice(0, 4000),
+      }, {
+        status: 'processing',
+        activeKey: claimed.activeKey,
       });
+      if (!failed) {
+        strapi.log.warn(`[scheduled-publication] Claim lost while recording failure for ${schedule.pageDocumentId}.`);
+        continue;
+      }
+      result.failed += 1;
       try {
         await audit(strapi, {
           action: 'page.schedule_failed',

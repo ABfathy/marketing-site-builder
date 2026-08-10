@@ -79,6 +79,24 @@ export default {
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
     },
     {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/editor-locks',
+      handler: 'api::dashboard.dashboard.editorLocks',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/editor-locks',
+      handler: 'api::dashboard.dashboard.acquireEditorLocks',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PATCH',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/editor-locks',
+      handler: 'api::dashboard.dashboard.heartbeatEditorLocks',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
       method: 'POST',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
       handler: 'api::dashboard.dashboard.acquirePageLock',
@@ -93,6 +111,12 @@ export default {
     {
       method: 'DELETE',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
+      handler: 'api::dashboard.dashboard.releasePageLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks/release',
       handler: 'api::dashboard.dashboard.releasePageLock',
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
     },
@@ -123,6 +147,12 @@ export default {
     {
       method: 'DELETE',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks',
+      handler: 'api::dashboard.dashboard.releaseSiteLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks/release',
       handler: 'api::dashboard.dashboard.releaseSiteLock',
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
     },

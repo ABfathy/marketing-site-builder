@@ -141,7 +141,9 @@ describe("dashboard navigation and editor density", () => {
 
     expect(dashboardLayout).not.toContain("EDITOR_ROUTE_HEADER");
     expect(proxy).not.toContain("EDITOR_ROUTE_HEADER");
-    expect(dashboardLayout).toContain("<DashboardShell user={user} fontClassName=");
+    expect(dashboardLayout).toContain("<DashboardShell");
+    expect(dashboardLayout).toContain("user={user}");
+    expect(dashboardLayout).toContain("fontClassName=");
     expect(dashboardLayout).toContain("dashboardFontClassName");
     expect(dashboardShell).toContain("dashboard-editor-route");
     expect(dashboardShell).toContain("isEditorRoute");
@@ -171,8 +173,9 @@ describe("dashboard navigation and editor density", () => {
     const dashboardTheme = source("components/dashboard/shell/dashboard-theme.tsx");
 
     expect(home).toContain("getOptionalDashboardUser");
-    expect(home).toContain('dynamic = "force-dynamic"');
-    expect(landing).toContain("<DashboardShell user={user}");
+    expect(home).toContain("dynamic = 'force-dynamic'");
+    expect(landing).toContain("<DashboardShell");
+    expect(landing).toContain("user={user}");
     expect(landing).toContain("You’re signed in.");
     expect(publicShell).toContain("<DashboardThemeToggle");
     expect(editorToolbar).toContain("<DashboardThemeToggle");

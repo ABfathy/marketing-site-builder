@@ -54,12 +54,20 @@ async function lock(token, pageDocumentId, regionKey) {
   });
 }
 
+async function editorLocks(token, pageDocumentId, options = {}) {
+  return dashboard(pagePath(pageDocumentId, 'editor-locks?locale=en'), token, options);
+}
+
 async function release(token, pageDocumentId, lockData) {
   if (!lockData?.regionKey) return;
-  await dashboard(pagePath(pageDocumentId, 'locks?locale=en'), token, {
-    method: 'DELETE',
+  await dashboard(pagePath(pageDocumentId, 'locks/release'), token, {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ data: { locale: 'en', regionKey: lockData.regionKey } }),
+    body: JSON.stringify({ data: {
+      locale: 'en',
+      regionKey: lockData.regionKey,
+      leaseToken: lockData.leaseToken,
+    } }),
   });
 }
 
@@ -69,6 +77,59 @@ async function save(token, pageDocumentId, changes) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ data: { locale: 'en', changes } }),
   });
+}
+
+async function verifyInvitationClaim(adminToken) {
+  const email = `concurrency-invite-${Date.now()}@example.com`;
+  const invited = await dashboard(
+    `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/invitations`,
+    adminToken,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { email, role: 'editor' } }),
+    },
+  );
+  assert.equal(invited.response.status, 201, JSON.stringify(invited.payload));
+  const previewUrl = invited.payload?.meta?.previewUrl;
+  assert.ok(previewUrl, 'The local invitation verifier requires the preview URL. Keep RESEND_API_KEY unset.');
+  const invitationToken = new URL(previewUrl).searchParams.get('token');
+  assert.ok(invitationToken, 'The invitation preview URL did not contain a token.');
+
+  const acceptBody = JSON.stringify({
+    data: {
+      token: invitationToken,
+      username: 'concurrency-invite-user',
+      password,
+      passwordConfirmation: password,
+    },
+  });
+  const [first, second] = await Promise.all([
+    request('/api/dashboard/invitations/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: acceptBody,
+    }),
+    request('/api/dashboard/invitations/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: acceptBody,
+    }),
+  ]);
+  assert.deepEqual(
+    [first.response.status, second.response.status].sort((left, right) => left - right),
+    [200, 400],
+    JSON.stringify([first.payload, second.payload]),
+  );
+
+  const accepted = first.response.ok ? first : second;
+  assert.equal(accepted.payload?.data?.user?.email, email);
+  const loginResult = await request('/api/auth/local', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifier: email, password }),
+  });
+  assert.equal(loginResult.response.status, 200, JSON.stringify(loginResult.payload));
 }
 
 async function main() {
@@ -87,6 +148,13 @@ async function main() {
   assert.equal(editor.response.status, 200, JSON.stringify(editor.payload));
   const editorData = editor.payload.data;
   assert.ok(editorData.sections?.length, 'The seeded homepage needs at least one section for this check.');
+  assert.ok(editorData.sections[0]?.sectionId, 'The seeded homepage section is missing a stable section id.');
+  const sectionRegionKey = `page-section:${editorData.sections[0].sectionId}`;
+
+  const initialLockState = await editorLocks(token, page.documentId);
+  assert.equal(initialLockState.response.status, 200, JSON.stringify(initialLockState.payload));
+  assert.ok(Array.isArray(initialLockState.payload.data.page), 'Combined page lock list is missing.');
+  assert.ok(Array.isArray(initialLockState.payload.data.site), 'Combined site lock list is missing.');
 
   let settingsLockA;
   let settingsLockRestore;
@@ -103,16 +171,40 @@ async function main() {
     assert.equal(firstAcquire.response.status, 200, JSON.stringify(firstAcquire.payload));
     settingsLockA = firstAcquire.payload.data;
 
+    const heartbeat = await editorLocks(token, page.documentId, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: {
+        locale: 'en',
+        locks: [{
+          resourceType: 'page',
+          regionKey: settingsLockA.regionKey,
+          leaseToken: settingsLockA.leaseToken,
+        }],
+      } }),
+    });
+    assert.equal(heartbeat.response.status, 200, JSON.stringify(heartbeat.payload));
+    assert.equal(heartbeat.payload.data.renewed.length, 1, JSON.stringify(heartbeat.payload));
+
     const competingAcquire = await lock(secondToken, page.documentId, 'page-settings');
     assert.equal(competingAcquire.response.status, sameUser ? 200 : 423, JSON.stringify(competingAcquire.payload));
     if (!sameUser) assert.equal(competingAcquire.payload.error.code, 'EDIT_LOCKED');
+    if (sameUser) {
+      assert.equal(
+        competingAcquire.payload.data.leaseToken,
+        firstAcquire.payload.data.leaseToken,
+        'Repeated acquisitions by the same user must share one active lease token.',
+      );
+      settingsLockA = competingAcquire.payload.data;
+    }
 
-    const disjointAcquire = await lock(secondToken, page.documentId, 'page-section:0');
+    const disjointAcquire = await lock(secondToken, page.documentId, sectionRegionKey);
     assert.equal(disjointAcquire.response.status, 200, JSON.stringify(disjointAcquire.payload));
     sectionLockB = disjointAcquire.payload.data;
 
     const settingsSave = await save(token, page.documentId, [{
       regionKey: 'page-settings',
+      leaseToken: settingsLockA.leaseToken,
       baseRegionVersion: regionVersions['page-settings'],
       data: { title: temporaryTitle },
     }]);
@@ -121,14 +213,16 @@ async function main() {
 
     const staleSettingsSave = await save(token, page.documentId, [{
       regionKey: 'page-settings',
+      leaseToken: settingsLockA.leaseToken,
       baseRegionVersion: editorData.regionVersions?.['page-settings'],
       data: { title: `${originalTitle} [stale]` },
     }]);
     assert.equal(staleSettingsSave.response.status, 409, JSON.stringify(staleSettingsSave.payload));
 
     const sectionSave = await save(secondToken, page.documentId, [{
-      regionKey: 'page-section:0',
-      baseRegionVersion: regionVersions['page-section:0'],
+      regionKey: sectionRegionKey,
+      leaseToken: sectionLockB.leaseToken,
+      baseRegionVersion: regionVersions[sectionRegionKey],
       expectedComponent: editorData.sections[0].__component,
       data: { section: editorData.sections[0] },
     }]);
@@ -141,8 +235,8 @@ async function main() {
     sectionLockB = undefined;
 
     const [sameRegionAcquireA, sameRegionAcquireB] = await Promise.all([
-      lock(token, page.documentId, 'page-section:0'),
-      lock(secondToken, page.documentId, 'page-section:0'),
+      lock(token, page.documentId, sectionRegionKey),
+      lock(secondToken, page.documentId, sectionRegionKey),
     ]);
     const sameRegionResults = [sameRegionAcquireA, sameRegionAcquireB];
     assert.deepEqual(
@@ -159,7 +253,7 @@ async function main() {
 
     const [layoutAcquire, sectionAcquire] = await Promise.all([
       lock(token, page.documentId, 'page-layout'),
-      lock(secondToken, page.documentId, 'page-section:0'),
+      lock(secondToken, page.documentId, sectionRegionKey),
     ]);
     const hierarchyResults = [layoutAcquire, sectionAcquire];
     assert.deepEqual(
@@ -173,12 +267,14 @@ async function main() {
     settingsLockRestore = (await lock(token, page.documentId, 'page-settings')).payload.data;
     const restore = await save(token, page.documentId, [{
       regionKey: 'page-settings',
+      leaseToken: settingsLockRestore.leaseToken,
       baseRegionVersion: regionVersions['page-settings'],
       data: { title: originalTitle },
     }]);
     assert.equal(restore.response.status, 200, JSON.stringify(restore.payload));
     Object.assign(regionVersions, restore.payload.data.regionVersions || {});
-    console.log('M6 concurrency checks passed: same-region conflict, disjoint saves, and layout hierarchy races are safe.');
+    await verifyInvitationClaim(secondToken);
+    console.log('M6 concurrency checks passed: editor lock races and one-time invitation claims are safe.');
   } finally {
     await release(token, page.documentId, settingsLockRestore);
     await release(token, page.documentId, settingsLockA);

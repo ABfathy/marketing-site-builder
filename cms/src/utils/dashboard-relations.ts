@@ -1,5 +1,6 @@
 import BLOCK_REGISTRY from '../block-registry/registry.generated.json';
 import { getPathMatches, setPathValue } from './metadata-path';
+import { ensureSectionIds, sectionIdForValue } from './section-identity';
 
 type RelationKind = 'single' | 'many';
 type RelationSpec = { uid: string; kind: RelationKind };
@@ -43,24 +44,48 @@ function editorRelationReference(value: any): Record<string, string | number> | 
   return Object.keys(reference).length ? reference : null;
 }
 
+function setEditorRelationReference(value: any, segments: Array<string | number>, nextValue: any): any {
+  if (!segments.length) return nextValue;
+  const [segment, ...remaining] = segments;
+  if (typeof segment === 'number') {
+    if (!Array.isArray(value) || segment >= value.length) return value;
+    const next = [...value];
+    next[segment] = setEditorRelationReference(next[segment], remaining, nextValue);
+    return next;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  return {
+    ...value,
+    [segment]: remaining.length
+      ? setEditorRelationReference(value[segment], remaining, nextValue)
+      : nextValue,
+  };
+}
+
 export function mergeEditorRelationReferences(sanitizedSections: any[], rawSections: any[]): any[] {
   if (!Array.isArray(sanitizedSections)) return [];
-  return sanitizedSections.map((section: any, sectionIndex: number) => {
+  const merged = sanitizedSections.map((section: any, sectionIndex: number) => {
     const rawSection = unwrapRelationTree(rawSections?.[sectionIndex]);
-    if (!rawSection || rawSection.__component !== section?.__component) return section;
+    const sourceSection = rawSection?.__component === section?.__component ? rawSection : section;
+    let next = { ...section, sectionId: sectionIdForValue(sourceSection, sectionIndex) };
+    if (!rawSection || rawSection.__component !== section?.__component) return next;
 
-    let next = { ...section };
     for (const relation of blockDefinition(section.__component)?.relations ?? []) {
       for (const match of getPathMatches(rawSection, relation.path)) {
         const rawValue = match.value;
         const nextValue = relation.kind === 'many'
           ? (Array.isArray(unwrapRelation(rawValue)) ? unwrapRelation(rawValue) : []).map(editorRelationReference).filter(Boolean)
           : rawValue == null ? null : editorRelationReference(rawValue);
-        next = setPathValue(next, match.segments, nextValue);
+        // Content API sanitization can remove relation keys entirely when the
+        // user's role cannot query the related type directly. The dashboard
+        // endpoint is already Site-authorized, so restore only the minimal
+        // references needed to round-trip its editor payload.
+        next = setEditorRelationReference(next, match.segments, nextValue);
       }
     }
     return next;
   });
+  return ensureSectionIds(merged);
 }
 
 function relationReference(value: any, path: string): string | number | null {

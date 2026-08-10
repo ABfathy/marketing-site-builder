@@ -21,7 +21,7 @@ vi.mock("@/lib/auth/strapi", () => ({ refreshStrapiSession }));
 vi.mock("@/lib/dashboard/upstream", () => ({ readDashboardUpstreamJson, requestDashboardUpstream }));
 vi.mock("@/lib/dashboard/routing", () => ({ isSafeDashboardApiPath: () => true }));
 
-import { POST, PUT } from "@/app/api/dashboard/[...path]/route";
+import { DELETE, POST, PUT } from "@/app/api/dashboard/[...path]/route";
 
 const session = {
   accessToken: "expired-access-token",
@@ -90,13 +90,15 @@ describe("dashboard BFF request handling", () => {
       accessToken: "expired-access-token",
       method: "PUT",
       endpoint: "/api/dashboard/organizations/acme/sites/atelier/draft",
+      signal: expect.any(AbortSignal),
     });
     expect(requestDashboardUpstream.mock.calls[1][0]).toMatchObject({
       accessToken: "refreshed-access-token",
+      signal: expect.any(AbortSignal),
     });
     expect(requestDashboardUpstream.mock.calls[0][0].body).toBe(requestDashboardUpstream.mock.calls[1][0].body);
     expect(new TextDecoder().decode(requestDashboardUpstream.mock.calls[1][0].body)).toBe(payload);
-    expect(refreshStrapiSession).toHaveBeenCalledWith(session);
+    expect(refreshStrapiSession).toHaveBeenCalledWith(session, expect.any(AbortSignal));
     expect(writeDashboardSession).toHaveBeenCalledWith(expect.objectContaining({ accessToken: "refreshed-access-token" }));
   });
 
@@ -122,5 +124,28 @@ describe("dashboard BFF request handling", () => {
     expect(requestDashboardUpstream).toHaveBeenCalledTimes(1);
     expect(requestDashboardUpstream.mock.calls[0][0].contentType).toMatch(/^multipart\/form-data; boundary=/);
     expect(requestDashboardUpstream.mock.calls[0][0].body.byteLength).toBeGreaterThan(0);
+  });
+
+  it("preserves lock identity query parameters on DELETE requests", async () => {
+    vi.stubEnv("DASHBOARD_MAX_REQUEST_BYTES", "1024");
+    requestDashboardUpstream.mockResolvedValueOnce(new Response(JSON.stringify({ data: { released: true } }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+
+    const response = await DELETE(
+      new Request("http://host.test/api/dashboard/organizations/acme/sites/atelier/pages/page-1/locks?locale=en&regionKey=page-section%3Asection-articles", {
+        method: "DELETE",
+        headers: { origin: "http://host.test", "content-type": "application/json" },
+        body: JSON.stringify({ data: { locale: "en", regionKey: "page-section:section-articles" } }),
+      }),
+      { params: Promise.resolve({ path: ["organizations", "acme", "sites", "atelier", "pages", "page-1", "locks"] }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(requestDashboardUpstream).toHaveBeenCalledWith(expect.objectContaining({
+      method: "DELETE",
+      endpoint: "/api/dashboard/organizations/acme/sites/atelier/pages/page-1/locks?locale=en&regionKey=page-section%3Asection-articles",
+    }));
   });
 });
