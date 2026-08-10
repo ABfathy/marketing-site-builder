@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, LockKeyhole } from "lucide-react";
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { SiteLocale } from "@/lib/site/locale";
 import type { ValidationIssue } from "@/lib/dashboard/editor-validation";
@@ -21,6 +21,9 @@ export function EditorStatus({
   onOpenSchedule,
   onCloseSchedule,
   onScheduleSubmit,
+  publishBlockedBy,
+  ownedLockCount,
+  onReleaseLocks,
 }: {
   schedule: DashboardPageSchedule | null;
   title: string;
@@ -33,9 +36,37 @@ export function EditorStatus({
   onOpenSchedule: () => void;
   onCloseSchedule: () => void;
   onScheduleSubmit: (scheduledAt: string, timezone: string) => void;
+  publishBlockedBy: Array<{ descriptor: { label: string }; lock: { ownerName: string } }>;
+  ownedLockCount: number;
+  onReleaseLocks: () => void;
 }) {
+  const collaborators = [...new Set(publishBlockedBy.map(({ lock }) => lock.ownerName || 'Another editor'))];
+  const regions = [...new Set(publishBlockedBy.map(({ descriptor }) => descriptor.label))];
+  const collaboratorText = collaborators.length === 1
+    ? collaborators[0]
+    : `${collaborators.slice(0, 2).join(', ')}${collaborators.length > 2 ? ` +${collaborators.length - 2}` : ''}`;
+  const regionText = regions.length === 1 ? regions[0] : 'these editing regions';
   return (
     <>
+      {ownedLockCount ? (
+        <div className={styles.lockControlBanner} role="status" aria-live="polite">
+          <LockKeyhole size={16} aria-hidden="true" />
+          <span className={styles.collaborationBannerText}>
+            You hold <strong className="tabular-nums">{ownedLockCount}</strong>{ownedLockCount === 1 ? ' editing lock' : ' editing locks'}. They renew while this editor is active and expire after 60 seconds without a heartbeat.
+          </span>
+          <button type="button" className={styles.lockControlAction} onClick={onReleaseLocks}>
+            Release locks
+          </button>
+        </div>
+      ) : null}
+      {publishBlockedBy.length ? (
+        <div className={styles.collaborationBanner} role="status" aria-live="polite">
+          <LockKeyhole size={16} aria-hidden="true" />
+          <span className={styles.collaborationBannerText}>
+            <strong>{collaboratorText}</strong>{collaborators.length === 1 ? ' is' : ' are'} editing {regionText}. Publishing is paused until the lock is released.
+          </span>
+        </div>
+      ) : null}
       {schedule ? (
         <div
           className={`${styles.scheduleBanner} ${schedule.status === 'failed' ? styles.scheduleBannerFailed : ''}`}

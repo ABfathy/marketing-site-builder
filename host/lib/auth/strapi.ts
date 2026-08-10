@@ -94,7 +94,12 @@ export async function loginWithStrapi(identifier: string, password: string): Pro
 export async function refreshStrapiSession(session: DashboardSession): Promise<DashboardSession | null> {
   const response = await fetch(authUrl("/api/auth/refresh"), {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json", Cookie: refreshCookieHeader(session.refreshToken) },
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-Strapi-Refresh-Cookie": "httpOnly",
+      Cookie: refreshCookieHeader(session.refreshToken),
+    },
     body: JSON.stringify({}),
     cache: "no-store",
   });
@@ -116,7 +121,12 @@ export async function getStrapiUser(session: DashboardSession): Promise<StrapiUs
 export async function logoutFromStrapi(session: DashboardSession): Promise<void> {
   await fetch(authUrl("/api/auth/logout"), {
     method: "POST",
-    headers: { Accept: "application/json", Authorization: `Bearer ${session.accessToken}`, Cookie: refreshCookieHeader(session.refreshToken) },
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${session.accessToken}`,
+      Cookie: refreshCookieHeader(session.refreshToken),
+      "X-Strapi-Refresh-Cookie": "httpOnly",
+    },
     body: JSON.stringify({}),
     cache: "no-store",
   }).catch(() => undefined);

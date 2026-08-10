@@ -62,6 +62,11 @@ export type EditorState = EditorPageData & {
   pendingAction: EditorAction | null;
   pageRevision: number;
   siteRevision: number;
+  pageServerRevision: number;
+  siteServerRevision: number;
+  pageRegionVersions: Record<string, string>;
+  siteRegionVersions: Record<string, string>;
+  layoutRevision: number;
   selectedIndex: number | null;
   selectedRegion: EditorRegionId | null;
 };
@@ -71,7 +76,7 @@ export type EditorPageUpdate =
   | ((current: EditorPageData) => Partial<EditorPageData>);
 
 export type EditorReducerAction =
-  | { type: "PAGE_CHANGED"; update: EditorPageUpdate }
+  | { type: "PAGE_CHANGED"; update: EditorPageUpdate; structural?: boolean }
   | { type: "SITE_CHANGED"; update: EditorFieldUpdate<CmsSite | null> }
   | {
       type: "SELECTION_CHANGED";
@@ -83,6 +88,11 @@ export type EditorReducerAction =
       type: "SAVE_SUCCEEDED";
       pageRevisionAtStart: number;
       siteRevisionAtStart: number;
+      layoutRevisionAtStart?: number;
+      nextPageServerRevision?: number;
+      nextSiteServerRevision?: number;
+      nextPageRegionVersions?: Record<string, string>;
+      nextSiteRegionVersions?: Record<string, string>;
       silent: boolean;
       nextPendingAction: EditorAction | null;
     }
@@ -107,6 +117,8 @@ export type EditorReducerAction =
       rescheduling: boolean;
       pageRevisionAtStart: number;
       siteRevisionAtStart: number;
+      pageServerRevision?: number;
+      siteServerRevision?: number;
       message: string;
     }
   | { type: "SCHEDULE_CANCEL_STARTED" }
@@ -123,6 +135,10 @@ export type EditorReducerAction =
       site: CmsSite | null;
       previewData: DashboardPageRender | null;
       schedule: DashboardPageSchedule | null;
+      pageServerRevision?: number;
+      siteServerRevision?: number;
+      pageRegionVersions?: Record<string, string>;
+      siteRegionVersions?: Record<string, string>;
     }
   | { type: "LOCALE_READY"; message: string }
   | { type: "OPERATION_FAILED"; message: string; validationIssues?: ValidationIssue[] }
@@ -156,6 +172,11 @@ export function createEditorState({
     pendingAction: null,
     pageRevision: 0,
     siteRevision: 0,
+    pageServerRevision: Number(editor.editRevision ?? 0),
+    siteServerRevision: Number(editor.site?.editRevision ?? draftRender?.site?.editRevision ?? 0),
+    pageRegionVersions: { ...(editor.regionVersions ?? {}) },
+    siteRegionVersions: { ...(editor.site?.editRegionVersions ?? draftRender?.site?.editRegionVersions ?? {}) },
+    layoutRevision: 0,
     selectedIndex: null,
     selectedRegion: null,
   };
@@ -201,6 +222,7 @@ export function editorReducer(
         ...update,
         dirty: true,
         pageRevision: state.pageRevision + 1,
+        layoutRevision: action.structural ? state.layoutRevision + 1 : state.layoutRevision,
         message: null,
         validationIssues: [],
       };
@@ -240,6 +262,14 @@ export function editorReducer(
       );
       return {
         ...state,
+        pageServerRevision: action.nextPageServerRevision ?? state.pageServerRevision,
+        siteServerRevision: action.nextSiteServerRevision ?? state.siteServerRevision,
+        pageRegionVersions: action.nextPageRegionVersions
+          ? { ...action.nextPageRegionVersions }
+          : state.pageRegionVersions,
+        siteRegionVersions: action.nextSiteRegionVersions
+          ? { ...action.nextSiteRegionVersions }
+          : state.siteRegionVersions,
         dirty: pageRevisionIsCurrent ? false : state.dirty,
         siteDirty: siteRevisionIsCurrent ? false : state.siteDirty,
         message: revisionsAreCurrent
@@ -286,6 +316,8 @@ export function editorReducer(
       return {
         ...state,
         schedule: action.schedule,
+        pageServerRevision: action.pageServerRevision ?? state.pageServerRevision,
+        siteServerRevision: action.siteServerRevision ?? state.siteServerRevision,
         dirty: !action.rescheduling && pageRevisionIsCurrent ? false : state.dirty,
         message: withCurrentRevisionMessage(
           state,
@@ -329,6 +361,14 @@ export function editorReducer(
         site: action.site,
         previewData: action.previewData,
         schedule: action.schedule,
+        pageServerRevision: action.pageServerRevision ?? state.pageServerRevision,
+        siteServerRevision: action.siteServerRevision ?? state.siteServerRevision,
+        pageRegionVersions: action.pageRegionVersions
+          ? { ...action.pageRegionVersions }
+          : state.pageRegionVersions,
+        siteRegionVersions: action.siteRegionVersions
+          ? { ...action.siteRegionVersions }
+          : { ...(action.site?.editRegionVersions ?? {}) },
         dirty: false,
         siteDirty: false,
         message: null,

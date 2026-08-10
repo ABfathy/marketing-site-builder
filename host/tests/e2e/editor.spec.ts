@@ -54,8 +54,12 @@ test.describe("authenticated editor workbench", () => {
     await expect(page.getByRole("complementary", { name: "Page layers" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Editor inspector" })).toBeVisible();
     await expect(page.getByRole("main", { name: "Live draft preview" })).toBeVisible();
-    await expect(page.getByLabel("Title").first()).toBeVisible();
+    const inspector = page.getByRole("complementary", { name: "Editor inspector" });
+    await expect(inspector.getByRole("heading", { name: "Choose a region", exact: true })).toBeVisible();
+    await expect(page.locator("#editor-title")).toHaveCount(0);
     await expect(page.locator("form form")).toHaveCount(0);
+    await page.getByRole("button", { name: "Page", exact: true }).click();
+    await expect(page.getByLabel("Title").first()).toBeVisible();
     await expect(page).toHaveScreenshot("editor-desktop.png", { animations: "disabled", caret: "initial", maxDiffPixels: 200 });
 
     const originalTitle = await page.locator("#editor-title").first().inputValue();
@@ -190,15 +194,39 @@ test.describe("authenticated editor workbench", () => {
       }, `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/editor?locale=en`);
       expect(editorResult.status).toBe(200);
       const editorData = editorResult.payload.data;
-      const roundTrip = await page.evaluate(async ({ url, data }) => {
-        const response = await fetch(url, {
-          method: "PUT",
+      const roundTrip = await page.evaluate(async ({ url, locksUrl, data, revision }) => {
+        const lockResponse = await fetch(locksUrl, {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data }),
+          body: JSON.stringify({ data: { locale: "en", regionKey: "page-layout" } }),
         });
-        return { status: response.status, payload: await response.json() };
+        const lockPayload = await lockResponse.json();
+        if (!lockResponse.ok) return { status: lockResponse.status, payload: lockPayload };
+        try {
+          const response = await fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: {
+              locale: "en",
+              changes: [{
+                regionKey: "page-layout",
+                baseRevision: revision,
+                data: { sections: data.sections },
+              }],
+            } }),
+          });
+          return { status: response.status, payload: await response.json() };
+        } finally {
+          await fetch(locksUrl, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: { locale: "en", regionKey: "page-layout" } }),
+          });
+        }
       }, {
         url: `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/draft`,
+        locksUrl: `/api/dashboard/organizations/${organizationSlug}/sites/${siteSlug}/pages/${documentId}/locks`,
+        revision: editorData.editRevision,
         data: {
           title: editorData.title,
           path: editorData.path,

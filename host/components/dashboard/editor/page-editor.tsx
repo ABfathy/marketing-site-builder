@@ -20,6 +20,8 @@ import { EditorToolbar } from '@/components/dashboard/editor/editor-toolbar'
 import type { BlockType } from '@/lib/blocks/metadata'
 import { useEditorMedia } from '@/components/dashboard/editor/use-editor-media'
 import { useEditorPersistence } from '@/components/dashboard/editor/use-editor-persistence'
+import { useEditorLocks } from '@/components/dashboard/editor/use-editor-locks'
+import { editorLockDescriptor, editorLockDescriptorForKey, isLockActive, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
 
 export function PageEditor({
   organizationSlug,
@@ -101,11 +103,37 @@ export function PageEditor({
   const publicPath = sitePublicPageUrl(site ?? { slug: siteSlug, domain: null }, path, locale, publicRootOrigin)
 
   const mediaEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/media`
+  const pageLocksEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(editor.documentId)}/locks`
+  const siteLocksEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/locks`
 
   const { mediaAssets, refreshMedia, uploadMedia } = useEditorMedia({
     mediaEndpoint,
     onError: (message) => dispatch({ type: 'STATUS_ERROR', message }),
   })
+
+  const editorLocks = useEditorLocks({
+    pageEndpoint: pageLocksEndpoint,
+    siteEndpoint: siteLocksEndpoint,
+    locale,
+    currentUserId: editor.currentUserId,
+    onError: (message) => dispatch({ type: 'STATUS_ERROR', message }),
+  })
+
+  const selectedLockDescriptor = selectedRegion ? editorLockDescriptor(selectedRegion, sections) : null
+  const selectedLockByOther = selectedLockDescriptor && editorLocks.isLockedByOther(selectedLockDescriptor)
+    ? editorLocks.getLock(selectedLockDescriptor.resourceType, selectedLockDescriptor.regionKey)
+    : null
+  const layoutLockedByOther = editorLocks.isLockedByOther(structuralLockDescriptor()) || sections.some((_, index) => (
+    editorLocks.isLockedByOther(editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, sections))
+  ))
+  const publishBlockedBy = useMemo(() => editorLocks.locks
+    .filter((lock) => !lock.owned && isLockActive(lock))
+    .map((lock) => ({
+      lock,
+      descriptor: editorLockDescriptorForKey(lock, sections),
+    })), [editorLocks.locks, sections])
+  const ownedLockCount = useMemo(() => editorLocks.locks
+    .filter((lock) => lock.owned && isLockActive(lock)).length, [editorLocks.locks])
 
   useEffect(() => {
     if (!message && !error) return
@@ -115,7 +143,9 @@ export function PageEditor({
     return () => window.clearTimeout(timeout)
   }, [error, message])
 
-  function selectRegion(region: EditorRegionId) {
+  async function selectRegion(region: EditorRegionId) {
+    const descriptor = editorLockDescriptor(region, sections)
+    if (!(await editorLocks.ensureLock(descriptor))) return
     dispatch({
       type: 'SELECTION_CHANGED',
       selectedRegion: region,
@@ -234,20 +264,7 @@ export function PageEditor({
     })
   }
 
-  function moveSection(index: number, direction: -1 | 1) {
-    dispatch({
-      type: 'PAGE_CHANGED',
-      update: (page) => {
-        const nextIndex = index + direction
-        if (nextIndex < 0 || nextIndex >= page.sections.length) return {}
-        const next = [...page.sections]
-        ;[next[index], next[nextIndex]] = [next[nextIndex], next[index]]
-        return { sections: next }
-      },
-    })
-  }
-
-  function addSection() {
+  async function addSection() {
     if (!isSectionAddable(newSectionType)) {
       dispatch({
         type: 'STATUS_ERROR',
@@ -255,9 +272,11 @@ export function PageEditor({
       })
       return
     }
+    if (!(await editorLocks.ensureLock(structuralLockDescriptor()))) return
     const nextIndex = sections.length
     dispatch({
       type: 'PAGE_CHANGED',
+      structural: true,
       update: (page) => ({
         sections: [...page.sections, createSection(newSectionType)],
       }),
@@ -277,15 +296,18 @@ export function PageEditor({
     state,
     dispatch,
     refreshMedia,
+    locks: editorLocks,
   })
 
 
-  function removeSelectedSection() {
+  async function removeSelectedSection() {
     if (selectedIndex == null) return
+    if (!(await editorLocks.ensureLock(structuralLockDescriptor()))) return
     const nextSelectedIndex =
       sections.length <= 1 ? null : Math.min(selectedIndex, sections.length - 2)
     dispatch({
       type: 'PAGE_CHANGED',
+      structural: true,
       update: (page) => ({
         sections: page.sections.filter((_, index) => index !== selectedIndex),
       }),
@@ -300,11 +322,20 @@ export function PageEditor({
     })
   }
 
-  function moveSelectedSection(direction: -1 | 1) {
+  async function moveSelectedSection(direction: -1 | 1) {
     if (selectedIndex == null) return
     const nextIndex = selectedIndex + direction
     if (nextIndex < 0 || nextIndex >= sections.length) return
-    moveSection(selectedIndex, direction)
+    if (!(await editorLocks.ensureLock(structuralLockDescriptor()))) return
+    dispatch({
+      type: 'PAGE_CHANGED',
+      structural: true,
+      update: (page) => {
+        const next = [...page.sections]
+        ;[next[selectedIndex], next[nextIndex]] = [next[nextIndex], next[selectedIndex]]
+        return { sections: next }
+      },
+    })
     dispatch({
       type: 'SELECTION_CHANGED',
       selectedIndex: nextIndex,
@@ -312,11 +343,12 @@ export function PageEditor({
     })
   }
 
-  function openPageSettings() {
+  async function openPageSettings() {
+    if (!(await editorLocks.ensureLock(editorLockDescriptor({ kind: 'page-settings' }, sections)))) return
     dispatch({
       type: 'SELECTION_CHANGED',
       selectedIndex: null,
-      selectedRegion: null,
+      selectedRegion: { kind: 'page-settings' },
     })
     setMobileMode('edit')
     setRightOpen(true)
@@ -367,8 +399,9 @@ export function PageEditor({
         mobileMode={mobileMode}
         hasPublished={hasPublished}
         publicPath={publicPath}
-        pageSettingsActive={selectedRegion === null}
+        pageSettingsActive={selectedRegion?.kind === 'page-settings'}
         pendingAction={pendingAction}
+        publishBlockedBy={publishBlockedBy}
         schedule={schedule}
         onOpenLayers={() => setLeftOpen(true)}
         onCloseLayers={() => setLeftOpen(false)}
@@ -392,6 +425,9 @@ export function PageEditor({
         message={message}
         error={error}
         validationIssues={validationIssues}
+        publishBlockedBy={publishBlockedBy}
+        ownedLockCount={ownedLockCount}
+        onReleaseLocks={() => void editorLocks.releaseAll()}
         onOpenSchedule={() => setScheduleDialogOpen(true)}
         onCloseSchedule={() => setScheduleDialogOpen(false)}
         onScheduleSubmit={(scheduledAt, timezone) => {
@@ -427,6 +463,8 @@ export function PageEditor({
             onNewSectionTypeChange={setNewSectionType}
             onAddSection={addSection}
             onSelectRegion={selectRegion}
+            getLock={(resourceType, regionKey) => editorLocks.getLock(resourceType, regionKey)}
+            layoutLockedByOther={layoutLockedByOther}
           />
 
           <section
@@ -465,6 +503,7 @@ export function PageEditor({
             site={site}
             mediaAssets={mediaAssets}
             validationIssues={validationIssues}
+            lockedByOther={selectedLockByOther}
             title={title}
             path={path}
             pageType={pageType}

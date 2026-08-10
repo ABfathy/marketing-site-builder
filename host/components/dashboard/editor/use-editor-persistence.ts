@@ -6,12 +6,215 @@ import { asRecord, asSections, scheduledDateLabel } from '@/lib/dashboard/editor
 import { areEditorRevisionsCurrent, shouldPublishSiteShell } from '@/lib/dashboard/editor-state'
 import type { EditorReducerAction, EditorState } from '@/lib/dashboard/editor-state'
 import { validateEditorDraft } from '@/lib/dashboard/editor-validation'
+import type { EditableSection } from '@/lib/dashboard/editor-validation'
 import { normalizeSectionsForSave } from '@/lib/dashboard/editor-save'
 import type { EditorAction } from '@/lib/dashboard/editor/types'
 import type { DashboardPageSchedule, DashboardPageRender } from '@/lib/dashboard/types'
+import type { CmsSite } from '@/lib/cms/types'
 import type { SiteLocale } from '@/lib/site/locale'
+import type { EditorLockDescriptor } from '@/lib/dashboard/editor/locks'
+import { editorLockDescriptor, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
+import type { useEditorLocks } from './use-editor-locks'
 
 type EditorDispatch = Dispatch<EditorReducerAction>
+type EditorLocks = ReturnType<typeof useEditorLocks>
+
+type EditorSaveBaseline = {
+  title: string;
+  path: string;
+  pageType: string;
+  seo: EditorState['seo'];
+  sections: EditableSection[];
+  site: CmsSite | null;
+  pageServerRevision: number;
+  siteServerRevision: number;
+  pageRegionVersions: Record<string, string>;
+  siteRegionVersions: Record<string, string>;
+  layoutRevision: number;
+  locale: SiteLocale;
+}
+
+type PageSaveChange = {
+  descriptor: EditorLockDescriptor;
+  baseRevision?: number;
+  baseRegionVersion?: string;
+  expectedComponent?: string;
+  data: Record<string, unknown>;
+}
+
+type SiteSaveChange = {
+  descriptor: EditorLockDescriptor;
+  baseRegionVersion?: string;
+  data: Record<string, unknown>;
+}
+
+function clone<T>(value: T): T {
+  if (value === undefined) return value
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function equal(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+}
+
+function regionVersionsFromPayload(value: unknown, fallback: Record<string, string>): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  )
+}
+
+function mergeSavedRegionVersions(
+  current: Record<string, string>,
+  payload: unknown,
+  savedRegionKeys: string[],
+): Record<string, string> {
+  const received = regionVersionsFromPayload(payload, {})
+  const next = { ...current }
+  if (savedRegionKeys.includes('page-layout')) return { ...next, ...received }
+  for (const regionKey of savedRegionKeys) {
+    if (received[regionKey]) next[regionKey] = received[regionKey]
+  }
+  return next
+}
+
+function baselineFromState(state: EditorState): EditorSaveBaseline {
+  return {
+    title: state.title,
+    path: state.path,
+    pageType: state.pageType,
+    seo: clone(state.seo),
+    sections: clone(state.sections),
+    site: clone(state.site),
+    pageServerRevision: state.pageServerRevision,
+    siteServerRevision: state.siteServerRevision,
+    pageRegionVersions: { ...state.pageRegionVersions },
+    siteRegionVersions: { ...state.siteRegionVersions },
+    layoutRevision: state.layoutRevision,
+    locale: state.locale,
+  }
+}
+
+function pageChanges(state: EditorState, baseline: EditorSaveBaseline): PageSaveChange[] {
+  const changes: PageSaveChange[] = []
+  const settings: Record<string, unknown> = {}
+  if (!equal(state.title, baseline.title)) settings.title = state.title
+  if (!equal(state.path, baseline.path)) settings.path = state.path
+  if (!equal(state.pageType, baseline.pageType)) settings.pageType = state.pageType
+  if (!equal(state.seo, baseline.seo)) settings.seo = clone(state.seo)
+  if (Object.keys(settings).length) {
+    changes.push({
+      descriptor: editorLockDescriptor({ kind: 'page-settings' }, state.sections),
+      baseRegionVersion: baseline.pageRegionVersions['page-settings'],
+      data: settings,
+    })
+  }
+
+  if (state.layoutRevision !== baseline.layoutRevision) {
+    changes.push({
+      descriptor: structuralLockDescriptor(),
+      baseRevision: baseline.pageServerRevision,
+      data: { sections: normalizeSectionsForSave(clone(state.sections)) },
+    })
+    return changes
+  }
+
+  state.sections.forEach((section, index) => {
+    if (equal(section, baseline.sections[index])) return
+    changes.push({
+      descriptor: editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, state.sections),
+      baseRegionVersion: baseline.pageRegionVersions[`page-section:${index}`],
+      expectedComponent: baseline.sections[index]?.__component,
+      data: { section: normalizeSectionsForSave([clone(section)])[0] },
+    })
+  })
+  return changes
+}
+
+function siteChanges(state: EditorState, baseline: EditorSaveBaseline): SiteSaveChange[] {
+  if (!state.site) return []
+  const changes: SiteSaveChange[] = []
+  if (
+    !equal(state.site.navigation, baseline.site?.navigation) ||
+    !equal(state.site.logo, baseline.site?.logo) ||
+    !equal(state.site.favicon, baseline.site?.favicon)
+  ) {
+    changes.push({
+      descriptor: editorLockDescriptor({ kind: 'site-header' }, state.sections),
+      baseRegionVersion: baseline.siteRegionVersions['site-header'],
+      data: {
+        navigation: clone(state.site.navigation),
+        logo: clone(state.site.logo),
+        favicon: clone(state.site.favicon),
+      },
+    })
+  }
+  if (!equal(state.site.footer, baseline.site?.footer)) {
+    changes.push({
+      descriptor: editorLockDescriptor({ kind: 'site-footer' }, state.sections),
+      baseRegionVersion: baseline.siteRegionVersions['site-footer'],
+      data: { footer: clone(state.site.footer) },
+    })
+  }
+  return changes
+}
+
+function mergePageBaseline(
+  baseline: EditorSaveBaseline,
+  state: EditorState,
+  changes: PageSaveChange[],
+  nextRevision: number,
+  nextRegionVersions: Record<string, string>,
+): EditorSaveBaseline {
+  const next = { ...baseline, sections: clone(baseline.sections), seo: clone(baseline.seo), site: clone(baseline.site) }
+  for (const change of changes) {
+    if (change.descriptor.regionKey === 'page-settings') {
+      if (change.data.title !== undefined) next.title = state.title
+      if (change.data.path !== undefined) next.path = state.path
+      if (change.data.pageType !== undefined) next.pageType = state.pageType
+      if (change.data.seo !== undefined) next.seo = clone(state.seo)
+    } else if (change.descriptor.regionKey === 'page-layout') {
+      next.sections = clone(state.sections)
+      next.layoutRevision = state.layoutRevision
+    } else {
+      const match = change.descriptor.regionKey.match(/^page-section:(\d+)$/)
+      if (match) next.sections[Number(match[1])] = clone(state.sections[Number(match[1])])
+    }
+  }
+  next.pageServerRevision = nextRevision
+  next.pageRegionVersions = { ...nextRegionVersions }
+  next.locale = state.locale
+  return next
+}
+
+function mergeSiteBaseline(
+  baseline: EditorSaveBaseline,
+  state: EditorState,
+  changes: SiteSaveChange[],
+  nextRevision: number,
+  nextRegionVersions: Record<string, string>,
+): EditorSaveBaseline {
+  const next = { ...baseline, sections: clone(baseline.sections), seo: clone(baseline.seo), site: clone(baseline.site) }
+  if (!next.site) next.site = clone(state.site)
+  if (next.site) {
+    for (const change of changes) {
+      if (change.descriptor.regionKey === 'site-header') {
+        next.site = {
+          ...next.site,
+          navigation: clone(state.site?.navigation),
+          logo: clone(state.site?.logo),
+          favicon: clone(state.site?.favicon),
+        }
+      } else {
+        next.site = { ...next.site, footer: clone(state.site?.footer) }
+      }
+    }
+  }
+  next.siteServerRevision = nextRevision
+  next.siteRegionVersions = { ...nextRegionVersions }
+  next.locale = state.locale
+  return next
+}
 
 async function readResponse(response: Response, fallback: string) {
   const payload = await response.json().catch(() => null)
@@ -26,6 +229,7 @@ export function useEditorPersistence({
   state,
   dispatch,
   refreshMedia,
+  locks,
 }: {
   organizationSlug: string
   siteSlug: string
@@ -33,25 +237,47 @@ export function useEditorPersistence({
   state: EditorState
   dispatch: EditorDispatch
   refreshMedia: () => Promise<void>
+  locks: EditorLocks
 }) {
   const localeRequestRef = useRef(0)
   const editorStateRef = useRef(state)
+  const baselineRef = useRef<EditorSaveBaseline | null>(null)
+  const baselineLocaleRef = useRef(state.locale)
+  const releaseLock = locks.release
+
   useEffect(() => {
     editorStateRef.current = state
+    if (!baselineRef.current || (baselineLocaleRef.current !== state.locale && !state.dirty && !state.siteDirty)) {
+      baselineRef.current = baselineFromState(state)
+      baselineLocaleRef.current = state.locale
+    }
   }, [state])
+
+  const lockForChange = useCallback(async (descriptor: EditorLockDescriptor) => {
+    if (!(await locks.ensureLock(descriptor))) {
+      throw new Error(`${descriptor.label} is currently being edited by another user.`)
+    }
+    const lock = locks.getLock(descriptor.resourceType, descriptor.regionKey)
+    if (!lock) throw new Error(`${descriptor.label} is no longer locked for this user.`)
+    return lock
+  }, [locks])
 
   const save = useCallback(async (options?: {
     silent?: boolean
     pendingAction?: EditorAction
+    includeSite?: boolean
   }): Promise<boolean> => {
-    const pageRevisionAtStart = editorStateRef.current.pageRevision
-    const siteRevisionAtStart = editorStateRef.current.siteRevision
+    const current = editorStateRef.current
+    const pageRevisionAtStart = current.pageRevision
+    const siteRevisionAtStart = current.siteRevision
+    const layoutRevisionAtStart = current.layoutRevision
     const action = options?.pendingAction ?? 'save'
     const nextPendingAction = options?.pendingAction ?? null
+    const acquiredLocks = new Map<string, EditorLockDescriptor>()
     dispatch({ type: 'SAVE_STARTED', pendingAction: action, silent: Boolean(options?.silent) })
 
     try {
-      if (state.schedule?.status === 'scheduled' || state.schedule?.status === 'processing') {
+      if (current.schedule?.status === 'scheduled' || current.schedule?.status === 'processing') {
         dispatch({
           type: 'SAVE_FAILED',
           message: 'This page is locked by a scheduled publication. Cancel the schedule before editing it.',
@@ -61,12 +287,12 @@ export function useEditorPersistence({
       }
 
       const issues = validateEditorDraft({
-        title: state.title,
-        path: state.path,
-        pageType: state.pageType,
-        seo: state.seo,
-        sections: state.sections,
-        site: state.site,
+        title: current.title,
+        path: current.path,
+        pageType: current.pageType,
+        seo: current.seo,
+        sections: current.sections,
+        site: current.site,
       })
       if (issues.length) {
         dispatch({
@@ -85,37 +311,90 @@ export function useEditorPersistence({
         return false
       }
 
+      const baseline = baselineRef.current ?? baselineFromState(current)
+      const pageDraftChanges = pageChanges(current, baseline)
+      const siteDraftChanges = options?.includeSite === false || !current.siteDirty
+        ? []
+        : siteChanges(current, baseline)
       const pageEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(documentId)}/draft`
-      await readResponse(await fetch(pageEndpoint, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          data: {
-            title: state.title,
-            path: state.path,
-            pageType: state.pageType,
-            seo: state.seo,
-            sections: normalizeSectionsForSave(state.sections),
-            locale: state.locale,
-          },
-        }),
-      }), 'Unable to save draft.')
+      const siteEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/draft`
+      let nextPageServerRevision = current.pageServerRevision
+      let nextSiteServerRevision = current.siteServerRevision
+      let nextPageRegionVersions = { ...current.pageRegionVersions }
+      let nextSiteRegionVersions = { ...current.siteRegionVersions }
 
-      if (state.siteDirty && state.site) {
-        const siteEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/draft`
-        await readResponse(await fetch(siteEndpoint, {
+      if (pageDraftChanges.length) {
+        const changes = []
+        for (const change of pageDraftChanges) {
+          await lockForChange(change.descriptor)
+          acquiredLocks.set(`${change.descriptor.resourceType}:${change.descriptor.regionKey}`, change.descriptor)
+          changes.push({
+            regionKey: change.descriptor.regionKey,
+            ...(change.baseRevision !== undefined ? { baseRevision: change.baseRevision } : {}),
+            ...(change.baseRegionVersion ? { baseRegionVersion: change.baseRegionVersion } : {}),
+            ...(change.expectedComponent ? { expectedComponent: change.expectedComponent } : {}),
+            data: change.data,
+          })
+        }
+        const payload = await readResponse(await fetch(pageEndpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             data: {
-              locale: state.locale,
-              navigation: state.site.navigation,
-              footer: state.site.footer,
-              logo: state.site.logo,
-              favicon: state.site.favicon,
+              locale: current.locale,
+              changes,
+            },
+          }),
+        }), 'Unable to save draft.')
+        nextPageServerRevision = Number(payload?.data?.editRevision ?? current.pageServerRevision)
+        nextPageRegionVersions = mergeSavedRegionVersions(
+          nextPageRegionVersions,
+          payload?.data?.regionVersions,
+          pageDraftChanges.map((change) => change.descriptor.regionKey),
+        )
+        baselineRef.current = mergePageBaseline(
+          baseline,
+          current,
+          pageDraftChanges,
+          nextPageServerRevision,
+          nextPageRegionVersions,
+        )
+      }
+
+      if (siteDraftChanges.length && current.site) {
+        const changes = []
+        for (const change of siteDraftChanges) {
+          await lockForChange(change.descriptor)
+          acquiredLocks.set(`${change.descriptor.resourceType}:${change.descriptor.regionKey}`, change.descriptor)
+          changes.push({
+            regionKey: change.descriptor.regionKey,
+            ...(change.baseRegionVersion ? { baseRegionVersion: change.baseRegionVersion } : {}),
+            data: change.data,
+          })
+        }
+        const payload = await readResponse(await fetch(siteEndpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            data: {
+              locale: current.locale,
+              changes,
             },
           }),
         }), 'Unable to save site shell.')
+        nextSiteServerRevision = Number(payload?.data?.editRevision ?? current.siteServerRevision)
+        nextSiteRegionVersions = mergeSavedRegionVersions(
+          nextSiteRegionVersions,
+          payload?.data?.editRegionVersions,
+          siteDraftChanges.map((change) => change.descriptor.regionKey),
+        )
+        baselineRef.current = mergeSiteBaseline(
+          baselineRef.current ?? baseline,
+          current,
+          siteDraftChanges,
+          nextSiteServerRevision,
+          nextSiteRegionVersions,
+        )
       }
 
       const revisionsAreCurrent = areEditorRevisionsCurrent(
@@ -124,10 +403,22 @@ export function useEditorPersistence({
         editorStateRef.current.siteRevision,
         siteRevisionAtStart,
       )
+      editorStateRef.current = {
+        ...editorStateRef.current,
+        pageServerRevision: nextPageServerRevision,
+        siteServerRevision: nextSiteServerRevision,
+        pageRegionVersions: nextPageRegionVersions,
+        siteRegionVersions: nextSiteRegionVersions,
+      }
       dispatch({
         type: 'SAVE_SUCCEEDED',
         pageRevisionAtStart,
         siteRevisionAtStart,
+        layoutRevisionAtStart,
+        nextPageServerRevision,
+        nextSiteServerRevision,
+        nextPageRegionVersions,
+        nextSiteRegionVersions,
         silent: Boolean(options?.silent),
         nextPendingAction,
       })
@@ -139,41 +430,42 @@ export function useEditorPersistence({
         nextPendingAction,
       })
       return false
+    } finally {
+      await Promise.all([...acquiredLocks.values()].map((descriptor) => releaseLock(descriptor)))
     }
-  }, [dispatch, documentId, organizationSlug, siteSlug, state])
+  }, [dispatch, documentId, lockForChange, organizationSlug, releaseLock, siteSlug])
 
   const publishDraft = useCallback(async () => {
     const pageRevisionAtStart = editorStateRef.current.pageRevision
     const siteRevisionAtStart = editorStateRef.current.siteRevision
-    const publishingScheduledPage = state.schedule?.status === 'scheduled' || state.schedule?.status === 'processing'
-    const shouldPublishSite = shouldPublishSiteShell(state.site, publishingScheduledPage)
+    const current = editorStateRef.current
+    const publishingScheduledPage = current.schedule?.status === 'scheduled' || current.schedule?.status === 'processing'
+    const shouldPublishSite = shouldPublishSiteShell(current.site, publishingScheduledPage)
     dispatch({ type: 'PUBLISH_STARTED' })
 
     try {
-      if (publishingScheduledPage && state.dirty) throw new Error('Cancel the schedule before changing this page.')
-      if (!publishingScheduledPage && (state.dirty || state.siteDirty) && !(await save({ silent: true, pendingAction: 'publish' }))) return
+      if (publishingScheduledPage && current.dirty) throw new Error('Cancel the schedule before changing this page.')
+      if (!publishingScheduledPage && (current.dirty || current.siteDirty) && !(await save({ silent: true, pendingAction: 'publish' }))) return
 
+      const latest = editorStateRef.current
       const endpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(documentId)}/publish`
       await readResponse(await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ locale: state.locale }),
+        body: JSON.stringify({
+          locale: latest.locale,
+          editRevision: latest.pageServerRevision,
+          ...(shouldPublishSite
+            ? { publishSite: true, siteEditRevision: latest.siteServerRevision }
+            : {}),
+        }),
       }), 'Unable to publish page.')
-
-      if (shouldPublishSite) {
-        const siteEndpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/publish`
-        await readResponse(await fetch(siteEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ locale: state.locale }),
-        }), 'Unable to publish site shell.')
-      }
 
       dispatch({
         type: 'PUBLISH_SUCCEEDED',
         pageRevisionAtStart,
         siteRevisionAtStart,
-        clearSchedule: publishingScheduledPage || state.schedule?.status === 'failed',
+        clearSchedule: publishingScheduledPage || current.schedule?.status === 'failed',
         message: 'Draft published.',
       })
     } catch (cause) {
@@ -184,24 +476,25 @@ export function useEditorPersistence({
     } finally {
       dispatch({ type: 'ACTION_FINISHED' })
     }
-  }, [dispatch, documentId, organizationSlug, save, siteSlug, state])
+  }, [dispatch, documentId, organizationSlug, save, siteSlug])
 
   const schedulePublish = useCallback(async (scheduledAt: string, timezone: string): Promise<boolean> => {
-    const pageRevisionAtStart = editorStateRef.current.pageRevision
-    const siteRevisionAtStart = editorStateRef.current.siteRevision
-    const rescheduling = state.schedule?.status === 'scheduled'
+    const current = editorStateRef.current
+    const pageRevisionAtStart = current.pageRevision
+    const siteRevisionAtStart = current.siteRevision
+    const rescheduling = current.schedule?.status === 'scheduled'
     const action: 'schedule' | 'reschedule' = rescheduling ? 'reschedule' : 'schedule'
     dispatch({ type: 'SCHEDULE_STARTED', action })
 
     try {
       if (!rescheduling) {
         const issues = validateEditorDraft({
-          title: state.title,
-          path: state.path,
-          pageType: state.pageType,
-          seo: state.seo,
-          sections: state.sections,
-          site: state.site,
+          title: current.title,
+          path: current.path,
+          pageType: current.pageType,
+          seo: current.seo,
+          sections: current.sections,
+          site: current.site,
         })
         if (issues.length) {
           dispatch({
@@ -211,22 +504,18 @@ export function useEditorPersistence({
           })
           return false
         }
+        if (current.dirty && !(await save({ silent: true, pendingAction: action, includeSite: false }))) return false
       }
 
       const endpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(documentId)}/schedule`
+      const latest = editorStateRef.current
       const payload = rescheduling
-        ? { scheduledAt, timezone, locale: state.locale }
+        ? { scheduledAt, timezone, locale: current.locale }
         : {
             scheduledAt,
             timezone,
-            data: {
-              title: state.title,
-              path: state.path,
-              pageType: state.pageType,
-              seo: state.seo,
-              sections: normalizeSectionsForSave(state.sections),
-              locale: state.locale,
-            },
+            locale: latest.locale,
+            editRevision: latest.pageServerRevision,
           }
       const nextPayload = await readResponse(await fetch(endpoint, {
         method: rescheduling ? 'PATCH' : 'POST',
@@ -236,7 +525,7 @@ export function useEditorPersistence({
       const nextSchedule = (nextPayload?.data?.schedule ?? nextPayload?.data) as DashboardPageSchedule
       const scheduleMessage = rescheduling
         ? `Publication rescheduled for ${scheduledDateLabel(nextSchedule)}.`
-        : `Page snapshot scheduled for ${scheduledDateLabel(nextSchedule)}.${state.siteDirty ? ' Site-shell changes were not included.' : ''}`
+        : `Page snapshot scheduled for ${scheduledDateLabel(nextSchedule)}.${current.siteDirty ? ' Site-shell changes were not included.' : ''}`
       dispatch({
         type: 'SCHEDULE_SUCCEEDED',
         schedule: nextSchedule,
@@ -253,17 +542,18 @@ export function useEditorPersistence({
       })
       return false
     }
-  }, [dispatch, documentId, organizationSlug, siteSlug, state])
+  }, [dispatch, documentId, organizationSlug, save, siteSlug])
 
   const cancelScheduledPublish = useCallback(async (): Promise<boolean> => {
-    if (!state.schedule || state.schedule.status !== 'scheduled') return false
+    const current = editorStateRef.current
+    if (!current.schedule || current.schedule.status !== 'scheduled') return false
     dispatch({ type: 'SCHEDULE_CANCEL_STARTED' })
     try {
       const endpoint = `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages/${encodeURIComponent(documentId)}/schedule/cancel`
       await readResponse(await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ locale: state.locale }),
+        body: JSON.stringify({ locale: current.locale }),
       }), 'Unable to cancel scheduled publication.')
       dispatch({ type: 'SCHEDULE_CANCELLED' })
       return true
@@ -274,17 +564,18 @@ export function useEditorPersistence({
       })
       return false
     }
-  }, [dispatch, documentId, organizationSlug, siteSlug, state])
+  }, [dispatch, documentId, organizationSlug, siteSlug])
 
   const changeLocale = useCallback(async (nextLocale: SiteLocale): Promise<boolean> => {
-    if (state.pendingAction && state.pendingAction !== 'locale') return false
-    if (nextLocale === state.locale && state.pendingAction !== 'locale') return false
+    const current = editorStateRef.current
+    if (current.pendingAction && current.pendingAction !== 'locale') return false
+    if (nextLocale === current.locale && current.pendingAction !== 'locale') return false
 
     const localeRequestId = localeRequestRef.current + 1
     localeRequestRef.current = localeRequestId
-    const pageRevisionAtStart = editorStateRef.current.pageRevision
-    const siteRevisionAtStart = editorStateRef.current.siteRevision
-    if ((state.dirty || state.siteDirty) && !(await save({ silent: true }))) return false
+    const pageRevisionAtStart = current.pageRevision
+    const siteRevisionAtStart = current.siteRevision
+    if ((current.dirty || current.siteDirty) && !(await save({ silent: true }))) return false
     if (localeRequestRef.current !== localeRequestId) return false
 
     dispatch({ type: 'LOCALE_STARTED' })
@@ -321,6 +612,10 @@ export function useEditorPersistence({
         previewData: nextRender.data as DashboardPageRender,
         site: nextEditor.data.site ?? nextRender.data.site ?? null,
         schedule: nextEditor.data.schedule ?? null,
+        pageServerRevision: Number(nextEditor.data.editRevision ?? 0),
+        siteServerRevision: Number(nextEditor.data.site?.editRevision ?? 0),
+        pageRegionVersions: regionVersionsFromPayload(nextEditor.data.regionVersions, {}),
+        siteRegionVersions: regionVersionsFromPayload(nextEditor.data.site?.editRegionVersions, {}),
       })
       await refreshMedia()
       if (
@@ -349,7 +644,7 @@ export function useEditorPersistence({
     } finally {
       if (localeRequestRef.current === localeRequestId) dispatch({ type: 'ACTION_FINISHED' })
     }
-  }, [dispatch, documentId, organizationSlug, refreshMedia, save, siteSlug, state])
+  }, [dispatch, documentId, organizationSlug, refreshMedia, save, siteSlug])
 
   return { save, publishDraft, schedulePublish, cancelScheduledPublish, changeLocale }
 }

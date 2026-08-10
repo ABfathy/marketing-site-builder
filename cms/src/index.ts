@@ -6,6 +6,7 @@ import { notifyHostRevalidation } from './utils/dashboard';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
+const EDIT_LOCK_UID = 'api::edit-lock.edit-lock';
 const RELATED_CONTENT_UIDS = new Set([
   'api::article.article',
   'api::author.author',
@@ -122,5 +123,24 @@ export default {
       if (shouldRevalidate) await revalidatePublishedChange(strapi, context, result, previous);
       return result;
     });
+  },
+
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Strapi validates `unique` attributes at the query layer, but the lock
+    // acquisition race must also have a database-level final guard when two
+    // CMS instances create the first lease for a region simultaneously.
+    const metadata = strapi.db.metadata.get(EDIT_LOCK_UID) as any;
+    const tableName = metadata?.tableName;
+    if (!tableName) return;
+    try {
+      await strapi.db.getConnection().schema.alterTable(tableName, (table: any) => {
+        table.unique(['lock_key'], 'dashboard_edit_locks_lock_key_unique');
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/already exists|duplicate|already defined/i.test(message)) {
+        strapi.log.warn(`[dashboard-locks] Could not ensure the lock uniqueness index: ${message}.`);
+      }
+    }
   },
 };

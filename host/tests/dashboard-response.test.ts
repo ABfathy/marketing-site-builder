@@ -14,7 +14,7 @@ describe("dashboard response privacy", () => {
 
 describe("dashboard editor response validation", () => {
   it("accepts typed block drafts and rejects malformed editor payloads", () => {
-    expect(isDashboardPageEditor({ documentId: "page-1", title: "Home", path: "/", locale: "en", seo: { metaTitle: "Home" }, sections: [{ __component: "blocks.hero", heading: "Welcome" }] })).toBe(true);
+    expect(isDashboardPageEditor({ documentId: "page-1", currentUserId: 1, title: "Home", path: "/", locale: "en", seo: { metaTitle: "Home" }, sections: [{ __component: "blocks.hero", heading: "Welcome" }] })).toBe(true);
     expect(isDashboardPageEditor({ documentId: "page-1", title: "Home", path: "/", sections: [{ __component: "blocks.unknown" }] })).toBe(false);
     expect(isDashboardPageEditor({ documentId: "page-1", title: "Home", path: "/", seo: { metaTitle: 42 }, sections: [] })).toBe(false);
   });

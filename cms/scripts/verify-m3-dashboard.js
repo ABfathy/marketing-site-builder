@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const baseUrl = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 const organizationSlug = process.env.DASHBOARD_ORGANIZATION_SLUG || 'marketing-concepts';
 const siteSlug = process.env.DASHBOARD_E2E_SITE || 'atelier';
-const password = process.env.DASHBOARD_E2E_PASSWORD || process.env.DASHBOARD_SEED_PASSWORD;
+const password = process.env.DASHBOARD_E2E_PASSWORD || process.env.DASHBOARD_SEED_PASSWORD || 'DashboardPass123!';
 const editorEmail = process.env.DASHBOARD_E2E_EMAIL || 'editor@example.com';
 const viewerEmail = process.env.DASHBOARD_VIEWER_EMAIL || 'viewer@example.com';
 const draftMarker = process.env.DASHBOARD_DRAFT_MARKER || '[DRAFT FIXTURE]';
@@ -40,9 +40,60 @@ function dashboardPathForSite(site, pageDocumentId, suffix = 'render?status=draf
   return `/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(site)}/pages/${encodeURIComponent(pageDocumentId)}/${suffix}`;
 }
 
-async function main() {
-  if (!password) throw new Error('Set DASHBOARD_E2E_PASSWORD or DASHBOARD_SEED_PASSWORD before running verify:m3.');
+function pageLocksPath(site, pageDocumentId) {
+  return dashboardPathForSite(site, pageDocumentId, 'locks?locale=en');
+}
 
+async function acquirePageLock(site, pageDocumentId, token, regionKey) {
+  const result = await dashboard(pageLocksPath(site, pageDocumentId), token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: { locale: 'en', regionKey } }),
+  });
+  assert.equal(result.response.status, 200, JSON.stringify(result.payload));
+  return result.payload.data;
+}
+
+async function releasePageLock(site, pageDocumentId, token, lock) {
+  await dashboard(pageLocksPath(site, pageDocumentId), token, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: { locale: 'en', regionKey: lock.regionKey } }),
+  });
+}
+
+async function scopedPageSave(site, pageDocumentId, token, revision, regionVersions, changes) {
+  const locks = [];
+  try {
+    const requestChanges = [];
+    for (const change of changes) {
+      const lock = await acquirePageLock(site, pageDocumentId, token, change.regionKey);
+      locks.push(lock);
+      requestChanges.push({
+        regionKey: change.regionKey,
+        ...(change.baseRevision === undefined ? {} : { baseRevision: change.baseRevision }),
+        ...(change.baseRegionVersion === undefined && regionVersions[change.regionKey] === undefined
+          ? {}
+          : { baseRegionVersion: change.baseRegionVersion ?? regionVersions[change.regionKey] }),
+        ...(change.expectedComponent ? { expectedComponent: change.expectedComponent } : {}),
+        data: change.data,
+      });
+    }
+    const result = await dashboard(dashboardPathForSite(site, pageDocumentId, 'draft'), token, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { locale: 'en', changes: requestChanges } }),
+    });
+    if (result.response.ok && result.payload?.data?.regionVersions) {
+      Object.assign(regionVersions, result.payload.data.regionVersions);
+    }
+    return result;
+  } finally {
+    for (const lock of locks) await releasePageLock(site, pageDocumentId, token, lock);
+  }
+}
+
+async function main() {
   const editorToken = await login(editorEmail);
   const viewerToken = await login(viewerEmail);
   const pagesResult = await dashboard(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/${encodeURIComponent(siteSlug)}/pages`, editorToken);
@@ -73,14 +124,16 @@ async function main() {
   const editorData = editorResult.payload.data;
   const cleanTitle = editorData.title.replace(draftMarker, '').trimEnd();
   const data = { ...editorData, title: cleanTitle };
+  let revision = Number(editorData.editRevision ?? page.editRevision ?? 0);
+  const regionVersions = { ...(editorData.regionVersions || {}) };
 
   try {
-    const isolationSave = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: { title: `${cleanTitle} ${draftMarker}`, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
-    });
+    const isolationSave = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
+      regionKey: 'page-settings',
+      data: { title: `${cleanTitle} ${draftMarker}` },
+    }]);
     assert.equal(isolationSave.response.status, 200, JSON.stringify(isolationSave.payload));
+    revision = Number(isolationSave.payload.data.editRevision ?? revision);
 
     const isolatedDraftResult = await dashboard(draftPath, editorToken);
     assert.equal(isolatedDraftResult.response.status, 200, JSON.stringify(isolatedDraftResult.payload));
@@ -90,24 +143,25 @@ async function main() {
     assert.equal(isolatedPublicResult.response.status, 200, JSON.stringify(isolatedPublicResult.payload));
     assert.ok(!isolatedPublicResult.payload.data.page.title.includes(draftMarker), 'Draft content leaked into public delivery.');
   } finally {
-    const isolationRestore = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: { title: cleanTitle, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
-    });
+    const isolationRestore = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
+      regionKey: 'page-settings',
+      data: { title: cleanTitle },
+    }]);
     assert.equal(isolationRestore.response.status, 200, `Could not restore the clean draft: ${JSON.stringify(isolationRestore.payload)}`);
+    revision = Number(isolationRestore.payload.data.editRevision ?? revision);
   }
 
   const editorRelationCount = data.sections.reduce((count, section) => (
     count + (section.articles?.length || 0) + (section.events?.length || 0) + (section.people?.length || 0)
   ), 0);
   assert.ok(editorRelationCount > 0, 'Editor relation-backed blocks are missing relation references.');
-  const roundTrip = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ data: { title: data.title, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
-  });
+  const roundTrip = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
+    regionKey: 'page-layout',
+    baseRevision: revision,
+    data: { sections: data.sections },
+  }]);
   assert.equal(roundTrip.response.status, 200, JSON.stringify(roundTrip.payload));
+  revision = Number(roundTrip.payload.data.editRevision ?? revision);
 
   const meridianPagesResult = await dashboard(`/api/dashboard/organizations/${encodeURIComponent(organizationSlug)}/sites/meridian/pages`, editorToken);
   assert.equal(meridianPagesResult.response.status, 200, JSON.stringify(meridianPagesResult.payload));
@@ -120,23 +174,25 @@ async function main() {
     ?.articles[0];
   assert.ok(foreignArticle, 'The seeded Meridian article relation is missing.');
   const maliciousSections = structuredClone(data.sections);
-  const targetArticleFeed = maliciousSections.find((section) => section.__component === 'blocks.article-feed');
+  const targetArticleFeedIndex = maliciousSections.findIndex((section) => section.__component === 'blocks.article-feed');
+  const targetArticleFeed = maliciousSections[targetArticleFeedIndex];
   assert.ok(targetArticleFeed, 'The seeded Atelier article feed is missing.');
   targetArticleFeed.articles = [foreignArticle];
-  const maliciousSave = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ data: { title: data.title, path: data.path, pageType: data.pageType, seo: data.seo, sections: maliciousSections, locale: 'en' } }),
-  });
+  const maliciousSave = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
+    regionKey: `page-section:${targetArticleFeedIndex}`,
+    expectedComponent: targetArticleFeed.__component,
+    data: { section: targetArticleFeed },
+  }]);
   assert.equal(maliciousSave.response.status, 400, JSON.stringify(maliciousSave.payload));
   assert.match(JSON.stringify(maliciousSave.payload), /outside the current Site|unknown record/i);
 
-  const restore = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'draft'), editorToken, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ data: { title: data.title, path: data.path, pageType: data.pageType, seo: data.seo, sections: data.sections, locale: 'en' } }),
-  });
+  const restore = await scopedPageSave(siteSlug, page.documentId, editorToken, revision, regionVersions, [{
+    regionKey: `page-section:${targetArticleFeedIndex}`,
+    expectedComponent: data.sections[targetArticleFeedIndex].__component,
+    data: { section: data.sections[targetArticleFeedIndex] },
+  }]);
   assert.equal(restore.response.status, 200, JSON.stringify(restore.payload));
+  revision = Number(restore.payload.data.editRevision ?? revision);
 
   const publicResult = await jsonRequest(`/api/delivery/sites/${encodeURIComponent(siteSlug)}/page?path=%2F`);
   assert.equal(publicResult.response.status, 200, JSON.stringify(publicResult.payload));

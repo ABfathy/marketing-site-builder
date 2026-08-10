@@ -26,6 +26,7 @@ export function isDashboardPageEditor(value: unknown): value is DashboardPageEdi
   if (!page) return false;
   return (
     typeof page.documentId === "string" &&
+    typeof page.currentUserId === "number" &&
     typeof page.title === "string" &&
     typeof page.path === "string" &&
     optionalString(page.pageType) &&

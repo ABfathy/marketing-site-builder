@@ -37,7 +37,11 @@ export const getOptionalDashboardUser = cache(async (returnTo = "/organizations"
   if (!session) return null;
   if (session.accessExpiresAt <= Date.now()) redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
   const user = await getStrapiUser(session);
-  return user;
+  if (user) return user;
+  // A token can be revoked before its exp claim. Route the request through
+  // the refresh handler so the refresh family is checked and the host cookie
+  // is cleared instead of silently rendering an anonymous dashboard shell.
+  redirect(`/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
 });
 
 export async function getDashboardOrganizations(): Promise<DashboardOrganization[]> {

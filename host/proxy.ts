@@ -31,8 +31,6 @@ export function proxy(request: NextRequest) {
   requestHeaders.delete(SITE_HOME_HEADER);
   requestHeaders.delete(SITE_LOCALE_HEADER);
 
-  // Metadata routes belong to Next.js, even on tenant hosts. Rewriting these
-  // requests as CMS page content would turn SEO endpoints into soft 404s.
   if (isPlatformMetadataPath(request.nextUrl.pathname)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }

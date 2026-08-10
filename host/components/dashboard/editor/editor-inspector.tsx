@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { Layers3, LockKeyhole, X } from "lucide-react";
 import type { SetStateAction } from "react";
-import type { DashboardMediaAsset } from "@/lib/dashboard/types";
+import type { DashboardEditLock, DashboardMediaAsset } from "@/lib/dashboard/types";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { CmsImage, CmsSite } from "@/lib/cms/types";
 import type { DashboardSeoDraft } from "@/lib/dashboard/types";
@@ -40,6 +40,7 @@ export function EditorInspector({
   site,
   mediaAssets,
   validationIssues,
+  lockedByOther,
   title,
   path,
   pageType,
@@ -54,6 +55,7 @@ export function EditorInspector({
   site: CmsSite | null;
   mediaAssets: DashboardMediaAsset[];
   validationIssues: ValidationIssue[];
+  lockedByOther: DashboardEditLock | null;
   title: string;
   path: string;
   pageType: string;
@@ -71,25 +73,31 @@ export function EditorInspector({
               <p className={styles.panelEyebrow}>
                 {selectedSection
                   ? 'Selected layer'
-                  : selectedRegion
+                  : selectedRegion?.kind === 'page-settings'
+                    ? 'Page'
+                    : selectedRegion
                     ? 'Site-wide region'
-                    : 'Page'}
+                    : 'Ready to edit'}
               </p>
               <h2 className={styles.panelTitle}>
                 {selectedSection
                   ? sectionLabel(selectedSection.__component)
-                  : selectedRegion?.kind === 'site-header'
+                  : selectedRegion?.kind === 'page-settings'
+                    ? 'Page settings'
+                    : selectedRegion?.kind === 'site-header'
                     ? 'Site header'
                     : selectedRegion?.kind === 'site-footer'
                       ? 'Site footer'
-                      : 'Page settings'}
+                      : 'Choose a region'}
               </h2>
               <p className={styles.panelHint}>
                 {selectedSection
                   ? 'Edit content and presentation in context.'
-                  : selectedRegion
-                    ? 'This region is managed separately.'
-                    : 'Keep the route and page identity close at hand.'}
+                  : !selectedRegion
+                    ? 'Select a tab from the left to begin editing.'
+                    : selectedRegion.kind === 'page-settings'
+                      ? 'Keep the route and page identity close at hand.'
+                      : 'This region is managed separately.'}
               </p>
             </div>
             <Button
@@ -103,6 +111,13 @@ export function EditorInspector({
               <X size={16} aria-hidden="true" />
             </Button>
           </div>
+          {lockedByOther ? (
+            <div className="mx-4 mt-3 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100" role="status">
+              <LockKeyhole size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span><strong>{lockedByOther.ownerName}</strong> is editing this region. It is read-only until their lock expires or they leave.</span>
+            </div>
+          ) : null}
+          <fieldset disabled={Boolean(lockedByOther)} className="contents">
           <div className={styles.panelScroll}>
             {selectedSection ? (
               <SectionEditor
@@ -145,7 +160,7 @@ export function EditorInspector({
                 onMediaUpload={actions.uploadMedia}
                 onMediaRefresh={actions.refreshMedia}
               />
-            ) : (
+            ) : selectedRegion?.kind === 'page-settings' ? (
               <PageIdentityFields
                 title={title}
                 path={path}
@@ -160,8 +175,17 @@ export function EditorInspector({
                 onMediaUpload={actions.uploadMedia}
                 onMediaRefresh={actions.refreshMedia}
               />
+            ) : (
+              <div className={styles.emptyInspector}>
+                <span className={styles.emptyInspectorIcon} aria-hidden="true">
+                  <Layers3 size={20} />
+                </span>
+                <h3>Select a region to edit</h3>
+                <p>Choose Page settings, a page section, or a site shell tab from the left.</p>
+              </div>
             )}
           </div>
+          </fieldset>
         </aside>
   )
 

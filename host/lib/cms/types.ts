@@ -226,6 +226,8 @@ export type BrandTheme = {
 
 export type CmsSite = {
   documentId?: string;
+  editRevision?: number;
+  editRegionVersions?: Record<string, string>;
   name: string;
   slug: string;
   // Reserved for future custom-domain infrastructure; tenant routing currently uses slug subdomains.

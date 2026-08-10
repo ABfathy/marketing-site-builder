@@ -12,6 +12,7 @@ function createInitialEditorState() {
   return createEditorState({
     editor: {
       documentId: "page-1",
+      currentUserId: 1,
       title: "Home",
       path: "/",
       pageType: "home",
@@ -24,6 +25,13 @@ function createInitialEditorState() {
 }
 
 describe("dashboard editor state updates", () => {
+  it("starts with an empty inspector selection", () => {
+    const initial = createInitialEditorState();
+
+    expect(initial.selectedRegion).toBeNull();
+    expect(initial.selectedIndex).toBeNull();
+  });
+
   it("preserves sibling fields across queued object updates", () => {
     const initial = { metaTitle: "Old title", metaDescription: "Old description" };
     const withTitle = applyEditorFieldUpdate(initial, (current) => ({
@@ -87,6 +95,45 @@ describe("dashboard editor state updates", () => {
     expect(siteChanged.siteDirty).toBe(true);
     expect(siteChanged.pageRevision).toBe(1);
     expect(siteChanged.siteRevision).toBe(1);
+  });
+
+  it("tracks server revisions separately from local dirty revisions", () => {
+    const initial = createEditorState({
+      editor: {
+        documentId: "page-1",
+        currentUserId: 1,
+        title: "Home",
+        path: "/",
+        pageType: "home",
+        editRevision: 7,
+        locale: "en",
+        sections: [{ __component: "blocks.image-banner", heading: "Welcome" }],
+        site: {
+          name: "Signal",
+          slug: "signal",
+          editRevision: 3,
+          navigation: { links: [] },
+        },
+        schedule: null,
+      },
+      draftRender: null,
+    });
+    const changed = editorReducer(initial, { type: "PAGE_CHANGED", update: { title: "Draft" } });
+    const saved = editorReducer(changed, {
+      type: "SAVE_SUCCEEDED",
+      pageRevisionAtStart: 1,
+      siteRevisionAtStart: 0,
+      nextPageServerRevision: 8,
+      nextSiteServerRevision: 3,
+      silent: false,
+      nextPendingAction: null,
+    });
+
+    expect(initial.pageServerRevision).toBe(7);
+    expect(initial.siteServerRevision).toBe(3);
+    expect(saved.pageServerRevision).toBe(8);
+    expect(saved.siteServerRevision).toBe(3);
+    expect(saved.dirty).toBe(false);
   });
 
   it("clears only revisions that were included in a successful save", () => {

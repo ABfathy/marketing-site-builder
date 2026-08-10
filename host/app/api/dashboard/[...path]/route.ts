@@ -63,12 +63,14 @@ async function responseFromUpstream(response: Response): Promise<NextResponse> {
 }
 
 async function handle(request: Request, context: DashboardApiContext) {
+
   if (request.method !== 'GET' && !originAllowed(request)) {
     return NextResponse.json(
       { error: 'Invalid request origin.' },
       { status: 403, headers: dashboardResponseHeaders() },
     )
   }
+
   const session = await readDashboardSession()
   if (!session) {
     return NextResponse.json(

@@ -37,6 +37,7 @@ export function EditorToolbar({
   onPublish,
   onOpenSchedule,
   onCancelSchedule,
+  publishBlockedBy,
 }: {
   organizationSlug: string;
   siteSlug: string;
@@ -62,6 +63,7 @@ export function EditorToolbar({
   onPublish: () => void;
   onOpenSchedule: () => void;
   onCancelSchedule: () => void;
+  publishBlockedBy: Array<{ descriptor: { label: string }; lock: { ownerName: string } }>;
 }) {
   const theme = useDashboardTheme();
 
@@ -183,7 +185,8 @@ export function EditorToolbar({
           <div className={styles.publishGroup}>
             <Button
               type="button"
-              disabled={Boolean(pendingAction)}
+              disabled={Boolean(pendingAction) || publishBlockedBy.length > 0}
+              title={publishBlockedBy.length ? 'Publishing is paused while another editor is active.' : undefined}
               className={styles.publishButton}
               onClick={() => void onPublish()}
             >
@@ -194,7 +197,8 @@ export function EditorToolbar({
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
-                  disabled={Boolean(pendingAction)}
+                  disabled={Boolean(pendingAction) || publishBlockedBy.length > 0}
+                  title={publishBlockedBy.length ? 'Publishing is paused while another editor is active.' : undefined}
                   className={styles.publishMenuButton}
                   aria-label="More publish options"
                 >

@@ -266,6 +266,16 @@ const schemaEnums = {
       "site.updated"
     ]
   },
+  "api::edit-lock.edit-lock": {
+    "resourceType": [
+      "page",
+      "site"
+    ],
+    "locale": [
+      "en",
+      "ar"
+    ]
+  },
   "api::event.event": {
     "registrationStatus": [
       "open",

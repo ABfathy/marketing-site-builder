@@ -7,7 +7,9 @@ const SITE_UID = 'api::site.site';
 const PAGE_UID = 'api::page.page';
 const ORGANIZATION_SLUG = process.env.DASHBOARD_ORGANIZATION_SLUG || 'marketing-concepts';
 
-const password = process.env.DASHBOARD_SEED_PASSWORD;
+// Development-only default. Set DASHBOARD_SEED_PASSWORD in shared or deployed
+// environments instead of relying on this local convenience value.
+const password = process.env.DASHBOARD_SEED_PASSWORD || 'DashboardPass123!';
 const users = [
   { email: process.env.DASHBOARD_OWNER_EMAIL || 'owner@example.com', username: 'workspace-owner', role: 'owner' },
   { email: process.env.DASHBOARD_ADMIN_EMAIL || 'admin@example.com', username: 'workspace-admin', role: 'admin' },
@@ -18,7 +20,19 @@ const users = [
 async function ensureUser(strapi, definition, authenticatedRole) {
   const email = definition.email.trim().toLowerCase();
   const existing = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email } });
-  if (existing) return existing;
+  if (existing) {
+    await strapi.plugin('users-permissions').service('user').edit(existing.id, {
+      username: definition.username,
+      password,
+      provider: 'local',
+      confirmed: true,
+      blocked: false,
+    });
+    if (strapi.sessionManager) {
+      await strapi.sessionManager('users-permissions').invalidateRefreshToken(String(existing.id));
+    }
+    return existing;
+  }
   return strapi.plugin('users-permissions').service('user').add({
     username: definition.username,
     email,
@@ -92,7 +106,7 @@ async function ensureDraftFixture(strapi, organization) {
 }
 
 async function main() {
-  if (!password || password.length < 8) throw new Error('Set DASHBOARD_SEED_PASSWORD to a password of at least 8 characters before seeding dashboard users.');
+  if (password.length < 8) throw new Error('DASHBOARD_SEED_PASSWORD must be at least 8 characters long.');
   const appContext = await compileStrapi();
   const app = await createStrapi(appContext).load();
   try {

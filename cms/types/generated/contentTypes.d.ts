@@ -714,6 +714,50 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiEditLockEditLock extends Struct.CollectionTypeSchema {
+  collectionName: 'dashboard_edit_locks';
+  info: {
+    description: 'Short-lived region lease for collaborative dashboard editing';
+    displayName: 'Dashboard Edit Lock';
+    pluralName: 'edit-locks';
+    singularName: 'edit-lock';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    lastSeenAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::edit-lock.edit-lock'
+    > &
+      Schema.Attribute.Private;
+    lockKey: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    ownerUserId: Schema.Attribute.Integer & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    regionKey: Schema.Attribute.String & Schema.Attribute.Required;
+    resourceDocumentId: Schema.Attribute.String & Schema.Attribute.Required;
+    resourceType: Schema.Attribute.Enumeration<['page', 'site']> &
+      Schema.Attribute.Required;
+    sessionId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    tokenHash: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiEventEvent extends Struct.CollectionTypeSchema {
   collectionName: 'events';
   info: {
@@ -953,6 +997,14 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    editRevision: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }> &
+      Schema.Attribute.DefaultTo<0>;
     locale: Schema.Attribute.String;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::page.page'>;
     pageType: Schema.Attribute.Enumeration<
@@ -1084,6 +1136,14 @@ export interface ApiSiteSite extends Struct.CollectionTypeSchema {
         };
       }>;
     domain: Schema.Attribute.String & Schema.Attribute.Unique;
+    editRevision: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }> &
+      Schema.Attribute.DefaultTo<0>;
     events: Schema.Attribute.Relation<'oneToMany', 'api::event.event'>;
     favicon: Schema.Attribute.Media<'images'>;
     footer: Schema.Attribute.Component<'layout.footer', false> &
@@ -1643,6 +1703,7 @@ declare module '@strapi/strapi' {
       'api::audit-event.audit-event': ApiAuditEventAuditEvent;
       'api::author.author': ApiAuthorAuthor;
       'api::category.category': ApiCategoryCategory;
+      'api::edit-lock.edit-lock': ApiEditLockEditLock;
       'api::event.event': ApiEventEvent;
       'api::invitation.invitation': ApiInvitationInvitation;
       'api::membership.membership': ApiMembershipMembership;

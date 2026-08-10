@@ -13,6 +13,19 @@ export type DashboardRole = "owner" | "admin" | "editor" | "viewer";
 
 export type DashboardUser = StrapiUser;
 
+export type DashboardEditLock = {
+  lockId: string;
+  resourceType: "page" | "site";
+  resourceDocumentId: string;
+  locale: SiteLocale;
+  regionKey: string;
+  ownerUserId: number;
+  ownerName: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  owned?: boolean;
+};
+
 export type DashboardOrganization = CmsOrganization & {
   memberCount: number;
   role: DashboardRole;
@@ -43,6 +56,7 @@ export type DashboardPageSummary = {
   title: string;
   path: string;
   pageType?: string;
+  editRevision?: number;
   updatedAt?: string | null;
   publishedAt?: string | null;
   status: "draft-only" | "published" | "draft-and-published";
@@ -67,9 +81,12 @@ export type DashboardSectionDraft = PageSection extends infer Section
 
 export type DashboardPageEditor = {
   documentId: string;
+  currentUserId: number;
   title: string;
   path: string;
   pageType?: string;
+  editRevision?: number;
+  regionVersions?: Record<string, string>;
   locale?: SiteLocale;
   seo?: DashboardSeoDraft | null;
   sections: DashboardSectionDraft[];

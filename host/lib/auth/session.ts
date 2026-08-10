@@ -6,6 +6,14 @@ import type { DashboardSession } from "./types";
 
 export const DASHBOARD_SESSION_COOKIE = "marketing_dashboard_session";
 export const STRAPI_REFRESH_COOKIE = "strapi_up_refresh";
+const DEFAULT_SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+function dashboardSessionMaxAge(): number {
+  const configured = Number(process.env.DASHBOARD_SESSION_MAX_AGE_SECONDS);
+  return Number.isInteger(configured) && configured > 0
+    ? configured
+    : DEFAULT_SESSION_MAX_AGE_SECONDS;
+}
 
 function sessionKey(): Buffer {
   const configured = process.env.DASHBOARD_SESSION_SECRET?.trim();
@@ -45,7 +53,8 @@ export function unsealDashboardSession(value: string | undefined): DashboardSess
     if (
       typeof parsed.accessToken !== "string" ||
       typeof parsed.refreshToken !== "string" ||
-      typeof parsed.accessExpiresAt !== "number"
+      typeof parsed.accessExpiresAt !== "number" ||
+      !Number.isFinite(parsed.accessExpiresAt)
     ) return null;
     return parsed as DashboardSession;
   } catch {
@@ -65,7 +74,7 @@ export async function writeDashboardSession(session: DashboardSession): Promise<
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: dashboardSessionMaxAge(),
   });
 }
 

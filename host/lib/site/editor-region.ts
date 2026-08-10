@@ -1,6 +1,7 @@
 export type EditorContentCollection = "slides" | "articles" | "events" | "people" | "faq-items";
 
 export type EditorRegionId =
+  | { kind: "page-settings" }
   | { kind: "site-header" }
   | { kind: "page-section"; sectionIndex: number }
   | { kind: "content-item"; sectionIndex: number; collection: EditorContentCollection; itemIndex: number }
@@ -13,6 +14,7 @@ export function editorRegionKey(region: EditorRegionId) {
 }
 
 export function editorRegionLabel(region: EditorRegionId) {
+  if (region.kind === "page-settings") return "Page settings";
   if (region.kind === "site-header") return "Site header";
   if (region.kind === "site-footer") return "Site footer";
   if (region.kind === "page-section") return "Page section";

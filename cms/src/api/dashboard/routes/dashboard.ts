@@ -74,8 +74,56 @@ export default {
     },
     {
       method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
+      handler: 'api::dashboard.dashboard.pageLocks',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
+      handler: 'api::dashboard.dashboard.acquirePageLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PATCH',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
+      handler: 'api::dashboard.dashboard.heartbeatPageLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'DELETE',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/pages/:pageDocumentId/locks',
+      handler: 'api::dashboard.dashboard.releasePageLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
       path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/editor',
       handler: 'api::dashboard.dashboard.siteEditor',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'GET',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks',
+      handler: 'api::dashboard.dashboard.siteLocks',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'POST',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks',
+      handler: 'api::dashboard.dashboard.acquireSiteLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'PATCH',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks',
+      handler: 'api::dashboard.dashboard.heartbeatSiteLock',
+      config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
+    },
+    {
+      method: 'DELETE',
+      path: '/dashboard/organizations/:organizationSlug/sites/:siteSlug/locks',
+      handler: 'api::dashboard.dashboard.releaseSiteLock',
       config: { auth: { scope: ['plugin::users-permissions.user.me'] } },
     },
     {

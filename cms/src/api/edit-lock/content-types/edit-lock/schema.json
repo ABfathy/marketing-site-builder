@@ -1,0 +1,63 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dashboard_edit_locks",
+  "info": {
+    "singularName": "edit-lock",
+    "pluralName": "edit-locks",
+    "displayName": "Dashboard Edit Lock",
+    "description": "Short-lived region lease for collaborative dashboard editing"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "resourceType": {
+      "type": "enumeration",
+      "enum": ["page", "site"],
+      "required": true
+    },
+    "resourceDocumentId": {
+      "type": "string",
+      "required": true
+    },
+    "locale": {
+      "type": "enumeration",
+      "enum": ["en", "ar"],
+      "required": true
+    },
+    "regionKey": {
+      "type": "string",
+      "required": true
+    },
+    "lockKey": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "ownerUserId": {
+      "type": "integer",
+      "required": true
+    },
+    "sessionId": {
+      "type": "string",
+      "required": true,
+      "private": true,
+      "description": "Legacy compatibility value; lock ownership is user-scoped."
+    },
+    "tokenHash": {
+      "type": "string",
+      "required": true,
+      "private": true,
+      "description": "Legacy compatibility value; lock authorization uses the authenticated user."
+    },
+    "lastSeenAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "expiresAt": {
+      "type": "datetime",
+      "required": true
+    }
+  }
+}

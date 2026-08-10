@@ -31,6 +31,12 @@
       "default": "landing",
       "required": true
     },
+    "editRevision": {
+      "type": "integer",
+      "default": 0,
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
     "site": {
       "type": "relation",
       "relation": "manyToOne",

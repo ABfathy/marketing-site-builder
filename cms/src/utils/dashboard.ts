@@ -212,6 +212,7 @@ export function dashboardPageSummary(draft: any | null, published: any | null, s
     title: current?.title,
     path: current?.path,
     pageType: current?.pageType,
+    editRevision: Number(current?.editRevision ?? 0),
     updatedAt: current?.updatedAt ?? null,
     publishedAt: published?.publishedAt ?? null,
     status: draft && published ? 'draft-and-published' : draft ? 'draft-only' : 'published',
