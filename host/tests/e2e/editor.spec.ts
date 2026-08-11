@@ -54,11 +54,14 @@ test.describe("authenticated editor workbench", () => {
     await expect(page.getByRole("complementary", { name: "Page layers" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Editor inspector" })).toBeVisible();
     await expect(page.getByRole("main", { name: "Live draft preview" })).toBeVisible();
+    await expect(page.getByText("Live draft canvas", { exact: true })).toHaveCount(0);
+    await expect(page.locator("header")).not.toContainText("English draft");
     const inspector = page.getByRole("complementary", { name: "Editor inspector" });
     await expect(inspector.getByRole("heading", { name: "Choose a region", exact: true })).toBeVisible();
     await expect(page.locator("#editor-title")).toHaveCount(0);
     await expect(page.locator("form form")).toHaveCount(0);
-    await page.getByRole("button", { name: "Page", exact: true }).click();
+    await expect(page.locator("header").getByRole("button", { name: "Page", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: /^Page settings/ }).first().click();
     await expect(page.getByLabel("Title").first()).toBeVisible();
     await expect(page).toHaveScreenshot("editor-desktop.png", { animations: "disabled", caret: "initial", maxDiffPixels: 200 });
 
@@ -70,6 +73,18 @@ test.describe("authenticated editor workbench", () => {
       await heroLayer.focus();
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { name: "Hero" })).toBeVisible();
+
+      for (const blockLabel of ["Hero", "Image banner", "FAQ section", "Newsletter CTA"]) {
+        const layerCount = await page.getByRole("button", { name: new RegExp(`^\\d+ ${escapeRegExp(blockLabel)}`) }).count();
+        await page.getByRole("button", { name: "Add block", exact: true }).click();
+        await page.getByRole("menuitem", { name: blockLabel, exact: true }).click();
+        const matchingLayers = page.getByRole("button", { name: new RegExp(`^\\d+ ${escapeRegExp(blockLabel)}`) });
+        await expect(matchingLayers).toHaveCount(layerCount + 1);
+        await matchingLayers.last().dblclick();
+        await expect(page.getByText("This page section no longer exists.", { exact: true })).toHaveCount(0);
+        await inspector.getByRole("button", { name: `Remove ${blockLabel} section` }).click();
+        await expect(matchingLayers).toHaveCount(layerCount);
+      }
 
       await page.getByRole("button", { name: "Move section down" }).click();
       await page.getByRole("button", { name: "Move section up" }).click();
@@ -84,7 +99,7 @@ test.describe("authenticated editor workbench", () => {
       await canvasSection.click();
       await expect(canvasSection).toHaveAttribute("aria-pressed", "true");
 
-      await page.getByRole("button", { name: "Page", exact: true }).click();
+      await page.getByRole("button", { name: /^Page settings/ }).first().click();
       const pageTitle = page.locator("#editor-title").first();
       await pageTitle.fill(`${cleanOriginalTitle} · editor smoke`);
       await expect(page.getByText("Unsaved changes")).toBeVisible();
@@ -112,7 +127,7 @@ test.describe("authenticated editor workbench", () => {
       expect(consoleErrors.filter((message) => /hydration|in html|nested form/i.test(message))).toEqual([]);
       expect(pageErrors.filter((message) => /hydration|nested form/i.test(message))).toEqual([]);
     } finally {
-      const pageSettingsButton = page.getByRole("button", { name: "Page", exact: true });
+      const pageSettingsButton = page.getByRole("button", { name: /^Page settings/ }).first();
       if (await pageSettingsButton.count()) await pageSettingsButton.click().catch(() => undefined);
       const pageTitle = page.locator("#editor-title").first();
       if (await pageTitle.count() && await pageTitle.inputValue().catch(() => cleanOriginalTitle) !== cleanOriginalTitle) {
@@ -148,7 +163,7 @@ test.describe("authenticated editor workbench", () => {
   test("isolates the private draft canvas from published delivery", async ({ page, browser, request }) => {
     test.setTimeout(60_000);
     await signInAndOpenEditor(page);
-    await page.getByRole("button", { name: "Page", exact: true }).click();
+    await page.getByRole("button", { name: /^Page settings/ }).first().click();
 
     const marker = process.env.DASHBOARD_DRAFT_MARKER ?? "[DRAFT FIXTURE]";
     const markerPattern = new RegExp(escapeRegExp(marker));

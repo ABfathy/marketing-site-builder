@@ -134,6 +134,22 @@ export function editorLockDescriptor(
   };
 }
 
+export function editorSelectionLockDescriptor(
+  region: EditorRegionId,
+  sections: EditableSection[],
+  pageRegionVersions: Record<string, string>,
+): EditorLockDescriptor {
+  const descriptor = editorLockDescriptor(region, sections);
+  const isUnsavedSection = descriptor.resourceType === "page"
+    && descriptor.regionKey.startsWith("page-section:")
+    && !Object.prototype.hasOwnProperty.call(pageRegionVersions, descriptor.regionKey);
+
+  // A newly added section only exists in client state until the layout is
+  // saved. Its page-layout lease already protects it, while the CMS cannot
+  // issue a section-specific lease for that ID yet.
+  return isUnsavedSection ? structuralLockDescriptor() : descriptor;
+}
+
 export function structuralLockDescriptor(): EditorLockDescriptor {
   return { resourceType: "page", regionKey: "page-layout", label: "Page structure" };
 }

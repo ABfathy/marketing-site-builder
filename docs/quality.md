@@ -45,6 +45,18 @@ npm run test:e2e
 
 The browser suite should cover a published Site, a missing Site or Page, and the dashboard draft flow.
 
+The Dashboard AI pilot has a focused mocked-provider journey:
+
+```bash
+npm --prefix host run test:e2e -- tests/e2e/dashboard-ai.spec.ts
+```
+
+It covers streamed conversation, pet movement and mobile clamping, light/dark
+and reduced-motion behavior, the full Changes review, apply/save/undo, manual
+Page creation availability, and viewer hiding. Set `DASHBOARD_E2E_PASSWORD` (or
+`DASHBOARD_SEED_PASSWORD`) to run it against the seeded services. Keep any live
+Gemini smoke test in staging only.
+
 ## Behavior checklist
 
 - The same Page path resolves independently for two Sites.

@@ -117,7 +117,6 @@ export const DesktopPreviewCanvas = memo(function DesktopPreviewCanvas({ childre
         </div>
       </div>
       <div ref={viewportRef} className={styles.viewport}>
-        <div className={styles.canvasCaption}>Live draft canvas <span>Click a section to edit it</span></div>
         <div className={styles.frameSizer} style={{ width: frameWidth * scale, height }}>
           <div
             ref={contentRef}

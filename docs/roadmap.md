@@ -12,6 +12,7 @@ Keep this file short. It records current work, not a history of every task.
 - Scheduled publication, cancellation, and immutable page snapshots.
 - English and Arabic localization across dashboard drafts and public delivery.
 - Host revalidation route and CMS notifications for published changes.
+- Feature-flagged Dashboard AI pet pilot for streaming Page guidance and reviewed editor-only changes.
 
 ## Next
 

@@ -15,6 +15,7 @@ Use this file for choices that affect code, data, or deployment. If a choice cha
 | Public routing | Use `{siteSlug}.{ROOT_DOMAIN}/{pagePath}` as the only public structure. |
 | Cache | Public content is cached and revalidated by known tags after publish changes. |
 | Testing | Vitest covers units and integrations; Playwright covers browser flows. |
+| Dashboard AI | Gemini streams non-mutating conversation, may run bounded read-only audit/media tools, or calls a narrow copy, section, or whole-Page proposal tool for explicit edits. Selection scope is server-enforced; approved operations reuse the editor reducer and regional lock/save path. Publishing remains human-only. |
 | Database | SQLite is for local and early CMS work. Choose a persistent production database before launch. |
 | Newsletter | The current CTA is presentation-only until a provider and consent flow are chosen. |
 | Custom domains | Deferred until domain verification, TLS, canonical URLs, and reassignment rules are defined. |

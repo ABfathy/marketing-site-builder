@@ -1,5 +1,9 @@
 export type EditorContentCollection = "slides" | "articles" | "events" | "people" | "faq-items";
 
+export function editorContentCollectionField(collection: EditorContentCollection): string {
+  return collection === "faq-items" ? "items" : collection;
+}
+
 export type EditorRegionId =
   | { kind: "page-settings" }
   | { kind: "site-header" }

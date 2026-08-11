@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronRight, Layers3, LockKeyhole, PanelLeft, PanelRight, Plus, Settings2, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ChevronDown, ChevronRight, Layers3, LockKeyhole, PanelLeft, PanelRight, Plus, Settings2, X } from "lucide-react";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
 import { ADDABLE_SECTION_TYPES, sectionLabel } from "@/lib/dashboard/editor/section-config";
@@ -16,11 +16,9 @@ export function EditorLayersPanel({
   sections,
   selectedRegion,
   selectedIndex,
-  newSectionType,
   onClose,
   onOpenPageSettings,
   onSelectSection,
-  onNewSectionTypeChange,
   onAddSection,
   onSelectRegion,
   getLock,
@@ -30,12 +28,10 @@ export function EditorLayersPanel({
   sections: EditableSection[];
   selectedRegion: EditorRegionId | null;
   selectedIndex: number | null;
-  newSectionType: BlockType;
   onClose: () => void;
   onOpenPageSettings: () => void;
   onSelectSection: (index: number) => void;
-  onNewSectionTypeChange: (value: BlockType) => void;
-  onAddSection: () => void;
+  onAddSection: (value: BlockType) => void | Promise<void>;
   onSelectRegion: (region: EditorRegionId) => void;
   getLock: (resourceType: EditorLockResource, regionKey: string) => DashboardEditLock | null;
   layoutLockedByOther: boolean;
@@ -73,9 +69,8 @@ export function EditorLayersPanel({
               <span className={styles.layerIcon}>
                 <Settings2 size={14} aria-hidden="true" />
               </span>
-              <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-xs font-bold">Page settings</span>
-                <span className={styles.layerMeta}>Title, route & type</span>
+              <span className="min-w-0 flex-1 truncate text-left text-xs font-bold">
+                Page settings
               </span>
               {pageSettingsLock ? (
                 <span
@@ -142,31 +137,33 @@ export function EditorLayersPanel({
               </div>
             ) : null}
             <div className={styles.addBlock}>
-              <Select value={newSectionType} onValueChange={(value) => onNewSectionTypeChange(value as BlockType)}>
-                <SelectTrigger
-                  aria-label="Block type"
-                  className="h-9 min-w-0 flex-1 border-0 bg-transparent shadow-none"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={layoutLockedByOther}
+                    className={`${styles.addBlockButton} min-h-9 w-full justify-between px-3 text-xs`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Plus size={14} aria-hidden="true" />
+                      Add block
+                    </span>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
                   {ADDABLE_SECTION_TYPES.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <DropdownMenuItem
+                      key={option.value}
+                      onSelect={() => void onAddSection(option.value)}
+                    >
+                      <Plus size={14} aria-hidden="true" />
                       {option.label}
-                    </SelectItem>
+                    </DropdownMenuItem>
                   ))}
-                </SelectContent>
-              </Select>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onAddSection}
-                disabled={layoutLockedByOther}
-                className="min-h-9 shrink-0 px-3 text-xs"
-              >
-                <Plus size={14} aria-hidden="true" />
-                Add
-              </Button>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
             <div className={styles.layerSectionLabel}>
               <span>Site shell</span>

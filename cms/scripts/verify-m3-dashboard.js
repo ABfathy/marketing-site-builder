@@ -119,8 +119,12 @@ async function main() {
   assert.ok(relationCount > 0, 'Draft relation-backed blocks are empty after rendering.');
 
   const viewerResult = await dashboard(draftPath, viewerToken);
-  assert.equal(viewerResult.response.status, 403, JSON.stringify(viewerResult.payload));
-  assert.match(viewerResult.payload.error?.message || viewerResult.payload.error, /cannot preview draft/i);
+  assert.equal(viewerResult.response.status, 200, JSON.stringify(viewerResult.payload));
+  assert.equal(viewerResult.response.headers.get('cache-control'), 'private, no-store');
+  assert.equal(viewerResult.payload.data.page.documentId, page.documentId);
+
+  const viewerEditorResult = await dashboard(dashboardPathForSite(siteSlug, page.documentId, 'editor?locale=en'), viewerToken);
+  assert.equal(viewerEditorResult.response.status, 403, JSON.stringify(viewerEditorResult.payload));
 
   const crossTenantResult = await dashboard(`/api/dashboard/organizations/not-a-member/sites/${siteSlug}/pages/${page.documentId}/render?status=draft&locale=en`, viewerToken);
   assert.equal(crossTenantResult.response.status, 404, JSON.stringify(crossTenantResult.payload));
@@ -205,7 +209,7 @@ async function main() {
   const publicResult = await jsonRequest(`/api/delivery/sites/${encodeURIComponent(siteSlug)}/page?path=%2F`);
   assert.equal(publicResult.response.status, 200, JSON.stringify(publicResult.payload));
   assert.ok(!publicResult.payload.data.page.title.includes(draftMarker), 'The public page contains the draft marker after verification.');
-  console.log('M3 dashboard draft isolation and relation round-trip checks passed.');
+  console.log('M3 dashboard draft access, edit isolation, and relation round-trip checks passed.');
 }
 
 main().catch((error) => {

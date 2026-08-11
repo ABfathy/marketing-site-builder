@@ -7,6 +7,8 @@ import {
   shouldPublishSiteShell,
 } from "@/lib/dashboard/editor-state";
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
+import { dashboardAiSnapshotFromEditorState } from "@/lib/dashboard/ai/editor-snapshot";
+import { dashboardAiSnapshotFingerprint } from "@/lib/dashboard/ai/fingerprint";
 
 function createInitialEditorState() {
   return createEditorState({
@@ -97,6 +99,35 @@ describe("dashboard editor state updates", () => {
     expect(siteChanged.siteRevision).toBe(1);
   });
 
+  it("restores an in-memory Page snapshot after a failed AI apply without retaining a structural revision", () => {
+    const initial = createInitialEditorState();
+    const applied = editorReducer(initial, {
+      type: "PAGE_CHANGED",
+      structural: true,
+      update: (page) => ({
+        title: "AI draft",
+        sections: [...page.sections, { __component: "blocks.faq-section", sectionId: "section-ai" }],
+      }),
+    });
+    const restored = editorReducer(applied, {
+      type: "PAGE_RESTORED",
+      data: {
+        title: initial.title,
+        path: initial.path,
+        pageType: initial.pageType,
+        seo: initial.seo,
+        sections: initial.sections,
+      },
+      dirty: initial.dirty,
+      layoutRevision: initial.layoutRevision,
+    });
+
+    expect(restored.title).toBe(initial.title);
+    expect(restored.sections).toEqual(initial.sections);
+    expect(restored.dirty).toBe(false);
+    expect(restored.layoutRevision).toBe(0);
+  });
+
   it("tracks server revisions separately from local dirty revisions", () => {
     const initial = createEditorState({
       editor: {
@@ -134,6 +165,25 @@ describe("dashboard editor state updates", () => {
     expect(saved.pageServerRevision).toBe(8);
     expect(saved.siteServerRevision).toBe(3);
     expect(saved.dirty).toBe(false);
+  });
+
+  it("captures post-save revision metadata for conflict-safe AI undo", () => {
+    const initial = createInitialEditorState();
+    const changed = editorReducer(initial, { type: "PAGE_CHANGED", update: { title: "AI draft" } });
+    const saved = editorReducer(changed, {
+      type: "SAVE_SUCCEEDED",
+      pageRevisionAtStart: changed.pageRevision,
+      siteRevisionAtStart: changed.siteRevision,
+      nextPageServerRevision: 1,
+      nextPageRegionVersions: { "page-settings": "saved-v1" },
+      silent: false,
+      nextPendingAction: null,
+    });
+
+    const undoAfter = dashboardAiSnapshotFromEditorState(saved);
+    const current = dashboardAiSnapshotFromEditorState(saved);
+    expect(dashboardAiSnapshotFingerprint(current)).toBe(dashboardAiSnapshotFingerprint(undoAfter));
+    expect(undoAfter).toMatchObject({ pageRevision: 1, pageServerRevision: 1, pageRegionVersions: { "page-settings": "saved-v1" } });
   });
 
   it("normalizes missing or invalid server revisions to zero", () => {

@@ -24,6 +24,7 @@ Start with the [system overview](docs/diagrams/system-overview/README.md), then 
 - [Next.js rendering](docs/diagrams/nextjs-rendering/README.md)
 - [Publish and refresh](docs/diagrams/publish-and-revalidate/README.md)
 - [CMS content model and field specification](docs/diagrams/cms-data-model/README.md)
+- [Dashboard AI pet](docs/diagrams/dashboard-ai/README.md)
 
 The [diagram index](docs/diagrams/README.md) keeps the full set in one place.
 

@@ -72,3 +72,16 @@ When adding a CMS field, block, or relation:
 4. Add fixture data and a check for the behavior.
 
 Keep one contract in one place. Link to it from other docs instead of copying it.
+
+## Dashboard AI proposals
+
+The Dashboard AI pet is a host-side orchestration feature. It streams
+conversational Page guidance, executes bounded read-only Page-audit and
+Site-media search tools, and exposes narrow copy, section, and whole-Page
+proposal tools only for explicit edits. Selection scope is enforced after
+validation. Approved operations enter the existing editor reducer and regional
+lock/save path; the provider never calls CMS mutation or publication endpoints
+directly. Proposal review happens in the editor Changes tab.
+
+See [Dashboard AI pet](./dashboard-ai.md) for the proposal, concurrency, undo,
+session, and rollout contract.

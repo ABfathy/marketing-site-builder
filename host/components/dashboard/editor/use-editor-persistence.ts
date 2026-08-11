@@ -266,6 +266,8 @@ export function useEditorPersistence({
     }
   }, [state])
 
+  const getCurrentState = useCallback(() => editorStateRef.current, [])
+
   const locksForChanges = useCallback(async (descriptors: EditorLockDescriptor[]): Promise<Map<string, EditorLeaseLock>> => {
     const result = await locks.ensureLocks(descriptors)
     const leases = new Map<string, EditorLeaseLock>()
@@ -704,5 +706,5 @@ export function useEditorPersistence({
     }
   }, [dispatch, documentId, organizationSlug, refreshMedia, save, siteSlug])
 
-  return { save, publishDraft, schedulePublish, cancelScheduledPublish, changeLocale }
+  return { save, publishDraft, schedulePublish, cancelScheduledPublish, changeLocale, getCurrentState }
 }

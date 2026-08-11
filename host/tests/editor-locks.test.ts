@@ -4,6 +4,7 @@ import {
   editorLockScopeKey,
   enqueueEditorLockBatchMutation,
   editorLockDescriptor,
+  editorSelectionLockDescriptor,
   enqueueEditorLockMutation,
   filterValidEditorLocks,
   isValidEditorLockRegion,
@@ -38,6 +39,29 @@ describe("dashboard editor lock regions", () => {
     expect(editorLockDescriptor({ kind: "page-section", sectionIndex: 1 }, reordered)).toMatchObject({
       resourceType: "page",
       regionKey: "page-section:section-articles",
+    });
+  });
+
+  it("uses the layout lock when selecting a newly created unsaved section", () => {
+    const created = { __component: "blocks.hero" as const, sectionId: "section-new" };
+
+    expect(editorSelectionLockDescriptor(
+      { kind: "page-section", sectionIndex: 0 },
+      [created],
+      { "page-layout": "layout-version" },
+    )).toEqual(structuralLockDescriptor());
+  });
+
+  it("uses the section lock once the section exists in the saved draft", () => {
+    const created = { __component: "blocks.hero" as const, sectionId: "section-new" };
+
+    expect(editorSelectionLockDescriptor(
+      { kind: "page-section", sectionIndex: 0 },
+      [created],
+      { "page-section:section-new": "section-version" },
+    )).toMatchObject({
+      resourceType: "page",
+      regionKey: "page-section:section-new",
     });
   });
 

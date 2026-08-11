@@ -15,6 +15,11 @@ export default defineConfig({
     url: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120_000,
+    env: {
+      ...process.env,
+      DASHBOARD_AI_ENABLED: process.env.DASHBOARD_AI_ENABLED ?? "true",
+      GOOGLE_CLOUD_PROJECT: process.env.GOOGLE_CLOUD_PROJECT ?? "playwright-mocked-project",
+    },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

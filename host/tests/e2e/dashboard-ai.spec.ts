@@ -1,0 +1,228 @@
+import { expect, test, type Page } from "@playwright/test";
+import { dashboardAiSnapshotFingerprint } from "@/lib/dashboard/ai/fingerprint";
+
+const password = process.env.DASHBOARD_E2E_PASSWORD ?? process.env.DASHBOARD_SEED_PASSWORD;
+const organizationSlug = process.env.DASHBOARD_ORGANIZATION_SLUG ?? "marketing-concepts";
+const siteSlug = process.env.DASHBOARD_E2E_SITE ?? "atelier";
+
+async function signIn(page: Page, returnTo: string, email = process.env.DASHBOARD_E2E_EMAIL ?? "editor@example.com") {
+  await page.goto(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password ?? "");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(new RegExp(returnTo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+}
+
+async function openFirstEditor(page: Page) {
+  await signIn(page, `/organizations/${organizationSlug}/sites/${siteSlug}`);
+  const editLink = page.locator(`a[href*="/organizations/${organizationSlug}/sites/${siteSlug}/pages/"][href$="/edit"]`).first();
+  await editLink.click();
+  await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+}
+
+function ndjson(events: unknown[]) {
+  return `${events.map((event) => JSON.stringify(event)).join("\n")}\n`;
+}
+
+test.describe("Dashboard AI pet", () => {
+  test.beforeEach(() => {
+    test.skip(!password, "Set DASHBOARD_E2E_PASSWORD or DASHBOARD_SEED_PASSWORD for Dashboard AI E2E coverage.");
+  });
+
+  test("answers Page questions in chat without creating changes", async ({ page }) => {
+    await openFirstEditor(page);
+    await page.route("**/api/ai/chat", async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body.scope).toBe("selected_region");
+      expect(body.selectedRegion).toEqual({ kind: "page-settings" });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson([
+          { type: "thought_delta", delta: "I’m checking the Page hierarchy. " },
+          { type: "thought_delta", delta: "The campaign structure is coherent." },
+          { type: "text_delta", delta: "This Page has " },
+          { type: "text_delta", delta: "a clear campaign structure." },
+          { type: "message_complete", message: "This Page has a clear campaign structure." },
+          { type: "done" },
+        ]),
+      });
+    });
+
+    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+    const currentSelection = page.getByRole("button", { name: "Current selection: Page settings" });
+    await expect(currentSelection).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Whole page" }).click();
+    await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
+    await expect(currentSelection).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("button", { name: "Whole page" }).click();
+    await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
+    await currentSelection.click();
+    await expect(currentSelection).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Page settings", { exact: true }).last()).toBeVisible();
+    await page.getByLabel("Ask Miko").fill("What is this Page trying to communicate?");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText("This Page has a clear campaign structure.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Response ready", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Expand reasoning summary" })).toHaveCount(0);
+    const assistantMessage = page.locator('[role="dialog"][aria-label="Miko AI assistant"] [role="log"] .is-assistant > div').last();
+    await expect(assistantMessage).toHaveCSS("border-radius", "0px");
+    await expect(assistantMessage).toHaveCSS("overflow", "visible");
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /Changes/ })).not.toContainText(/\d/);
+  });
+
+  test("reviews, applies, saves, and undoes a proposal in the Changes tab", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+    await openFirstEditor(page);
+
+    await page.route("**/api/ai/chat", async (route) => {
+      const body = route.request().postDataJSON();
+      const snapshot = body.snapshot;
+      const proposal = {
+        schemaVersion: 1,
+        proposalId: "proposal-e2e",
+        intent: "edit_page",
+        summary: "Clarify the Page title",
+        explanation: "Makes the Page title more specific.",
+        base: {
+          pageDocumentId: body.target.pageDocumentId,
+          locale: body.target.locale,
+          editRevision: snapshot.pageServerRevision,
+          localRevision: snapshot.pageRevision,
+          snapshotFingerprint: dashboardAiSnapshotFingerprint(snapshot),
+          regionVersions: snapshot.pageRegionVersions,
+        },
+        operations: [{ kind: "update_page_settings", changes: { title: `${snapshot.title} · AI review` } }],
+        warnings: [],
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson([
+          { type: "proposal", message: proposal.explanation, proposal },
+          { type: "done" },
+        ]),
+      });
+    });
+
+    const pet = page.getByRole("button", { name: /Open Miko AI assistant/ });
+    const beforeMove = await pet.boundingBox();
+    await pet.focus();
+    await page.keyboard.press("Shift+ArrowLeft");
+    expect((await pet.boundingBox())?.x).toBeLessThan(beforeMove?.x ?? Infinity);
+    await pet.click();
+    await page.getByLabel("Ask Miko").fill("Make the Page title clearer");
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect(page.getByRole("tab", { name: /Changes/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: "Clarify the Page title" })).toBeVisible();
+    await expect(page.getByText("Before", { exact: true })).toBeVisible();
+    await expect(page.getByText("After", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /Apply & save draft/ }).click();
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+
+    await page.getByRole("tab", { name: /Changes/ }).click();
+    await expect(page.getByRole("button", { name: /Undo saved draft/ })).toBeVisible();
+    await page.getByRole("button", { name: /Undo saved draft/ }).click();
+    await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("tucks Miko at the right edge and restores the browser preference", async ({ page }) => {
+    await openFirstEditor(page);
+
+    await page.getByRole("button", { name: "Tuck Miko into the right screen edge" }).click();
+    const tuckedMiko = page.getByRole("button", { name: /Untuck Miko from the screen edge/ });
+    await expect(tuckedMiko).toBeVisible();
+    await expect(page.getByRole("button", { name: /Open Miko AI assistant/ })).toHaveCount(0);
+
+    const tuckedBox = await tuckedMiko.boundingBox();
+    const viewport = page.viewportSize();
+    const tuckedRightEdge = (tuckedBox?.x ?? 0) + (tuckedBox?.width ?? 0);
+    expect(tuckedRightEdge).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 1);
+    expect(tuckedRightEdge).toBeLessThanOrEqual(viewport?.width ?? 0);
+
+    await page.reload();
+    await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+    await expect(tuckedMiko).toBeVisible();
+
+    await tuckedMiko.click();
+    await expect(page.getByRole("button", { name: /Open Miko AI assistant/ })).toBeVisible();
+    await page.reload();
+    await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Open Miko AI assistant/ })).toBeVisible();
+  });
+
+  test("keeps an active response running while Miko is tucked", async ({ page }) => {
+    await openFirstEditor(page);
+    let releaseResponse: (() => void) | undefined;
+    const responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+
+    await page.route("**/api/ai/chat", async (route) => {
+      await responseGate;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson([
+          { type: "thought_delta", delta: "I’m checking the Page while tucked." },
+          { type: "message_complete", message: "The Page check is complete." },
+          { type: "done" },
+        ]),
+      });
+    });
+
+    await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+    await page.getByLabel("Ask Miko").fill("Check this Page");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "Tuck Miko into the right screen edge" }).click();
+    await expect(page.getByRole("button", { name: /Untuck Miko from the screen edge\. Preparing response\./ })).toBeVisible();
+
+    releaseResponse?.();
+    const completedTuckedMiko = page.getByRole("button", { name: /Untuck Miko from the screen edge\. Response ready\./ });
+    await expect(completedTuckedMiko).toBeVisible();
+    await completedTuckedMiko.click();
+    await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+    await expect(page.getByText("The Page check is complete.", { exact: true })).toBeVisible();
+  });
+
+  test("keeps Miko and its panel inside a mobile editor viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
+    await openFirstEditor(page);
+
+    const pet = page.getByRole("button", { name: /Open Miko AI assistant/ });
+    await pet.focus();
+    for (let index = 0; index < 30; index += 1) {
+      await page.keyboard.press("Shift+ArrowRight");
+      await page.keyboard.press("Shift+ArrowDown");
+    }
+    const box = await pet.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390 - 11);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844 - 11);
+
+    await pet.click();
+    const dialog = page.getByRole("dialog", { name: "Miko AI assistant" });
+    await expect(dialog.getByText("Page partner", { exact: true })).toHaveCount(0);
+    await expect(dialog.getByText("Ask freely. Edit deliberately.", { exact: true })).toHaveCount(0);
+    const dialogBox = await dialog.boundingBox();
+    expect(dialogBox?.x).toBeGreaterThanOrEqual(11);
+    expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(390 - 11);
+    expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)).toBeLessThanOrEqual(844);
+  });
+
+  test("keeps manual Page creation and removes Miko from the Page list and viewers", async ({ page }) => {
+    await signIn(page, `/organizations/${organizationSlug}/sites/${siteSlug}`);
+    await expect(page.getByRole("button", { name: "New page" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Miko/ })).toHaveCount(0);
+
+    await signIn(
+      page,
+      `/organizations/${organizationSlug}/sites/${siteSlug}`,
+      process.env.DASHBOARD_VIEWER_EMAIL ?? "viewer@example.com",
+    );
+    await expect(page.getByRole("button", { name: /Miko/ })).toHaveCount(0);
+  });
+});

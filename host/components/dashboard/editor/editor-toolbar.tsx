@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Check, CalendarClock, ChevronDown, ChevronLeft, ExternalLink, PanelLeft, PanelRight, Save, Settings2, X } from "lucide-react";
+import { Check, CalendarClock, ChevronDown, ChevronLeft, ExternalLink, PanelLeft, PanelRight, Save, X } from "lucide-react";
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import type { SiteLocale } from "@/lib/site/locale";
 import type { EditorAction, EditorMobileMode } from "@/lib/dashboard/editor/types";
@@ -16,14 +16,12 @@ export function EditorToolbar({
   organizationSlug,
   siteSlug,
   title,
-  path,
   locale,
   dirty,
   siteDirty,
   mobileMode,
   hasPublished,
   publicPath,
-  pageSettingsActive,
   pendingAction,
   schedule,
   onOpenLayers,
@@ -32,7 +30,6 @@ export function EditorToolbar({
   onCloseInspector,
   onMobileModeChange,
   onLocaleChange,
-  onOpenPageSettings,
   onSave,
   onPublish,
   onOpenSchedule,
@@ -89,10 +86,6 @@ export function EditorToolbar({
                 {dirty || siteDirty ? 'Unsaved changes' : 'Draft up to date'}
               </span>
             </div>
-            <p className={styles.toolbarMeta}>
-              {path} <span aria-hidden="true">·</span>{' '}
-              {locale === 'ar' ? 'Arabic draft' : 'English draft'}
-            </p>
           </div>
         </div>
         <div className={styles.toolbarActions}>
@@ -163,15 +156,6 @@ export function EditorToolbar({
               Open published
             </Link>
           ) : null}
-          <Button
-            type="button"
-            variant={pageSettingsActive ? 'secondary' : 'ghost'}
-            className={styles.pageSettingsButton}
-            onClick={onOpenPageSettings}
-          >
-            <Settings2 size={15} aria-hidden="true" />
-            <span className="hidden sm:inline">Page</span>
-          </Button>
           <Button
             type="button"
             variant="outline"

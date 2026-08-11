@@ -78,6 +78,7 @@ export type EditorPageUpdate =
 
 export type EditorReducerAction =
   | { type: "PAGE_CHANGED"; update: EditorPageUpdate; structural?: boolean }
+  | { type: "PAGE_RESTORED"; data: EditorPageData; dirty: boolean; layoutRevision: number }
   | { type: "SITE_CHANGED"; update: EditorFieldUpdate<CmsSite | null> }
   | {
       type: "SELECTION_CHANGED";
@@ -228,6 +229,16 @@ export function editorReducer(
         validationIssues: [],
       };
     }
+    case "PAGE_RESTORED":
+      return {
+        ...state,
+        ...action.data,
+        dirty: action.dirty,
+        pageRevision: state.pageRevision + 1,
+        layoutRevision: action.layoutRevision,
+        message: null,
+        validationIssues: [],
+      };
     case "SITE_CHANGED": {
       const site = applyEditorFieldUpdate(state.site, action.update);
       return {

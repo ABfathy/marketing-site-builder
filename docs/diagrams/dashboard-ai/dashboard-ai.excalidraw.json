@@ -1,0 +1,518 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 1580,
+    "height": 740,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "text",
+    "id": "title",
+    "x": 40,
+    "y": 20,
+    "text": "Dashboard AI pet",
+    "fontSize": 25,
+    "strokeColor": "#e2e8f0"
+  },
+  {
+    "type": "text",
+    "id": "subtitle",
+    "x": 40,
+    "y": 47,
+    "text": "Conversation and tools above · human-approved draft changes below",
+    "fontSize": 14,
+    "strokeColor": "#7f8d9c"
+  },
+  {
+    "type": "text",
+    "id": "request-lane-label",
+    "x": 40,
+    "y": 84,
+    "text": "1 · ASK, INSPECT, OR PROPOSE",
+    "fontSize": 15,
+    "strokeColor": "#79a3c0"
+  },
+  {
+    "type": "rectangle",
+    "id": "miko-snapshot",
+    "x": 40,
+    "y": 120,
+    "width": 210,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Miko + Page snapshot\nmessage · scope · local draft",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ai-route",
+    "x": 310,
+    "y": 120,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#382a3c",
+    "fillStyle": "solid",
+    "strokeColor": "#8c6788",
+    "label": {
+      "text": "POST /api/ai/chat\nbounded NDJSON stream",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "verify-context",
+    "x": 560,
+    "y": 120,
+    "width": 210,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Verify editor context\norigin · session · role · revision",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "gemini",
+    "x": 930,
+    "y": 120,
+    "width": 210,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Gemini\nverified prompt · function calls",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "miko-result",
+    "x": 1300,
+    "y": 120,
+    "width": 230,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Miko receives\ntext stream or validated proposal",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "request-1",
+    "x": 250,
+    "y": 160,
+    "width": 60,
+    "height": 0,
+    "points": [[0, 0], [60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "request-2",
+    "x": 500,
+    "y": 160,
+    "width": 60,
+    "height": 0,
+    "points": [[0, 0], [60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "request-3",
+    "x": 770,
+    "y": 160,
+    "width": 160,
+    "height": 0,
+    "points": [[0, 0], [160, 0]],
+    "strokeColor": "#8f7db6",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "request-4",
+    "x": 1140,
+    "y": 160,
+    "width": 160,
+    "height": 0,
+    "points": [[0, 0], [160, 0]],
+    "strokeColor": "#8f7db6",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "rectangle",
+    "id": "strapi-context",
+    "x": 560,
+    "y": 255,
+    "width": 210,
+    "height": 90,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Strapi dashboard API\nPage · editor · Site media\nauthenticated read",
+      "fontSize": 16,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "context-read",
+    "x": 630,
+    "y": 200,
+    "width": 0,
+    "height": 55,
+    "points": [[0, 0], [0, 55]],
+    "strokeColor": "#4f8385",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "context-return",
+    "x": 700,
+    "y": 255,
+    "width": 0,
+    "height": -55,
+    "points": [[0, 0], [0, -55]],
+    "strokeColor": "#4f8385",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "rectangle",
+    "id": "read-tools",
+    "x": 820,
+    "y": 255,
+    "width": 300,
+    "height": 105,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "READ TOOLS · HOST EXECUTES\n\naudit_page\nsearch_site_media",
+      "fontSize": 15,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "proposal-tools",
+    "x": 1160,
+    "y": 255,
+    "width": 370,
+    "height": 125,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#382a3c",
+    "fillStyle": "solid",
+    "strokeColor": "#8c6788",
+    "label": {
+      "text": "PROPOSAL TOOLS · REVIEW ONLY\n\npropose_copy_edit\npropose_section_edit\npropose_page_edits",
+      "fontSize": 15,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "read-tool-call",
+    "x": 990,
+    "y": 200,
+    "width": 0,
+    "height": 55,
+    "points": [[0, 0], [0, 55]],
+    "strokeColor": "#4f8385",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "proposal-tool-call",
+    "x": 1080,
+    "y": 200,
+    "width": 265,
+    "height": 55,
+    "points": [[0, 0], [0, 30], [265, 30], [265, 55]],
+    "strokeColor": "#8f7db6",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "rectangle",
+    "id": "provider-boundary-note",
+    "x": 820,
+    "y": 392,
+    "width": 710,
+    "height": 30,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "Gemini has no CMS credentials and cannot save, publish, schedule, upload, or edit the Site shell.",
+      "fontSize": 14,
+      "strokeColor": "#e0b47a"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "lane-divider",
+    "x": 40,
+    "y": 450,
+    "width": 1500,
+    "height": 0,
+    "points": [[0, 0], [1500, 0]],
+    "strokeColor": "#303a45",
+    "strokeWidth": 1,
+    "endArrowhead": null
+  },
+  {
+    "type": "text",
+    "id": "review-lane-label",
+    "x": 40,
+    "y": 466,
+    "text": "2 · REVIEW AND SAVE · HUMAN APPROVAL PATH",
+    "fontSize": 15,
+    "strokeColor": "#a780a2"
+  },
+  {
+    "type": "rectangle",
+    "id": "changes-tab",
+    "x": 1320,
+    "y": 510,
+    "width": 210,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#382a3c",
+    "fillStyle": "solid",
+    "strokeColor": "#8c6788",
+    "label": {
+      "text": "1 · Changes tab\nreview · approve · discard",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "recheck",
+    "x": 1070,
+    "y": 510,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "2 · Recheck\nsnapshot · scope · revision",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "regional-locks",
+    "x": 820,
+    "y": 510,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "3 · Regional locks\naffected regions only",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "existing-save",
+    "x": 570,
+    "y": 510,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "4 · Existing save\neditorReducer · draft path",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "strapi-save",
+    "x": 320,
+    "y": 510,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "5 · Strapi checks\nlease · stale base · save",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "saved-draft",
+    "x": 70,
+    "y": 510,
+    "width": 190,
+    "height": 80,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "6 · Saved draft\nguarded undo available",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "proposal-to-review",
+    "x": 1530,
+    "y": 160,
+    "width": 25,
+    "height": 390,
+    "points": [[0, 0], [25, 0], [25, 390], [0, 390]],
+    "strokeColor": "#8f7db6",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "review-1",
+    "x": 1320,
+    "y": 550,
+    "width": -60,
+    "height": 0,
+    "points": [[0, 0], [-60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "review-2",
+    "x": 1070,
+    "y": 550,
+    "width": -60,
+    "height": 0,
+    "points": [[0, 0], [-60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "review-3",
+    "x": 820,
+    "y": 550,
+    "width": -60,
+    "height": 0,
+    "points": [[0, 0], [-60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "review-4",
+    "x": 570,
+    "y": 550,
+    "width": -60,
+    "height": 0,
+    "points": [[0, 0], [-60, 0]],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "arrow",
+    "id": "review-5",
+    "x": 320,
+    "y": 550,
+    "width": -60,
+    "height": 0,
+    "points": [[0, 0], [-60, 0]],
+    "strokeColor": "#4f8160",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow"
+  },
+  {
+    "type": "rectangle",
+    "id": "approval-note",
+    "x": 70,
+    "y": 630,
+    "width": 450,
+    "height": 42,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "No approval means no write.",
+      "fontSize": 14,
+      "strokeColor": "#b7c8d6"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "undo-note",
+    "x": 570,
+    "y": 630,
+    "width": 960,
+    "height": 42,
+    "roundness": { "type": 3 },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Undo repeats the same snapshot, lock, reducer, and save guards; newer work is never overwritten.",
+      "fontSize": 14,
+      "strokeColor": "#a6c7af"
+    }
+  }
+]
