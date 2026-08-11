@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="680" viewBox="0 0 1720 680" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">Publish and revalidate</title>
+<desc id="svg-desc">Immediate and scheduled publication followed by tagged cache refresh.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+<marker id="arrow-8f7db6" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#8f7db6"/></marker>
+<marker id="arrow-b96f76" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b96f76"/></marker>
+</defs>
+<rect x="40" y="120" width="170" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="125" y="166.46" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="125" y="166.46">Editor draft</tspan></text>
+<polygon points="375,100 470,160 375,220 280,160" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="375" y="154.87" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="375" y="154.87">Now or</tspan><tspan x="375" y="178.05">later?</tspan></text>
+<rect x="600" y="40" width="200" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="700" y="75.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="700" y="75.41">Publish in locked</tspan><tspan x="700" y="96.14999999999999">transaction</tspan></text>
+<rect x="930" y="40" width="180" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1020" y="74.87" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="1020" y="74.87">Published</tspan><tspan x="1020" y="98.05000000000001">version</tspan></text>
+<rect x="1250" y="40" width="170" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="1335" y="75.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="75.14">Signed host</tspan><tspan x="1335" y="97.1">notification</tspan></text>
+<rect x="930" y="180" width="180" height="70" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="1020" y="221.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1020" y="221.12">Audit event</tspan></text>
+<rect x="1250" y="180" width="170" height="70" rx="12" fill="#3b2528" stroke="#98575d" stroke-width="2"/>
+<text x="1335" y="210.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="210.41">Cache tags</tspan><tspan x="1335" y="231.15">marked stale</tspan></text>
+<rect x="600" y="360" width="200" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="700" y="395.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="700" y="395.14">Immutable</tspan><tspan x="700" y="417.09999999999997">snapshot</tspan></text>
+<rect x="930" y="360" width="180" height="80" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="1020" y="406.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1020" y="406.12">Find due jobs</tspan></text>
+<rect x="1250" y="360" width="170" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="1335" y="395.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="395.40999999999997">Atomic worker</tspan><tspan x="1335" y="416.15">claim</tspan></text>
+<rect x="1480" y="560" width="170" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1565" y="595.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1565" y="595.41">Next visit</tspan><tspan x="1565" y="616.15">revalidates</tspan></text>
+<polyline points="210,160 280,160" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="245" y="155.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="245" y="155.44">save</tspan></text>
+<polyline points="470,130 600,80" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="535" y="100.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="535" y="100.44">now</tspan></text>
+<polyline points="470,190 600,400" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="545" y="300.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="545" y="300.44">later</tspan></text>
+<polyline points="800,80 930,80" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="865" y="75.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="865" y="75.44">publish</tspan></text>
+<polyline points="1110,80 1250,80" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1180" y="75.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1180" y="75.44">notify</tspan></text>
+<polyline points="1020,120 1020,180" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1030" y="155.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1030" y="155.44">record</tspan></text>
+<polyline points="1335,120 1335,180" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1345" y="155.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1345" y="155.44">mark stale</tspan></text>
+<polyline points="800,400 930,400" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="865" y="395.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="865" y="395.44">schedule</tspan></text>
+<polyline points="1110,400 1250,400" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1180" y="395.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1180" y="395.44">claim and renew</tspan></text>
+<polyline points="1250,380 700,120" fill="none" stroke="#8f7db6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-8f7db6)"/>
+<text x="975" y="245.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#8f7db6" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="975" y="245.44">publish saved snapshot</tspan></text>
+<polyline points="1335,250 1565,250 1565,560" fill="none" stroke="#b96f76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-b96f76)"/>
+<text x="1575" y="295.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b96f76" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1575" y="295.44">next visit</tspan></text>
+</svg>
+

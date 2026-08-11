@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="440" viewBox="0 0 810 440" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">System overview</title>
+<desc id="svg-desc">The main public, dashboard, CMS, database, and publishing paths.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+</defs>
+<rect x="40" y="170" width="160" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="120" y="205.14000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="120" y="205.14000000000001">Visitor /</tspan><tspan x="120" y="227.10000000000002">editor</tspan></text>
+<rect x="240" y="40" width="295" height="360" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="320" y="92" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" fill="#9b8bc2"><tspan x="320" y="92">Next.js host</tspan></text>
+<rect x="290" y="125" width="195" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="387.5" y="171.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#e2e8f0"><tspan x="387.5" y="171.8">Public site</tspan></text>
+<rect x="290" y="255" width="195" height="80" rx="12" fill="#382a3c" stroke="#8c6788" stroke-width="2"/>
+<text x="387.5" y="301.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#e2e8f0"><tspan x="387.5" y="301.8">Dashboard</tspan></text>
+<rect x="605" y="125" width="165" height="100" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="687.5" y="181.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#e2e8f0"><tspan x="687.5" y="181.8">Strapi CMS</tspan></text>
+<rect x="605" y="310" width="165" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="687.5" y="356.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="687.5" y="356.12">CMS data</tspan></text>
+<polyline points="200,205 290,165" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="245" y="179.76" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="245" y="179.76">views</tspan></text>
+<polyline points="200,220 290,295" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="245" y="252.26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="245" y="252.26">edits</tspan></text>
+<polyline points="485,165 605,175" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="545" y="164.76" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="545" y="164.76">published page</tspan></text>
+<polyline points="485,295 605,205" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="545" y="244.76" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="545" y="244.76">private data</tspan></text>
+<polyline points="687,225 687,310" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="697" y="272.26" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="697" y="272.26">saves</tspan></text>
+</svg>
+

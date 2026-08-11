@@ -29,7 +29,7 @@ describe("CMS delivery client", () => {
     expect(result?.page.title).toBe("Home");
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2F");
-    expect(requestOptions.cache).toBe("no-store");
+    expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:test", "site:test:en", "site-page:test:en:/"] });
     expect(requestOptions.headers).toMatchObject({ Accept: "application/json" });
     expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
   });
@@ -57,7 +57,7 @@ describe("CMS delivery client", () => {
     expect(result?.brandTheme).toMatchObject({ backgroundColor: "#0C0F18", primaryColor: "#F0A500" });
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/meridian");
-    expect(requestOptions.cache).toBe("no-store");
+    expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:meridian", "site:meridian:en"] });
     expect(requestOptions.headers).toMatchObject({ Accept: "application/json" });
     expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
   });
@@ -81,7 +81,7 @@ describe("CMS delivery client", () => {
       Authorization: "Bearer secret",
     });
     expect(requestOptions.headers["X-Request-ID"]).toMatch(/^[a-z0-9-]+$/);
-    expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:test", "site:test:en", "site-page:test:en:/about"] });
+    expect(requestOptions.next).toEqual({ revalidate: 86400, tags: ["site:test", "site:test:en", "site-page:test:en:/about"] });
   });
 
   it("requests Arabic delivery with an explicit locale and keeps it in the cache key", async () => {
@@ -98,7 +98,7 @@ describe("CMS delivery client", () => {
     expect(result?.locale).toBe("ar");
     const [requestUrl, requestOptions] = fetchMock.mock.calls[0];
     expect(String(requestUrl)).toBe("http://cms.test/api/delivery/sites/test/page?path=%2F&locale=ar");
-    expect(requestOptions.next).toEqual({ revalidate: 300, tags: ["site:test", "site:test:ar", "site-page:test:ar:/"] });
+    expect(requestOptions.next).toEqual({ revalidate: 86400, tags: ["site:test", "site:test:ar", "site-page:test:ar:/"] });
   });
 
   it("uses one canonical path for delivery requests and scoped cache invalidation", () => {

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1470" height="655" viewBox="0 0 1470 655" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">Authentication and session</title>
+<desc id="svg-desc">Login, invitation acceptance, token refresh, and logout.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+</defs>
+<text x="40" y="60" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#79a3c0"><tspan x="40" y="60">Sign in</tspan></text>
+<rect x="40" y="75" width="180" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="130" y="110.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="130" y="110.14">Browser</tspan><tspan x="130" y="132.1">sign-in</tspan></text>
+<rect x="340" y="75" width="180" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="430" y="110.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="430" y="110.14">Host login</tspan><tspan x="430" y="132.1">route</tspan></text>
+<rect x="640" y="75" width="180" height="80" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="730" y="110.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="730" y="110.14">Strapi local</tspan><tspan x="730" y="132.1">auth</tspan></text>
+<rect x="940" y="75" width="180" height="80" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="1030" y="110.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1030" y="110.41">Access +</tspan><tspan x="1030" y="131.15">refresh tokens</tspan></text>
+<rect x="1240" y="75" width="190" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1335" y="110.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="110.41">Encrypted</tspan><tspan x="1335" y="131.15">HttpOnly cookie</tspan></text>
+<text x="40" y="290" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#b79a62"><tspan x="40" y="290">Accept an invitation</tspan></text>
+<rect x="40" y="305" width="180" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="130" y="340.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="130" y="340.14">Invitation</tspan><tspan x="130" y="362.09999999999997">token</tspan></text>
+<rect x="340" y="305" width="180" height="80" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="430" y="340.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="430" y="340.40999999999997">Atomic one-time</tspan><tspan x="430" y="361.15">claim</tspan></text>
+<rect x="640" y="305" width="180" height="80" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="730" y="340.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="730" y="340.14">User +</tspan><tspan x="730" y="362.09999999999997">membership</tspan></text>
+<rect x="940" y="305" width="180" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="1030" y="340.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1030" y="340.40999999999997">Audit + session</tspan><tspan x="1030" y="361.15">tokens</tspan></text>
+<rect x="1240" y="305" width="190" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1335" y="340.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="340.14">Encrypted</tspan><tspan x="1335" y="362.09999999999997">cookie</tspan></text>
+<text x="40" y="520" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#9b8bc2"><tspan x="40" y="520">Refresh or sign out</tspan></text>
+<rect x="40" y="535" width="180" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="130" y="570.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="130" y="570.14">Expired access</tspan><tspan x="130" y="592.1">token</tspan></text>
+<rect x="340" y="535" width="180" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="430" y="570.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="430" y="570.14">One shared</tspan><tspan x="430" y="592.1">refresh</tspan></text>
+<rect x="640" y="535" width="180" height="80" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="730" y="570.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="730" y="570.14">Strapi rotates</tspan><tspan x="730" y="592.1">token</tspan></text>
+<rect x="940" y="535" width="180" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1030" y="570.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1030" y="570.14">Cookie</tspan><tspan x="1030" y="592.1">replaced</tspan></text>
+<rect x="1240" y="535" width="190" height="80" rx="12" fill="#3b2528" stroke="#98575d" stroke-width="2"/>
+<text x="1335" y="570.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1335" y="570.41">Logout clears</tspan><tspan x="1335" y="591.15">both sides</tspan></text>
+<polyline points="220,115 340,115" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="280" y="110.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="280" y="110.44">POST</tspan></text>
+<polyline points="520,115 640,115" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="580" y="110.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="580" y="110.44">check account</tspan></text>
+<polyline points="820,115 940,115" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="880" y="110.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="880" y="110.44">issue</tspan></text>
+<polyline points="1120,115 1240,115" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1180" y="110.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1180" y="110.44">seal</tspan></text>
+<polyline points="220,345 340,345" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="280" y="340.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="280" y="340.44">claim</tspan></text>
+<polyline points="520,345 640,345" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="580" y="340.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="580" y="340.44">transaction</tspan></text>
+<polyline points="820,345 940,345" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="880" y="340.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="880" y="340.44">record</tspan></text>
+<polyline points="1120,345 1240,345" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1180" y="340.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1180" y="340.44">start session</tspan></text>
+<polyline points="220,575 340,575" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="280" y="570.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="280" y="570.44">dedupe</tspan></text>
+<polyline points="520,575 640,575" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="580" y="570.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="580" y="570.44">refresh</tspan></text>
+<polyline points="820,575 940,575" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="880" y="570.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="880" y="570.44">replace</tspan></text>
+<polyline points="1120,575 1240,575" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1180" y="570.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1180" y="570.44">sign out</tspan></text>
+</svg>
+

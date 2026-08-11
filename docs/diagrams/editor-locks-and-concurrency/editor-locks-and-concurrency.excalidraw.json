@@ -1,0 +1,583 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 1170,
+    "height": 842,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "rectangle",
+    "id": "actor-a",
+    "x": 40,
+    "y": 40,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Editor A",
+      "fontSize": 19,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "actor-b",
+    "x": 270,
+    "y": 40,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Editor B",
+      "fontSize": 19,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "actor-host",
+    "x": 500,
+    "y": 40,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Next.js proxy",
+      "fontSize": 19,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "actor-strapi",
+    "x": 730,
+    "y": 40,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Strapi lock checks",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "actor-db",
+    "x": 960,
+    "y": 40,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "CMS database",
+      "fontSize": 19,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "life-a",
+    "x": 125,
+    "y": 110,
+    "width": 0,
+    "height": 680,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        680
+      ]
+    ],
+    "strokeColor": "#52606d",
+    "strokeWidth": 1,
+    "endArrowhead": null,
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "life-b",
+    "x": 355,
+    "y": 110,
+    "width": 0,
+    "height": 680,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        680
+      ]
+    ],
+    "strokeColor": "#52606d",
+    "strokeWidth": 1,
+    "endArrowhead": null,
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "life-host",
+    "x": 585,
+    "y": 110,
+    "width": 0,
+    "height": 680,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        680
+      ]
+    ],
+    "strokeColor": "#52606d",
+    "strokeWidth": 1,
+    "endArrowhead": null,
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "life-strapi",
+    "x": 815,
+    "y": 110,
+    "width": 0,
+    "height": 680,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        680
+      ]
+    ],
+    "strokeColor": "#52606d",
+    "strokeWidth": 1,
+    "endArrowhead": null,
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "life-db",
+    "x": 1045,
+    "y": 110,
+    "width": 0,
+    "height": 680,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        680
+      ]
+    ],
+    "strokeColor": "#52606d",
+    "strokeWidth": 1,
+    "endArrowhead": null,
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "m1",
+    "x": 125,
+    "y": 160,
+    "width": 460,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        460,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "acquire page section",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m2",
+    "x": 585,
+    "y": 200,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "JWT + page scope",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m3",
+    "x": 815,
+    "y": 240,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "atomic lock claim",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m4",
+    "x": 815,
+    "y": 280,
+    "width": -690,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -690,
+        0
+      ]
+    ],
+    "strokeColor": "#6f9b7a",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "lease token + expiry",
+      "fontSize": 16,
+      "strokeColor": "#6f9b7a"
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "m5",
+    "x": 355,
+    "y": 350,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "same section",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m6",
+    "x": 585,
+    "y": 390,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "acquire",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m7",
+    "x": 815,
+    "y": 430,
+    "width": -460,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -460,
+        0
+      ]
+    ],
+    "strokeColor": "#b96f76",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "423 locked + owner",
+      "fontSize": 16,
+      "strokeColor": "#b96f76"
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "m8",
+    "x": 125,
+    "y": 500,
+    "width": 460,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        460,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "batch heartbeat",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m9",
+    "x": 585,
+    "y": 540,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "renew active lease",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m10",
+    "x": 815,
+    "y": 580,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "extend expiry",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m11",
+    "x": 125,
+    "y": 650,
+    "width": 460,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        460,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "save lease + base version",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m12",
+    "x": 585,
+    "y": 690,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "check owner + revision",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m13",
+    "x": 815,
+    "y": 730,
+    "width": 230,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        230,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "save in transaction",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "m14",
+    "x": 815,
+    "y": 770,
+    "width": -690,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -690,
+        0
+      ]
+    ],
+    "strokeColor": "#6f9b7a",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "200 saved / 409 stale",
+      "fontSize": 16,
+      "strokeColor": "#6f9b7a"
+    },
+    "strokeStyle": "dashed"
+  }
+]
+

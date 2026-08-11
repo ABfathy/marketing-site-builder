@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1569" height="425" viewBox="0 0 1569 425" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">Public site request</title>
+<desc id="svg-desc">How a hostname and path become a published tenant page.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+<marker id="arrow-6f9b7a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6f9b7a"/></marker>
+<marker id="arrow-b96f76" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b96f76"/></marker>
+<marker id="arrow-b0925b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b0925b"/></marker>
+<marker id="arrow-68a2aa" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#68a2aa"/></marker>
+</defs>
+<text x="40" y="60" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#79a3c0"><tspan x="40" y="60">Request path</tspan></text>
+<rect x="40" y="95" width="160" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="120" y="141.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#e2e8f0"><tspan x="120" y="141.8">Site URL</tspan></text>
+<rect x="300" y="95" width="180" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="390" y="141.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#e2e8f0"><tspan x="390" y="141.8">Tenant route</tspan></text>
+<rect x="590" y="95" width="190" height="80" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="685" y="130.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="685" y="130.14">Site + locale +</tspan><tspan x="685" y="152.1">path</tspan></text>
+<polygon points="1025,75 1120,135 1025,195 930,135" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="1025" y="130.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1025" y="130.14">Tagged data</tspan><tspan x="1025" y="152.1">cached?</tspan></text>
+<rect x="1270" y="85" width="170" height="100" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1355" y="130.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1355" y="130.14">Site shell +</tspan><tspan x="1355" y="152.1">blocks</tspan></text>
+<rect x="600" y="305" width="170" height="70" rx="12" fill="#3b2528" stroke="#98575d" stroke-width="2"/>
+<text x="685" y="346.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="685" y="346.12">Safe 404</tspan></text>
+<rect x="930" y="305" width="190" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="1025" y="340.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1025" y="340.14">Strapi delivery</tspan><tspan x="1025" y="362.09999999999997">API</tspan></text>
+<rect x="1270" y="305" width="190" height="80" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="1365" y="340.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1365" y="340.40999999999997">Published +</tspan><tspan x="1365" y="361.15">scoped data</tspan></text>
+<polyline points="200,135 300,135" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="250" y="130.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="250" y="130.44">request</tspan></text>
+<polyline points="480,135 590,135" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="535" y="130.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="535" y="130.44">host + path</tspan></text>
+<polyline points="780,135 930,135" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="855" y="130.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="855" y="130.44">valid</tspan></text>
+<polyline points="1120,135 1270,135" fill="none" stroke="#6f9b7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-6f9b7a)"/>
+<text x="1195" y="130.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#6f9b7a" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1195" y="130.44">fresh hit</tspan></text>
+<polyline points="685,175 685,305" fill="none" stroke="#b96f76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-b96f76)"/>
+<text x="695" y="245.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b96f76" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="695" y="245.44">bad route</tspan></text>
+<polyline points="1025,195 1025,305" fill="none" stroke="#b0925b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-b0925b)"/>
+<text x="1035" y="255.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b0925b" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1035" y="255.44">miss / stale</tspan></text>
+<polyline points="1120,345 1270,345" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1195" y="340.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1195" y="340.44">fetch</tspan></text>
+<polyline points="1365,305 1355,185" fill="none" stroke="#68a2aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-68a2aa)"/>
+<text x="1370" y="250.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#68a2aa" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1370" y="250.44">validate + cache</tspan></text>
+</svg>
+

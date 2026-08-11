@@ -1,0 +1,377 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 1569,
+    "height": 425,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "text",
+    "id": "request-lane",
+    "x": 40,
+    "y": 40,
+    "text": "Request path",
+    "fontSize": 20,
+    "strokeColor": "#79a3c0"
+  },
+  {
+    "type": "rectangle",
+    "id": "url",
+    "x": 40,
+    "y": 95,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Site URL",
+      "fontSize": 20,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "route",
+    "x": 300,
+    "y": 95,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Tenant route",
+      "fontSize": 20,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "normalize",
+    "x": 590,
+    "y": 95,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Site + locale + path",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "diamond",
+    "id": "cache",
+    "x": 930,
+    "y": 75,
+    "width": 190,
+    "height": 120,
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Tagged data cached?",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "render",
+    "x": 1270,
+    "y": 85,
+    "width": 170,
+    "height": 100,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Site shell + blocks",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "not-found",
+    "x": 600,
+    "y": 305,
+    "width": 170,
+    "height": 70,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3b2528",
+    "fillStyle": "solid",
+    "strokeColor": "#98575d",
+    "label": {
+      "text": "Safe 404",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "delivery",
+    "x": 930,
+    "y": 305,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Strapi delivery API",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "published",
+    "x": 1270,
+    "y": 305,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Published + scoped data",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p1",
+    "x": 200,
+    "y": 135,
+    "width": 100,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        100,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "request",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p2",
+    "x": 480,
+    "y": 135,
+    "width": 110,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        110,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "host + path",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p3",
+    "x": 780,
+    "y": 135,
+    "width": 150,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        150,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "valid",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p4",
+    "x": 1120,
+    "y": 135,
+    "width": 150,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        150,
+        0
+      ]
+    ],
+    "strokeColor": "#6f9b7a",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "fresh hit",
+      "fontSize": 16,
+      "strokeColor": "#6f9b7a"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p5",
+    "x": 685,
+    "y": 175,
+    "width": 0,
+    "height": 130,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        130
+      ]
+    ],
+    "strokeColor": "#b96f76",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "bad route",
+      "fontSize": 16,
+      "strokeColor": "#b96f76"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p6",
+    "x": 1025,
+    "y": 195,
+    "width": 0,
+    "height": 110,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        110
+      ]
+    ],
+    "strokeColor": "#b0925b",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "miss / stale",
+      "fontSize": 16,
+      "strokeColor": "#b0925b"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p7",
+    "x": 1120,
+    "y": 345,
+    "width": 150,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        150,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "fetch",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "p8",
+    "x": 1365,
+    "y": 305,
+    "width": -10,
+    "height": -120,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -10,
+        -120
+      ]
+    ],
+    "strokeColor": "#68a2aa",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "validate + cache",
+      "fontSize": 16,
+      "strokeColor": "#68a2aa"
+    }
+  }
+]
+

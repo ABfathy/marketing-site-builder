@@ -1,0 +1,260 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 810,
+    "height": 440,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "rectangle",
+    "id": "visitor",
+    "x": 40,
+    "y": 170,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Visitor / editor",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "host-zone",
+    "x": 240,
+    "y": 40,
+    "width": 295,
+    "height": 360,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "opacity": 30
+  },
+  {
+    "type": "text",
+    "id": "host-label",
+    "x": 320,
+    "y": 70,
+    "text": "Next.js host",
+    "fontSize": 22,
+    "strokeColor": "#9b8bc2"
+  },
+  {
+    "type": "rectangle",
+    "id": "public",
+    "x": 290,
+    "y": 125,
+    "width": 195,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Public site",
+      "fontSize": 20,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "dashboard",
+    "x": 290,
+    "y": 255,
+    "width": 195,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#382a3c",
+    "fillStyle": "solid",
+    "strokeColor": "#8c6788",
+    "label": {
+      "text": "Dashboard",
+      "fontSize": 20,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cms",
+    "x": 605,
+    "y": 125,
+    "width": 165,
+    "height": 100,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Strapi CMS",
+      "fontSize": 20,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "data",
+    "x": 605,
+    "y": 310,
+    "width": 165,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "CMS data",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a1",
+    "x": 200,
+    "y": 205,
+    "width": 90,
+    "height": -40,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        90,
+        -40
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "views",
+      "fontSize": 14,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a2",
+    "x": 200,
+    "y": 220,
+    "width": 90,
+    "height": 75,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        90,
+        75
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "edits",
+      "fontSize": 14,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a3",
+    "x": 485,
+    "y": 165,
+    "width": 120,
+    "height": 10,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        10
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "published page",
+      "fontSize": 14,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a4",
+    "x": 485,
+    "y": 295,
+    "width": 120,
+    "height": -90,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        -90
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "private data",
+      "fontSize": 14,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a5",
+    "x": 687,
+    "y": 225,
+    "width": 0,
+    "height": 85,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        85
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "saves",
+      "fontSize": 14,
+      "strokeColor": "#aab4c0"
+    }
+  }
+]
+

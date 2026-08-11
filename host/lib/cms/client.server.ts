@@ -20,9 +20,9 @@ import {
 } from "./cache-tags";
 
 function cacheSeconds(stage: ReturnType<typeof getHostEnvironment>["cacheStage"]) {
-  if (stage === "production") return 300;
+  if (stage === "production") return 24 * 60 * 60;
   if (stage === "staging") return 60;
-  return 0;
+  return 5 * 60;
 }
 
 function isDeliveryData(value: unknown, locale: SiteLocale): value is DeliveryData {

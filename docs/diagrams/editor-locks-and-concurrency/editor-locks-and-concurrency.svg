@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="842" viewBox="0 0 1170 842" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">Editor locks and concurrency</title>
+<desc id="svg-desc">Lease ownership, heartbeats, edit conflicts, and version-safe saves.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+<marker id="arrow-6f9b7a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6f9b7a"/></marker>
+<marker id="arrow-b96f76" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b96f76"/></marker>
+</defs>
+<rect x="40" y="40" width="170" height="70" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="125" y="81.46000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="125" y="81.46000000000001">Editor A</tspan></text>
+<rect x="270" y="40" width="170" height="70" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="355" y="81.46000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="355" y="81.46000000000001">Editor B</tspan></text>
+<rect x="500" y="40" width="170" height="70" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="585" y="81.46000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="585" y="81.46000000000001">Next.js proxy</tspan></text>
+<rect x="730" y="40" width="170" height="70" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="815" y="70.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="815" y="70.14">Strapi lock</tspan><tspan x="815" y="92.1">checks</tspan></text>
+<rect x="960" y="40" width="170" height="70" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="1045" y="81.46000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="1045" y="81.46000000000001">CMS database</tspan></text>
+<polyline points="125,110 125,790" fill="none" stroke="#52606d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="355,110 355,790" fill="none" stroke="#52606d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="585,110 585,790" fill="none" stroke="#52606d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="815,110 815,790" fill="none" stroke="#52606d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="1045,110 1045,790" fill="none" stroke="#52606d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="125,160 585,160" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="355" y="155.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="355" y="155.44">acquire page section</tspan></text>
+<polyline points="585,200 815,200" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="700" y="195.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="700" y="195.44">JWT + page scope</tspan></text>
+<polyline points="815,240 1045,240" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="930" y="235.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="930" y="235.44">atomic lock claim</tspan></text>
+<polyline points="815,280 125,280" fill="none" stroke="#6f9b7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#arrow-6f9b7a)"/>
+<text x="470" y="275.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#6f9b7a" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="470" y="275.44">lease token + expiry</tspan></text>
+<polyline points="355,350 585,350" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="470" y="345.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="470" y="345.44">same section</tspan></text>
+<polyline points="585,390 815,390" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="700" y="385.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="700" y="385.44">acquire</tspan></text>
+<polyline points="815,430 355,430" fill="none" stroke="#b96f76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#arrow-b96f76)"/>
+<text x="585" y="425.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b96f76" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="585" y="425.44">423 locked + owner</tspan></text>
+<polyline points="125,500 585,500" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="355" y="495.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="355" y="495.44">batch heartbeat</tspan></text>
+<polyline points="585,540 815,540" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="700" y="535.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="700" y="535.44">renew active lease</tspan></text>
+<polyline points="815,580 1045,580" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="930" y="575.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="930" y="575.44">extend expiry</tspan></text>
+<polyline points="125,650 585,650" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="355" y="645.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="355" y="645.44">save lease + base version</tspan></text>
+<polyline points="585,690 815,690" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="700" y="685.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="700" y="685.44">check owner + revision</tspan></text>
+<polyline points="815,730 1045,730" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="930" y="725.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="930" y="725.44">save in transaction</tspan></text>
+<polyline points="815,770 125,770" fill="none" stroke="#6f9b7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#arrow-6f9b7a)"/>
+<text x="470" y="765.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#6f9b7a" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="470" y="765.44">200 saved / 409 stale</tspan></text>
+</svg>
+

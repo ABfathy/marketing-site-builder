@@ -11,6 +11,22 @@ A marketing site builder with a Strapi CMS and a Next.js frontend.
 
 `cms/` and `host/` keep separate dependencies and lockfiles. The root package is an orchestration layer, not an npm workspaces monorepo.
 
+## System diagrams
+
+[![System overview](docs/diagrams/system-overview/system-overview.svg)](docs/diagrams/system-overview/README.md)
+
+Start with the [system overview](docs/diagrams/system-overview/README.md), then open the flow you need:
+
+- [Public site request](docs/diagrams/public-site-request/README.md)
+- [Authentication and session](docs/diagrams/auth-and-session/README.md)
+- [Dashboard request](docs/diagrams/dashboard-request/README.md)
+- [Editor locks and concurrency](docs/diagrams/editor-locks-and-concurrency/README.md)
+- [Next.js rendering](docs/diagrams/nextjs-rendering/README.md)
+- [Publish and refresh](docs/diagrams/publish-and-revalidate/README.md)
+- [CMS content model and field specification](docs/diagrams/cms-data-model/README.md)
+
+The [diagram index](docs/diagrams/README.md) keeps the full set in one place.
+
 ## Start locally
 
 ```bash

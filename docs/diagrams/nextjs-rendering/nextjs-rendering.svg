@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1662" height="765" viewBox="0 0 1662 765" role="img" aria-labelledby="svg-title svg-desc" style="color-scheme:dark">
+<title id="svg-title">Next.js rendering and cache</title>
+<desc id="svg-desc">Request-time tenant rendering, tagged CMS caching, and stale-while-revalidate refresh.</desc>
+<rect width="100%" height="100%" fill="#0f141b"/>
+<defs>
+<marker id="arrow-aab4c0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#aab4c0"/></marker>
+<marker id="arrow-6f9b7a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6f9b7a"/></marker>
+<marker id="arrow-b0925b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b0925b"/></marker>
+<marker id="arrow-68a2aa" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#68a2aa"/></marker>
+<marker id="arrow-b96f76" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b96f76"/></marker>
+</defs>
+<text x="40" y="60" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#9b8bc2"><tspan x="40" y="60">Build</tspan></text>
+<rect x="40" y="70" width="150" height="70" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="115" y="111.46000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#e2e8f0"><tspan x="115" y="111.46000000000001">next build</tspan></text>
+<rect x="310" y="70" width="210" height="70" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="415" y="100.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="415" y="100.14">Compile routes +</tspan><tspan x="415" y="122.1">blocks</tspan></text>
+<rect x="660" y="70" width="210" height="70" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="765" y="100.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="765" y="100.14">No tenant page</tspan><tspan x="765" y="122.1">prebuilt</tspan></text>
+<rect x="1040" y="70" width="250" height="70" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1165" y="100.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1165" y="100.14">Ready for</tspan><tspan x="1165" y="122.1">request-time render</tspan></text>
+<text x="40" y="245" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#79a3c0"><tspan x="40" y="245">Public request</tspan></text>
+<rect x="40" y="265" width="150" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="115" y="300.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="115" y="300.14">GET host +</tspan><tspan x="115" y="322.09999999999997">path</tspan></text>
+<rect x="280" y="265" width="180" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="370" y="300.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="370" y="300.14">Resolve tenant</tspan><tspan x="370" y="322.09999999999997">+ locale</tspan></text>
+<rect x="550" y="265" width="160" height="80" rx="12" fill="#382a3c" stroke="#8c6788" stroke-width="2"/>
+<text x="630" y="300.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="630" y="300.14">React render</tspan><tspan x="630" y="322.09999999999997">memo</tspan></text>
+<polygon points="880,245 970,305 880,365 790,305" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="880" y="300.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="880" y="300.40999999999997">Tagged</tspan><tspan x="880" y="321.15">fetch cache</tspan></text>
+<rect x="1090" y="265" width="170" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1175" y="300.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1175" y="300.14">Render HTML +</tspan><tspan x="1175" y="322.09999999999997">RSC</tspan></text>
+<rect x="1370" y="265" width="120" height="80" rx="12" fill="#213447" stroke="#557a98" stroke-width="2"/>
+<text x="1430" y="311.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1430" y="311.12">Browser</tspan></text>
+<rect x="790" y="435" width="180" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="880" y="470.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="880" y="470.14">Strapi</tspan><tspan x="880" y="492.09999999999997">published data</tspan></text>
+<rect x="1090" y="435" width="170" height="80" rx="12" fill="#173a3a" stroke="#4f8385" stroke-width="2"/>
+<text x="1175" y="470.40999999999997" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="1175" y="470.40999999999997">Validate +</tspan><tspan x="1175" y="491.15">normalize</tspan></text>
+<text x="40" y="620" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#b79a62"><tspan x="40" y="620">Publish revalidation</tspan></text>
+<rect x="40" y="645" width="160" height="80" rx="12" fill="#3c2e24" stroke="#916f47" stroke-width="2"/>
+<text x="120" y="691.12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="120" y="691.12">CMS publish</tspan></text>
+<rect x="310" y="645" width="190" height="80" rx="12" fill="#312b43" stroke="#756792" stroke-width="2"/>
+<text x="405" y="680.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="405" y="680.41">Signed</tspan><tspan x="405" y="701.15">revalidate route</tspan></text>
+<rect x="630" y="645" width="180" height="80" rx="12" fill="#3a3425" stroke="#916f47" stroke-width="2"/>
+<text x="720" y="680.41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#e2e8f0"><tspan x="720" y="680.41">Choose page /</tspan><tspan x="720" y="701.15">site tags</tspan></text>
+<rect x="950" y="645" width="180" height="80" rx="12" fill="#3b2528" stroke="#98575d" stroke-width="2"/>
+<text x="1040" y="680.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1040" y="680.14">revalidateTag</tspan><tspan x="1040" y="702.1">max</tspan></text>
+<rect x="1270" y="645" width="190" height="80" rx="12" fill="#1f392b" stroke="#4f8160" stroke-width="2"/>
+<text x="1365" y="680.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0"><tspan x="1365" y="680.14">Next visit</tspan><tspan x="1365" y="702.1">revalidates</tspan></text>
+<polyline points="190,105 310,105" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="250" y="100.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="250" y="100.44">compile</tspan></text>
+<polyline points="520,105 660,105" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="590" y="100.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="590" y="100.44">headers() needed</tspan></text>
+<polyline points="870,105 1040,105" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="955" y="100.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="955" y="100.44">ship</tspan></text>
+<polyline points="190,305 280,305" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="235" y="300.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="235" y="300.44">request</tspan></text>
+<polyline points="460,305 550,305" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="505" y="300.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="505" y="300.44">context</tspan></text>
+<polyline points="710,305 790,305" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="750" y="300.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="750" y="300.44">fetch</tspan></text>
+<polyline points="970,305 1090,305" fill="none" stroke="#6f9b7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-6f9b7a)"/>
+<text x="1030" y="300.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#6f9b7a" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1030" y="300.44">fresh hit</tspan></text>
+<polyline points="1260,305 1370,305" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1315" y="300.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1315" y="300.44">send</tspan></text>
+<polyline points="880,365 880,435" fill="none" stroke="#b0925b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-b0925b)"/>
+<text x="890" y="405.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b0925b" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="890" y="405.44">miss / stale</tspan></text>
+<polyline points="970,475 1090,475" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1030" y="470.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1030" y="470.44">response</tspan></text>
+<polyline points="1175,435 1175,345" fill="none" stroke="#68a2aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-68a2aa)"/>
+<text x="1185" y="395.44" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#68a2aa" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1185" y="395.44">fill cache</tspan></text>
+<polyline points="200,685 310,685" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="255" y="680.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="255" y="680.44">notify</tspan></text>
+<polyline points="500,685 630,685" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="565" y="680.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="565" y="680.44">verify</tspan></text>
+<polyline points="810,685 950,685" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="880" y="680.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="880" y="680.44">mark stale</tspan></text>
+<polyline points="1130,685 1270,685" fill="none" stroke="#aab4c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aab4c0)"/>
+<text x="1200" y="680.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#aab4c0" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1200" y="680.44">wait for visit</tspan></text>
+<polyline points="1365,645 1560,645 1560,205 880,205 880,245" fill="none" stroke="#b96f76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-b96f76)"/>
+<text x="1517.5" y="200.44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#b96f76" stroke="#0f141b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"><tspan x="1517.5" y="200.44">stale-while-revalidate</tspan></text>
+</svg>
+

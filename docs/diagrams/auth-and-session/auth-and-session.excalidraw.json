@@ -1,0 +1,635 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 1470,
+    "height": 655,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "text",
+    "id": "login-lane",
+    "x": 40,
+    "y": 40,
+    "text": "Sign in",
+    "fontSize": 20,
+    "strokeColor": "#79a3c0"
+  },
+  {
+    "type": "rectangle",
+    "id": "login-browser",
+    "x": 40,
+    "y": 75,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Browser sign-in",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "login-host",
+    "x": 340,
+    "y": 75,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Host login route",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "login-strapi",
+    "x": 640,
+    "y": 75,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Strapi local auth",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "login-tokens",
+    "x": 940,
+    "y": 75,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Access + refresh tokens",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "login-cookie",
+    "x": 1240,
+    "y": 75,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Encrypted HttpOnly cookie",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "l1",
+    "x": 220,
+    "y": 115,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "POST",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "l2",
+    "x": 520,
+    "y": 115,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "check account",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "l3",
+    "x": 820,
+    "y": 115,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "issue",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "l4",
+    "x": 1120,
+    "y": 115,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "seal",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "text",
+    "id": "invite-lane",
+    "x": 40,
+    "y": 270,
+    "text": "Accept an invitation",
+    "fontSize": 20,
+    "strokeColor": "#b79a62"
+  },
+  {
+    "type": "rectangle",
+    "id": "invite-token",
+    "x": 40,
+    "y": 305,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Invitation token",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "invite-claim",
+    "x": 340,
+    "y": 305,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Atomic one-time claim",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "invite-user",
+    "x": 640,
+    "y": 305,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "User + membership",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "invite-audit",
+    "x": 940,
+    "y": 305,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Audit + session tokens",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "invite-cookie",
+    "x": 1240,
+    "y": 305,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Encrypted cookie",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "i1",
+    "x": 220,
+    "y": 345,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "claim",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "i2",
+    "x": 520,
+    "y": 345,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "transaction",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "i3",
+    "x": 820,
+    "y": 345,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "record",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "i4",
+    "x": 1120,
+    "y": 345,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "start session",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "text",
+    "id": "refresh-lane",
+    "x": 40,
+    "y": 500,
+    "text": "Refresh or sign out",
+    "fontSize": 20,
+    "strokeColor": "#9b8bc2"
+  },
+  {
+    "type": "rectangle",
+    "id": "refresh-expired",
+    "x": 40,
+    "y": 535,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Expired access token",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "refresh-shared",
+    "x": 340,
+    "y": 535,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "One shared refresh",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "refresh-rotate",
+    "x": 640,
+    "y": 535,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Strapi rotates token",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "refresh-cookie",
+    "x": 940,
+    "y": 535,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Cookie replaced",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "refresh-logout",
+    "x": 1240,
+    "y": 535,
+    "width": 190,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3b2528",
+    "fillStyle": "solid",
+    "strokeColor": "#98575d",
+    "label": {
+      "text": "Logout clears both sides",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "r1",
+    "x": 220,
+    "y": 575,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "dedupe",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "r2",
+    "x": 520,
+    "y": 575,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "refresh",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "r3",
+    "x": 820,
+    "y": 575,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "replace",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "r4",
+    "x": 1120,
+    "y": 575,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "sign out",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  }
+]
+

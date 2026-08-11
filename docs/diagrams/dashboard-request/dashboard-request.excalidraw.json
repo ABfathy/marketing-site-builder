@@ -1,0 +1,472 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 1620,
+    "height": 535,
+    "x": 0,
+    "y": 0,
+    "backgroundColor": "#0f141b"
+  },
+  {
+    "type": "text",
+    "id": "read-lane",
+    "x": 50,
+    "y": 40,
+    "text": "Load a page",
+    "fontSize": 20,
+    "strokeColor": "#79a3c0"
+  },
+  {
+    "type": "rectangle",
+    "id": "read-browser",
+    "x": 40,
+    "y": 80,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Dashboard browser",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "read-route",
+    "x": 310,
+    "y": 80,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Server page",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "read-session",
+    "x": 580,
+    "y": 80,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Session + refresh",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "read-api",
+    "x": 850,
+    "y": 80,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#173a3a",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8385",
+    "label": {
+      "text": "Strapi API",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "read-scope",
+    "x": 1120,
+    "y": 80,
+    "width": 170,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Org + site membership",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "read-response",
+    "x": 1410,
+    "y": 80,
+    "width": 170,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Private response",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "rd1",
+    "x": 200,
+    "y": 120,
+    "width": 110,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        110,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "open",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "rd2",
+    "x": 470,
+    "y": 120,
+    "width": 110,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        110,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "read cookie",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "rd3",
+    "x": 740,
+    "y": 120,
+    "width": 110,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        110,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "Bearer token",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "rd4",
+    "x": 1010,
+    "y": 120,
+    "width": 110,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        110,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "authorize",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "rd5",
+    "x": 1290,
+    "y": 120,
+    "width": 120,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "no-store",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "text",
+    "id": "change-lane",
+    "x": 50,
+    "y": 370,
+    "text": "Change data",
+    "fontSize": 20,
+    "strokeColor": "#a780a2"
+  },
+  {
+    "type": "rectangle",
+    "id": "change-browser",
+    "x": 50,
+    "y": 415,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#213447",
+    "fillStyle": "solid",
+    "strokeColor": "#557a98",
+    "label": {
+      "text": "Editor change",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "change-proxy",
+    "x": 370,
+    "y": 415,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#312b43",
+    "fillStyle": "solid",
+    "strokeColor": "#756792",
+    "label": {
+      "text": "Dashboard API proxy",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "change-guard",
+    "x": 690,
+    "y": 415,
+    "width": 200,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3a3425",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Origin + path + size checks",
+      "fontSize": 16,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "change-role",
+    "x": 1050,
+    "y": 415,
+    "width": 180,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#3c2e24",
+    "fillStyle": "solid",
+    "strokeColor": "#916f47",
+    "label": {
+      "text": "Role + resource check",
+      "fontSize": 17,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "change-save",
+    "x": 1390,
+    "y": 415,
+    "width": 160,
+    "height": 80,
+    "roundness": {
+      "type": 3
+    },
+    "backgroundColor": "#1f392b",
+    "fillStyle": "solid",
+    "strokeColor": "#4f8160",
+    "label": {
+      "text": "Save + audit",
+      "fontSize": 18,
+      "strokeColor": "#e2e8f0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "ch1",
+    "x": 230,
+    "y": 455,
+    "width": 140,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        140,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "POST / PATCH",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "ch2",
+    "x": 550,
+    "y": 455,
+    "width": 140,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        140,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "validate",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "ch3",
+    "x": 890,
+    "y": 455,
+    "width": 160,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        160,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "proxy",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "ch4",
+    "x": 1230,
+    "y": 455,
+    "width": 160,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        160,
+        0
+      ]
+    ],
+    "strokeColor": "#aab4c0",
+    "strokeWidth": 2,
+    "endArrowhead": "arrow",
+    "label": {
+      "text": "transaction",
+      "fontSize": 16,
+      "strokeColor": "#aab4c0"
+    }
+  }
+]
+
