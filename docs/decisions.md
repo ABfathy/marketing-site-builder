@@ -22,7 +22,7 @@ Use this file for choices that affect code, data, or deployment. If a choice cha
 
 ## Open choices
 
-- Production root domain and hosting arrangement.
+
 - Whether content detail routes are needed after the Page renderer.
 - Newsletter provider and consent requirements.
 - Production database and migration plan.

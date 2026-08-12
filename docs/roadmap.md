@@ -16,19 +16,11 @@ Keep this file short. It records current work, not a history of every task.
 
 ## Next
 
-- [ ] Finish role-matrix coverage and dashboard accessibility checks.
-- [ ] Complete Site-shell editing and add the remaining relation selectors.
-- [ ] Test publish -> revalidation -> fresh public response end to end.
-- [ ] Add explicit empty, loading, unavailable, and unsupported-block behavior where it is still missing.
-- [ ] Run the security and release checks against a seeded staging setup.
-
-Each item is complete when the behavior works, the relevant check passes, and the docs still describe it accurately.
 
 ## Later
 
 - Custom domain verification and routing.
 - Detail routes for Articles, Events, Authors, or Categories if the product needs them.
-- Real newsletter delivery and billing.
 
 ## Working rule
 

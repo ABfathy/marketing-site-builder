@@ -1,5 +1,7 @@
 ![marketing-site-builder banner](docs/assets/marketing-site-builder-banner.png)
 
+![marketing-site-builder landing page](docs/assets/marketing-site-builder-landing.gif)
+
 # marketing-site-builder
 
 A multi-tenant marketing site platform built with Strapi and Next.js.
