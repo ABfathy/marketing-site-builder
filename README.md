@@ -1,48 +1,98 @@
+![marketing-site-builder banner](docs/assets/marketing-site-builder-banner.png)
+
 # marketing-site-builder
 
-A marketing site builder with a Strapi CMS and a Next.js frontend.
+A multi-tenant marketing site platform built with Strapi and Next.js.
 
-## Project structure
+It pairs published tenant sites with a private visual editor, localized drafts, role-aware collaboration, scheduled publishing, and Miko an AI Page partner that turns explicit editing requests into reviewable proposals.
 
-- `cms/`: Strapi content models, admin, API, and seed scripts.
-- `host/`: Next.js public sites, dashboard, and API route handlers.
-- `docs/`: project scope, architecture, roadmap, decisions, and checks.
-- `package.json`: root commands for both apps.
+[Project docs](docs/README.md) · [Architecture](docs/architecture.md) · [Dashboard AI pet](docs/dashboard-ai.md) · [Quality checks](docs/quality.md)
 
-`cms/` and `host/` keep separate dependencies and lockfiles. The root package is an orchestration layer, not an npm workspaces monorepo.
+## What it includes
 
-## System diagrams
+- Published tenant sites resolved by hostname, locale, and Page path.
+- Strapi-managed Organizations, Sites, Pages, reusable blocks, relations, and media.
+- A private dashboard with Viewer, Editor, Admin, and Owner roles.
+- Visual draft editing, responsive preview, regional locks, and stale-write protection.
+- Immediate and scheduled publication with targeted Next.js cache revalidation.
+- English and Arabic content across dashboard drafts and public delivery.
+- Miko AI chat, deterministic Page audits, Site-media search, and human-approved Page-edit proposals.
+
+## Architecture
+
+The repository contains two independent applications with separate dependencies
+and lockfiles. The root package runs and verifies them together; it is not an
+npm workspaces monorepo.
 
 [![System overview](docs/diagrams/system-overview/system-overview.svg)](docs/diagrams/system-overview/README.md)
 
-Start with the [system overview](docs/diagrams/system-overview/README.md), then open the flow you need:
+- `cms/` — Strapi content models, private dashboard API, publishing, fixtures,
+  and runtime verification.
+- `host/` — Next.js public sites, dashboard, session bridge, editor, AI route,
+  and cache revalidation.
+- `shared/` — the block capability registry shared by both applications.
+- `docs/` — project scope, architecture, decisions, quality checks, feature
+  guides, and editable diagrams.
 
-- [Public site request](docs/diagrams/public-site-request/README.md)
-- [Authentication and session](docs/diagrams/auth-and-session/README.md)
-- [Dashboard request](docs/diagrams/dashboard-request/README.md)
-- [Editor locks and concurrency](docs/diagrams/editor-locks-and-concurrency/README.md)
-- [Next.js rendering](docs/diagrams/nextjs-rendering/README.md)
-- [Publish and refresh](docs/diagrams/publish-and-revalidate/README.md)
-- [CMS content model and field specification](docs/diagrams/cms-data-model/README.md)
-- [Dashboard AI pet](docs/diagrams/dashboard-ai/README.md)
+### Dashboard AI pet
 
-The [diagram index](docs/diagrams/README.md) keeps the full set in one place.
+Miko answers Page questions without changing the draft. Read tools run on the
+host against verified context; explicit edits become typed proposals that must
+pass application validation and the editor's existing review, lock, reducer,
+and save path. Gemini has no direct CMS mutation or publication path.
 
-## Start locally
+[![Dashboard AI pet flow](docs/diagrams/dashboard-ai/dashboard-ai.svg)](docs/diagrams/dashboard-ai/README.md)
+
+Read the [feature contract and Google Cloud setup](docs/dashboard-ai.md), or
+open the [diagram explanation and code map](docs/diagrams/dashboard-ai/README.md).
+
+## Local development
+
+Requirements: Node.js 20–26 and npm.
 
 ```bash
 npm run setup
 cp cms/.env.example cms/.env
+cp host/.env.example host/.env.local
 npm run dev
 ```
 
-- CMS admin: http://localhost:1337/admin
-- Frontend: http://localhost:3000
+- CMS admin: <http://localhost:1337/admin>
+- Host and dashboard: <http://localhost:3000>
 
-Seed local marketing data with `npm run seed`. On a fresh checkout this creates
-the ignored `cms/.tmp/data.db`, initializes the content types, and rebuilds the
-Organizations, Sites, Pages, related content, and uploaded media from the
-tracked fixtures under `cms/data/`. Run `npm run seed:dashboard` afterward when
-you also need the local dashboard users and memberships.
+Seed the public fixtures, then add dashboard users and memberships when needed:
 
-Read [docs/README.md](docs/README.md) for the documentation map.
+```bash
+npm run seed
+npm run seed:dashboard
+```
+
+The seed flow rebuilds the tracked `atelier`, `meridian`, and `signal` demo
+Sites and their media. Dashboard AI is disabled by default; its server-only
+configuration and ADC setup are documented in [docs/dashboard-ai.md](docs/dashboard-ai.md).
+
+## Verify
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+Run the browser suite against the local services with `npm run test:e2e`. The
+[quality guide](docs/quality.md) lists focused CMS and Dashboard AI checks.
+
+## Documentation
+
+Start with the [documentation map](docs/README.md). The complete diagram set is
+available in the [system diagram index](docs/diagrams/README.md), including:
+
+- [Public site request](docs/diagrams/public-site-request/README.md)
+- [Authentication and session](docs/diagrams/auth-and-session/README.md)
+- [Dashboard request](docs/diagrams/dashboard-request/README.md)
+- [Dashboard AI pet](docs/diagrams/dashboard-ai/README.md)
+- [Editor locks and concurrency](docs/diagrams/editor-locks-and-concurrency/README.md)
+- [Next.js rendering](docs/diagrams/nextjs-rendering/README.md)
+- [Publish and refresh](docs/diagrams/publish-and-revalidate/README.md)
+- [CMS content model and field specification](docs/diagrams/cms-data-model/README.md)
