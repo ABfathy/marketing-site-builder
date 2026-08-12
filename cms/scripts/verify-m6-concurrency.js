@@ -10,6 +10,10 @@ const suppliedToken = process.env.DASHBOARD_E2E_TOKEN;
 const suppliedSecondToken = process.env.DASHBOARD_E2E_SECOND_TOKEN;
 const editorEmail = process.env.DASHBOARD_E2E_EMAIL || 'editor@example.com';
 const secondEmail = process.env.DASHBOARD_E2E_SECOND_EMAIL || process.env.DASHBOARD_ADMIN_EMAIL || 'admin@example.com';
+const requestedLockRounds = Number.parseInt(process.env.DASHBOARD_E2E_LOCK_ROUNDS || '3', 10);
+const lockRounds = Number.isFinite(requestedLockRounds)
+  ? Math.min(20, Math.max(3, requestedLockRounds))
+  : 3;
 
 async function request(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, options);
@@ -234,35 +238,52 @@ async function main() {
     settingsLockA = undefined;
     sectionLockB = undefined;
 
-    const [sameRegionAcquireA, sameRegionAcquireB] = await Promise.all([
-      lock(token, page.documentId, sectionRegionKey),
-      lock(secondToken, page.documentId, sectionRegionKey),
-    ]);
-    const sameRegionResults = [sameRegionAcquireA, sameRegionAcquireB];
-    assert.deepEqual(
-      sameRegionResults.map((result) => result.response.status).sort((a, b) => a - b),
-      sameUser ? [200, 200] : [200, 423],
-      JSON.stringify(sameRegionResults.map((result) => result.payload)),
-    );
-    sameRegionLockA = sameRegionAcquireA.response.status === 200 ? sameRegionAcquireA.payload.data : undefined;
-    sameRegionLockB = sameRegionAcquireB.response.status === 200 ? sameRegionAcquireB.payload.data : undefined;
-    await release(token, page.documentId, sameRegionLockA);
-    await release(secondToken, page.documentId, sameRegionLockB);
-    sameRegionLockA = undefined;
-    sameRegionLockB = undefined;
+    for (let round = 0; round < lockRounds; round += 1) {
+      const [sameRegionAcquireA, sameRegionAcquireB] = await Promise.all([
+        lock(token, page.documentId, sectionRegionKey),
+        lock(secondToken, page.documentId, sectionRegionKey),
+      ]);
+      const sameRegionResults = [sameRegionAcquireA, sameRegionAcquireB];
+      assert.deepEqual(
+        sameRegionResults.map((result) => result.response.status).sort((a, b) => a - b),
+        sameUser ? [200, 200] : [200, 423],
+        `Same-region round ${round + 1}: ${JSON.stringify(sameRegionResults.map((result) => result.payload))}`,
+      );
+      sameRegionLockA = sameRegionAcquireA.response.status === 200 ? sameRegionAcquireA.payload.data : undefined;
+      sameRegionLockB = sameRegionAcquireB.response.status === 200 ? sameRegionAcquireB.payload.data : undefined;
+      await release(token, page.documentId, sameRegionLockA);
+      await release(secondToken, page.documentId, sameRegionLockB);
+      sameRegionLockA = undefined;
+      sameRegionLockB = undefined;
 
-    const [layoutAcquire, sectionAcquire] = await Promise.all([
-      lock(token, page.documentId, 'page-layout'),
-      lock(secondToken, page.documentId, sectionRegionKey),
-    ]);
-    const hierarchyResults = [layoutAcquire, sectionAcquire];
-    assert.deepEqual(
-      hierarchyResults.map((result) => result.response.status).sort((a, b) => a - b),
-      sameUser ? [200, 200] : [200, 423],
-      JSON.stringify(hierarchyResults.map((result) => result.payload)),
-    );
-    hierarchyLockA = layoutAcquire.response.status === 200 ? layoutAcquire.payload.data : undefined;
-    hierarchyLockB = sectionAcquire.response.status === 200 ? sectionAcquire.payload.data : undefined;
+      const handoffToken = !sameUser && sameRegionAcquireA.response.status === 200 ? secondToken : token;
+      const handoff = await lock(handoffToken, page.documentId, sectionRegionKey);
+      assert.equal(handoff.response.status, 200, `Same-region handoff round ${round + 1}: ${JSON.stringify(handoff.payload)}`);
+      await release(handoffToken, page.documentId, handoff.payload.data);
+
+      const [layoutAcquire, sectionAcquire] = await Promise.all([
+        lock(token, page.documentId, 'page-layout'),
+        lock(secondToken, page.documentId, sectionRegionKey),
+      ]);
+      const hierarchyResults = [layoutAcquire, sectionAcquire];
+      assert.deepEqual(
+        hierarchyResults.map((result) => result.response.status).sort((a, b) => a - b),
+        sameUser ? [200, 200] : [200, 423],
+        `Layout hierarchy round ${round + 1}: ${JSON.stringify(hierarchyResults.map((result) => result.payload))}`,
+      );
+      hierarchyLockA = layoutAcquire.response.status === 200 ? layoutAcquire.payload.data : undefined;
+      hierarchyLockB = sectionAcquire.response.status === 200 ? sectionAcquire.payload.data : undefined;
+      await release(token, page.documentId, hierarchyLockA);
+      await release(secondToken, page.documentId, hierarchyLockB);
+      hierarchyLockA = undefined;
+      hierarchyLockB = undefined;
+
+      const hierarchyHandoffToken = !sameUser && layoutAcquire.response.status === 200 ? secondToken : token;
+      const hierarchyHandoffKey = hierarchyHandoffToken === secondToken ? sectionRegionKey : 'page-layout';
+      const hierarchyHandoff = await lock(hierarchyHandoffToken, page.documentId, hierarchyHandoffKey);
+      assert.equal(hierarchyHandoff.response.status, 200, `Layout handoff round ${round + 1}: ${JSON.stringify(hierarchyHandoff.payload)}`);
+      await release(hierarchyHandoffToken, page.documentId, hierarchyHandoff.payload.data);
+    }
 
     settingsLockRestore = (await lock(token, page.documentId, 'page-settings')).payload.data;
     const restore = await save(token, page.documentId, [{
@@ -274,7 +295,7 @@ async function main() {
     assert.equal(restore.response.status, 200, JSON.stringify(restore.payload));
     Object.assign(regionVersions, restore.payload.data.regionVersions || {});
     await verifyInvitationClaim(secondToken);
-    console.log('M6 concurrency checks passed: editor lock races and one-time invitation claims are safe.');
+    console.log(`M6 concurrency checks passed: ${lockRounds} repeated two-session lock rounds and one-time invitation claims are safe.`);
   } finally {
     await release(token, page.documentId, settingsLockRestore);
     await release(token, page.documentId, settingsLockA);

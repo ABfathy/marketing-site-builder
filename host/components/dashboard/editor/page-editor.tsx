@@ -21,7 +21,7 @@ import type { BlockType } from '@/lib/blocks/metadata'
 import { useEditorMedia } from '@/components/dashboard/editor/use-editor-media'
 import { useEditorPersistence } from '@/components/dashboard/editor/use-editor-persistence'
 import { useEditorLocks } from '@/components/dashboard/editor/use-editor-locks'
-import { editorLockDescriptor, editorLockDescriptorForKey, editorSelectionLockDescriptor, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
+import { editorLockDescriptor, editorLockDescriptorForKey, editorSelectionLockDescriptor, runWithEditorLocks, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
 import { DashboardAiPet } from '@/components/dashboard/ai/dashboard-ai-pet'
 import type { DashboardAiPageSnapshot, DashboardAiProposal } from '@/lib/dashboard/ai/types'
 import { applyDashboardAiProposal, assertDashboardAiProposalCurrent } from '@/lib/dashboard/ai/proposal'
@@ -398,13 +398,16 @@ export function PageEditor({
     return [...new Map(descriptors.map((descriptor) => [`${descriptor.resourceType}:${descriptor.regionKey}`, descriptor])).values()]
   }
 
-  async function ensureProposalLocks(descriptors: EditorLockDescriptor[]) {
-    const acquired = await editorLocks.ensureLocks(descriptors)
-    const missing = descriptors.find((descriptor) => !acquired.get(`${descriptor.resourceType}:${descriptor.regionKey}`)?.leaseToken)
-    if (missing) {
-      await Promise.all(descriptors.map((descriptor) => editorLocks.release(descriptor)))
-      throw new Error(`${missing.label} is currently locked. Regenerate after the collaborator finishes.`)
-    }
+  function withProposalLocks<T>(
+    descriptors: EditorLockDescriptor[],
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    return runWithEditorLocks(
+      descriptors,
+      { ensureLocks: editorLocks.ensureLocks, release: editorLocks.release },
+      operation,
+      (missing) => `${missing.label} is currently locked. Regenerate after the collaborator finishes.`,
+    )
   }
 
   function pageData(snapshot: DashboardAiPageSnapshot) {
@@ -419,19 +422,20 @@ export function PageEditor({
     assertDashboardAiProposalCurrent(proposal, { pageDocumentId: editor.documentId, locale, snapshot: aiSnapshot })
     if (pendingAction) throw new Error('Wait for the current editor action to finish.')
     const descriptors = proposalLockDescriptors(proposal)
-    await ensureProposalLocks(descriptors)
-    const before = structuredClone(aiSnapshot)
-    const dirtyBefore = dirty
-    const layoutRevisionBefore = layoutRevision
-    const result = applyDashboardAiProposal(aiSnapshot, proposal)
-    dispatch({ type: 'PAGE_CHANGED', structural: result.structural, update: pageData(result.snapshot) })
-    await afterReactCommit()
-    if (!(await save())) {
-      dispatch({ type: 'PAGE_RESTORED', data: pageData(before), dirty: dirtyBefore, layoutRevision: layoutRevisionBefore })
-      throw new Error('The proposal was not saved. The editor was restored; regenerate and try again.')
-    }
-    const after = structuredClone(dashboardAiSnapshotFromEditorState(getCurrentState()))
-    return { before, after }
+    return withProposalLocks(descriptors, async () => {
+      const before = structuredClone(aiSnapshot)
+      const dirtyBefore = dirty
+      const layoutRevisionBefore = layoutRevision
+      const result = applyDashboardAiProposal(aiSnapshot, proposal)
+      dispatch({ type: 'PAGE_CHANGED', structural: result.structural, update: pageData(result.snapshot) })
+      await afterReactCommit()
+      if (!(await save())) {
+        dispatch({ type: 'PAGE_RESTORED', data: pageData(before), dirty: dirtyBefore, layoutRevision: layoutRevisionBefore })
+        throw new Error('The proposal was not saved. The editor was restored; regenerate and try again.')
+      }
+      const after = structuredClone(dashboardAiSnapshotFromEditorState(getCurrentState()))
+      return { before, after }
+    })
   }
 
   async function undoAiProposal(undo: { before: DashboardAiPageSnapshot; after: DashboardAiPageSnapshot }) {
@@ -440,17 +444,18 @@ export function PageEditor({
       throw new Error('The Page changed after this proposal. Undo was cancelled to protect newer work.')
     }
     const descriptors = snapshotLockDescriptors(undo.before, undo.after)
-    await ensureProposalLocks(descriptors)
-    const current = structuredClone(aiSnapshot)
-    const layoutRevisionBefore = layoutRevision
-    const structural = stableDashboardAiJson(undo.before.sections.map((section) => section.sectionId))
-      !== stableDashboardAiJson(undo.after.sections.map((section) => section.sectionId))
-    dispatch({ type: 'PAGE_CHANGED', structural, update: pageData(undo.before) })
-    await afterReactCommit()
-    if (!(await save())) {
-      dispatch({ type: 'PAGE_RESTORED', data: pageData(current), dirty: false, layoutRevision: layoutRevisionBefore })
-      throw new Error('Undo conflicted with newer work. The latest saved draft was kept.')
-    }
+    await withProposalLocks(descriptors, async () => {
+      const current = structuredClone(aiSnapshot)
+      const layoutRevisionBefore = layoutRevision
+      const structural = stableDashboardAiJson(undo.before.sections.map((section) => section.sectionId))
+        !== stableDashboardAiJson(undo.after.sections.map((section) => section.sectionId))
+      dispatch({ type: 'PAGE_CHANGED', structural, update: pageData(undo.before) })
+      await afterReactCommit()
+      if (!(await save())) {
+        dispatch({ type: 'PAGE_RESTORED', data: pageData(current), dirty: false, layoutRevision: layoutRevisionBefore })
+        throw new Error('Undo conflicted with newer work. The latest saved draft was kept.')
+      }
+    })
   }
 
   function receiveAiProposal(proposal: DashboardAiProposal, proposalSnapshot: DashboardAiPageSnapshot) {

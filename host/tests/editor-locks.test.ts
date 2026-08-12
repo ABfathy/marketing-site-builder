@@ -7,9 +7,12 @@ import {
   editorSelectionLockDescriptor,
   enqueueEditorLockMutation,
   filterValidEditorLocks,
+  findConflictingEditorLock,
   isValidEditorLockRegion,
   lockReleaseEndpoint,
+  minimalEditorLockDescriptors,
   reconcileLockOwnership,
+  runWithEditorLocks,
   structuralLockDescriptor,
 } from "@/lib/dashboard/editor/locks";
 import type { DashboardEditLock } from "@/lib/dashboard/types";
@@ -58,11 +61,110 @@ describe("dashboard editor lock regions", () => {
     expect(editorSelectionLockDescriptor(
       { kind: "page-section", sectionIndex: 0 },
       [created],
-      { "page-section:section-new": "section-version" },
+      {
+        "page-layout": "layout-version",
+        "page-section:section-new": "section-version",
+      },
     )).toMatchObject({
       resourceType: "page",
       regionKey: "page-section:section-new",
     });
+  });
+
+  it("does not treat every saved section as structural when region versions are unavailable", () => {
+    expect(editorSelectionLockDescriptor(
+      { kind: "page-section", sectionIndex: 0 },
+      sections,
+      {},
+    )).toMatchObject({
+      resourceType: "page",
+      regionKey: "page-section:section-articles",
+    });
+  });
+
+  it("drops section leases when a layout lease already covers the structural change", () => {
+    expect(minimalEditorLockDescriptors([
+      editorLockDescriptor({ kind: "page-section", sectionIndex: 0 }, sections),
+      structuralLockDescriptor(),
+      editorLockDescriptor({ kind: "page-settings" }, sections),
+    ])).toEqual([
+      structuralLockDescriptor(),
+      editorLockDescriptor({ kind: "page-settings" }, sections),
+    ]);
+  });
+
+  it("shows a page-layout lease as the conflict for every page section", () => {
+    const layoutLock: DashboardEditLock = {
+      lockId: "layout-lock",
+      resourceType: "page",
+      resourceDocumentId: "page-1",
+      locale: "en",
+      regionKey: "page-layout",
+      ownerUserId: 2,
+      ownerName: "Blair",
+      lastSeenAt: "2030-01-01T00:00:00.000Z",
+      expiresAt: "2030-01-01T00:01:00.000Z",
+    };
+    const bannerLock: DashboardEditLock = {
+      ...layoutLock,
+      lockId: "banner-lock",
+      regionKey: "page-section:section-banner",
+    };
+
+    expect(findConflictingEditorLock(
+      editorLockDescriptor({ kind: "page-section", sectionIndex: 0 }, sections),
+      [layoutLock],
+    )).toBe(layoutLock);
+    expect(findConflictingEditorLock(structuralLockDescriptor(), [bannerLock])).toBe(bannerLock);
+    expect(findConflictingEditorLock(
+      editorLockDescriptor({ kind: "page-section", sectionIndex: 0 }, sections),
+      [bannerLock],
+    )).toBeNull();
+    expect(findConflictingEditorLock(
+      editorLockDescriptor({ kind: "page-settings" }, sections),
+      [layoutLock],
+    )).toBeNull();
+  });
+
+  it("releases every AI operation lease even when the operation fails", async () => {
+    const descriptors = [
+      structuralLockDescriptor(),
+      editorLockDescriptor({ kind: "page-settings" }, sections),
+    ];
+    const released: string[] = [];
+    const ensureLocks = vi.fn(async () => new Map(descriptors.map((descriptor, index) => [
+      `${descriptor.resourceType}:${descriptor.regionKey}`,
+      {
+        lockId: `lock-${index}`,
+        resourceType: descriptor.resourceType,
+        resourceDocumentId: "page-1",
+        locale: "en" as const,
+        regionKey: descriptor.regionKey,
+        leaseToken: `lease-${index}`,
+        ownerUserId: 1,
+        ownerName: "Alex",
+        lastSeenAt: "2030-01-01T00:00:00.000Z",
+        expiresAt: "2030-01-01T00:01:00.000Z",
+      },
+    ])));
+
+    await expect(runWithEditorLocks(
+      descriptors,
+      {
+        ensureLocks,
+        release: async (descriptor) => {
+          released.push(`${descriptor.resourceType}:${descriptor.regionKey}`);
+        },
+      },
+      async () => {
+        throw new Error("save failed");
+      },
+    )).rejects.toThrow("save failed");
+
+    expect(released).toEqual([
+      "page:page-layout",
+      "page:page-settings",
+    ]);
   });
 
   it("keeps page settings and the site shell in separate regions", () => {

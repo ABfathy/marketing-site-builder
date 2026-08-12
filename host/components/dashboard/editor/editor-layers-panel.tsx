@@ -96,6 +96,7 @@ export function EditorLayersPanel({
                   'page',
                   editorLockDescriptor({ kind: 'page-section', sectionIndex: index }, sections).regionKey,
                 )
+                const lockTarget = lock?.regionKey === 'page-layout' ? 'Page structure' : 'this region'
                 return (
                   <Button
                     key={section.sectionId ?? `${section.__component}-${index}`}
@@ -117,8 +118,8 @@ export function EditorLayersPanel({
                     {lock ? (
                       <span
                         className={styles.lockBadge}
-                        title={lock.owned ? 'You are editing this region' : `${lock.ownerName} is editing this region`}
-                        aria-label={lock.owned ? 'You are editing this region' : `${lock.ownerName} is editing this region`}
+                        title={lock.owned ? `You are editing ${lockTarget}` : `${lock.ownerName} is editing ${lockTarget}`}
+                        aria-label={lock.owned ? `You are editing ${lockTarget}` : `${lock.ownerName} is editing ${lockTarget}`}
                       >
                         <LockKeyhole size={12} aria-hidden="true" />
                         <span className={styles.lockBadgeLabel}>{lock.owned ? 'You' : lock.ownerName}</span>

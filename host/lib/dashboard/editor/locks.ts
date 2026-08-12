@@ -12,6 +12,11 @@ export type EditorLockDescriptor = {
   label: string;
 };
 
+export type EditorLockLeaseManager = {
+  ensureLocks: (descriptors: EditorLockDescriptor[]) => Promise<Map<string, DashboardEditLock>>;
+  release: (descriptor: EditorLockDescriptor) => Promise<unknown> | unknown;
+};
+
 export const EDITOR_LOCK_HEARTBEAT_BATCH_SIZE = 100;
 
 export function editorLockScopeKey(
@@ -140,18 +145,97 @@ export function editorSelectionLockDescriptor(
   pageRegionVersions: Record<string, string>,
 ): EditorLockDescriptor {
   const descriptor = editorLockDescriptor(region, sections);
-  const isUnsavedSection = descriptor.resourceType === "page"
+  const hasAuthoritativeRegionVersions = Object.prototype.hasOwnProperty.call(
+    pageRegionVersions,
+    "page-layout",
+  );
+  const isUnsavedSection = hasAuthoritativeRegionVersions
+    && descriptor.resourceType === "page"
     && descriptor.regionKey.startsWith("page-section:")
     && !Object.prototype.hasOwnProperty.call(pageRegionVersions, descriptor.regionKey);
 
   // A newly added section only exists in client state until the layout is
   // saved. Its page-layout lease already protects it, while the CMS cannot
-  // issue a section-specific lease for that ID yet.
+  // issue a section-specific lease for that ID yet. If an older editor payload
+  // has no region-version snapshot, do not misclassify every saved section as
+  // new and accidentally broaden its lock to page-layout.
   return isUnsavedSection ? structuralLockDescriptor() : descriptor;
 }
 
 export function structuralLockDescriptor(): EditorLockDescriptor {
   return { resourceType: "page", regionKey: "page-layout", label: "Page structure" };
+}
+
+export function editorLocksConflict(
+  requested: Pick<EditorLockDescriptor, "resourceType" | "regionKey">,
+  held: Pick<DashboardEditLock, "resourceType" | "regionKey">,
+): boolean {
+  if (requested.resourceType !== held.resourceType) return false;
+  if (requested.regionKey === held.regionKey) return true;
+  if (requested.resourceType !== "page") return false;
+
+  const requestedSection = requested.regionKey.startsWith("page-section:");
+  const heldSection = held.regionKey.startsWith("page-section:");
+  return (requested.regionKey === "page-layout" && heldSection)
+    || (requestedSection && held.regionKey === "page-layout");
+}
+
+export function findConflictingEditorLock<T extends Pick<DashboardEditLock, "resourceType" | "regionKey">>(
+  requested: Pick<EditorLockDescriptor, "resourceType" | "regionKey">,
+  locks: T[],
+): T | null {
+  // Prefer an exact lease when one exists so the UI reports the most specific
+  // owner. The page-layout fallback mirrors the CMS hierarchy check that also
+  // blocks layout-versus-section acquisitions.
+  return locks.find((lock) => (
+    lock.resourceType === requested.resourceType && lock.regionKey === requested.regionKey
+  )) ?? locks.find((lock) => editorLocksConflict(requested, lock)) ?? null;
+}
+
+/**
+ * A page-layout lease covers every page-section lease. Keeping both after a
+ * structural save leaves redundant section leases alive, because that save is
+ * submitted and released through page-layout only.
+ */
+export function minimalEditorLockDescriptors(
+  descriptors: EditorLockDescriptor[],
+): EditorLockDescriptor[] {
+  const unique = [...new Map(descriptors.map((descriptor) => [
+    lockMapKey(descriptor.resourceType, descriptor.regionKey),
+    descriptor,
+  ])).values()];
+  const hasPageLayout = unique.some((descriptor) => (
+    descriptor.resourceType === "page" && descriptor.regionKey === "page-layout"
+  ));
+  if (!hasPageLayout) return unique;
+  return unique.filter((descriptor) => !(
+    descriptor.resourceType === "page" && descriptor.regionKey.startsWith("page-section:")
+  ));
+}
+
+export async function runWithEditorLocks<T>(
+  descriptors: EditorLockDescriptor[],
+  manager: EditorLockLeaseManager,
+  operation: () => Promise<T>,
+  missingLockMessage: (descriptor: EditorLockDescriptor) => string = (descriptor) => (
+    `${descriptor.label} is currently being edited by another user.`
+  ),
+): Promise<T> {
+  const required = minimalEditorLockDescriptors(descriptors);
+  const acquired = await manager.ensureLocks(required);
+  const missing = required.find((descriptor) => (
+    !acquired.get(lockMapKey(descriptor.resourceType, descriptor.regionKey))?.leaseToken
+  ));
+  if (missing) {
+    await Promise.all(required.map((descriptor) => manager.release(descriptor)));
+    throw new Error(missingLockMessage(missing));
+  }
+
+  try {
+    return await operation();
+  } finally {
+    await Promise.all(required.map((descriptor) => manager.release(descriptor)));
+  }
 }
 
 export function editorLockDescriptorForKey(

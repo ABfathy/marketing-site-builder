@@ -10,6 +10,7 @@ import {
   enqueueEditorLockMutation,
   editorLockScopeKey,
   filterValidEditorLocks,
+  findConflictingEditorLock,
   isLockActive,
   isValidEditorLockRegion,
   lockMapKey,
@@ -563,7 +564,10 @@ export function useEditorLocks({
         result.set(key, owned)
         continue
       }
-      const known = locks.find((lock) => lockMapKey(lock.resourceType, lock.regionKey) === key)
+      const known = findConflictingEditorLock(
+        descriptor,
+        locks.filter((lock) => isClientLockActive(lock)),
+      )
       if (known && known.ownerUserId !== currentUserId && isClientLockActive(known)) {
         onErrorRef.current(`${known.ownerName || 'Another editor'} is editing ${descriptor.label}.`)
         continue
@@ -816,10 +820,23 @@ export function useEditorLocks({
   const getLock = useCallback((resourceType: EditorLockResource, regionKey: string) => {
     const key = lockMapKey(resourceType, regionKey)
     const owned = ownedRef.current.get(key)
-    const lock = owned && isClientLockActive(owned)
-      ? owned
-      : locks.find((entry) => lockMapKey(entry.resourceType, entry.regionKey) === key)
-    return lock && isClientLockActive(lock) ? lock : null
+    if (owned && isClientLockActive(owned)) return owned
+
+    const activeByKey = new Map<string, DashboardEditLock>()
+    for (const lock of locks) {
+      if (isClientLockActive(lock)) {
+        activeByKey.set(lockMapKey(lock.resourceType, lock.regionKey), lock)
+      }
+    }
+    for (const lock of ownedRef.current.values()) {
+      if (isClientLockActive(lock)) {
+        activeByKey.set(lockMapKey(lock.resourceType, lock.regionKey), lock)
+      }
+    }
+    return findConflictingEditorLock(
+      { resourceType, regionKey },
+      [...activeByKey.values()],
+    )
   }, [isClientLockActive, locks])
 
   const isLockedByOther = useCallback((descriptor: EditorLockDescriptor) => {
