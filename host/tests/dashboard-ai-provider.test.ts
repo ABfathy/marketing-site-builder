@@ -92,7 +92,7 @@ describe("Dashboard AI Gemini Agent Platform provider", () => {
         tools: expect.any(Array),
         maxOutputTokens: 16_384,
         thinkingConfig: { includeThoughts: true },
-        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO } },
+        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.VALIDATED } },
         abortSignal: expect.any(AbortSignal),
       }),
     }));
@@ -216,6 +216,16 @@ describe("Dashboard AI Gemini Agent Platform provider", () => {
       environment: { ...environment, timeoutMs: 5 },
       client: timeoutClient,
     })).rejects.toMatchObject({ status: 504 });
+  });
+
+  it("reports malformed Gemini tool calls as a retryable edit error", async () => {
+    const { client } = clientFor([textChunk("", "MALFORMED_FUNCTION_CALL")]);
+
+    await expect(generateDashboardAiTurn({ prompt: "context", environment, client }))
+      .rejects.toMatchObject({
+        status: 422,
+        message: expect.stringMatching(/invalid tool call/i),
+      });
   });
 
   it("surfaces malformed provider turns as safe errors", async () => {

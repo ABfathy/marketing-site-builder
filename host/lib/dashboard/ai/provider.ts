@@ -328,7 +328,9 @@ export async function generateDashboardAiTurn({
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           thinkingConfig: { includeThoughts: true },
           tools: [{ functionDeclarations: dashboardAiToolDeclarations }],
-          toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO } },
+          // VALIDATED keeps the model's natural-language path available while
+          // requiring every emitted tool call to match one of these schemas.
+          toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.VALIDATED } },
           abortSignal: controller.signal,
           labels: { feature: "dashboard-ai" },
         },
@@ -361,6 +363,12 @@ export async function generateDashboardAiTurn({
 
       if (finishReason === "MAX_TOKENS") {
         throw new DashboardAiProviderError("Miko's response was too large. Try a narrower request.", 422);
+      }
+      if (finishReason === "MALFORMED_FUNCTION_CALL" || finishReason === "UNEXPECTED_TOOL_CALL") {
+        throw new DashboardAiProviderError("Gemini returned an invalid tool call. Try rephrasing the edit.", 422);
+      }
+      if (finishReason === "TOO_MANY_TOOL_CALLS") {
+        throw new DashboardAiProviderError("Gemini returned too many tool calls. Try a narrower request.", 422);
       }
       if (calls.size > 1) throw new DashboardAiProviderError("Miko returned more than one tool call. Try again.", 422);
       const call = [...calls.values()][0];
