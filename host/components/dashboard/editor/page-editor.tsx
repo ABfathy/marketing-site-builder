@@ -1,6 +1,6 @@
 'use client'
 
-import { useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Eye, FileDiff, Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
 import type { DashboardPageEditor, DashboardPageRender } from '@/lib/dashboard/types'
@@ -364,6 +364,11 @@ export function PageEditor({
     refreshMedia,
     locks: editorLocks,
   })
+
+  const getCurrentSnapshot = useCallback(
+    () => dashboardAiSnapshotFromEditorState(getCurrentState()),
+    [getCurrentState],
+  )
 
   function proposalLockDescriptors(proposal: DashboardAiProposal): EditorLockDescriptor[] {
     const descriptors = proposal.operations.flatMap((operation): EditorLockDescriptor[] => {
@@ -808,6 +813,7 @@ export function PageEditor({
           pageDocumentId={editor.documentId}
           locale={locale}
           snapshot={aiSnapshot}
+          getCurrentSnapshot={getCurrentSnapshot}
           selectedRegion={selectedRegion}
           disabled={scheduleLocked || Boolean(pendingAction)}
           proposal={aiProposal}

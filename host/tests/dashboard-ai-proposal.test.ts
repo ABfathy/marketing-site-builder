@@ -4,7 +4,6 @@ import {
   assertDashboardAiProposalCurrent,
   assertDashboardAiProposalScope,
   buildDashboardAiProposalDiff,
-  DashboardAiProposalValidationError,
   validateDashboardAiCandidate,
 } from "@/lib/dashboard/ai/proposal";
 import type { DashboardAiPageSnapshot } from "@/lib/dashboard/ai/types";
@@ -131,7 +130,7 @@ describe("Dashboard AI proposals", () => {
       pageDocumentId: "page-1",
       locale: "en",
       snapshot: { ...current, pageRevision: 4, title: "Edited while reviewing" },
-    })).toThrow(DashboardAiProposalValidationError);
+    })).toThrow("The Page changed in this tab. Regenerate the proposal.");
     expect(() => assertDashboardAiProposalCurrent(proposal, {
       pageDocumentId: "page-1",
       locale: "en",

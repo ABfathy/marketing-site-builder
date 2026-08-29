@@ -48,6 +48,20 @@ describe("Dashboard AI prompt", () => {
     expect(prompt).toContain("server rejects broader proposals");
   });
 
+  it("includes unsaved Page title and section edits in the prompt context", () => {
+    const input = request();
+    input.snapshot.title = "Home · manual title";
+    input.snapshot.sections[0] = {
+      ...input.snapshot.sections[0],
+      heading: "Manual FAQ heading",
+    };
+
+    const prompt = buildDashboardAiPrompt(input, context);
+
+    expect(prompt).toContain('"title":"Home · manual title"');
+    expect(prompt).toContain('"heading":"Manual FAQ heading"');
+  });
+
   it("rejects Page context that exceeds the prompt budget", () => {
     const input = request();
     input.snapshot.sections = Array.from({ length: 40 }, (_, index) => ({

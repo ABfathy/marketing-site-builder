@@ -99,6 +99,25 @@ describe("dashboard editor state updates", () => {
     expect(siteChanged.siteRevision).toBe(1);
   });
 
+  it("projects unsaved Page title and section edits into the AI snapshot", () => {
+    const initial = createInitialEditorState();
+    const changed = editorReducer(initial, {
+      type: "PAGE_CHANGED",
+      update: (page) => ({
+        title: "Home · manual title",
+        sections: [{ ...page.sections[0], heading: "Manual section heading" }],
+      }),
+    });
+
+    const snapshot = dashboardAiSnapshotFromEditorState(changed);
+
+    expect(snapshot).toMatchObject({
+      title: "Home · manual title",
+      pageRevision: 1,
+      sections: [{ heading: "Manual section heading" }],
+    });
+  });
+
   it("restores an in-memory Page snapshot after a failed AI apply without retaining a structural revision", () => {
     const initial = createInitialEditorState();
     const applied = editorReducer(initial, {

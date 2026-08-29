@@ -131,6 +131,73 @@ test.describe("Dashboard AI pet", () => {
     await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("uses unsaved Page edits as the proposal baseline", async ({ page }) => {
+    test.setTimeout(60_000);
+    await openFirstEditor(page);
+    await page.getByRole("button", { name: "Page settings" }).click();
+
+    const titleField = page.locator("#editor-title");
+    const originalTitle = await titleField.inputValue();
+    const manualTitle = `${originalTitle} · manual`;
+    const aiTitle = `${manualTitle} · AI review`;
+    await titleField.fill(manualTitle);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+
+    await page.route("**/api/ai/chat", async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body.snapshot.title).toBe(manualTitle);
+      const snapshot = body.snapshot;
+      const proposal = {
+        schemaVersion: 1,
+        proposalId: "proposal-unsaved-baseline-e2e",
+        intent: "edit_page",
+        summary: "Clarify the manually edited Page title",
+        explanation: "Keeps the local title edit and adds the requested refinement.",
+        base: {
+          pageDocumentId: body.target.pageDocumentId,
+          locale: body.target.locale,
+          editRevision: snapshot.pageServerRevision,
+          localRevision: snapshot.pageRevision,
+          snapshotFingerprint: dashboardAiSnapshotFingerprint(snapshot),
+          regionVersions: snapshot.pageRegionVersions,
+        },
+        operations: [{ kind: "update_page_settings", changes: { title: aiTitle } }],
+        warnings: [],
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson([
+          { type: "proposal", message: proposal.explanation, proposal },
+          { type: "done" },
+        ]),
+      });
+    });
+
+    await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+    await page.getByLabel("Ask Miko").fill("Make the Page title clearer");
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect(page.getByRole("tab", { name: /Changes/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator('div[data-side="before"]').filter({ hasText: manualTitle })).toBeVisible();
+    await expect(page.locator('div[data-side="after"]').filter({ hasText: aiTitle })).toBeVisible();
+    await page.getByRole("button", { name: /Apply & save draft/ }).click();
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+
+    await page.getByRole("button", { name: "Page settings" }).click();
+    await expect(page.locator("#editor-title")).toHaveValue(aiTitle);
+
+    await page.getByRole("tab", { name: /Changes/ }).click();
+    await page.getByRole("button", { name: /Undo saved draft/ }).click();
+    await page.getByRole("tab", { name: /Changes/ }).click();
+    await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.locator("#editor-title").fill(originalTitle);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("status")).toContainText("Draft saved.");
+  });
+
   test("tucks Miko at the right edge and restores the browser preference", async ({ page }) => {
     await openFirstEditor(page);
 

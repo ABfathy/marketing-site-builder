@@ -140,6 +140,7 @@ export function DashboardAiPet({
   pageDocumentId,
   locale,
   snapshot,
+  getCurrentSnapshot,
   selectedRegion,
   disabled,
   proposal,
@@ -151,6 +152,7 @@ export function DashboardAiPet({
   pageDocumentId: string;
   locale: SiteLocale;
   snapshot: DashboardAiPageSnapshot;
+  getCurrentSnapshot: () => DashboardAiPageSnapshot;
   selectedRegion: EditorRegionId | null;
   disabled: boolean;
   proposal: DashboardAiProposal | null;
@@ -387,7 +389,7 @@ export function DashboardAiPet({
   async function submitBrief() {
     const message = brief.trim();
     if (!message || disabled || isStreaming || petState === "thinking") return;
-    const requestSnapshot = structuredClone(snapshot);
+    const requestSnapshot = structuredClone(getCurrentSnapshot());
     const history = boundDashboardAiConversation(conversation);
     setConversation((current) => [
       ...current,
