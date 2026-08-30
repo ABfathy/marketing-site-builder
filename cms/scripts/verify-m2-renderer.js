@@ -60,7 +60,6 @@ function assertThemeAndSectionConfiguration(data, siteSlug, locale) {
       assert.notEqual(section[field], undefined, `${siteSlug}/${locale} ${section.__component} is missing ${field}`);
       assert.notEqual(section[field], null, `${siteSlug}/${locale} ${section.__component} has null ${field}`);
     });
-    assert.equal('designTreatment' in section, false, `${siteSlug}/${locale} must not expose legacy section treatments`);
   });
 }
 

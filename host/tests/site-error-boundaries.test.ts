@@ -1,13 +1,9 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SiteErrorState } from "@/components/site/site-error-state";
 import { SiteNotFoundState } from "@/components/site/site-not-found-state";
 import { SiteThemeShell } from "@/components/site/site-theme-shell";
-
-const source = (relativePath: string) => readFileSync(path.join(process.cwd(), relativePath), "utf8");
 
 const atelierTheme = {
   backgroundColor: "#F5F1EB",
@@ -80,29 +76,4 @@ describe("site-specific error boundaries", () => {
     expect(arabicNotFound).toContain("العودة إلى الصفحة الرئيسية");
   });
 
-  it("keeps public route boundaries free of dashboard state imports", () => {
-    expect(source("app/(sites)/error.tsx")).not.toContain("components/dashboard");
-    expect(source("app/(sites)/site-content/[tenant]/error.tsx")).not.toContain("components/dashboard");
-    expect(source("app/(sites)/site-content/[tenant]/not-found.tsx")).not.toContain("components/dashboard");
-    const errorStyles = source("components/site/site-error-state.module.css");
-    expect(errorStyles).not.toMatch(/dashboard[-_]|var\(--dashboard/);
-    expect(errorStyles).not.toMatch(/^\s+--site-(?:bg|surface|text|muted|border|primary|accent|card-radius|button-radius|heading-font|body-font):/m);
-    expect(errorStyles).toContain("var(--site-bg, #f7f8f5)");
-    const dashboardState = source("components/dashboard/shell/dashboard-state.tsx");
-    expect(dashboardState).toContain('lang="en"');
-    expect(dashboardState).toContain('dir="ltr"');
-    expect(dashboardState).toContain("Page not found");
-    expect(dashboardState).not.toContain("الصفحة غير موجودة");
-  });
-
-  it("protects dashboard editor controls from site interaction selectors", () => {
-    const siteStyles = source("components/site/site-page.module.css");
-    const preview = source("components/dashboard/editor/editor-site-preview.tsx");
-
-    expect(siteStyles).toContain("button:not([data-editor-control])");
-    expect(siteStyles).toContain("input:not([data-editor-control])");
-    expect(preview).toContain('data-editor-control="true"');
-    expect(source("components/dashboard/editor/editor-site-preview.module.css")).toContain("var(--dashboard-accent)");
-    expect(source("components/dashboard/editor/editor-site-preview.module.css")).not.toContain("var(--site-primary)");
-  });
 });

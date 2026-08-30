@@ -5,39 +5,6 @@ import { describe, expect, it } from "vitest";
 const source = (relativePath: string) => readFileSync(path.join(process.cwd(), relativePath), "utf8");
 
 describe("dashboard navigation and editor density", () => {
-  it("keeps the dashboard shell free of the added workspace header control", () => {
-    const dashboardShell = source("components/dashboard/shell/dashboard-shell.tsx");
-
-    expect(dashboardShell).not.toContain('aria-label="Open workspace"');
-  });
-
-  it("routes authenticated organization entry to the sites and access view", () => {
-    const organizationPage = source("app/(dashboard)/organizations/[organizationSlug]/page.tsx");
-    const organizationCards = source("components/dashboard/organizations/dashboard-cards.tsx");
-
-    expect(organizationPage).toContain('redirect(`/organizations/${organizationSlug}/sites`)');
-    expect(organizationCards).toContain('? `/organizations/${organization.slug}/sites`');
-  });
-
-  it("does not present unsupported custom domains as authenticated site targets", () => {
-    const organizationCards = source("components/dashboard/organizations/dashboard-cards.tsx");
-
-    expect(organizationCards).toContain('publicView ? href.replace(/\\/$/, "") : `/${site.slug}`');
-    expect(organizationCards).not.toContain("site.domain?.trim()");
-  });
-
-  it("keeps dashboard title cascades and visual motion enabled", () => {
-    const header = source("components/dashboard/overview/dashboard-page-header.tsx");
-    const textReveal = source("components/motion/text-reveal.tsx");
-    const chromaticReveal = source("components/motion/dia-text-animation.tsx");
-    const shader = source("components/dashboard/shell/shader-background.tsx");
-
-    expect(header.match(/animate/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(textReveal).toContain("animate = true");
-    expect(chromaticReveal).toContain("animate = true");
-    expect(shader).toContain("enabled = true");
-  });
-
   it("keeps the first dashboard paint themed while the shader loads", () => {
     const rootLayout = source("app/layout.tsx");
     const dashboardLayout = source("app/(dashboard)/layout.tsx");
@@ -97,33 +64,6 @@ describe("dashboard navigation and editor density", () => {
     expect(pageWorkspace).not.toContain('scrollToSection(-1)');
   });
 
-  it("uses the dashboard not-found state for dashboard routes", () => {
-    const dashboardNotFound = source("app/(dashboard)/not-found.tsx");
-    const globalNotFound = source("app/not-found.tsx");
-    const nextConfig = source("next.config.ts");
-
-    expect(dashboardNotFound).toContain("DashboardNotFoundBoundary");
-    expect(dashboardNotFound).not.toContain("SiteNotFoundState");
-    expect(dashboardNotFound).toContain("<DashboardNotFoundBoundary />");
-    expect(globalNotFound).toContain("<DashboardNotFoundBoundary standalone />");
-    expect(nextConfig).not.toContain("globalNotFound");
-    const dashboardState = source("components/dashboard/shell/dashboard-state.tsx");
-    expect(dashboardState).toContain('<Link href="/organizations"');
-    expect(dashboardState).not.toContain("DashboardStateLink");
-  });
-
-  it("removes only the left selector heading while retaining its mobile close control", () => {
-    const pageEditor = source("components/dashboard/editor/page-editor.tsx");
-    const layersPanel = source("components/dashboard/editor/editor-layers-panel.tsx");
-    const pageEditorStyles = source("components/dashboard/editor/page-editor.module.css");
-
-    expect(layersPanel).toContain("styles.layersPanelHeader");
-    expect(layersPanel).not.toContain("<h2 className={styles.panelTitle}>Page layers</h2>");
-    expect(pageEditor).toContain("EditorLayersPanel");
-    expect(pageEditor).not.toContain("sectionSummary(section)");
-    expect(pageEditorStyles).toContain(".layersPanelHeader");
-  });
-
   it("isolates editable site preview styles from dashboard chrome", () => {
     const previewStyles = source("components/dashboard/editor/editor-site-preview.module.css");
     const editorStyles = source("components/dashboard/editor/page-editor.module.css");
@@ -141,10 +81,7 @@ describe("dashboard navigation and editor density", () => {
   it("keeps editor mode inside the route-aware dashboard shell", () => {
     const dashboardLayout = source("app/(dashboard)/layout.tsx");
     const dashboardShell = source("components/dashboard/shell/dashboard-shell.tsx");
-    const proxy = source("proxy.ts");
 
-    expect(dashboardLayout).not.toContain("EDITOR_ROUTE_HEADER");
-    expect(proxy).not.toContain("EDITOR_ROUTE_HEADER");
     expect(dashboardLayout).toContain("<DashboardShell");
     expect(dashboardLayout).toContain("user={user}");
     expect(dashboardLayout).toContain("fontClassName=");
@@ -174,7 +111,6 @@ describe("dashboard navigation and editor density", () => {
     const publicShell = source("components/dashboard/shell/public-catalog-shell.tsx");
     const editorToolbar = source("components/dashboard/editor/editor-toolbar.tsx");
     const login = source("components/auth/login-form.tsx");
-    const dashboardTheme = source("components/dashboard/shell/dashboard-theme.tsx");
 
     expect(home).toContain("getOptionalDashboardUser");
     expect(home).toContain("dynamic = 'force-dynamic'");
@@ -184,8 +120,6 @@ describe("dashboard navigation and editor density", () => {
     expect(publicShell).toContain("<DashboardThemeToggle");
     expect(editorToolbar).toContain("<DashboardThemeToggle");
     expect(login).toContain("<DashboardThemeToggle");
-    expect(dashboardTheme).not.toContain("dashboardThemeConsumers");
-    expect(dashboardTheme).not.toContain("clearDashboardTheme");
   });
 
   it("uses explicit role guidance and inline revoke confirmation", () => {

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getPageCacheTags } from "@/lib/cms/cache-tags";
 
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 
@@ -49,7 +48,11 @@ describe("host cache revalidation route", () => {
     }));
 
     expect(response.status).toBe(200);
-    expect(revalidateTag).toHaveBeenCalledWith(getPageCacheTags("atelier", path, "ar")[0], "max");
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+    const [tag, profile] = revalidateTag.mock.calls[0] as [string, string];
+    expect(profile).toBe("max");
+    expect(tag).toMatch(/^site-page:atelier:ar:hash:[0-9a-f]{64}$/);
+    expect(tag.length).toBeLessThanOrEqual(256);
     await expect(response.json()).resolves.toMatchObject({ siteSlug: "atelier", path, locale: "ar", scope: "page" });
   });
 

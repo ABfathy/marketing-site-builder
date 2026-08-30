@@ -188,8 +188,6 @@ describe("dashboard editor lock regions", () => {
   it("uses a body-only release endpoint without putting the lease token in the URL", () => {
     expect(lockReleaseEndpoint("/api/locks"))
       .toBe("/api/locks/release");
-    expect(lockReleaseEndpoint("/api/locks"))
-      .toBe("/api/locks/release");
     expect(lockReleaseEndpoint("/api/locks?site=signal"))
       .toBe("/api/locks/release?site=signal");
   });

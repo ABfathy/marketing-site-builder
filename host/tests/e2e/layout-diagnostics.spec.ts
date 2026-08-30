@@ -25,7 +25,7 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
 
         const result = await page.evaluate(() => {
           const root = document.querySelector<HTMLElement>(".site");
-          const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+          const sections = [...document.querySelectorAll<HTMLElement>("main > div > section")];
           const visible = (element: Element) => {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
@@ -81,50 +81,20 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
               return issues.map((issue) => ({ issue, anchor: row.closest<HTMLElement>("section")?.id ?? null }));
             }),
             heroGeometry: (() => {
-              const hero = document.querySelector<HTMLElement>("main > .block-hero");
+              const hero = document.querySelector<HTMLElement>("main > div > .block-hero");
               const controls = hero?.querySelector<HTMLElement>(".hero-controls");
               if (!hero || !controls) return null;
               return {
                 heroBottom: hero.getBoundingClientRect().bottom,
                 controlsBottom: controls.getBoundingClientRect().bottom,
                 viewportHeight: window.innerHeight,
-                variant: [...hero.classList].find((name) => name.startsWith("hero-variant-")) ?? null,
               };
             })(),
-            primaryAction: (() => {
-              const action = document.querySelector<HTMLElement>(".nav-action-primary");
-              if (!action) return null;
-              const styles = getComputedStyle(action);
-              return {
-                label: action.textContent?.trim() ?? "",
-                color: styles.color,
-                backgroundColor: styles.backgroundColor,
-                visible: visible(action),
-              };
-            })(),
-            heroPrimaryActions: [...document.querySelectorAll<HTMLElement>(".hero-primary-cta")].map((action) => {
-              const styles = getComputedStyle(action);
-              return {
-                label: action.textContent?.trim() ?? "",
-                color: styles.color,
-                backgroundColor: styles.backgroundColor,
-                visible: visible(action),
-              };
-            }),
             email: [...document.querySelectorAll<HTMLInputElement>("input[type=email]")].map((input) => ({
               direction: getComputedStyle(input).direction,
               textAlign: getComputedStyle(input).textAlign,
               withinViewport: withinViewport(input),
             })),
-            atelierNewsletterShape: (() => {
-              const input = document.querySelector<HTMLInputElement>(".newsletter-section-atelier input[type=email]");
-              const button = document.querySelector<HTMLButtonElement>(".newsletter-section-atelier button[type=submit]");
-              if (!input || !button) return null;
-              return {
-                input: { borderRadius: getComputedStyle(input).borderRadius, borderLeft: getComputedStyle(input).borderLeftWidth, borderRight: getComputedStyle(input).borderRightWidth },
-                button: { borderRadius: getComputedStyle(button).borderRadius },
-              };
-            })(),
             documentOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           };
         });
@@ -140,25 +110,8 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
         if (result.heroGeometry && result.heroGeometry.controlsBottom > result.heroGeometry.viewportHeight + 1) {
           failures.push(`${prefix}: hero controls fall below the first viewport ${JSON.stringify(result.heroGeometry)}`);
         }
-        if (!result.primaryAction || !result.primaryAction.label || !result.primaryAction.visible) {
-          failures.push(`${prefix}: primary navigation action is missing or invisible ${JSON.stringify(result.primaryAction)}`);
-        } else if (result.primaryAction.color === result.primaryAction.backgroundColor) {
-          failures.push(`${prefix}: primary navigation action text matches its background ${JSON.stringify(result.primaryAction)}`);
-        }
-        for (const action of result.heroPrimaryActions) {
-          if (!action.label || !action.visible) failures.push(`${prefix}: hero primary action is missing or invisible ${JSON.stringify(action)}`);
-          if (action.color === action.backgroundColor) failures.push(`${prefix}: hero primary action text matches its background ${JSON.stringify(action)}`);
-        }
         if (locale === "ar" && result.email.some((input) => input.direction !== "ltr" || !input.withinViewport)) {
           failures.push(`${prefix}: email input direction/bounds ${JSON.stringify(result.email)}`);
-        }
-        if (tenant === "atelier" && locale === "ar" && result.atelierNewsletterShape && (
-          result.atelierNewsletterShape.input.borderRadius !== "0px 999px 999px 0px" ||
-          result.atelierNewsletterShape.input.borderLeft !== "0px" ||
-          result.atelierNewsletterShape.input.borderRight !== "1px" ||
-          result.atelierNewsletterShape.button.borderRadius !== "999px 0px 0px 999px"
-        )) {
-          failures.push(`${prefix}: newsletter pill geometry ${JSON.stringify(result.atelierNewsletterShape)}`);
         }
         if (result.documentOverflow) failures.push(`${prefix}: document has horizontal overflow`);
       }

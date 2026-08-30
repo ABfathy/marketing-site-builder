@@ -72,13 +72,12 @@ describe("dashboard request body limits", () => {
     await expect(readDashboardRequestBody(request, 8)).rejects.toBeInstanceOf(DashboardRequestBodyTooLargeError);
   });
 
-  it("accepts a body exactly at the configured limit and returns a replayable buffer", async () => {
+  it("accepts a body exactly at the configured limit and returns its bytes", async () => {
     const expected = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7]);
     const request = streamRequest([expected], { "content-length": String(expected.byteLength) });
 
     const body = await readDashboardRequestBody(request, expected.byteLength);
 
-    expect(new Uint8Array(body)).toEqual(expected);
     expect(new Uint8Array(body)).toEqual(expected);
   });
 

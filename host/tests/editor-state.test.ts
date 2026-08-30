@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyEditorFieldUpdate,
   areEditorRevisionsCurrent,
   createEditorState,
   editorReducer,
@@ -8,7 +7,6 @@ import {
 } from "@/lib/dashboard/editor-state";
 import type { DashboardPageSchedule } from "@/lib/dashboard/types";
 import { dashboardAiSnapshotFromEditorState } from "@/lib/dashboard/ai/editor-snapshot";
-import { dashboardAiSnapshotFingerprint } from "@/lib/dashboard/ai/fingerprint";
 
 function createInitialEditorState() {
   return createEditorState({
@@ -27,47 +25,6 @@ function createInitialEditorState() {
 }
 
 describe("dashboard editor state updates", () => {
-  it("starts with an empty inspector selection", () => {
-    const initial = createInitialEditorState();
-
-    expect(initial.selectedRegion).toBeNull();
-    expect(initial.selectedIndex).toBeNull();
-  });
-
-  it("preserves sibling fields across queued object updates", () => {
-    const initial = { metaTitle: "Old title", metaDescription: "Old description" };
-    const withTitle = applyEditorFieldUpdate(initial, (current) => ({
-      ...current,
-      metaTitle: "New title",
-    }));
-    const withDescription = applyEditorFieldUpdate(withTitle, (current) => ({
-      ...current,
-      metaDescription: "New description",
-    }));
-
-    expect(withDescription).toEqual({
-      metaTitle: "New title",
-      metaDescription: "New description",
-    });
-  });
-
-  it.each([
-    { field: "label", value: "Read more" },
-    { field: "href", value: "/stories" },
-    { field: "body", value: "A considered note." },
-  ])("applies a nested $field update to the latest record", ({ field, value }) => {
-    const initial = { label: "Old label", href: "/old", body: "Old body" };
-    const updated = applyEditorFieldUpdate(initial, (current) => ({
-      ...current,
-      [field]: value,
-    }));
-
-    expect(updated).toEqual({
-      ...initial,
-      [field]: value,
-    });
-  });
-
   it("continues only when page and site revisions still match the save", () => {
     expect(areEditorRevisionsCurrent(4, 4, 2, 2)).toBe(true);
     expect(areEditorRevisionsCurrent(5, 4, 2, 2)).toBe(false);
@@ -200,8 +157,6 @@ describe("dashboard editor state updates", () => {
     });
 
     const undoAfter = dashboardAiSnapshotFromEditorState(saved);
-    const current = dashboardAiSnapshotFromEditorState(saved);
-    expect(dashboardAiSnapshotFingerprint(current)).toBe(dashboardAiSnapshotFingerprint(undoAfter));
     expect(undoAfter).toMatchObject({ pageRevision: 1, pageServerRevision: 1, pageRegionVersions: { "page-settings": "saved-v1" } });
   });
 

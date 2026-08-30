@@ -56,8 +56,6 @@ test.describe("Dashboard AI pet", () => {
     await page.getByRole("button", { name: "Whole page" }).click();
     await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
     await expect(currentSelection).toHaveAttribute("aria-pressed", "false");
-    await page.getByRole("button", { name: "Whole page" }).click();
-    await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
     await currentSelection.click();
     await expect(currentSelection).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "false");
