@@ -1,5 +1,6 @@
 import type { CmsDashboardSite, CmsSite } from "@/lib/cms/types";
 import { type SiteLocale } from "@/lib/site/locale";
+import { resolveRequestAuthority } from "@/lib/trusted-authority";
 
 export function getSitePublicUrl(
   site: Pick<CmsDashboardSite, "domain" | "slug">,
@@ -37,23 +38,11 @@ export function getSitePublicUrl(
   return `http://${site.slug}.localhost/`;
 }
 
-function firstForwardedValue(value: string | null): string | undefined {
-  return value?.split(",")[0]?.trim() || undefined;
-}
-
 export function publicRootOriginFromHeaders(requestHeaders: Headers): string | undefined {
-  const host = firstForwardedValue(requestHeaders.get("x-forwarded-host")) ?? requestHeaders.get("host")?.trim();
-  if (!host) return undefined;
-
-  const forwardedProtocol = firstForwardedValue(requestHeaders.get("x-forwarded-proto"));
-  const protocol = forwardedProtocol === "http" || forwardedProtocol === "https"
-    ? forwardedProtocol
-    : /(?:^|\.)localhost(?::\d+)?$|^127\.0\.0\.1(?::|$)|^\[::1\](?::|$)/i.test(host)
-      ? "http"
-      : "https";
-
+  const authority = resolveRequestAuthority(requestHeaders, undefined, undefined, true);
+  if (!authority) return undefined;
   try {
-    const url = new URL(`${protocol}://${host}`);
+    const url = new URL(authority.origin);
     const hostname = url.hostname.toLowerCase();
     const rootHostname = hostname.startsWith("dashboard.")
       ? hostname.slice("dashboard.".length)

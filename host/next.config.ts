@@ -6,6 +6,9 @@ const cmsUrl = new URL(getHostEnvironment().cmsUrl);
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1"],
   devIndicators: false,
+  // Do not let Next.js scaffold agent instruction files on every dev startup;
+  // repository-level AGENTS.md/CLAUDE.md are maintained explicitly.
+  agentRules: false,
   turbopack: {
     root: process.cwd(),
   },

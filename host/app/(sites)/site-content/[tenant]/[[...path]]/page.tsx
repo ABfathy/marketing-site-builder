@@ -6,6 +6,7 @@ import { getHostEnvironment } from '@/lib/env'
 import { localeFromSegments, pathnameWithLocale } from '@/lib/site/locale'
 import { buildMetadataForRequest, routePath } from '@/lib/site/metadata'
 import { resolveTenantHost } from '@/lib/tenant/routing'
+import { resolveRequestAuthority } from '@/lib/trusted-authority'
 import { SitePage } from '@/components/site/site-page'
 import type { SiteRequestContext, SiteRouteProps } from '@/lib/site/types'
 
@@ -17,12 +18,10 @@ async function getSiteRequest({
   path?: string[]
 }): Promise<SiteRequestContext> {
   const requestHeaders = await headers()
-  const requestHost =
-    requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? ''
-  const resolvedTenant = resolveTenantHost(
-    requestHost,
-    getHostEnvironment().rootDomain,
-  )
+  const authority = resolveRequestAuthority(requestHeaders, undefined, undefined, true)
+  const resolvedTenant = authority
+    ? resolveTenantHost(authority.host, getHostEnvironment().rootDomain)
+    : null
 
   if (!resolvedTenant || resolvedTenant !== tenant.toLowerCase()) notFound()
   const localePath = localeFromSegments(path)
@@ -52,9 +51,8 @@ export async function generateMetadata({ params }: SiteRouteProps) {
   }
   if (!data) return {}
 
-  const requestHost =
-    context.headers.get('x-forwarded-host') ?? context.headers.get('host')
-  return buildMetadataForRequest(data, requestHost, context.publicPath)
+  const authority = resolveRequestAuthority(context.headers, undefined, undefined, true)
+  return buildMetadataForRequest(data, authority?.origin ?? null, context.publicPath)
 }
 
 export default async function TenantPage({ params }: SiteRouteProps) {

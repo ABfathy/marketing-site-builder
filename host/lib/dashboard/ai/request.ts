@@ -9,6 +9,7 @@ import { isBlockType } from "@/lib/blocks/metadata";
 import type { EditableSection } from "@/lib/dashboard/editor-validation";
 import type { EditorRegionId } from "@/lib/site/editor-region";
 import { isSiteLocale } from "@/lib/site/locale";
+import { resolveRequestAuthority } from "@/lib/trusted-authority";
 import {
   DASHBOARD_AI_MAX_BRIEF_CHARACTERS,
   DASHBOARD_AI_MAX_CONVERSATION_CHARACTERS,
@@ -134,13 +135,11 @@ export function dashboardAiOriginAllowed(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true;
   try {
-    const requestUrl = new URL(request.url);
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-    const expectedHost = forwardedHost || request.headers.get("host") || requestUrl.host;
-    const expectedProtocol = forwardedProto ? `${forwardedProto}:` : requestUrl.protocol;
+    const authority = resolveRequestAuthority(request.headers, request.url);
+    if (!authority) return false;
     const originUrl = new URL(origin);
-    return originUrl.host === expectedHost && originUrl.protocol === expectedProtocol;
+    return originUrl.host.toLowerCase() === authority.host.toLowerCase()
+      && originUrl.protocol === `${authority.protocol}:`;
   } catch {
     return false;
   }

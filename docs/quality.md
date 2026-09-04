@@ -16,8 +16,8 @@ npm run build
 `npm test` runs both the fast Vitest suite and a self-contained CMS runtime
 suite. The runtime suite creates an ignored disposable SQLite database, rebuilds
 and seeds all marketing and dashboard fixtures, starts Strapi, and executes the
-M1-M6 delivery, dashboard, scheduling, extensibility, lock, and invitation
-concurrency checks. Use `npm run test:unit` only when intentionally requesting
+M1-M6 delivery, dashboard, scheduling, extensibility, lock, invitation, and
+outbox checks. Use `npm run test:unit` only when intentionally requesting
 the fast subset.
 
 ## CMS-backed checks
@@ -64,7 +64,10 @@ Gemini smoke test in staging only.
 - Dashboard requests re-check Organization, Site, and role access.
 - Cross-Site relations are rejected or omitted.
 - A missing Site or Page returns a safe 404.
-- A publish changes the next public response after revalidation.
+- A publish changes the next public response after durable revalidation delivery.
+- Duplicate Page paths and active invitations return deterministic conflicts.
+- Outbox failures retain attempts, next-run time, and last error.
+- Upload validation uses bytes and decoder metadata, not the client MIME claim.
 - Tokens, cookies, and draft payloads do not appear in client bundles or logs.
 
 ## Done means

@@ -22,6 +22,20 @@
       "default": "viewer",
       "required": true
     },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "sent", "accepted", "invalidated"],
+      "default": "pending",
+      "required": true
+    },
+    "invalidatedAt": {
+      "type": "datetime"
+    },
+    "activeKey": {
+      "type": "string",
+      "private": true,
+      "unique": true
+    },
     "tokenHash": {
       "type": "string",
       "required": true,

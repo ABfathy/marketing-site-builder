@@ -1,5 +1,6 @@
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
+import { normalizePagePath } from '../../utils/page-path';
 
 const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
@@ -38,17 +39,6 @@ function isEmptyRelationPatch(value: any): boolean {
     const relation = value[key];
     return relation == null || (Array.isArray(relation) && relation.length === 0);
   });
-}
-
-function normalizePath(value: any): string {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new errors.ValidationError('Page path is required.');
-  }
-
-  let path = value.trim();
-  if (!path.startsWith('/')) path = `/${path}`;
-  if (path.length > 1) path = path.replace(/\/+$/, '');
-  return path;
 }
 
 async function resolveSiteId(strapi: Core.Strapi, value: any): Promise<number | null> {
@@ -147,7 +137,7 @@ export async function validatePageDocument(
     data.site === undefined || isEmptyRelationPatch(data.site) ? existing?.site : data.site;
   const pathValue = data.path === undefined ? existing?.path : data.path;
   const siteId = await resolveSiteId(strapi, siteValue);
-  const path = normalizePath(pathValue);
+  const path = normalizePagePath(pathValue);
   const pageType = data.pageType ?? existing?.pageType ?? 'landing';
 
   if (!siteId) {
@@ -179,7 +169,8 @@ export async function validatePageDocument(
     throw new errors.ValidationError(`A page already exists at ${path} for this Site.`);
   }
 
-  if (context.action !== 'publish') {
-    data.path = path;
-  }
+  data.path = path;
+  // Document Service does not translate documentId strings for inline join
+  // columns. Store the resolved numeric foreign key explicitly.
+  data.site = siteId;
 }

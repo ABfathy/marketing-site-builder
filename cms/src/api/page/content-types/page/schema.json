@@ -42,6 +42,7 @@
       "relation": "manyToOne",
       "target": "api::site.site",
       "inversedBy": "pages",
+      "useJoinTable": false,
       "required": true
     },
     "seo": {

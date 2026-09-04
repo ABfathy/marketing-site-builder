@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { factories } from '@strapi/strapi';
 import { PAGE_POPULATE, PAGE_SECTION_ID_POPULATE, SITE_POPULATE, sanitizeDocument, siteResponse } from '../../../utils/page-delivery';
 import { ensureMediaFolder, mediaAsset, normalizePageMedia, normalizeSiteMedia, scopedMedia } from '../../../utils/dashboard-media';
@@ -17,7 +17,6 @@ import {
   findSite,
   hashInvitationToken,
   randomInvitationToken,
-  sendInvitationEmail,
   pageCounts,
   renderPage,
   organizationSummary,
@@ -61,6 +60,8 @@ import {
   withLockedDraftRow,
 } from '../../../utils/dashboard-editor';
 import { normalizeEditRevision } from '../../../utils/revisions';
+import { enqueueOutbox } from '../../../utils/outbox';
+import { consumeUploadRateLimit, releaseSiteUploadBytes, reserveSiteUploadBytes, UploadSecurityError, validateUploadFile } from '../../../utils/upload-security';
 import { ensureSectionIds, isValidSectionId, sectionIdForValue } from '../../../utils/section-identity';
 import {
   acceptDashboardInvitation,
@@ -68,6 +69,11 @@ import {
 } from '../../../utils/dashboard-invitations';
 
 const ORGANIZATION_UID = 'api::organization.organization';
+
+function isPageIdentityConflict(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /pages_site_locale_path|unique constraint|duplicate key|already exists/i.test(message);
+}
 
 function lockLocale(value: unknown): EditLockLocale {
   return value === 'ar' ? 'ar' : 'en';
@@ -1165,14 +1171,37 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       String(ctx.params.siteSlug ?? ''),
     );
     if (!authorization || !requireRole(ctx, authorization.membership.role, ['owner', 'admin', 'editor'])) return;
+    const currentUserId = userId(ctx);
+    if (!currentUserId) return ctx.unauthorized('Authentication is required.');
     const folder = await ensureMediaFolder(strapi, authorization.site);
     const uploadedInput = ctx.request.files?.files ?? ctx.request.files?.file ?? ctx.request.files;
     const file = Array.isArray(uploadedInput) ? uploadedInput[0] : uploadedInput;
     if (!file) return ctx.badRequest('An image file is required.');
-    if (typeof file.mimetype !== 'string' || !file.mimetype.startsWith('image/')) return ctx.badRequest('Only image files are supported.');
+    let validated: Awaited<ReturnType<typeof validateUploadFile>>;
+    try {
+      validated = await validateUploadFile(file as any);
+      const rate = await consumeUploadRateLimit(strapi, currentUserId ?? 0, Number(authorization.site.id));
+      if (!rate.allowed) {
+        ctx.set('Retry-After', String(rate.retryAfterSeconds));
+        ctx.status = 429;
+        ctx.body = { error: 'Upload rate limit exceeded.' };
+        return;
+      }
+      await reserveSiteUploadBytes(strapi, Number(authorization.site.id), validated.bytes.length);
+    } catch (error) {
+      if (error instanceof UploadSecurityError) {
+        ctx.status = error.status;
+        if (error.retryAfter) ctx.set('Retry-After', String(error.retryAfter));
+        ctx.body = { error: error.message };
+        return;
+      }
+      throw error;
+    }
     const alternativeText = typeof ctx.request.body?.alternativeText === 'string' ? ctx.request.body.alternativeText.trim() : '';
     const caption = typeof ctx.request.body?.caption === 'string' ? ctx.request.body.caption.trim() : '';
-    const [uploaded] = await strapi.plugin('upload').service('upload').upload({
+    let uploaded: any;
+    try {
+      [uploaded] = await strapi.plugin('upload').service('upload').upload({
       files: file,
       data: {
         fileInfo: {
@@ -1181,7 +1210,11 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
           ...(caption ? { caption } : {}),
         },
       },
-    });
+      });
+    } catch (error) {
+      await releaseSiteUploadBytes(strapi, Number(authorization.site.id), validated.bytes.length).catch(() => undefined);
+      throw error;
+    }
     ctx.created({ data: mediaAsset(uploaded), meta: { resource: 'dashboard-media', siteSlug: authorization.site.slug } });
   },
 
@@ -1206,12 +1239,21 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
     } catch (error) {
       return ctx.badRequest(error instanceof Error ? error.message : 'The selected relation is not available in this site.');
     }
-    const page = await strapi.documents(PAGE_UID).create({
-      locale: input.locale === 'ar' ? 'ar' : 'en',
-      status: 'draft',
-      data: { ...pageData, editRevision: 0, site: authorization.site.documentId } as any,
-    });
-    await audit(strapi, { action: 'page.created', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: page.documentId, site: authorization.site.documentId, page: page.documentId });
+    let page: any;
+    try {
+      page = await strapi.db.transaction(async () => {
+        const created = await strapi.documents(PAGE_UID).create({
+          locale: input.locale === 'ar' ? 'ar' : 'en',
+          status: 'draft',
+          data: { ...pageData, editRevision: 0, site: authorization.site.documentId } as any,
+        });
+        await audit(strapi, { action: 'page.created', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: created.documentId, site: authorization.site.documentId, page: created.documentId });
+        return created;
+      });
+    } catch (error) {
+      if (isPageIdentityConflict(error)) return ctx.conflict('A page already exists at this path for this Site and locale.');
+      throw error;
+    }
     ctx.created({ data: dashboardPageSummary(page, null), meta: { resource: 'dashboard-page' } });
   },
 
@@ -1327,13 +1369,14 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
         });
         if (!latestPage) throw new Error('The page draft no longer exists.');
         regionVersions = pageEditorRegionVersions(await pageEditorData(strapi, latestPage, ctx.state.auth));
+        await audit(strapi, { action: 'page.updated', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
         return latestPage;
       });
     } catch (error) {
       if (lockResponseError(ctx, error) || editConflictResponse(ctx, error)) return;
+      if (isPageIdentityConflict(error)) return ctx.conflict('A page already exists at this path for this Site and locale.');
       return ctx.badRequest(error instanceof Error ? error.message : 'Unable to save draft.');
     }
-    await audit(strapi, { action: 'page.updated', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'page', targetDocumentId: documentId, site: authorization.site.documentId, page: documentId });
     ctx.body = {
       data: { ...dashboardPageSummary(page, null), regionVersions },
       meta: { resource: 'dashboard-page', savedRegions },
@@ -1757,20 +1800,42 @@ export default factories.createCoreController(ORGANIZATION_UID, ({ strapi }) => 
       if (existingMembership?.status === 'active') return ctx.badRequest('That user is already a member of this Organization.');
     }
 
-    const previousInvites = await strapi.db.query('api::invitation.invitation').findMany({
-      where: { organization: { id: authorization.organization.id }, email, acceptedAt: null },
-      select: ['id'],
-    });
-    for (const previous of previousInvites) await strapi.db.query('api::invitation.invitation').update({ where: { id: previous.id }, data: { acceptedAt: new Date() } });
-
-    const { token, tokenHash } = randomInvitationToken();
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const invitation = await strapi.documents('api::invitation.invitation' as any).create({
-      data: { email, role, tokenHash, expiresAt, organization: authorization.organization.documentId, invitedBy: currentUserId } as any,
-    });
-    const emailResult = await sendInvitationEmail(strapi, { email, organizationName: authorization.organization.name, role, token });
-    await audit(strapi, { action: 'membership.invited', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'invitation', targetDocumentId: invitation.documentId, metadata: { email, role } });
-    ctx.created({ data: { invitationId: invitation.documentId, email, role, expiresAt }, meta: { resource: 'dashboard-invitation', ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}) } });
+    let result: any;
+    try {
+      result = await strapi.db.transaction(async () => {
+      const now = new Date();
+      const activeKey = createHash('sha256').update(`${authorization.organization.documentId}:${email}`).digest('hex');
+      const current = await strapi.db.query('api::invitation.invitation').findOne({ where: { activeKey } });
+      if (current && ['pending', 'sent'].includes(String(current.status)) && current.expiresAt && new Date(current.expiresAt).getTime() > now.getTime()) {
+        return { duplicate: true as const };
+      }
+      if (current) {
+        await strapi.db.query('api::invitation.invitation').update({ where: { id: current.id }, data: { status: 'invalidated', invalidatedAt: now, activeKey: null } });
+      }
+      const { token, tokenHash } = randomInvitationToken();
+      const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      const invitation = await strapi.documents('api::invitation.invitation' as any).create({
+        data: { email, role, tokenHash, expiresAt, activeKey, status: 'pending', organization: authorization.organization.documentId, invitedBy: currentUserId } as any,
+      });
+      await enqueueOutbox(strapi, {
+        kind: 'invitation_email',
+        dedupeKey: `invitation-email:${invitation.documentId}`,
+        payload: { email, organizationName: authorization.organization.name, role, token, invitationDocumentId: invitation.documentId },
+      });
+      await audit(strapi, { action: 'membership.invited', actor: currentUserId, organization: authorization.organization.documentId, targetType: 'invitation', targetDocumentId: invitation.documentId, metadata: { email, role } });
+      return { duplicate: false as const, invitation, email, role, expiresAt, token };
+      });
+    } catch (error) {
+      if (/unique|duplicate|constraint/i.test(error instanceof Error ? error.message : String(error))) {
+        return ctx.conflict('An active invitation already exists for this email.');
+      }
+      throw error;
+    }
+    if (result.duplicate) return ctx.conflict('An active invitation already exists for this email.');
+    const previewUrl = process.env.NODE_ENV !== 'production' && !process.env.RESEND_API_KEY
+      ? `${(process.env.DASHBOARD_BASE_URL || 'http://localhost:3000').replace(/\/$/, '')}/invite/accept?token=${encodeURIComponent(result.token)}`
+      : undefined;
+    ctx.created({ data: { invitationId: result.invitation.documentId, email: result.email, role: result.role, expiresAt: result.expiresAt }, meta: { resource: 'dashboard-invitation', ...(previewUrl ? { previewUrl } : {}) } });
   },
 
   async revokeMember(ctx) {

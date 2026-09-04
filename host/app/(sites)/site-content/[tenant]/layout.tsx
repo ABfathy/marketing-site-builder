@@ -9,6 +9,7 @@ import {
   isSiteLocale,
 } from '@/lib/site/locale'
 import { resolveTenantHost } from '@/lib/tenant/routing'
+import { resolveRequestAuthority } from '@/lib/trusted-authority'
 import { SiteThemeShell } from '@/components/site/site-theme-shell'
 import type { TenantRouteParams } from '@/lib/site/types'
 import { siteFontVariables } from '@/app/fonts/site'
@@ -26,12 +27,10 @@ export default async function TenantLayout({
   const locale = isSiteLocale(requestedLocale)
     ? requestedLocale
     : DEFAULT_LOCALE
-  const requestHost =
-    requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? ''
-  const resolvedTenant = resolveTenantHost(
-    requestHost,
-    getHostEnvironment().rootDomain,
-  )
+  const authority = resolveRequestAuthority(requestHeaders, undefined, undefined, true)
+  const resolvedTenant = authority
+    ? resolveTenantHost(authority.host, getHostEnvironment().rootDomain)
+    : null
 
   let site = null
   if (resolvedTenant === tenant.toLowerCase()) {

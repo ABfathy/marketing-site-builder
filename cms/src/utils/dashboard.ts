@@ -9,6 +9,7 @@ import {
 } from './page-delivery';
 import { normalizeEditRevision } from './revisions';
 import { escapeHtml } from './html';
+import { enqueueAudit } from './outbox-enqueue';
 
 export const ORGANIZATION_UID = 'api::organization.organization';
 export const SITE_UID = 'api::site.site';
@@ -280,40 +281,49 @@ export function hashInvitationToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export async function audit(strapi: Core.Strapi, input: { action: AuditAction; actor: number; organization: string | number; targetType?: string; targetDocumentId?: string; metadata?: Record<string, unknown>; site?: string | number; page?: string | number }): Promise<void> {
-  await (strapi.documents(AUDIT_EVENT_UID as any) as any).create({
-    data: {
-      action: input.action,
-      actor: input.actor,
-      organization: input.organization,
-      targetType: input.targetType,
-      targetDocumentId: input.targetDocumentId,
-      metadata: input.metadata ?? {},
-      site: input.site,
-      page: input.page,
-    } as any,
-  });
+export async function audit(strapi: Core.Strapi, input: { action: AuditAction; actor: number; organization: string | number; targetType?: string; targetDocumentId?: string; metadata?: Record<string, unknown>; site?: string | number; page?: string | number; eventId?: string }): Promise<void> {
+  // Request paths enqueue the event. The worker supplies eventId and writes the
+  // record directly, making retries idempotent without recursively enqueueing.
+  if (!input.eventId) {
+    await enqueueAudit(strapi, input);
+    return;
+  }
+  const existing = await strapi.db.query(AUDIT_EVENT_UID).findOne({ where: { eventId: input.eventId } });
+  if (existing) return;
+  try {
+    await (strapi.documents(AUDIT_EVENT_UID as any) as any).create({
+      data: {
+        eventId: input.eventId,
+        action: input.action,
+        actor: input.actor,
+        organization: input.organization,
+        targetType: input.targetType,
+        targetDocumentId: input.targetDocumentId,
+        metadata: input.metadata ?? {},
+        site: input.site,
+        page: input.page,
+      } as any,
+    });
+  } catch (error) {
+    if (/unique|duplicate|constraint/i.test(error instanceof Error ? error.message : String(error))) return;
+    throw error;
+  }
 }
 
 export async function notifyHostRevalidation(strapi: Core.Strapi, input: { siteSlug: string; path: string; locale?: 'en' | 'ar'; scope?: 'page' | 'site' | 'all' }): Promise<void> {
   const endpoint = process.env.HOST_REVALIDATE_URL?.trim();
   const secret = process.env.REVALIDATE_SECRET?.trim();
   if (!endpoint || !secret) {
-    if (process.env.NODE_ENV === 'production') strapi.log.warn('[dashboard-revalidation] HOST_REVALIDATE_URL and REVALIDATE_SECRET are not configured.');
+    if (process.env.NODE_ENV === 'production') throw new Error('HOST_REVALIDATE_URL and REVALIDATE_SECRET are required.');
     return;
   }
-
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ siteSlug: input.siteSlug, path: normalizePath(input.path), locale: input.locale ?? 'en', scope: input.scope ?? 'all' }),
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!response.ok) strapi.log.warn(`[dashboard-revalidation] Host returned ${response.status}.`);
-  } catch (error) {
-    strapi.log.warn(`[dashboard-revalidation] Host notification failed: ${error instanceof Error ? error.message : 'unknown error'}.`);
-  }
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ siteSlug: input.siteSlug, path: normalizePath(input.path), locale: input.locale ?? 'en', scope: input.scope ?? 'all' }),
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) throw new Error(`Host revalidation returned HTTP ${response.status}.`);
 }
 
 export async function sendInvitationEmail(strapi: Core.Strapi, input: { email: string; organizationName: string; role: string; token: string }): Promise<{ previewUrl?: string }> {
@@ -322,7 +332,7 @@ export async function sendInvitationEmail(strapi: Core.Strapi, input: { email: s
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     if (process.env.NODE_ENV === 'production') throw new Error('RESEND_API_KEY is required to send invitations in production.');
-    strapi.log.warn(`[dashboard-invite] Configure RESEND_API_KEY to email ${input.email}; local invitation URL: ${invitationUrl}`);
+    strapi.log.warn(`[dashboard-invite] Configure RESEND_API_KEY to email ${input.email}; invitation delivery is pending.`);
     return { previewUrl: invitationUrl };
   }
 

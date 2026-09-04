@@ -1,6 +1,7 @@
 import "server-only";
 
 export const DEFAULT_DASHBOARD_MAX_REQUEST_BYTES = 10 * 1024 * 1024;
+export const DEFAULT_DASHBOARD_UPLOAD_REQUEST_BYTES = 12 * 1024 * 1024;
 
 export class DashboardRequestBodyTooLargeError extends Error {
   readonly maxBytes: number;
@@ -14,17 +15,20 @@ export class DashboardRequestBodyTooLargeError extends Error {
 
 export function getDashboardMaxRequestBytes(
   source: Record<string, string | undefined> = process.env,
+  contentType?: string | null,
 ): number {
-  const rawValue = source.DASHBOARD_MAX_REQUEST_BYTES?.trim();
-  if (!rawValue) return DEFAULT_DASHBOARD_MAX_REQUEST_BYTES;
+  const multipart = contentType?.toLowerCase().startsWith("multipart/form-data");
+  const settingName = multipart ? "DASHBOARD_UPLOAD_MAX_REQUEST_BYTES" : "DASHBOARD_MAX_REQUEST_BYTES";
+  const rawValue = source[settingName]?.trim();
+  if (!rawValue) return multipart ? DEFAULT_DASHBOARD_UPLOAD_REQUEST_BYTES : DEFAULT_DASHBOARD_MAX_REQUEST_BYTES;
 
   if (!/^\d+$/.test(rawValue)) {
-    throw new Error("Invalid DASHBOARD_MAX_REQUEST_BYTES: must be a positive integer.");
+    throw new Error(`Invalid ${settingName}: must be a positive integer.`);
   }
 
   const value = Number(rawValue);
   if (!Number.isSafeInteger(value) || value <= 0) {
-    throw new Error("Invalid DASHBOARD_MAX_REQUEST_BYTES: must be a positive integer.");
+    throw new Error(`Invalid ${settingName}: must be a positive integer.`);
   }
 
   return value;

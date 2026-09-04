@@ -60,7 +60,9 @@ export async function acceptDashboardInvitation(
     const claimed = await strapi.db.query(INVITATION_UID).update({
       where: {
         tokenHash: input.tokenHash,
+        status: { $in: ['pending', 'sent'] },
         acceptedAt: null,
+        invalidatedAt: null,
         expiresAt: { $gt: now },
       },
       data: { acceptedAt: now },
@@ -112,8 +114,8 @@ export async function acceptDashboardInvitation(
       } as any,
     });
     await strapi.db.query(INVITATION_UID).update({
-      where: { id: invitation.id, acceptedAt: { $notNull: true } },
-      data: { acceptedBy: user.id },
+      where: { id: invitation.id, acceptedAt: { $notNull: true }, status: { $in: ['pending', 'sent'] } },
+      data: { acceptedBy: user.id, status: 'accepted', activeKey: null },
     });
 
     const refresh = await strapi

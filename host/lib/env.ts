@@ -3,6 +3,9 @@ export type DeliveryCacheStage = "development" | "staging" | "production";
 export type HostEnvironment = {
   cmsUrl: string;
   rootDomain?: string;
+  dashboardDomain?: string;
+  /** Server-only secret used to verify the trusted edge envelope. */
+  trustedProxySecret?: string;
   deliveryToken?: string;
   cacheStage: DeliveryCacheStage;
 };
@@ -48,6 +51,15 @@ function parseRootDomain(rawValue?: string): string | undefined {
   return value;
 }
 
+function parseDashboardDomain(rawValue: string | undefined): string | undefined {
+  const value = rawValue?.trim().toLowerCase().replace(/\.$/, "");
+  if (!value) return undefined;
+  if (value.includes("://") || value.includes("/") || value.includes("@") || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(value)) {
+    return invalidEnvironment("DASHBOARD_DOMAIN", "must be a valid hostname without a protocol, port, or path");
+  }
+  return value;
+}
+
 function parseCacheStage(source: Record<string, string | undefined>): DeliveryCacheStage {
   const rawValue =
     source.DELIVERY_CACHE_STAGE?.trim().toLowerCase() ||
@@ -78,10 +90,17 @@ export function getHostEnvironment(source: Record<string, string | undefined> = 
     return invalidEnvironment("STRAPI_DELIVERY_TOKEN", "is required when DELIVERY_TOKEN_REQUIRED is true");
   }
 
-  return {
+  const rootDomain = parseRootDomain(source.ROOT_DOMAIN);
+  const cacheStage = parseCacheStage(source);
+  const trustedProxySecret = source.TRUSTED_PROXY_SECRET?.trim() || undefined;
+  const result: HostEnvironment = {
     cmsUrl: parseCmsUrl(source.STRAPI_URL),
-    rootDomain: parseRootDomain(source.ROOT_DOMAIN),
+    rootDomain,
     deliveryToken,
-    cacheStage: parseCacheStage(source),
+    cacheStage,
   };
+  const dashboardDomain = parseDashboardDomain(source.DASHBOARD_DOMAIN);
+  if (dashboardDomain) result.dashboardDomain = dashboardDomain;
+  if (trustedProxySecret) result.trustedProxySecret = trustedProxySecret;
+  return result;
 }

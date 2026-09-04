@@ -2,7 +2,7 @@ import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 import { validatePageDocument } from './api/page/validation';
 import { findPageSchedule } from './api/scheduled-publication/services/scheduled-publication';
-import { notifyHostRevalidation } from './utils/dashboard';
+import { enqueueOutbox } from './utils/outbox';
 import { withLockedDraftRow } from './utils/dashboard-editor';
 
 const PAGE_UID = 'api::page.page';
@@ -73,8 +73,14 @@ async function revalidatePublishedChange(strapi: Core.Strapi, context: any, resu
     const key = `${snapshot.siteSlug}:${snapshot.path ?? '/'}`;
     uniqueTargets.set(key, snapshot);
   }
+  const eventKey = String(result?.updatedAt ?? result?.publishedAt ?? `${documentId}:${context.action}`);
   for (const snapshot of uniqueTargets.values()) {
-    await notifyHostRevalidation(strapi, { siteSlug: snapshot.siteSlug, path: snapshot.path ?? '/', locale, scope });
+    const normalizedPath = snapshot.path ?? '/';
+    await enqueueOutbox(strapi, {
+      kind: 'host_revalidation',
+      dedupeKey: `revalidation:${eventKey}:${snapshot.siteSlug}:${normalizedPath}:${locale}:${scope}`,
+      payload: { siteSlug: snapshot.siteSlug, path: normalizedPath, locale, scope },
+    });
   }
 }
 
@@ -84,21 +90,9 @@ async function revalidateAfterCommit(
   result: any,
   previous: RevalidationSnapshot | null,
 ): Promise<void> {
-  if (!strapi.db.inTransaction()) {
-    await revalidatePublishedChange(strapi, context, result, previous);
-    return;
-  }
-
-  // Publishing holds the draft row lock until the document-service middleware
-  // returns. Do not keep that lock while waiting on the host revalidation HTTP
-  // call; enqueue the notification on the surrounding transaction instead.
-  await strapi.db.transaction(async ({ onCommit }) => {
-    onCommit(() => {
-      void revalidatePublishedChange(strapi, context, result, previous).catch((error) => {
-        strapi.log.warn(`[revalidation] Deferred notification failed: ${error instanceof Error ? error.message : 'unknown error'}.`);
-      });
-    });
-  });
+  // Enqueue while the document transaction is still open. The outbox row and
+  // the publication therefore commit or roll back together.
+  await revalidatePublishedChange(strapi, context, result, previous);
 }
 
 export default {
@@ -108,6 +102,37 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Data migrations run before Strapi's content-type sync on a fresh
+    // database. Ensure the partial uniqueness indexes exist after sync too.
+    const client = String((strapi.db.connection as any).client?.config?.client ?? '').toLowerCase();
+    try {
+      if (client.includes('sqlite') || client.includes('postgres')) {
+        await strapi.db.connection.raw('CREATE UNIQUE INDEX IF NOT EXISTS pages_site_locale_path_unique ON pages (site_id, locale, path) WHERE published_at IS NULL');
+        await strapi.db.connection.raw('CREATE UNIQUE INDEX IF NOT EXISTS pages_site_locale_path_published_unique ON pages (site_id, locale, path) WHERE published_at IS NOT NULL');
+      } else if (client.includes('mysql')) {
+        for (const statement of [
+          'ALTER TABLE pages ADD COLUMN page_identity_draft TINYINT GENERATED ALWAYS AS (IF(published_at IS NULL, 1, NULL)) STORED',
+          'ALTER TABLE pages ADD COLUMN page_identity_published TINYINT GENERATED ALWAYS AS (IF(published_at IS NOT NULL, 1, NULL)) STORED',
+        ]) {
+          try { await strapi.db.connection.raw(statement); } catch (error) {
+            if (!/duplicate|already exists/i.test(error instanceof Error ? error.message : String(error))) throw error;
+          }
+        }
+        for (const statement of [
+          'CREATE UNIQUE INDEX pages_site_locale_path_draft_unique ON pages (site_id, locale, path, page_identity_draft)',
+          'CREATE UNIQUE INDEX pages_site_locale_path_published_unique ON pages (site_id, locale, path, page_identity_published)',
+        ]) {
+          try { await strapi.db.connection.raw(statement); } catch (error) {
+            if (!/duplicate|already exists/i.test(error instanceof Error ? error.message : String(error))) throw error;
+          }
+        }
+      }
+    } catch (error) {
+      strapi.log.warn(`[pages] Could not ensure identity indexes: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  },
+
   register({ strapi }: { strapi: Core.Strapi }) {
     strapi.documents.use(async (context, next) => {
       const pageDraftMutation = context.uid === PAGE_UID

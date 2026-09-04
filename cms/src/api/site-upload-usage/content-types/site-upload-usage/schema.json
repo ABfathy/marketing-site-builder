@@ -1,0 +1,10 @@
+{
+  "kind": "collectionType",
+  "collectionName": "site_upload_usages",
+  "info": { "singularName": "site-upload-usage", "pluralName": "site-upload-usages", "displayName": "Site upload usage" },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "usedBytes": { "type": "biginteger", "required": true, "default": "0" },
+    "site": { "type": "relation", "relation": "oneToOne", "target": "api::site.site", "required": true }
+  }
+}

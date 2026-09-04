@@ -289,6 +289,12 @@ const schemaEnums = {
       "admin",
       "editor",
       "viewer"
+    ],
+    "status": [
+      "pending",
+      "sent",
+      "accepted",
+      "invalidated"
     ]
   },
   "api::membership.membership": {
@@ -301,6 +307,19 @@ const schemaEnums = {
     "status": [
       "active",
       "revoked"
+    ]
+  },
+  "api::outbox.outbox-job": {
+    "kind": [
+      "audit",
+      "invitation_email",
+      "host_revalidation"
+    ],
+    "status": [
+      "pending",
+      "processing",
+      "succeeded",
+      "failed"
     ]
   },
   "api::page.page": {

@@ -1,0 +1,11 @@
+{
+  "kind": "collectionType",
+  "collectionName": "upload_rate_windows",
+  "info": { "singularName": "upload-rate-window", "pluralName": "upload-rate-windows", "displayName": "Upload rate window" },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "key": { "type": "string", "required": true, "unique": true, "private": true },
+    "count": { "type": "integer", "required": true, "default": 0, "private": true },
+    "windowStartedAt": { "type": "datetime", "required": true, "private": true }
+  }
+}

@@ -576,6 +576,10 @@ export interface ApiAuditEventAuditEvent extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    eventId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -848,11 +852,15 @@ export interface ApiInvitationInvitation extends Struct.CollectionTypeSchema {
       'manyToOne',
       'plugin::users-permissions.user'
     >;
+    activeKey: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     email: Schema.Attribute.Email & Schema.Attribute.Required;
     expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    invalidatedAt: Schema.Attribute.DateTime;
     invitedBy: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::users-permissions.user'
@@ -873,6 +881,11 @@ export interface ApiInvitationInvitation extends Struct.CollectionTypeSchema {
     role: Schema.Attribute.Enumeration<['admin', 'editor', 'viewer']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'viewer'>;
+    status: Schema.Attribute.Enumeration<
+      ['pending', 'sent', 'accepted', 'invalidated']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'pending'>;
     tokenHash: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Private &
@@ -966,6 +979,58 @@ export interface ApiOrganizationOrganization
     publishedAt: Schema.Attribute.DateTime;
     sites: Schema.Attribute.Relation<'oneToMany', 'api::site.site'>;
     slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiOutboxOutboxJob extends Struct.CollectionTypeSchema {
+  collectionName: 'dashboard_outbox_jobs';
+  info: {
+    description: 'Durable asynchronous dashboard side effects';
+    displayName: 'Outbox job';
+    pluralName: 'outbox-jobs';
+    singularName: 'outbox-job';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    attempts: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<0>;
+    availableAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    completedAt: Schema.Attribute.DateTime;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    dedupeKey: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
+    kind: Schema.Attribute.Enumeration<
+      ['audit', 'invitation_email', 'host_revalidation']
+    > &
+      Schema.Attribute.Required;
+    lastError: Schema.Attribute.Text & Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::outbox.outbox-job'
+    > &
+      Schema.Attribute.Private;
+    lockedAt: Schema.Attribute.DateTime;
+    lockedBy: Schema.Attribute.String & Schema.Attribute.Private;
+    payload: Schema.Attribute.JSON &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    status: Schema.Attribute.Enumeration<
+      ['pending', 'processing', 'succeeded', 'failed']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'pending'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1097,6 +1162,39 @@ export interface ApiScheduledPublicationScheduledPublication
   };
 }
 
+export interface ApiSiteUploadUsageSiteUploadUsage
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'site_upload_usages';
+  info: {
+    displayName: 'Site upload usage';
+    pluralName: 'site-upload-usages';
+    singularName: 'site-upload-usage';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::site-upload-usage.site-upload-usage'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    site: Schema.Attribute.Relation<'oneToOne', 'api::site.site'> &
+      Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    usedBytes: Schema.Attribute.BigInteger &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'0'>;
+  };
+}
+
 export interface ApiSiteSite extends Struct.CollectionTypeSchema {
   collectionName: 'sites';
   info: {
@@ -1179,6 +1277,45 @@ export interface ApiSiteSite extends Struct.CollectionTypeSchema {
     slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiUploadRateWindowUploadRateWindow
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'upload_rate_windows';
+  info: {
+    displayName: 'Upload rate window';
+    pluralName: 'upload-rate-windows';
+    singularName: 'upload-rate-window';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    count: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private &
+      Schema.Attribute.DefaultTo<0>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    key: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::upload-rate-window.upload-rate-window'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    windowStartedAt: Schema.Attribute.DateTime &
+      Schema.Attribute.Required &
       Schema.Attribute.Private;
   };
 }
@@ -1703,9 +1840,12 @@ declare module '@strapi/strapi' {
       'api::invitation.invitation': ApiInvitationInvitation;
       'api::membership.membership': ApiMembershipMembership;
       'api::organization.organization': ApiOrganizationOrganization;
+      'api::outbox.outbox-job': ApiOutboxOutboxJob;
       'api::page.page': ApiPagePage;
       'api::scheduled-publication.scheduled-publication': ApiScheduledPublicationScheduledPublication;
+      'api::site-upload-usage.site-upload-usage': ApiSiteUploadUsageSiteUploadUsage;
       'api::site.site': ApiSiteSite;
+      'api::upload-rate-window.upload-rate-window': ApiUploadRateWindowUploadRateWindow;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

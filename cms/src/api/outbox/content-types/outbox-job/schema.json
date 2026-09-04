@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dashboard_outbox_jobs",
+  "info": {
+    "singularName": "outbox-job",
+    "pluralName": "outbox-jobs",
+    "displayName": "Outbox job",
+    "description": "Durable asynchronous dashboard side effects"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "indexes": [
+    { "name": "dashboard_outbox_status_available_at_index", "columns": ["status", "available_at"] },
+    { "name": "dashboard_outbox_status_locked_at_index", "columns": ["status", "locked_at"] }
+  ],
+  "attributes": {
+    "kind": { "type": "enumeration", "enum": ["audit", "invitation_email", "host_revalidation"], "required": true },
+    "payload": { "type": "json", "private": true, "required": true },
+    "dedupeKey": { "type": "string", "private": true, "unique": true, "required": true },
+    "status": { "type": "enumeration", "enum": ["pending", "processing", "succeeded", "failed"], "default": "pending", "required": true },
+    "attempts": { "type": "integer", "default": 0, "required": true },
+    "availableAt": { "type": "datetime", "required": true },
+    "lockedAt": { "type": "datetime" },
+    "lockedBy": { "type": "string", "private": true },
+    "completedAt": { "type": "datetime" },
+    "lastError": { "type": "text", "private": true }
+  }
+}

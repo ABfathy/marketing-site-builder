@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { DeliveryData } from "@/lib/cms/types";
 import { pathnameWithLocale, type SiteLocale } from "./locale";
+import { getHostEnvironment } from "@/lib/env";
+import { isAllowedAuthorityHost } from "@/lib/trusted-authority";
 
 export function routePath(path?: string[]) {
   return path?.length ? `/${path.join("/")}` : "/";
@@ -13,6 +15,12 @@ export function safeOrigin(requestHost: string | null) {
     const value = candidate.includes("://") ? candidate : `${candidate.includes("localhost") ? "http" : "https"}://${candidate}`;
     const origin = new URL(value);
     if (origin.protocol !== "http:" && origin.protocol !== "https:") return undefined;
+    // A configured deployment must never generate canonical links for an
+    // unrelated hostname. Keep the permissive fallback only for local tests
+    // and development deployments that have no public root configured.
+    const environment = getHostEnvironment();
+    if (environment.rootDomain && !isAllowedAuthorityHost(origin.host, environment)) return undefined;
+    if (!environment.rootDomain && environment.cacheStage === "production" && !isAllowedAuthorityHost(origin.host, environment)) return undefined;
     return origin.origin;
   } catch {
     return undefined;
@@ -52,7 +60,7 @@ export function buildSiteMetadata(data: DeliveryData, origin?: string, publicPat
 }
 
 export function buildMetadataForRequest(data: DeliveryData, requestHost: string | null, publicPath?: string) {
-  // Canonical metadata follows the hostname that proxy.ts successfully routed.
-  // `site.domain` is reserved for future custom-domain infrastructure.
+  // `requestHost` must come from the validated authority resolver. This final
+  // allowlist check prevents a caller from turning arbitrary input into SEO URLs.
   return buildSiteMetadata(data, safeOrigin(requestHost), publicPath);
 }

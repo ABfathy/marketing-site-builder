@@ -1,4 +1,5 @@
 import { factories } from '@strapi/strapi';
+import { normalizePagePath } from '../../../utils/page-path';
 import {
   PAGE_POPULATE,
   SITE_POPULATE,
@@ -11,14 +12,6 @@ const PAGE_UID = 'api::page.page';
 const SITE_UID = 'api::site.site';
 const DEFAULT_LOCALE = 'en';
 const SUPPORTED_LOCALES = new Set(['en', 'ar']);
-
-function normalizePath(value: unknown): string {
-  if (typeof value !== 'string' || value.trim() === '') return '/';
-  let path = value.trim();
-  if (!path.startsWith('/')) path = `/${path}`;
-  if (path.length > 1) path = path.replace(/\/+$/, '');
-  return path;
-}
 
 function normalizeLocale(value: unknown): string | null {
   if (value == null || value === '') return DEFAULT_LOCALE;
@@ -50,7 +43,12 @@ export default factories.createCoreController(PAGE_UID, ({ strapi }) => ({
     if (configuredToken && authorization !== `Bearer ${configuredToken}`) return ctx.unauthorized('Invalid delivery credentials.');
 
     const siteSlug = String(ctx.params.siteSlug ?? '').trim();
-    const path = normalizePath(Array.isArray(ctx.query.path) ? ctx.query.path[0] : ctx.query.path);
+    let path: string;
+    try {
+      path = normalizePagePath(Array.isArray(ctx.query.path) ? ctx.query.path[0] : ctx.query.path);
+    } catch {
+      return ctx.badRequest('Page path is required.');
+    }
     const locale = normalizeLocale(ctx.query.locale);
     if (!locale) return ctx.badRequest('Unsupported locale.');
     if (!siteSlug) return ctx.notFound('Site not found.');

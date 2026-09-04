@@ -17,29 +17,17 @@ import {
 } from '@/lib/dashboard/request-body'
 import type { DashboardApiContext } from '@/lib/dashboard/types'
 import { isSafeDashboardApiPath } from '@/lib/dashboard/routing'
+import { resolveRequestAuthority } from '@/lib/trusted-authority'
 
 function originAllowed(request: Request): boolean {
   const origin = request.headers.get('origin')
   if (!origin) return true
   try {
-    const requestUrl = new URL(request.url)
-    const forwardedHost = request.headers
-      .get('x-forwarded-host')
-      ?.split(',')[0]
-      ?.trim()
-    const forwardedProto = request.headers
-      .get('x-forwarded-proto')
-      ?.split(',')[0]
-      ?.trim()
-    const expectedHost =
-      forwardedHost || request.headers.get('host') || requestUrl.host
-    const expectedProtocol = forwardedProto
-      ? `${forwardedProto}:`
-      : requestUrl.protocol
+    const authority = resolveRequestAuthority(request.headers, request.url)
+    if (!authority) return false
     const originUrl = new URL(origin)
-    return (
-      originUrl.host === expectedHost && originUrl.protocol === expectedProtocol
-    )
+    return originUrl.host.toLowerCase() === authority.host.toLowerCase()
+      && originUrl.protocol === `${authority.protocol}:`
   } catch {
     return false
   }
@@ -89,8 +77,9 @@ async function handle(request: Request, context: DashboardApiContext) {
   const query = new URL(request.url).search
   const endpoint = `/api/dashboard/${path.map((part) => encodeURIComponent(part)).join('/')}${query}`
   let body: ArrayBuffer | undefined
+  const contentType = request.headers.get('content-type')
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const maxRequestBytes = getDashboardMaxRequestBytes()
+    const maxRequestBytes = getDashboardMaxRequestBytes(process.env, contentType)
     try {
       body = await readDashboardRequestBody(request, maxRequestBytes)
     } catch (error) {
@@ -105,8 +94,6 @@ async function handle(request: Request, context: DashboardApiContext) {
       throw error
     }
   }
-  const contentType = request.headers.get('content-type')
-
   let upstream = await requestDashboardUpstream({
     endpoint,
     accessToken: session.accessToken,
