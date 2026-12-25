@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Eye, FileDiff, Layers3 } from 'lucide-react'
 import { EditorSitePreview } from '@/components/dashboard/editor/editor-site-preview'
 import type { DashboardPageEditor, DashboardPageRender } from '@/lib/dashboard/types'
@@ -419,8 +420,10 @@ export function PageEditor({
     return { title: snapshot.title, path: snapshot.path, pageType: snapshot.pageType, seo: snapshot.seo, sections: snapshot.sections }
   }
 
-  function afterReactCommit(): Promise<void> {
-    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  // save() reads the last committed state, so the change has to be committed
+  // first. Otherwise a slow render saves the old Page and reports success.
+  function commitPageChange(snapshot: DashboardAiPageSnapshot, structural: boolean) {
+    flushSync(() => dispatch({ type: 'PAGE_CHANGED', structural, update: pageData(snapshot) }))
   }
 
   async function applyAiProposal(proposal: DashboardAiProposal) {
@@ -432,8 +435,7 @@ export function PageEditor({
       const dirtyBefore = dirty
       const layoutRevisionBefore = layoutRevision
       const result = applyDashboardAiProposal(aiSnapshot, proposal)
-      dispatch({ type: 'PAGE_CHANGED', structural: result.structural, update: pageData(result.snapshot) })
-      await afterReactCommit()
+      commitPageChange(result.snapshot, result.structural)
       if (!(await save())) {
         dispatch({ type: 'PAGE_RESTORED', data: pageData(before), dirty: dirtyBefore, layoutRevision: layoutRevisionBefore })
         throw new Error('The proposal was not saved. The editor was restored; regenerate and try again.')
@@ -454,8 +456,7 @@ export function PageEditor({
       const layoutRevisionBefore = layoutRevision
       const structural = stableDashboardAiJson(undo.before.sections.map((section) => section.sectionId))
         !== stableDashboardAiJson(undo.after.sections.map((section) => section.sectionId))
-      dispatch({ type: 'PAGE_CHANGED', structural, update: pageData(undo.before) })
-      await afterReactCommit()
+      commitPageChange(undo.before, structural)
       if (!(await save())) {
         dispatch({ type: 'PAGE_RESTORED', data: pageData(current), dirty: false, layoutRevision: layoutRevisionBefore })
         throw new Error('Undo conflicted with newer work. The latest saved draft was kept.')
@@ -478,6 +479,7 @@ export function PageEditor({
     setWorkspaceTab('changes')
     setMobileMode('preview')
     setRightOpen(false)
+    requestAnimationFrame(() => document.getElementById('editor-changes-tab')?.focus())
   }
 
   function discardAiProposal() {

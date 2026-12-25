@@ -13,11 +13,18 @@ async function signIn(page: Page, returnTo: string, email = process.env.DASHBOAR
   await page.waitForURL(new RegExp(returnTo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 }
 
+// While a reload streams in, a hidden copy of the workbench can exist briefly.
+async function expectEditor(page: Page) {
+  const workbench = page.locator("[data-editor-workbench]");
+  await expect(workbench.filter({ visible: true })).toBeVisible();
+  await expect(workbench).toHaveCount(1);
+}
+
 async function openFirstEditor(page: Page) {
   await signIn(page, `/organizations/${organizationSlug}/sites/${siteSlug}`);
   const editLink = page.locator(`a[href*="/organizations/${organizationSlug}/sites/${siteSlug}/pages/"][href$="/edit"]`).first();
   await editLink.click();
-  await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+  await expectEditor(page);
 }
 
 function ndjson(events: unknown[]) {
@@ -49,7 +56,7 @@ test.describe("Dashboard AI pet", () => {
       });
     });
 
-    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.getByRole("button", { name: "Page settings", exact: true }).click();
     await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
     const currentSelection = page.getByRole("button", { name: "Current selection: Page settings" });
     await expect(currentSelection).toHaveAttribute("aria-pressed", "true");
@@ -118,21 +125,31 @@ test.describe("Dashboard AI pet", () => {
 
     await expect(page.getByRole("tab", { name: /Changes/ })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("heading", { name: "Clarify the Page title" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Miko AI assistant" })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: /Changes/ })).toBeFocused();
     await expect(page.getByText("Before", { exact: true })).toBeVisible();
     await expect(page.getByText("After", { exact: true })).toBeVisible();
+    // A slow render must not let the save run before the proposal is applied.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 10 });
+    const saveRequest = page.waitForRequest((request) => request.method() === "PUT" && request.url().endsWith("/draft"));
     await page.getByRole("button", { name: /Apply & save draft/ }).click();
+    await saveRequest;
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Draft up to date")).toBeVisible();
 
     await page.getByRole("tab", { name: /Changes/ }).click();
-    await expect(page.getByRole("button", { name: /Undo saved draft/ })).toBeVisible();
     await page.getByRole("button", { name: /Undo saved draft/ }).click();
-    await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: /Changes/ }).click();
+    await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible();
   });
 
   test("uses unsaved Page edits as the proposal baseline", async ({ page }) => {
     test.setTimeout(60_000);
     await openFirstEditor(page);
-    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.getByRole("button", { name: "Page settings", exact: true }).click();
 
     const titleField = page.locator("#editor-title");
     const originalTitle = await titleField.inputValue();
@@ -182,18 +199,19 @@ test.describe("Dashboard AI pet", () => {
     await page.getByRole("button", { name: /Apply & save draft/ }).click();
     await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
 
-    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.getByRole("button", { name: "Page settings", exact: true }).click();
     await expect(page.locator("#editor-title")).toHaveValue(aiTitle);
 
     await page.getByRole("tab", { name: /Changes/ }).click();
     await page.getByRole("button", { name: /Undo saved draft/ }).click();
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("tab", { name: /Changes/ }).click();
     await expect(page.getByText("No changes waiting", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Page settings" }).click();
+    await page.getByRole("button", { name: "Page settings", exact: true }).click();
     await page.locator("#editor-title").fill(originalTitle);
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByRole("status")).toContainText("Draft saved.");
+    await expect(page.getByRole("status").filter({ hasText: "Draft saved." })).toBeVisible();
   });
 
   test("keeps Miko's Page versions current after a section is saved", async ({ page }) => {
@@ -286,13 +304,13 @@ test.describe("Dashboard AI pet", () => {
     expect(tuckedRightEdge).toBeLessThanOrEqual(viewport?.width ?? 0);
 
     await page.reload();
-    await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+    await expectEditor(page);
     await expect(tuckedMiko).toBeVisible();
 
     await tuckedMiko.click();
     await expect(page.getByRole("button", { name: /Open Miko AI assistant/ })).toBeVisible();
     await page.reload();
-    await expect(page.locator("[data-editor-workbench]")).toBeVisible();
+    await expectEditor(page);
     await expect(page.getByRole("button", { name: /Open Miko AI assistant/ })).toBeVisible();
   });
 
@@ -318,7 +336,7 @@ test.describe("Dashboard AI pet", () => {
     await page.getByLabel("Ask Miko").fill("Check this Page");
     await page.getByRole("button", { name: "Send message" }).click();
     await page.getByRole("button", { name: "Tuck Miko into the right screen edge" }).click();
-    await expect(page.getByRole("button", { name: /Untuck Miko from the screen edge\. Preparing response\./ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Untuck Miko from the screen edge\. Reading the request\./ })).toBeVisible();
 
     releaseResponse?.();
     const completedTuckedMiko = page.getByRole("button", { name: /Untuck Miko from the screen edge\. Response ready\./ });

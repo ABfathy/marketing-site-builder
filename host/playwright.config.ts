@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 30_000,
   // The local CMS fixture is shared by authenticated draft/publish coverage and
-  // public visual coverage, so serial workers keep those tests deterministic.
+  // public site coverage, so serial workers keep those tests deterministic.
   workers: 1,
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",

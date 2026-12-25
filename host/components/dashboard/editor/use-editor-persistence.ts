@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { Dispatch } from 'react'
 import { asRecord, asSections, scheduledDateLabel } from '@/lib/dashboard/editor/section-config'
 import { areEditorRevisionsCurrent, shouldPublishSiteShell } from '@/lib/dashboard/editor-state'
@@ -246,7 +246,8 @@ export function useEditorPersistence({
   const publishInFlightRef = useRef<Promise<void> | null>(null)
   const releaseLock = locks.release
 
-  useEffect(() => {
+  // Layout effect: callers can flush a change and save it in the same task.
+  useLayoutEffect(() => {
     editorStateRef.current = state
     if (!baselineRef.current || (baselineLocaleRef.current !== state.locale && !state.dirty && !state.siteDirty)) {
       baselineRef.current = baselineFromState(state)

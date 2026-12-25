@@ -21,6 +21,8 @@ test("all seeded blocks fit their locale and responsive viewport matrix", async 
       for (const locale of locales) {
         await page.context().clearCookies();
         await page.goto(tenantUrl(tenant, locale === "ar" ? "/ar" : "/"), { waitUntil: "domcontentloaded" });
+        // Blocks stream in behind the loading state and have no size until revealed.
+        await expect(page.locator("main > div > section").first()).toBeVisible();
         await page.evaluate(() => document.fonts?.ready);
 
         const result = await page.evaluate(() => {

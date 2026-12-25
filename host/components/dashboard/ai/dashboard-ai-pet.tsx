@@ -298,6 +298,12 @@ export function DashboardAiPet({
     setOpen(nextOpen);
   }
 
+  function reviewChanges() {
+    // The chat floats over the review, so close it before showing the changes.
+    closePanel({ restoreFocus: false });
+    onOpenChanges();
+  }
+
   function tuckMiko() {
     dragRef.current = null;
     setDragging(false);
@@ -470,7 +476,10 @@ export function DashboardAiPet({
               { role: "assistant" as const, content: event.message },
             ].slice(-DASHBOARD_AI_MAX_CONVERSATION_MESSAGES));
             onProposal(event.proposal, requestSnapshot);
-            if (openRef.current) setDismissedThought(runKey);
+            if (openRef.current) {
+              setDismissedThought(runKey);
+              reviewChanges();
+            }
             dispatchThought({ type: "proposal" });
           } else if (event.type === "error") {
             throw new Error(event.message);
@@ -587,7 +596,7 @@ export function DashboardAiPet({
                   </Message>
                 ) : null}
                 {proposal ? (
-                  <button type="button" className={styles.reviewChanges} onClick={onOpenChanges}>
+                  <button type="button" className={styles.reviewChanges} onClick={reviewChanges}>
                     <FileDiff size={17} aria-hidden="true" />
                     <span><strong>{proposal.summary}</strong><small>Review {proposal.operations.length} proposed {proposal.operations.length === 1 ? "operation" : "operations"} in Changes</small></span>
                   </button>

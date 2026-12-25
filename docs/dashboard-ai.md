@@ -201,8 +201,10 @@ seen or dismissed. Read-tool activity such as auditing and media search is shown
 scope bar names the current editor selection and makes broader access explicit.
 Proposal review lives in the editor's full-width `Changes` tab rather than the
 chat: it shows complete field-level before/after values, word highlighting,
-warnings, and approval actions. On narrow screens both the panel and Changes
-view remain within the viewport.
+warnings, and approval actions. An open chat closes when a proposal is ready so
+it never covers those actions; the conversation is kept for when Miko is opened
+again. On narrow screens both the panel and Changes view remain within the
+viewport.
 
 The character is an original eight-frame pixel-art sprite sheet stored at
 `host/public/ai/miko-sprites.png`. It covers idle/blink, thinking, proposal
