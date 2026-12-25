@@ -196,6 +196,81 @@ test.describe("Dashboard AI pet", () => {
     await expect(page.getByRole("status")).toContainText("Draft saved.");
   });
 
+  test("keeps Miko's Page versions current after a section is saved", async ({ page }) => {
+    test.setTimeout(60_000);
+    await openFirstEditor(page);
+    const inspector = page.getByRole("complementary", { name: "Editor inspector" });
+    await page.getByRole("button", { name: /^\d+ Hero/ }).first().click();
+    const eyebrow = inspector.getByLabel("Eyebrow").first();
+    const originalEyebrow = await eyebrow.inputValue();
+    const manualEyebrow = `Manual ${Date.now()}`;
+
+    try {
+      await eyebrow.fill(manualEyebrow);
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("Draft up to date")).toBeVisible();
+
+      const server = await page.evaluate(async () => {
+        const path = window.location.pathname.replace(/\/edit$/, "/editor");
+        const response = await fetch(`/api/dashboard${path}?locale=en`);
+        return (await response.json()).data;
+      });
+      await page.route("**/api/ai/chat", (route) => route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson([{ type: "message_complete", message: "The saved edit is included." }, { type: "done" }]),
+      }));
+      await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+      await page.getByLabel("Ask Miko").fill("What does the hero say?");
+      const chatRequest = page.waitForRequest("**/api/ai/chat");
+      await page.getByRole("button", { name: "Send message" }).click();
+
+      const { snapshot } = (await chatRequest).postDataJSON();
+      expect(snapshot.pageServerRevision).toBe(server.editRevision);
+      expect(snapshot.pageRegionVersions).toEqual(server.regionVersions);
+      expect(snapshot.sections.find((section: { __component: string }) => section.__component === "blocks.hero").eyebrow).toBe(manualEyebrow);
+      await page.getByRole("button", { name: "Close Miko", exact: true }).click();
+    } finally {
+      await eyebrow.fill(originalEyebrow);
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("Draft up to date")).toBeVisible();
+    }
+  });
+
+  test("returns an unanswered message to the composer for a retry", async ({ page }) => {
+    await openFirstEditor(page);
+    const requests: Array<{ message: string; conversation: unknown[] }> = [];
+    await page.route("**/api/ai/chat", async (route) => {
+      requests.push(route.request().postDataJSON());
+      await route.fulfill(requests.length === 1
+        ? { status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "Miko is unavailable." } }) }
+        : {
+            status: 200,
+            contentType: "application/x-ndjson",
+            body: ndjson([{ type: "message_complete", message: "The retry worked." }, { type: "done" }]),
+          });
+    });
+
+    await page.getByRole("button", { name: /Open Miko AI assistant/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Miko AI assistant" });
+    const composer = page.getByLabel("Ask Miko");
+    await composer.fill("Review this Page");
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Miko is unavailable.");
+    await expect(composer).toHaveValue("Review this Page");
+    await expect(dialog.locator(".is-user")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(dialog.getByText("The retry worked.", { exact: true })).toBeVisible();
+    await expect(composer).toHaveValue("");
+    await expect(dialog.locator(".is-user")).toHaveCount(1);
+    expect(requests.map(({ message, conversation }) => ({ message, conversation }))).toEqual([
+      { message: "Review this Page", conversation: [] },
+      { message: "Review this Page", conversation: [] },
+    ]);
+  });
+
   test("tucks Miko at the right edge and restores the browser preference", async ({ page }) => {
     await openFirstEditor(page);
 

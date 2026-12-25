@@ -452,6 +452,61 @@ test.describe("authenticated editor workbench", () => {
     await expect(page.getByRole("status")).toContainText("Draft saved.");
   });
 
+  test("rejects a layout save that would overwrite another editor's section", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const collaboratorContext = await browser.newContext();
+    const collaborator = await collaboratorContext.newPage();
+    const save = async (target: Page) => {
+      const response = target.waitForResponse((candidate) => (
+        candidate.request().method() === "PUT" && candidate.url().endsWith("/draft")
+      ));
+      await target.getByRole("button", { name: "Save", exact: true }).click();
+      return (await response).status();
+    };
+    const openHero = async () => {
+      await collaborator.getByRole("button", { name: /^\d+ Hero/ }).first().click();
+      return collaborator.getByRole("complementary", { name: "Editor inspector" }).getByLabel("Eyebrow").first();
+    };
+
+    await signInAndOpenEditor(page);
+    const editorPath = new URL(page.url()).pathname;
+    await signIn(collaborator, editorPath, process.env.DASHBOARD_ADMIN_EMAIL ?? "admin@example.com");
+    await expect(collaborator.locator("[data-editor-workbench]")).toBeVisible();
+    await page.getByRole("button", { name: /^Page settings/ }).first().click();
+    const originalTitle = await page.locator("#editor-title").inputValue();
+    let eyebrow = await openHero();
+    const originalEyebrow = await eyebrow.inputValue();
+    const collaboratorEyebrow = `Collaborator ${Date.now()}`;
+
+    try {
+      await eyebrow.fill(collaboratorEyebrow);
+      expect(await save(collaborator)).toBe(200);
+
+      // An unrelated save moves this tab to the newest revision without
+      // loading the collaborator's section.
+      await page.locator("#editor-title").fill(`${originalTitle} · concurrent`);
+      expect(await save(page)).toBe(200);
+
+      await page.getByRole("button", { name: /^02 / }).first().click();
+      await page.getByRole("button", { name: "Move section down" }).click();
+      expect(await save(page)).toBe(409);
+      await expect(page.getByRole("alert").filter({ hasText: "changed while you were editing" })).toBeVisible();
+
+      await collaborator.reload();
+      eyebrow = await openHero();
+      await expect(eyebrow).toHaveValue(collaboratorEyebrow);
+    } finally {
+      await page.close({ runBeforeUnload: false });
+      await collaborator.reload();
+      eyebrow = await openHero();
+      await eyebrow.fill(originalEyebrow);
+      await collaborator.getByRole("button", { name: /^Page settings/ }).first().click();
+      await collaborator.locator("#editor-title").fill(originalTitle);
+      await save(collaborator);
+      await collaboratorContext.close();
+    }
+  });
+
   test("passes axe checks on the editor surface", async ({ page }) => {
     await signInAndOpenEditor(page);
     await page.addScriptTag({ path: path.join(process.cwd(), "node_modules/axe-core/axe.min.js") });

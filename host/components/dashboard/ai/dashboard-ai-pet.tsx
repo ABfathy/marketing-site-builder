@@ -391,9 +391,10 @@ export function DashboardAiPet({
     if (!message || disabled || isStreaming || petState === "thinking") return;
     const requestSnapshot = structuredClone(getCurrentSnapshot());
     const history = boundDashboardAiConversation(conversation);
+    const userMessage: DashboardAiConversationMessage = { role: "user", content: message };
     setConversation((current) => [
       ...current,
-      { role: "user" as const, content: message },
+      userMessage,
     ].slice(-DASHBOARD_AI_MAX_CONVERSATION_MESSAGES));
     setBrief("");
     setError(null);
@@ -406,6 +407,7 @@ export function DashboardAiPet({
     const runKey = `run-${thought.runId + 1}`;
     let sessionExpired = false;
     let answerStarted = false;
+    let completed = false;
 
     try {
       const response = await fetch("/api/ai/chat", {
@@ -431,7 +433,6 @@ export function DashboardAiPet({
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let completed = false;
       while (true) {
         const { done, value } = await reader.read();
         buffer += decoder.decode(value, { stream: !done });
@@ -481,6 +482,12 @@ export function DashboardAiPet({
     } catch (cause) {
       if (controller.signal.aborted) return;
       setStreamingText("");
+      if (!completed) {
+        // The request never got an answer, so hand the text back for a retry
+        // instead of leaving it in the history as an unanswered message.
+        setConversation((current) => current.filter((entry) => entry !== userMessage));
+        setBrief(message);
+      }
       setError(cause instanceof Error ? cause.message : "Miko could not finish this response.");
       if (openRef.current) setDismissedThought(runKey);
       dispatchThought({ type: sessionExpired ? "session_expiry" : "error" });
@@ -560,7 +567,7 @@ export function DashboardAiPet({
             <Conversation
               className={styles.conversation}
               initial={false}
-              data-empty={conversation.length === 0 && !streamingText && !thoughtPresentation.active ? "true" : "false"}
+              data-empty={conversation.length === 0 && !streamingText && !error && !thoughtPresentation.active ? "true" : "false"}
             >
               <MikoConversationAutoScroll isStreaming={isStreaming} streamingText={streamingText} />
               <ConversationContent className={styles.conversationContent}>

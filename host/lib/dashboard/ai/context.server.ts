@@ -108,7 +108,7 @@ export async function loadDashboardAiAuthorizedContext({
   const regionVersions = editor.regionVersions ?? {};
   if (editRevision !== input.snapshot.pageServerRevision
     || !versionsEqual(regionVersions, input.snapshot.pageRegionVersions)) {
-    throw new DashboardAiContextError("The Page changed on the server. Reload or save, then regenerate the proposal.", 409);
+    throw new DashboardAiContextError("This Page was changed somewhere else. Save your edits, reload the Page, then ask Miko again.", 409);
   }
 
   const mediaData = mediaPayload.data;

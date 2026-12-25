@@ -16,6 +16,11 @@ import type { EditorLockDescriptor } from '@/lib/dashboard/editor/locks'
 import { editorLockDescriptor, structuralLockDescriptor } from '@/lib/dashboard/editor/locks'
 import { isStableSectionId } from '@/lib/dashboard/editor/section-identity'
 import { normalizeEditRevision } from '@/lib/dashboard/editor/revisions'
+import {
+  mergeSavedRegionVersions,
+  reconcileSavedPageVersions,
+  regionVersionsFromPayload,
+} from '@/lib/dashboard/editor/region-versions'
 import type { useEditorLocks } from './use-editor-locks'
 
 type EditorDispatch = Dispatch<EditorReducerAction>
@@ -34,6 +39,7 @@ type EditorSaveBaseline = {
   pageRegionVersions: Record<string, string>;
   siteRegionVersions: Record<string, string>;
   layoutRevision: number;
+  contentRevision: number;
   locale: SiteLocale;
 }
 
@@ -60,27 +66,6 @@ function equal(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 }
 
-function regionVersionsFromPayload(value: unknown, fallback: Record<string, string>): Record<string, string> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback
-  return Object.fromEntries(
-    Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
-  )
-}
-
-function mergeSavedRegionVersions(
-  current: Record<string, string>,
-  payload: unknown,
-  savedRegionKeys: string[],
-): Record<string, string> {
-  const received = regionVersionsFromPayload(payload, {})
-  const next = { ...current }
-  if (savedRegionKeys.includes('page-layout')) return { ...next, ...received }
-  for (const regionKey of savedRegionKeys) {
-    if (received[regionKey]) next[regionKey] = received[regionKey]
-  }
-  return next
-}
-
 function baselineFromState(state: EditorState): EditorSaveBaseline {
   return {
     title: state.title,
@@ -94,6 +79,7 @@ function baselineFromState(state: EditorState): EditorSaveBaseline {
     pageRegionVersions: { ...state.pageRegionVersions },
     siteRegionVersions: { ...state.siteRegionVersions },
     layoutRevision: state.layoutRevision,
+    contentRevision: state.pageServerRevision,
     locale: state.locale,
   }
 }
@@ -116,7 +102,7 @@ function pageChanges(state: EditorState, baseline: EditorSaveBaseline): PageSave
   if (state.layoutRevision !== baseline.layoutRevision) {
     changes.push({
       descriptor: structuralLockDescriptor(),
-      baseRevision: baseline.pageServerRevision,
+      baseRevision: baseline.contentRevision,
       data: { sections: normalizeSectionsForSave(clone(state.sections)) },
     })
     return changes
@@ -172,6 +158,7 @@ function mergePageBaseline(
   changes: PageSaveChange[],
   nextRevision: number,
   nextRegionVersions: Record<string, string>,
+  nextContentRevision: number,
 ): EditorSaveBaseline {
   const next = { ...baseline, sections: clone(baseline.sections), seo: clone(baseline.seo), site: clone(baseline.site) }
   for (const change of changes) {
@@ -193,6 +180,7 @@ function mergePageBaseline(
     }
   }
   next.pageServerRevision = nextRevision
+  next.contentRevision = nextContentRevision
   next.pageRegionVersions = { ...nextRegionVersions }
   next.locale = state.locale
   return next
@@ -376,17 +364,21 @@ export function useEditorPersistence({
           }),
         }), 'Unable to save draft.')
         nextPageServerRevision = normalizeEditRevision(payload?.data?.editRevision, current.pageServerRevision)
-        nextPageRegionVersions = mergeSavedRegionVersions(
-          nextPageRegionVersions,
-          payload?.data?.regionVersions,
-          pageDraftChanges.map((change) => change.descriptor.regionKey),
-        )
+        const reconciled = reconcileSavedPageVersions({
+          contentRevision: baseline.contentRevision,
+          regionVersions: nextPageRegionVersions,
+          savedRegionKeys: pageDraftChanges.map((change) => change.descriptor.regionKey),
+          nextRevision: nextPageServerRevision,
+          nextRegionVersions: payload?.data?.regionVersions,
+        })
+        nextPageRegionVersions = reconciled.regionVersions
         baselineRef.current = mergePageBaseline(
           baseline,
           current,
           pageDraftChanges,
           nextPageServerRevision,
           nextPageRegionVersions,
+          reconciled.contentRevision,
         )
       }
 
